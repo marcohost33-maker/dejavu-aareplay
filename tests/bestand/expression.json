@@ -1,0 +1,10 @@
+{
+ "src/hero.js": {
+  "width": 0.15199999511241913,
+  "height": 0.11049345508217812,
+  "poseClosed": "both",
+  "winkClosed": "left",
+  "travel": 0.006,
+  "relativeGazeChange": 0
+ }
+}

@@ -1,0 +1,47 @@
+exec(open('test/roam.py').read().split("r={'map'")[0])
+def click(q):E("q=>document.querySelector(q).click()",q)
+E("enterTown(10);goal9(0);draw(.04);openPaint();$('sheet').querySelector('.major').click()")
+tick(420)
+assert E("tour.mask===1")
+E("enterTown(11);draw(.1);openSketch()")
+click('#projects');click('#example7');click('#sheet .major');click('#signNow');tick(330)
+assert E("tattoos.length===1&&!writing")
+E("storeArt('slot3',readArt('draft'));localStorage.setItem('dv.aareplay.r8.trial.1','860');record=15;openPaint();$('sheet').querySelector('.major').click()")
+tick(170)
+key('Escape');click('#sheet .choices button:nth-child(5)')
+assert E("mode==='backup'")
+with t.expect_download(timeout=8000) as d:click('#sheet .major')
+data=d.value.path().read_bytes()
+v=json.loads(data)
+assert v['city']['drafts']['1']['progress']>0 and len(v['art']['Aare'])==1 and v['art']['slot3']
+def load(raw):
+ t.locator('#file9').set_input_files(dict(name='test.json',mimeType='application/json',buffer=raw))
+ wait9("!$('restore9').hidden||$('work9').textContent.startsWith('Ungültige')")
+def state9():return E("JSON.stringify(Object.entries(localStorage).sort())")
+E("localStorage.setItem('other','untouched');bag.paint=3;saveInk();localStorage.removeItem(book5+'slot3');localStorage.setItem(book5+'slot5',JSON.stringify(readArt('draft')))")
+old=state9()
+r={'exportBytes':len(data),'reject':[]}
+for path,x in [('mission.mask',15),('city.marks.0.pic',81),('city.bag.paint',-2),('art.Aare.0.n',[0,0,0]),('art.slot3.order',[1,1,2,3]),('times.1',-10),('version',2),('format','wrong'),('city.drafts.1.progress',2),('size',0),('syntax',0)]:
+ q=json.loads(data);dst=q
+ for k in path.split('.')[:-1]:dst=dst[int(k) if isinstance(dst,list) else k]
+ k=path.split('.')[-1];dst[int(k) if isinstance(dst,list) else k]=x
+ load(b'[' if path=='syntax' else b'a'*6000001 if path=='size' else json.dumps(q).encode())
+ assert E("$('restore9').hidden") and state9()==old,path
+ r['reject'].append(path)
+load(data);assert state9()==old and E("!$('restore9').hidden")
+t.screenshot(path="save9.jpg",quality=90)
+E("window.preSet=Storage.prototype.setItem;window.cnt=0;Storage.prototype.setItem=function(...a){if(++cnt===2)throw new DOMException('full','QuotaExceededError');return preSet.apply(this,a)};true")
+click('#restore9')
+assert state9()==old and E("$('work9').textContent.includes('wiederhergestellt')"),E('cnt')
+E("Storage.prototype.setItem=preSet;true")
+with t.expect_navigation():click('#restore9')
+wait9("typeof world!=='undefined'&&!!world")
+E('enterTown(11);draw(.1)')
+assert E("tour.mask===1&&scoreWalls()===1&&bag.paint===9&&tattoos.length===1&&!!readArt('slot3')&&!readArt('slot5')&&record===15&&trialBest(1)===860&&localStorage.getItem('other')==='untouched'"),E("[tour,marks.length,bag,tattoos.length,record,trialBest(1)]")
+E("openPaint();$('sheet').querySelector('.major').click()")
+assert E("P.startFill>0")
+tick(490);assert E("tour.mask===3&&bag.paint===5")
+assert not errors and not requests,(errors,requests)
+r.update(rollback=True,restored=True,resumed=True,external=requests,errors=errors)
+print(json.dumps(r,indent=1))
+b.close();p.stop()

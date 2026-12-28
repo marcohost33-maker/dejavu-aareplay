@@ -1,0 +1,246 @@
+const districts=[
+ ['Aaregasse',-122.4,97.5,.39],['Wohnhaus',-117.65,121,0],['Bootswerft',-143.72,-79,0],
+ ['Kraftwerk',-69,54,PI/2],['Vogelinsel',22,58,-.3],['Fusssteg',114,176,-PI/2],
+ ['Gärten',-226,247,0],['Sportplatz',256,-262,0],['Uferweg',-74,141,0],['Doppelgiebel',-116.03253425774,157,0]
+];
+let marks=[],visits=new Set(),townStart=0,townSaved=true;
+function townIndex(m){
+ if(!m.hasCaps10){
+  for(let h of m.homes)if(h.edge&&!h.hero&&!h.yard)for(let sign of [-1,1]){
+   let x=h.x+sign*6.52,z=h.z+h.d/2+2.17,y=m.ground(x,z);
+   m.tops.push({x,z,a:.21,b:2.08,c:1,s:0,lo:y-.22,y:y+.875,kind:'mauer',cap10:true})
+  }
+  m.hasCaps10=true
+ }
+ const grid=new Map(),cell=(x,z)=>Math.floor(x/16)*100+Math.floor(z/16);
+ function put(a,s){
+  for(let x=Math.floor((a.x-s)/16);x<=Math.floor((a.x+s)/16);x++)for(let z=Math.floor((a.z-s)/16);z<=Math.floor((a.z+s)/16);z++){
+   let k=x*100+z;if(!grid.has(k))grid.set(k,[]);grid.get(k).push(a)
+  }
+ }
+ for(let h of m.homes){
+  h.edgeY=h.Y+h.levels*3.15;h.rise=min(4.1,h.w*.285);h.solid=true;put(h,max(h.w,h.d)/2+6)
+ }
+ for(let [i,g] of m.solids.slice(0,13).entries()){
+  let y=i?m.terrain(g.x,g.z):5;
+  let h={...g,w:g.w-1.5,d:g.d-1.5,Y:y,edgeY:y+(i?3:6),rise:min(3.5,(g.w-1.5)*.23),id:i+145,solid:true,annex:true};
+  put(h,max(h.w,h.d)/2+5)
+ }
+ for(let o of m.obs)put({...o,box:true,lo:o.lo+o.Y,hi:o.hi+o.Y},max(o.w,o.d)/2+4);
+ for(let [x,z] of town.lampPosts)put({x,z,r:.15},4);
+ for(let o of m.trees)put({x:o.x,z:o.z,r:.25},4);
+ for(let o of m.tops)if(o.kind!=='ast')put({...o,prop:true},max(o.a,o.b)+4);
+ for(let o of m.apLogs)put({...o,a:1.66,b:.27,c:1,s:0,prop:true},5);
+ for(let o of m.apTrees)put({...o,z:o.z+.87,a:1.27,b:1.13,c:1,s:0,prop:true},5);
+ const empty=[];town.near=(x,z)=>grid.get(cell(x,z))||empty;
+}
+function roofY(h,x){return h.edgeY+h.rise*(1-abs(x-h.x)/(h.w/2))}
+function inProp(o,dx,dz,margin=0){return abs(dx*o.c+dz*o.s)<o.a+margin&&abs(dz*o.c-dx*o.s)<o.b+margin}
+function townSurface(x,z,limit){
+ let m=town.map,bridge=m.spanAt13(x,z),river=abs(x-m.flow(z))<m.half(z)&&!m.inIsland(x,z);
+ let y=river?-99:m.ground(x,z),type='Weg',house=null,slope=0;
+ if(bridge){y=m.deck13(bridge,x,z);type='Steg';if(abs(abs(z-bridge.z)-2.62)<.18&&limit>y+.98){y++;type='Geländer'}}
+ else if(m.inIsland(x,z)){y=2.1;type='Insel'}
+ else if(abs(x+226)<71&&abs(z-245)<49)y+=.12;
+ else if(abs(x-256)<55&&abs(z+262)<31)y+=.17;
+ for(let h of town.near(x,z)){
+  let dx=x-h.x,dz=z-h.z;
+  if(h.solid){
+   if(h.hero||h.yard){
+    if(abs(dx)<h.w/2&&abs(dz)<h.d/2){y=h.Y;type='Zimmer'}
+    else if(dz>=7.5&&dz<(h.hero?18:14.95)&&abs(dx)<(dz<9.54?5.5:1.38))y=h.Y+(h.hero?m.x31Surface(dz):m.x32Ramp(dz))
+   }
+   if(h.edge&&abs(dx)<h.w*.41&&dz>h.d/2&&dz<h.d/2+1.45&&limit>=h.Y+3.22){y=h.Y+3.22;type='Balkon'}
+   if(abs(dx)<=h.w/2+.69&&abs(dz)<=h.d/2+.77){
+    let v=roofY(h,x);
+    if(v<=limit+.01&&v>=y){y=v;house=h;type='Dach';slope=Math.atan(-Math.sign(dx)*h.rise*2/h.w)}
+   }
+  }else if(h.prop&&h.y<=limit&&h.y>y&&inProp(h,dx,dz)){y=h.y;type=h.kind==='mauer'||h.kind==='stamm'?'Mauer':'Absatz'}
+  else if(h.box&&h.hi<=limit&&h.hi>y&&abs(dx)<h.w/2&&abs(dz)<h.d/2&&h.hi<h.Y+2.2){type='Absatz';y=h.hi}
+ }
+ if(typeof night!=='undefined'&&night){
+  let b=bench10,top=b.y+.74;
+  if(top<=limit&&top>y&&abs(x-b.x)<b.w/2+.28&&abs(z-b.z)<b.d/2+.28){y=top;type='Bank';house=null;slope=0}
+ }
+ return y>-50?{y,type,house,slope}:null
+}
+function blockTown(x,z,y,height,r=.28,cam=false,ignoreBench=false){
+ if(ignoreBench!==true&&typeof night!=='undefined'&&night&&benchHit10(x,z,y,height,r))return true;
+ if(abs(x)>394||abs(z)>374)return true;
+ for(let h of town.near(x,z)){
+  let dx=abs(x-h.x),dz=abs(z-h.z);
+  if(h===ignoreBench)continue;
+  if(h.solid){
+   let roof=roofY(h,x);
+   if(dx<h.w/2+r&&dz<h.d/2+r&&y<roof-.29){
+    if(!(h.hero||h.yard)||y+height>h.Y+2.93)return true
+   }
+   if(h.edge&&dx<h.w*.41+r&&abs(z-h.z-h.d/2-.74)<.74+r&&y<h.Y+3.02&&y+height>h.Y+3)return true;
+   if(dx<h.w/2+.7&&dz<h.d/2+.78&&y<roof-.32&&y+height>roof-.24)return true;
+   if(!h.annex&&abs(x-h.x-h.w*.24)<.48+r&&abs(z-h.z+h.d*.205)<.47+r&&y<h.edgeY+h.rise+.6&&y>h.edgeY-.7)return true
+  }else if(h.box&&dx<h.w/2+r&&dz<h.d/2+r&&y<h.hi-.16&&y+height>h.lo+.04)return true;
+  else if(h.r&&dx*dx+dz*dz<(r+h.r)**2&&y<town.map.ground(x,z)+4.4)return true;
+  else if(h.prop&&y<h.y-.26&&y+height>(h.lo??h.y-1)&&inProp(h,x-h.x,z-h.z,r*.6))return true
+ }
+ let q=town.map.spanAt13(x,z);
+ if(q&&abs(abs(z-q.z)-2.62)<.1+r&&y<town.map.deck13(q,x,z)+.81)return true;
+ if(cam){let g=townSurface(x,z,y+.6);if(g&&y<g.y+.1)return true}
+ return false
+}
+function wallAt(x,z,y,range=1.65){
+ let hit;
+ for(let h of town.near(x,z)){
+  if(!h.solid||h.annex)continue;
+  for(let [nx,nz] of [[0,1],[0,-1],[1,0],[-1,0]]){
+   let dist=(x-h.x)*nx+(z-h.z)*nz-(nx?h.w:h.d)/2;
+   let u=(x-h.x)*nz-(z-h.z)*nx,l=(nx?h.d:h.w)*.5;
+   if(dist<.05||dist>range||abs(u)>l-.13||y>roofY(h,x)-.3||y<h.Y-2.5)continue;
+   range=dist;hit={nx,nz,dist,u,l,h,ang:Math.atan2(nx,nz)}
+  }
+ }
+ return hit
+}
+function placeWall(w,u,d){
+ let {nx,nz,h}=w,R=(nx?h.w:h.d)/2+d;
+ return [h.x+nx*R+u*nz,h.z+nz*R-u*nx]
+}
+function roofGrip(w){
+ let p=P;w.u=clamp(w.u,-w.l+.55,w.l-.55);p.ledge=w;
+ const [x,z]=placeWall(w,w.u,1.09);
+ action('climb',max(.45,(roofY(w.h,x)-1.58-p.y)/3.66),x,roofY(w.h,x)-1.58,-z);
+ p.face=w.ang+PI;p.phase=0
+}
+function stopGrip(jump){
+ let p=P,{nx,nz}=p.ledge;p.mode='';p.block=.45;p.coy=0;p.buffer=0;
+ p.vx=nx*(jump?5.8:1.7);p.v=-nz*(jump?5.8:1.7);p.vy=jump?7.8:-1;p.lock=.19;move(jump?'kick':'air')
+}
+function handleTownAction(i){
+ let p=P;p.age+=H;
+ if(p.mode==='ink'){
+  if(i.low||i.jump){cancelPaint();return}
+  brushStep(p);if(p.age>=p.dur){commitPaint();move('idle')}return
+ }
+ if(p.mode==='vault'){leap10(p);return}
+ let w=p.ledge,away=(i.x||0)*w.nx-(i.z||0)*w.nz;
+ if(p.mode!=='pull'&&(i.low||i.jump&&away>.24)){stopGrip(!i.low);return}
+ let t=clamp(p.age/p.dur),u=smooth(t);
+ if(p.mode==='climb'){
+  let a=smooth(clamp(t*3));p.x=mix(p.fx,p.tx,a);p.s=mix(p.fs,p.ts,a);p.y=mix(p.fy,p.ty,t);
+  if(w.h.edge&&w.nz===1){
+   let r=p.y-w.h.Y;
+   p.s-=.86*smooth(clamp((r+.22)/1.08))*smooth(clamp((4.66-r)/.54))
+  }
+  p.phase+=H/.58;
+  if(t>=1){p.mode='hang';move('hang');p.age=0}
+ }else if(p.mode==='hang'){
+  let d=(i.x||0)*w.nz+(i.z||0)*w.nx;w.u=clamp(w.u+d*2.8*H,-w.l+.55,w.l-.55);
+  let [x,z]=placeWall(w,w.u,1.09);p.x=x;p.s=-z;p.y=roofY(w.h,x)-1.58;p.phase+=abs(d)*H/.63;
+  if(i.jump||i.act||away<-.33&&p.age>.17){
+   let [X,Z]=placeWall(w,w.u,-.13);action('pull',.54,X,roofY(w.h,X),-Z)
+  }
+ }else if(p.mode==='pull'){
+  p.x=mix(p.fx,p.tx,smooth(clamp((t-.42)/.58)));p.s=mix(p.fs,p.ts,smooth(clamp((t-.42)/.58)));p.y=mix(p.fy,p.ty,smooth(clamp(t*1.36)))+.23*sin(t*PI);
+  if(t===1){p.mode='';p.ground=true;p.coy=.1;p.land=.14;p.roof=true;move('land');visit('Dächer')}
+ }
+}
+function exploreStep(i={}){
+ let p=P;p.after=max(0,(p.after||0)-H);p.t+=H;p.time=++p.ticks*H;
+ for(let k of ['block','coy','show','dash','slide','land','cool','buffer','lock','wall'])p[k]=max(0,p[k]-H);
+ supplyStep(p);if(p.mode){handleTownAction(i);return}
+ let {x=0,z=0,sprint=false,low=false,jump=false,hold=false,act=false,dodge=false}=i;
+ let mag=hypot(x,z);if(mag>1){x/=mag;z/=mag}
+ let w=wallAt(p.x,-p.s,p.y),into=w?-x*w.nx+z*w.nz:0;
+ if(act&&p.ground&&!p.race){openPaint();return}
+ if(jump)p.buffer=.13;
+ if(!p.ground&&p.vy< -2&&low&&!i.softLow&&!p.wasLow10)p.cushion10=.38;
+ p.wasLow10=!!low;p.cushion10=max(0,(p.cushion10||0)-H);
+ if(p.ground&&p.buffer&&sprint&&!low&&!p.race&&typeof vault10==='function'&&vault10(p,x,z))return;
+ if(w&&!p.block&&w.dist<1.57&&p.y<roofY(w.h,p.x)-1.37&&!low&&
+    (p.buffer&&into>.25||!p.ground&&into>.63&&hold&&w.dist<.66&&!p.wall)){
+   roofGrip(w);return
+ }
+ if(low&&!i.softLow&&!p.low&&p.ground&&hypot(p.v,p.vx)>4.7&&!p.cool){p.slide=.48;p.cool=.72;events('slide')}
+ let forced=p.low&&blockTown(p.x,-p.s,p.y,1.91,.23);
+ p.low=(low||p.slide>0||forced)&&p.ground;
+ let beam=p.surface==='Mauer'||p.surface==='Geländer';
+ if(dodge&&!p.cool&&p.ground&&!p.low){p.dash=.2;p.cool=.5;let f=x*cos(yaw)-z*sin(yaw)<0?-1:1;p.vx=cos(yaw)*9*f;p.v=-sin(yaw)*9*f;events('dodge')}
+ if(p.ground)p.coy=.1;
+ if(p.buffer&&!forced){
+  if(p.wall&&!p.block&&p.wallN){
+   p.vx+=p.wallN.nx*6.7;p.v-=p.wallN.nz*6.7;p.vy=8.3;p.lock=.2;p.block=.44;p.wall=0;p.buffer=0;move('kick');events('kick')
+  }else if(p.coy){p.launch=townSurface(p.x,-p.s,p.y+.13)?.house?.id;p.vy=8.4*(!p.race&&bag.boost?1.18:1);p.ground=p.low=false;p.coy=p.buffer=p.slide=0;move('takeoff');events('jump')}
+ }
+ if(!p.dash&&!p.lock){
+  let speed=p.slide?8:p.low?2.48:beam?3.65:(sprint?8.9:5.35)*(!p.race&&bag.boost?1.24:1);
+  let ax=speed*x-p.vx,az=speed*z-p.v;
+  let f=min(1,(p.slide?5:p.ground?mag>.05?43:55:mag>.05?18:3.1)*H/max(.001,hypot(ax,az)));
+  p.vx+=ax*f;p.v+=az*f
+ }
+ if(!p.dash&&hypot(p.vx,p.v)>.12){
+  let d=Math.atan2(p.vx,-p.v)-p.face;p.face+=Math.atan2(sin(d),cos(d))*.23
+ }
+ const high=p.low?1.4:1.89;
+ let ox=p.x,os=p.s,oy=p.y;
+ for(let [dx,ds] of [[p.vx*H,0],[0,p.v*H]]){
+  let X=p.x+dx,Z=-p.s-ds;
+  if(!blockTown(X,Z,p.y,high)){p.x=X;p.s=-Z}
+  else if(dx)p.vx=0;else if(ds)p.v=0
+ }
+ if(!p.ground&&sprint&&w&&w.dist<.76&&abs(into)<.48&&mag>.68&&!p.block&&p.wallT<.9&&p.y>w.h.Y+.3){
+  p.wallN=w;p.wall=.088;p.wallT+=H;p.vy=max(-.6,p.vy)
+ }
+ let s=townSurface(p.x,-p.s,p.y+.31);
+ if(!s||s.y<p.y-.34)p.ground=false;
+ if(!p.ground){
+  if(!hold&&p.vy>4.35&&p.k!=='kick')p.vy=max(4.35,p.vy-58*H);
+  p.vy-=(p.vy>0?20.2:23.5)*H;
+  if(p.vy>0&&blockTown(p.x,-p.s,p.y+p.vy*H,high))p.vy=0;
+  p.y+=p.vy*H;
+  if(s&&p.y<=s.y+.005&&p.vy<=0&&oy>=s.y-.12){let impact=-p.vy;if(s.house&&p.launch!=null&&p.launch!==s.house.id)visit('Dachsprung');p.launch=null;p.ground=true;p.land=.145;p.wallT=p.wall=0;p.vy=0;events('land');if(p.cushion10&&impact>12&&impact<22.5){
+  p.slide=.31;p.low=true;p.cushion10=0;p.cool=.55;
+  if(typeof night!=='undefined'&&night)night.soft++;
+  say('Abgefedert!',1)
+ }else hardFall(impact);if(P!==p)return}
+ }
+ if(p.ground&&s){p.y=s.y;p.surface=s.type;
+  if(p.ticks%15===0){
+   if(s.type==='Steg')visit('Steg');if(s.type==='Insel')visit('Insel');if(s.type==='Zimmer')visit('Einblick');
+   if(!s.house&&!w&&s.type!=='Geländer'&&s.type!=='Absatz'&&s.type!=='Mauer'&&s.type!=='Bank'&&townSurface(p.x+p.vx*.22,-p.s-p.v*.22,p.y+.4))p.safe=[p.x,p.y,p.s]
+  }
+ }
+ if(!s&&p.y<.72||p.y< -6){returnSafe();hardFall(14);return}
+ let v=hypot(p.x-ox,p.s-os)/H;
+ move(!p.ground?p.wall?'wall':p.k==='kick'&&p.t<.32?'kick':p.vy>5.9?'takeoff':'air':p.slide?'slide':p.dash?'dodge':p.low?v>.23?'sneak':'hide':p.land?'land':beam?'balance':v>6?'run':v>.22?'walk':'idle');
+ p.phase+=v*H/(p.k==='run'||p.k==='wall'?4.04:p.low?1.98:3.49)
+}
+function returnSafe(){
+ if(P.race)endRace();
+ let p=P;if(p.mode==='ink')cancelPaint();
+ let [x,y,s]=p.safe;P={...blank(),x,s,y,wallT:0,safe:p.safe,ticks:p.ticks,time:p.time};yaw=0;pitch=.27;clear()
+}
+function visit(name){if(!visits.has(name)){visits.add(name);say('Entdeckt   ·   '+name);saveInk()}}
+function townCam(dt){
+ let p=P,tilt=pitch,angle=yaw,dist=camera.aspect<.86?5:4.28;
+ let f=V(p.x,p.y+(p.low?.82:1.12),-p.s);
+ if(p.mark?.site!=null&&(p.mode==='ink'||!p.mode&&p.after>0)){
+  let a=p.mark,t=p.mode==='ink'?smooth(clamp(p.age/.39)):smooth(clamp(p.after/.6));
+  let d=-a.angle-angle;angle+=Math.atan2(sin(d),cos(d))*t;
+  tilt=mix(tilt,.089,t);dist=mix(dist,clamp(10.2/camera.aspect,5.05,14.9),t);
+  f.lerp(V(a.x+a.n*.45,a.y-.06,a.z),t)
+ }else if(p.mode==='ink'){let d=(-p.mark.angle)-yaw;angle+=Math.atan2(sin(d),cos(d))*smooth(clamp(p.age/.25));if(p.mark.floor){tilt=.94;angle+=1.23;f.lerp(V(p.mark.x,p.mark.y+.28,p.mark.z),.52)}else{angle+=.51;tilt=.14}dist=3.15}
+ if(p.mode==='climb'||p.mode==='hang'||p.mode==='pull'){let a=-p.ledge.ang-angle;angle+=Math.atan2(sin(a),cos(a));tilt=.07;dist=4.68}
+ if(p.surface==='Dach'&&p.ground)tilt+=.14;
+ if(!p.mode&&p.mark?.floor&&p.after>0){
+  let u=smooth(clamp(p.after/.54));angle+=1.23*u;tilt=mix(tilt,.94,u);f.lerp(V(p.mark.x,p.mark.y+.28,p.mark.z),.52*u);dist=mix(dist,3.15,u)
+ }
+ let dir=V(-sin(angle)*cos(tilt),sin(tilt),cos(angle)*cos(tilt)),len=dist;
+ for(let j=.12;j<dist;j+=.095){
+  let q=f.clone().addScaledVector(dir,j);
+  if(blockTown(q.x,q.z,q.y-.09,.18,.14,true)){len=max(.19,j-.15);break}
+ }
+ town.len=len<town.len?len:mix(town.len,len,1-Math.exp(-dt*9));let l=town.len||len;
+ camera.position.copy(f).addScaledVector(dir,l);
+ if(l<.74)actor.root.visible=false;
+ f.y+=.11;camera.lookAt(f);
+ camera.fov=(camera.aspect<.88?71:58)+(calm?0:clamp((hypot(p.vx,p.v)-5)/4)*5)
+}

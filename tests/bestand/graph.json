@@ -1,0 +1,92 @@
+{
+ "pairs": [
+  {
+   "i": 0,
+   "j": 1,
+   "yields": 7,
+   "metres": 34.06,
+   "direct": 29.1
+  },
+  {
+   "i": 0,
+   "j": 2,
+   "yields": 0,
+   "metres": 75.53,
+   "direct": 75.53
+  },
+  {
+   "i": 0,
+   "j": 3,
+   "yields": 98,
+   "metres": 157.2,
+   "direct": 150.1
+  },
+  {
+   "i": 1,
+   "j": 0,
+   "yields": 5,
+   "metres": 33.86,
+   "direct": 29.1
+  },
+  {
+   "i": 1,
+   "j": 2,
+   "yields": 25,
+   "metres": 63.26,
+   "direct": 55.4
+  },
+  {
+   "i": 1,
+   "j": 3,
+   "yields": 57,
+   "metres": 128.51,
+   "direct": 126.65
+  },
+  {
+   "i": 2,
+   "j": 0,
+   "yields": 0,
+   "metres": 75.53,
+   "direct": 75.53
+  },
+  {
+   "i": 2,
+   "j": 1,
+   "yields": 22,
+   "metres": 63.5,
+   "direct": 55.4
+  },
+  {
+   "i": 2,
+   "j": 3,
+   "yields": 26,
+   "metres": 81.07,
+   "direct": 75.08
+  },
+  {
+   "i": 3,
+   "j": 0,
+   "yields": 92,
+   "metres": 157.16,
+   "direct": 150.1
+  },
+  {
+   "i": 3,
+   "j": 1,
+   "yields": 44,
+   "metres": 126.73,
+   "direct": 126.65
+  },
+  {
+   "i": 3,
+   "j": 2,
+   "yields": 27,
+   "metres": 81.2,
+   "direct": 75.08
+  }
+ ],
+ "lamps": 56,
+ "climbAndReturn": true,
+ "offMap": true,
+ "stock": true
+}

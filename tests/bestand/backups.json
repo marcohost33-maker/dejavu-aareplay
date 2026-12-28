@@ -1,0 +1,21 @@
+{
+ "exportBytes": 41446,
+ "reject": [
+  "mission.mask",
+  "city.marks.0.pic",
+  "city.bag.paint",
+  "art.Aare.0.n",
+  "art.slot3.order",
+  "times.1",
+  "version",
+  "format",
+  "city.drafts.1.progress",
+  "size",
+  "syntax"
+ ],
+ "rollback": true,
+ "restored": true,
+ "resumed": true,
+ "external": [],
+ "errors": []
+}

@@ -1,0 +1,24 @@
+climbs 134 134
+West 31.7241666666654 Insel
+East 18.46749999999911 Insel
+144 -117.64768480797579 113.37479166666633 Zimmer
+136 -143.72206116418133 -86.62520833333367 Zimmer
+{
+  land: 17683,
+  plant: 3258,
+  parks: 6492,
+  home: 80608,
+  cross: 5182,
+  wood: 28598,
+  places: 44730,
+  trees: 28416,
+  decor: 14216
+} [
+  'Fassade blockiert', 'Wandbild',
+  'Griff',             'Hangeln',
+  'Dach',              'Westbrücke',
+  'Ostbrücke',         'Innenraum144',
+  'Innenraum136',      'Ducken',
+  'Schleichen',        'Rutschen',
+  'Bodenbild',         'Loslassen'
+]
