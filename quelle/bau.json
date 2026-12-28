@@ -1,0 +1,8 @@
+{
+  "module": ["three.min", "hero", "course", "pieces", "city", "raster", "aare", "banks", "roam", "ink", "pads", "atelier", "sketch", "river", "trail", "save", "watch", "play"],
+  "stile": ["river.css", "trail.css", "watch.css"],
+  "lizenzen": ["Three-LICENSE.txt", "OFL.txt"],
+  "schrift": "BarlowCondensed_700Bold.ttf",
+  "bilder": {"#IMG1#": "mural1.webp", "#IMG2#": "mural2.webp", "#IMG3#": "mural3.webp"},
+  "wege": {"#DEMO#": "route.json", "#ALTPATH#": "alt.json"}
+}

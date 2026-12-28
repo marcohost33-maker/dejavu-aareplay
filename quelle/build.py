@@ -1,15 +1,107 @@
-import hashlib,base64,pathlib
-P=pathlib.Path
-b64=lambda b:base64.b64encode(b).decode()
-def data(f):return b64(P("src/"+f).read_bytes())
-js='/*\n'+P('src/Three-LICENSE.txt').read_text()+P('src/OFL.txt').read_text()+'\n*/\n'+';\n'.join(P('src/'+f+'.js').read_text() for f in ['three.min','hero','course','pieces','city','raster','aare','banks','roam','ink','pads','atelier','sketch','river','trail','save','watch','play'])
-for j in ['1','2','3']:js=js.replace('#IMG'+j+'#','data:image/webp;base64,'+data('mural'+j+'.webp'))
-import json,itertools
-demo=[[len(list(g)),k] for k,g in itertools.groupby(json.loads(P('test/route.json').read_text()))]
-alt=[[len(list(g)),k] for k,g in itertools.groupby(json.loads(P('test/alt.json').read_text()))]
-js=js.replace('#DEMO#',json.dumps(demo,separators=(',',':'))).replace('#ALTPATH#',json.dumps(alt,separators=(',',':')))
-assert '</script' not in js
-page=P('src/index.html').read_text().replace('#STYLE#',P('src/river.css').read_text()+P('src/trail.css').read_text()+P('src/watch.css').read_text()).replace('#FONT#',data('BarlowCondensed_700Bold.ttf')).replace('#JS#',js).replace('#HASH#',"'sha256-"+b64(hashlib.sha256(js.encode()).digest())+"'")
-P('out').mkdir(exist_ok=True)
-P('out/DEJA_VU_Aareplay_R10.html').write_text(page)
+"""Baut die Einzeldatei des Spiels aus diesem Ordner.
 
+    python quelle/build.py              schreibt Spieldatei und SHA256SUMS.txt
+    python quelle/build.py --pruefen    vergleicht bytegleich, schreibt nichts (1 = Abweichung)
+
+Die Fassung steht nur im Titel von index.html; der Dateiname folgt daraus. Reihenfolge und
+Zutaten stehen in bau.json. Gelesen und geschrieben wird auf jedem System UTF-8 mit LF.
+"""
+import base64
+import hashlib
+import itertools
+import json
+import os
+import pathlib
+import re
+import sys
+
+QUELLE = pathlib.Path(__file__).resolve().parent
+WURZEL = QUELLE.parent
+SUMMEN = WURZEL / "SHA256SUMS.txt"
+
+
+def text(name):
+    return (QUELLE / name).read_bytes().decode("utf-8").replace("\r\n", "\n")
+
+
+def b64(roh):
+    return base64.b64encode(roh).decode("ascii")
+
+
+def daten(name):
+    return b64((QUELLE / name).read_bytes())
+
+
+def ersetze(ziel, marke, wert):
+    if ziel.count(marke) != 1:
+        raise SystemExit(f"Marke {marke} kommt {ziel.count(marke)}-mal vor, erwartet 1")
+    return ziel.replace(marke, wert)
+
+
+def lauflaengen(name):
+    folge = [[len(list(g)), k] for k, g in itertools.groupby(json.loads(text(name)))]
+    return json.dumps(folge, separators=(",", ":"))
+
+
+def fassung(vorlage):
+    treffer = re.search(r"<title>[^<]*\b(R\d+(?:\.\d+)*)\b[^<]*</title>", vorlage)
+    if not treffer:
+        raise SystemExit("Keine Fassung im Titel von index.html")
+    return treffer[1]
+
+
+def baue():
+    plan = json.loads(text("bau.json"))
+    offen = {p.stem for p in QUELLE.glob("*.js")} ^ set(plan["module"])
+    offen |= {p.name for p in QUELLE.glob("*.css")} ^ set(plan["stile"])
+    if offen:
+        raise SystemExit("bau.json und Ordner passen nicht zusammen: " + ", ".join(sorted(offen)))
+    js = "/*\n" + "".join(map(text, plan["lizenzen"])) + "\n*/\n"
+    js += ";\n".join(text(m + ".js") for m in plan["module"])
+    for marke, name in plan["bilder"].items():
+        js = ersetze(js, marke, "data:image/webp;base64," + daten(name))
+    for marke, name in plan["wege"].items():
+        js = ersetze(js, marke, lauflaengen(name))
+    if "</script" in js:
+        raise SystemExit("Der Code enthaelt </script")
+    vorlage = text("index.html")
+    seite = ersetze(vorlage, "#STYLE#", "".join(map(text, plan["stile"])))
+    seite = ersetze(seite, "#FONT#", daten(plan["schrift"]))
+    seite = ersetze(seite, "#HASH#", "'sha256-" + b64(hashlib.sha256(js.encode("utf-8")).digest()) + "'")
+    seite = ersetze(seite, "#JS#", js)
+    name = "DEJA_VU_Aareplay_" + fassung(vorlage).replace(".", "_") + ".html"
+    return name, seite.encode("utf-8")
+
+
+def schreibe(ziel, roh):
+    neben = ziel.with_name(ziel.name + ".neu")
+    neben.write_bytes(roh)
+    os.replace(neben, ziel)
+
+
+def summen():
+    dateien = sorted([*WURZEL.glob("DEJA_VU_*.html"), *(WURZEL / "archiv").glob("DEJA_VU_*.html")])
+    zeilen = (f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(WURZEL).as_posix()}\n" for p in dateien)
+    return "".join(zeilen).encode("utf-8")
+
+
+def main(argumente):
+    if argumente not in ([], ["--pruefen"]):
+        raise SystemExit(__doc__)
+    name, roh = baue()
+    ziel = WURZEL / name
+    summe = hashlib.sha256(roh).hexdigest()
+    if argumente:
+        if not ziel.is_file() or ziel.read_bytes() != roh:
+            print(f"ABWEICHUNG {name} neu gebaut {summe}")
+            return 1
+        print(f"GLEICH {name} {summe}")
+        return 0
+    schreibe(ziel, roh)
+    schreibe(SUMMEN, summen())
+    print(f"GEBAUT {name} {len(roh)} Bytes {summe}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
