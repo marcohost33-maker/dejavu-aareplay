@@ -24,23 +24,74 @@ function sense10(g,p,dt){
  let clear=(fov||r<loud)&&clearSight10(g.x,head,g.z,tx,eye,tz);
  g.seen=!!(fov&&clear);g.heard=!!(loud&&r<loud*(clear?1:.28));
  if(g.seen||g.heard){
-  g.watch=g.seen?1.9:1.12;g.look=Math.atan2(dx,dz);
+  g.watch=g.seen?1.9:1.12;
   let gain=g.seen?(low?.225:.82)*(1.38-.62*r/range):.46;
   g.level=g.seen?min(1,g.level+dt*gain):max(g.level,min(.40,g.level+dt*gain))
  }else{
   g.watch=max(0,g.watch-dt);g.level=max(0,g.level-dt*(g.watch?.14:.5))
  }
- let X=g.side>0?g.bx:g.ax,Z=g.side>0?g.bz:g.az;
- let goal=g.watch?g.look:Math.atan2(X-g.x,Z-g.z);
- g.angle+=clamp(angle10(goal-g.angle),-3.22*dt,3.22*dt);g.walk=false;
- if(!g.watch){
-  if(g.wait>0)g.wait-=dt;
-  else if(hypot(X-g.x,Z-g.z)<.14){g.side*=-1;g.wait=.72}
-  else if(abs(angle10(goal-g.angle))<.12){
-   let t=min(1,dt*1.42/hypot(X-g.x,Z-g.z)),x=mix(g.x,X,t),z=mix(g.z,Z,t);
-   if(walk9(x,z,.275)){g.x=x;g.z=z;g.phase+=dt*7;g.walk=true}else g.side*=-1
-  }
+ // Pursuit knows only a sensed position. A breadcrumb stack leads back around obstructions.
+ if(g.seen||g.heard){
+  g.lastX=tx;g.lastZ=tz;
+  if(g.level>=.19&&!g.path){g.path=[];g.budget=4.2;g.wait=0}
  }
+ g.walk=false;
+ let X=g.side>0?g.bx:g.ax,Z=g.side>0?g.bz:g.az;
+ let investigate=g.watch>0&&g.path!=null,back=!g.watch&&g.path?.length;
+ if(!g.watch&&g.path&&!back){g.path=null;g.wait=.28}
+ if(g.watch){X=g.lastX;Z=g.lastZ}
+ else if(back){let p=g.path.at(-1);X=p.x;Z=p.z}
+ let D=hypot(X-g.x,Z-g.z),angle=Math.atan2(X-g.x,Z-g.z);
+ let turn=angle10(angle-g.angle);
+ g.angle+=clamp(turn,-3.22*dt,3.22*dt);
+ g.state=g.watch?(investigate?(g.seen?'follow':'search'):'look'):back?'return':'patrol';
+ if(g.watch&&!investigate||abs(turn)>.27)return;
+ if(investigate&&(g.budget<=0||D<1.25||g.path.length>=64))return;
+ if(!back&&!investigate){
+  if(g.wait>0){g.wait=max(0,g.wait-dt);return}
+  if(D<.14){g.side*=-1;g.wait=.72;return}
+ }
+ let travel=min(D,dt*(investigate?(g.seen?1.92:1.28):back?2.0:1.42),investigate?g.budget:Infinity);
+ let f=travel/max(.00001,D),x=mix(g.x,X,f),z=mix(g.z,Z,f);
+ if(!walk9(x,z,.275)){
+  if(!investigate&&!back)g.side*=-1;
+  return
+ }
+ if(investigate){g.path.push({x:g.x,z:g.z});g.budget=max(0,g.budget-travel)}
+ if(back&&D<=travel+.00001)g.path.pop();
+ g.x=x;g.z=z;g.phase+=travel*4.94;g.walk=travel>.00001;
+}
+// Nia recommends a route. Mission validation always uses the real destination.
+let assist11=true;
+const legs11=[
+ {x:-118,z:71.8,name:'Dachrand',tip:'Nia · Gerade über den First'},
+ {x:-118,z:69.1,name:'Bank',tip:'Nia · Sprint + Sprung über die Bank'},
+ {x:-114.4,z:68.45,name:'Ecke',tip:'Nia · Rechts um die Ecke'},
+ {x:-111,z:68.4,name:'Mauer',tip:'Nia · Im Sprint über die Mauer'},
+ {x:-110.2,z:58,name:'Leo',tip:'Nia · Leise zum grünen Ziel'}
+];
+function waypoint11(){
+ if(!assist11||night.step!==2)return jobs10[night.step];
+ let z=-P.s;
+ if(P.x>-111.85&&z<72)return legs11[4];
+ if(P.surface==='Dach'&&abs(P.x+118)<7&&abs(z-83)<9&&P.y>town.map.ground(P.x,z)+3)return legs11[0];
+ if(z>70.5&&abs(P.x+118)<3.5)return legs11[1];
+ if(z<=70.5&&z>66.9&&P.x< -113.35)return legs11[P.x< -115.05?2:3];
+ return jobs10[2]
+}
+function guidance11(){
+ let g=night.guards.reduce((a,b)=>b.level>a.level?b:a);
+ if(P.mode==='hang')return 'Seitwärts hangeln · Vorwärts hoch';
+ if(P.mode==='climb'||P.mode==='pull')return 'Vorwärts halten · Hochziehen';
+ if(P.mode==='vault')return 'Schwung mitnehmen';
+ if(night.step===0)return 'Zur pinken Kurierin';
+ if(night.step===1)return P.surface==='Dach'?'Mappe auf dem First':'Zur Kioskwand + Sprung';
+ if(!P.ground&&P.vy< -2)return P.vy< -11?'Jetzt Tief / C zum Abfedern':'Landung vorbereiten';
+ if(assist11&&P.surface==='Dach'&&waypoint11()===legs11[0]&&-P.s<78){
+  let a=night.guards[0];return a.x> -124?'Nia · Warte auf dem Dach':'Nia · Wache weiter weg · Landung mit Tief'
+ }
+ if(g.level>.56)return g.seen?'Sichtkontakt · Hinter die Ecke!':'Leise bleiben · Streife sucht';
+ return waypoint11().tip||'Leise zu Leo bei Gelato'
 }
 function start10(){
  leave10();enterTown(10,true);clearTrail();
@@ -54,8 +105,8 @@ function leave10(){
  $('job10').hidden=true;$('hud').classList.remove('on10');$('atlas').lastChild.textContent=' Karte'
 }
 function align10(){
- if(!night||P.mode)return false;
- let o=jobs10[night.step];yaw=Math.atan2(o.x-P.x,-P.s-o.z)+(night.step===0?-.27:0);
+ if(!night||P.mode||writing)return false;
+ let o=waypoint11();yaw=Math.atan2(o.x-P.x,-P.s-o.z)+(night.step===0?-.27:0);
  pitch=night.step===1?.155:P.surface==='Dach'?.62:.26;return true
 }
 function caught10(){
@@ -63,7 +114,7 @@ function caught10(){
  let q=n.step===2?jobs10[1]:{x:-126.415,z:80.2};
  let s=townSurface(q.x,q.z,100);
  P={...blank(),x:q.x,y:s.y,s:-q.z,surface:s.type,ticks:P.ticks,time:P.time,wallT:0,safe:P.safe};
- n.caught++;n.guards=officers10();n.grace=1.5;clear();align10();say('Entdeckt  ·  Zurück am Kontrollpunkt',1.8)
+ let who=n.guards.find(g=>g.level>=1)?.role||'Streife';n.caught++;n.guards=officers10();n.grace=1.5;clear();align10();say(who+' · Entdeckt! Zurück am Kontrollpunkt',1.8)
 }
 function tick10(){
  let n=night;if(!n||mode!=='game')return;
@@ -77,16 +128,17 @@ function tick10(){
  if(hypot(P.x-q.x,-P.s-q.z)>(n.step===1?1.97:2.15))return;
  if(n.step===1?P.surface!=='Dach':abs(P.y-town.map.ground(q.x,q.z))>.7)return;
  if(n.step===0){n.step=1;say('Nia  ·  Hol die Mappe vom Kioskdach!',2.4)}
- else if(n.step===1){n.step=2;say('Mappe dabei  ·  Bring sie zu Leo',2.1)}
+ else if(n.step===1){n.step=2;say(assist11?'Mappe dabei · Die Linie zeigt Nias Weg':'Mappe dabei · Bring sie zu Leo',1.25)}
  else finish10()
 }
 function finish10(){
  let n=night,s=fmt(n.ticks*H);leave10();clearTrail();
- dialog('finish','Bei Leo angekommen','<p>Die Skizzen sind bei Gelato. Leo hängt sie heute Abend aus.</p><div class="row">Laufzeit<b>'+s+'</b></div><div class="row">Entdeckt<b>'+n.caught+' ×</b></div><div class="row">Hürden genommen<b>'+n.vaults+' ×</b></div><div class="row">Abgefedert<b>'+n.soft+' ×</b></div><p class="rank10">'+(!n.caught?(!n.noise&&n.peak<.4?'Lautlos':'Unentdeckt'):'Zugestellt')+'</p>',[['Freilauf',()=>change('game')],['Nochmal',start10],['Hauptmenü',()=>change('home')]])
+ dialog('finish','Bei Leo angekommen','<p>Leo hängt die Skizzen bei Gelato aus.</p><div class="row">Laufzeit<b>'+s+'</b></div><div class="row">Entdeckt<b>'+n.caught+' ×</b></div><div class="row">Hürden genommen<b>'+n.vaults+' ×</b></div><div class="row">Abgefedert<b>'+n.soft+' ×</b></div><div class="row">Höchste Aufmerksamkeit<b>'+Math.round(n.peak*100)+' %</b></div><p class="rank10">'+(!n.caught?(!n.noise&&n.peak<.4?'Lautlos':'Unentdeckt'):'Zugestellt')+'</p>',[['Freilauf',()=>change('game')],['Nochmal',start10],['Hauptmenü',()=>change('home')]])
 }
 function briefing10(){
- dialog('mission',night?'Nachtpost · Pause':'Nachtpost','<div id="brief10"><strong>01　Nia</strong><span>Am Kiosk die Kurierin in Pink treffen.</span><strong>02　Dach</strong><span>Zur Fassade laufen, springen und vorwärts halten. Die Mappe liegt auf dem First.</span><strong>03　Leo</strong><span>Zum grünen Ziel bei Gelato. Vor der Landung Tief oder C drücken. Im Sprint mit Sprung über die Bank und die Gartenmauer.</span></div><p>Security und Polizei beobachten die Gasse. Leise gehen, Deckung nutzen oder warten. Bei voller Anzeige geht es zum Kontrollpunkt zurück.</p><p>Radar antippen oder F zum Ausrichten. Der Auftrag läuft nur in dieser Sitzung.</p>',
- night?[['Weiter',()=>change('game')],['Neustart',start10],['Optionen',()=>help(true)],['Auftrag verlassen',()=>{leave10();enterTown(10,true)}]]:[['Auftrag starten',start10],['Zurück',()=>change('home')]])
+ dialog('mission',night?'Nachtpost · Pause':'Nachtpost','<div id="brief10"><strong>01　Nia</strong><span>Am Kiosk die Kurierin in Pink treffen.</span><strong>02　Dach</strong><span>Zur Fassade laufen, springen und vorwärts halten. Die Mappe liegt auf dem First.</span><strong>03　Leo</strong><span>Zum grünen Ziel bei Gelato. Vor der Landung Tief oder C drücken. Im Sprint mit Sprung über die Bank und die Gartenmauer.</span></div><p>Streifen folgen dir auf Sicht und prüfen den letzten Kontakt. Nutze Deckung. Volle Anzeige bringt dich zum Kontrollpunkt zurück.</p><label class="radio11"><input type="checkbox" id="guide11" '+(assist11?'checked':'')+'> Nias Funk · Etappenziele auf dem Radar</label><p>Radar antippen oder F zum Ausrichten. Auftrag nur für diese Sitzung.</p>',
+ night?[['Weiter',()=>change('game')],['Neustart',start10],['Optionen',()=>help(true)],['Auftrag verlassen',()=>{leave10();enterTown(10,true)}]]:[['Auftrag starten',start10],['Zurück',()=>change('home')]]);
+ $('guide11').onchange=e=>{assist11=e.target.checked;if(night)night.radar=null}
 }
 function benchHit10(x,z,y,h,r){
  let a=bench10;
@@ -150,7 +202,12 @@ function scene10(){
    m=batch(arm,mat);m.part(new T.CylinderGeometry(.087,.072,.434,9),guard?0x273453:color,0,-.18,0,0,.013);
    m.box(0,-.32,0,.17,.067,.166,guard?color:white);oval(skin,0,-.46,.037,.084,.096,.084);m.finish()
   }
-  return {g,body,legs,hands}
+  let alert;
+  if(guard){
+   alert=group(g,'Aufmerksamkeit',0,2.18);
+   let sign=batch(alert,mat);sign.box(0,.15,0,.086,.29,.086,0xffd443);sign.box(0,-.093,0,.093,.093,.093,0xffd443);sign.finish();
+  }
+  return {g,body,legs,hands,alert}
  }
  const crew=[citizen(0,0xff4284,0xa96040,0x361945),citizen(1,0x45f7b6,0xffc285,0x432631),citizen(2,0xffac32,0xf8b480,0x30202a),citizen(3,0x438bff,0xb8774c,0x252441)];
  let a=bench10;a.y=town.map.ground(a.x,a.z);
@@ -171,6 +228,7 @@ function animate10(){
  for(let i=0;i<4;i++){
   let {g,body,hands,legs}=crew[i],guard=i>=2,a=guard?n.guards[i-2]:jobs10[i*2],phase=a.walk?sin(a.phase):0;
   g.position.set(a.x,town.map.ground(a.x,a.z),a.z);
+  if(guard)crew[i].alert.visible=!!(a.watch&&a.level>.19);
   g.rotation.y=guard?a.angle:Math.atan2(P.x-a.x,-P.s-a.z);
   body.position.y=.8+.037*abs(phase)+.011*sin(t*3+i);
   for(let j=0;j<2;j++){
@@ -184,7 +242,7 @@ function animate10(){
  if(!calm)arrow.position.y+=.068*sin(t*3.7)
 }
 function radar10(){
- let c=$('scope10').getContext('2d'),n=night,p={x:P.x,z:-P.s},a=jobs10[n.step];
+ let c=$('scope10').getContext('2d'),n=night,p={x:P.x,z:-P.s},a=waypoint11();
  c.setTransform(1,0,0,1,0,0);c.fillStyle='#13102c';c.fillRect(0,0,256,256);
  c.translate(128,128);c.scale(4,4);c.rotate(-yaw);c.translate(-p.x,-p.z);
  for(let h of town.map.homes)if(dist9(h,p)<56){c.fillStyle='#514179';c.fillRect(h.x-h.w/2,h.z-h.d/2,h.w,h.d);c.strokeStyle='#948cbe';c.lineWidth=.32;c.strokeRect(h.x-h.w/2,h.z-h.d/2,h.w,h.d)}
@@ -203,19 +261,27 @@ function radar10(){
  }
  let d=dist9(a,p),k=min(1,27/max(.01,d)),q={x:mix(p.x,a.x,k),z:mix(p.z,a.z,k)};
  dot(q,2.15,'#0b0b18');dot(q,1.57,'#e3ff52');
+ if(assist11&&n.step===2){
+  let goal=jobs10[2];dot(goal,1.12,'#61ffbf');
+  c.strokeStyle='#76fff1';c.lineWidth=.46;c.setLineDash([1.1,1]);c.beginPath();c.moveTo(p.x,p.z);
+  let j=legs11.indexOf(a);
+  for(let i=j<0?4:j;i<legs11.length;i++)c.lineTo(legs11[i].x,legs11[i].z);
+  c.stroke();c.setLineDash([])
+ }
  c.setTransform(1,0,0,1,128,128);c.beginPath();c.moveTo(0,-13);c.lineTo(10,9);c.lineTo(0,6);c.lineTo(-10,9);c.closePath();c.lineWidth=4;c.strokeStyle='#100620';c.stroke();c.fillStyle='white';c.fill()
 }
 function hud10(){
  if(!night)return;
- let n=night,q=jobs10[n.step],d=hypot(q.x-P.x,q.z+P.s),g=n.guards.reduce((a,b)=>b.level>a.level?b:a);
+ let n=night,q=waypoint11(),d=hypot(q.x-P.x,q.z+P.s),g=n.guards.reduce((a,b)=>b.level>a.level?b:a);
  animate10();$('hud').classList.add('on10');$('job10').hidden=false;$('atlas').lastChild.textContent=' Auftrag';
  $('goal10').textContent=(n.step+1)+'/3 · '+q.name+' '+Math.ceil(d)+' m';
  $('heat10').style.transform='scaleX('+g.level+')';
  $('job10').dataset.kind=g.level>.64?'hot':g.level>.04?'warm':'ok';
- $('notice10').textContent=g.level>.04?g.role+' · '+(g.seen?'Sicht':g.heard?'Geräusch':'Sucht'):P.low?'Leise · verdeckt':'Ausser Sicht';
+ let focus=n.guards.find(a=>a.seen&&a===g)||n.guards.find(a=>a.seen)||n.guards.find(a=>a.heard)||n.guards.find(a=>a.watch);
+ $('notice10').textContent=focus?focus.role+' · '+(focus.seen?'Sicht':focus.heard?'Hört':'Sucht'):g.state==='return'?'Rückweg':P.low?'Leise':'Ausser Sicht';
  if(P.mode!=='ink'&&!writing){
-  let hint=n.step===0?'Zur pinken Kurierin':n.step===1?P.surface==='Dach'?'Mappe auf dem First':P.mode?'Vorwärts halten · Hochziehen':'Zur Kioskwand + Sprung':P.surface==='Dach'||!P.ground?'Vor der Landung Tief / C':g.level>.4?'Deckung suchen':abs(-P.s-70.5)<4?'Sprint + Sprung · Bank':'Leise zu Leo bei Gelato';
+  let hint=guidance11();
   $('hint').hidden=false;$('hint').textContent=hint
  }
- if(n.radar==null||n.ticks-n.radar>=9||n.yaw!==yaw||n.last!==n.step){radar10();n.radar=n.ticks;n.yaw=yaw;n.last=n.step}
+ if(n.radar==null||n.ticks-n.radar>=9||n.yaw!==yaw||n.last!==n.step||n.wp!==q){radar10();n.radar=n.ticks;n.yaw=yaw;n.last=n.step;n.wp=q}
 }

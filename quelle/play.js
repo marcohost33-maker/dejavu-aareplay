@@ -137,7 +137,7 @@ window.addEventListener('keydown',e=>{
  if(writing&&['KeyM','KeyR'].includes(c))return;
  if(free&&c==='KeyM'&&!e.repeat){townMap();return}
  if(lessons&&mapped[c]){e.preventDefault();if(!e.repeat)answerLesson(mapped[c]);return}
- if(demo&&mapped[c]&&!e.repeat)takeOver();if(c==='KeyR'&&!demo&&!e.repeat&&!night){if(free)returnSafe();else respawn();yaw=0}if(c==='KeyF'&&!e.repeat&&!align9()){yaw=0;pitch=.315}
+ if(demo&&mapped[c]&&!e.repeat)takeOver();if(c==='KeyR'&&!demo&&!e.repeat&&!night){if(free)returnSafe();else respawn();yaw=0}if(c==='KeyF'&&!e.repeat&&!writing&&!P.mode&&!align9()){yaw=0;pitch=.315}
  if(mapped[c]){e.preventDefault();if(!e.repeat){pressed.add(mapped[c]);keys.add(c)}}
 });window.addEventListener('keyup',e=>keys.delete(e.code));
 function unfocus(){artBoard?.finishStroke?.();if(artBoard)storeDraft();if(free){if(P.mode==='ink')recordDraft();saveInk()}clear();if(mode==='game')pause()}
@@ -181,7 +181,7 @@ function sample(pad){
  let down=k=>[...keys].some(c=>mapped[c]===k)||[...fingers.values()].includes(k);
  let drive=stickDrive(),autoLow=!P.mode&&(drive.quiet||sneakLock)&&!pressed.has('jump');
  let x=Number(down('d'))-Number(down('a')) +drive.x+(pad.x||0),z=Number(down('w'))-Number(down('s')) +drive.z+(pad.z||0);
- let r={x:x*cos(yaw)+z*sin(yaw),z:z*cos(yaw)-x*sin(yaw),jump:pressed.has('jump'),hold:down('jump')||pad.hold,softLow:autoLow&&!down('low')&&!pressed.has('low'),low:autoLow||down('low')||pressed.has('low')||pad.low,sprint:!autoLow&&(drive.fast||down('sprint')||pad.sprint),act:pressed.has('act'),dodge:pressed.has('dodge')};pressed.clear();return r
+ let r={x:x*cos(yaw)+z*sin(yaw),z:z*cos(yaw)-x*sin(yaw),jump:pressed.has('jump'),hold:down('jump')||pad.hold,softLow:autoLow&&!pad.low&&!down('low')&&!pressed.has('low'),low:autoLow||down('low')||pressed.has('low')||pad.low,sprint:!autoLow&&(drive.fast||down('sprint')||pad.sprint),act:pressed.has('act'),dodge:pressed.has('dodge')};pressed.clear();return r
 }
 function cue(p){
  let s=p.s,E=mobile?'Aktion':'E',C=mobile?'Tief':'C',J=mobile?'Sprung':'Leertaste',S=mobile?'Sprint':'Shift';
@@ -253,7 +253,7 @@ function draw(dt=0){
  actor.root.visible=true;world.env.visible=play&&!free;if(town)town.root.visible=free;
  if(free&&play){
   let phase=writing?writing.t:['idle','hide'].includes(k)?P.t/clips[k][1]:P.mode==='ink'&&k!=='run'?sprayPhase():P.phase;
-  actor.pose(k,phase,clamp(P.t/clips[k][1]),dt,k==='spray'&&P.mark?.site!=null?P.mark.dir:0);actor.root.position.set(P.x,P.y,-P.s);actor.root.rotation.y=P.face;
+  actor.pose(k,phase,clamp(P.t/clips[k][1]),dt,k==='spray'&&P.mark?.site!=null?P.mark.dir:0);actor.root.position.set(P.x,P.y,-P.s);actor.root.rotation.y=P.face;actor.grip11(P);
   townCam(dt);if(writing||mode==='place')focusArt();else showFinal7(dt);raceHud();townHud();trailHud9();hud10();camera.updateProjectionMatrix();town.update(dt);renderer.render(scene,camera);return
  }
  let u=studio?(at/clips[k][1])%1:play?clamp(P.t/clips[k][1]):clock/2.4;

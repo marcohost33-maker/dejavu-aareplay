@@ -104,11 +104,29 @@ function placeWall(w,u,d){
  let {nx,nz,h}=w,R=(nx?h.w:h.d)/2+d;
  return [h.x+nx*R+u*nz,h.z+nz*R-u*nx]
 }
+// Use actual roof and competing solids to admit each hold and exit separately.
+function canHang11(w,u){
+ const [x,z]=placeWall(w,u,1.09),y=roofY(w.h,x)-1.58;
+ return !blockTown(x,z,y,1.93,.22,false,w.h)
+}
+function canPull11(w){
+ const [X,Z]=placeWall(w,w.u,-.13),Y=roofY(w.h,X);
+ let floor=townSurface(X,Z,Y+.04);
+ if(!floor||floor.house!==w.h||blockTown(X,Z,Y,1.93,.28))return false;
+ for(let j=0;j<12;j++){
+  let t=j/12,u=smooth(clamp((t-.42)/.58));
+  let y=mix(P.y,Y,smooth(clamp(t*1.36)))+.23*sin(PI*t);
+  if(blockTown(mix(P.x,X,u),mix(-P.s,Z,u),y,1.93,.22,false,w.h))return false
+ }
+ return true
+}
 function roofGrip(w){
- let p=P;w.u=clamp(w.u,-w.l+.55,w.l-.55);p.ledge=w;
+ let p=P;w.u=clamp(w.u,-w.l+.55,w.l-.55);
+ if(!canHang11(w,w.u))return false;
+ p.ledge=w;p.shimmy11=false;
  const [x,z]=placeWall(w,w.u,1.09);
  action('climb',max(.45,(roofY(w.h,x)-1.58-p.y)/3.66),x,roofY(w.h,x)-1.58,-z);
- p.face=w.ang+PI;p.phase=0
+ p.face=w.ang+PI;p.phase=0;return true
 }
 function stopGrip(jump){
  let p=P,{nx,nz}=p.ledge;p.mode='';p.block=.45;p.coy=0;p.buffer=0;
@@ -133,9 +151,12 @@ function handleTownAction(i){
   p.phase+=H/.58;
   if(t>=1){p.mode='hang';move('hang');p.age=0}
  }else if(p.mode==='hang'){
-  let d=(i.x||0)*w.nz+(i.z||0)*w.nx;w.u=clamp(w.u+d*2.8*H,-w.l+.55,w.l-.55);
-  let [x,z]=placeWall(w,w.u,1.09);p.x=x;p.s=-z;p.y=roofY(w.h,x)-1.58;p.phase+=abs(d)*H/.63;
+  let d=(i.x||0)*w.nz+(i.z||0)*w.nx;let next=clamp(w.u+clamp(d,-1,1)*2.8*H,-w.l+.55,w.l-.55);
+  p.shimmy11=next!==w.u&&canHang11(w,next);
+  if(p.shimmy11)w.u=next;
+  let [x,z]=placeWall(w,w.u,1.09);p.x=x;p.s=-z;p.y=roofY(w.h,x)-1.58;if(p.shimmy11)p.phase+=abs(d)*H/.63;
   if(i.jump||i.act||away<-.33&&p.age>.17){
+   if(!canPull11(w)){say('Dach blockiert · Seitlich hangeln',.5);return}
    let [X,Z]=placeWall(w,w.u,-.13);action('pull',.54,X,roofY(w.h,X),-Z)
   }
  }else if(p.mode==='pull'){
@@ -153,11 +174,11 @@ function exploreStep(i={}){
  if(act&&p.ground&&!p.race){openPaint();return}
  if(jump)p.buffer=.13;
  if(!p.ground&&p.vy< -2&&low&&!i.softLow&&!p.wasLow10)p.cushion10=.38;
- p.wasLow10=!!low;p.cushion10=max(0,(p.cushion10||0)-H);
+ p.wasLow10=!!low&&!i.softLow;p.cushion10=max(0,(p.cushion10||0)-H);
  if(p.ground&&p.buffer&&sprint&&!low&&!p.race&&typeof vault10==='function'&&vault10(p,x,z))return;
  if(w&&!p.block&&w.dist<1.57&&p.y<roofY(w.h,p.x)-1.37&&!low&&
     (p.buffer&&into>.25||!p.ground&&into>.63&&hold&&w.dist<.66&&!p.wall)){
-   roofGrip(w);return
+   if(roofGrip(w))return
  }
  if(low&&!i.softLow&&!p.low&&p.ground&&hypot(p.v,p.vx)>4.7&&!p.cool){p.slide=.48;p.cool=.72;events('slide')}
  let forced=p.low&&blockTown(p.x,-p.s,p.y,1.91,.23);

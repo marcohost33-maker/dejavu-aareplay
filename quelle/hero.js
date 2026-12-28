@@ -219,5 +219,30 @@ function writer(){
   }
   if(dt&&k!=='rail'){let f=Math.exp(-dt*28);joints.forEach((j,i)=>{j.position.lerp(prev[i][0],f);j.quaternion.slerp(prev[i][1],f)})}
  }
- pose('idle',0);return {root,pose,joints,nozzle,mat}
+ // Hand centres on the visible roof trim. The forearm includes 32 mm from wrist to palm.
+ function grip11(p){
+  if(!p.ledge||!['climb','hang','pull'].includes(p.mode))return;
+  let w=p.ledge,H=w.h,side=!!w.nx,over=side?.70:.78;
+  let t=p.mode==='hang'?1:p.mode==='climb'?smooth(clamp(1-(p.dur-p.age)/.16)):1-smooth(clamp(p.age/.142));
+  if(!t)return;
+  let px=p.mode==='pull'?p.fx:p.mode==='climb'?p.tx:p.x;
+  const height=x=>H.edgeY+H.rise*(1-abs(x-H.x)/(H.w/2));
+  let Y=height(px)-1.58,yEdge=height(side?H.x+w.nx*(H.w/2+over):px);
+  let h=yEdge-Y-.055-.398-.128+.009*cos(4*PI*p.phase);
+  hip.position.y=mix(hip.position.y,h,t);
+  function orient(j,x){
+   if(t===1)j.rotation.set(x,0,0);
+   else j.quaternion.slerp(new T.Quaternion().setFromAxisAngle(V(1,0,0),x),t)
+  }
+  orient(hip,0);orient(chest,0);
+  for(let {a,arm,elbow,hand} of sides){
+   let x=side?H.x+w.nx*(H.w/2+over):px-.211*a*w.nz;
+   let lift=(p.mode==='hang'&&p.shimmy11)?max(0,a*sin(p.phase*TAU))*.029:0;
+   let z=1.09-over-.031-lift,y=height(x)-.055-Y-h-.398+lift;
+   let l=.21,m=.252,b=-Math.acos(clamp((y*y+z*z-l*l-m*m)/(2*l*m),-1,1));
+   orient(arm,Math.atan2(-z,-y)-Math.atan2(m*sin(b),l+m*cos(b)));
+   orient(elbow,b);orient(hand,0)
+  }
+ }
+ pose('idle',0);return {root,pose,grip11,joints,nozzle,mat}
 }
