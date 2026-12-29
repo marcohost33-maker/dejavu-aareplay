@@ -2,6 +2,25 @@
 
 Die Form folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Die neuste Version steht zuoberst.
 
+## R12.1 · 2026-12-29
+
+Ruhigeres Bild, sicherer Stand, Ton und besser geschützte Spielstände. Spielstände aus R11.1 passen unverändert. R12 war eine Prüffassung ohne Veröffentlichung, ihre Härtung des Spielstands ist hier enthalten.
+
+### Neu
+
+- Ton: Schritte je nach Untergrund, Landung, Sprühdose, Fluss, Wind und Stadt. Deine Schritte klingen so laut, wie die Wachen sie hören, und du hörst die Schritte der Wachen aus ihrer Richtung. In den Optionen stellst du die Lautstärke ein. Ohne Ton spielt sich alles gleich.
+- Das Blatt im Atelier lässt sich ganz mit der Tastatur bedienen: Pfeile, Leertaste, Umschalt für kleine Schritte.
+- Nachtpost: Ist der direkte Weg zur letzten Spur versperrt, geht eine Wache um das Hindernis herum. Sie sucht dabei weder länger noch weiter als vorher.
+
+### Behoben
+
+- Auf Bildschirmen mit 75, 90, 144 oder 165 Hz ruckelte die Bewegung, weil manche Bilder zwei Schritte zeigten und andere keinen. Jetzt ist jeder Schritt gleich gross. Auch die Wachen gehen flüssig statt in 20 Sprüngen je Sekunde.
+- Auf sehr langsamen Geräten blieb die adaptive Auflösung auf dem höchsten Wert stehen, also genau dort, wo sie am meisten hilft. Sie springt ausserdem nicht mehr dauernd zwischen zwei Grössen.
+- Spielstand laden: Hat inzwischen ein anderer Tab gespeichert, ersetzt das Spiel nichts mehr. Brichst du eine neue Dateiauswahl ab, verschwindet auch die alte Vorschau.
+- Bricht der Browser mitten im Laden einer Datei ab, stellt der nächste Start den alten Stand her. Vorher blieb eine Mischung aus beiden zurück.
+- Ein zweiter unlesbarer Stand verdrängt die Sicherung des ersten nicht mehr. Auch eine beschädigte Liste der Entdeckungen oder Vorräte wird jetzt als Rohtext gesichert.
+- Auf Dachschrägen steckten die Füsse im Dach. Jetzt stehen beide Sohlen auf den Ziegeln.
+
 ## R11.1 · 2026-12-29
 
 Erste öffentliche Fassung. Sie härtet R11.

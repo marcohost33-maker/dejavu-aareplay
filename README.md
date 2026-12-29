@@ -1,6 +1,6 @@
 <h1 align="center">DÉJÀ VU · Aareplay</h1>
 
-<p align="center"><b><a href="https://github.com/marcohost33-maker/dejavu-aareplay/blob/main/DEJA_VU_Aareplay_R11_1.html">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version R11.1 · Vorschau</p>
+<p align="center"><b><a href="https://github.com/marcohost33-maker/dejavu-aareplay/blob/main/DEJA_VU_Aareplay_R12_1.html">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version R12.1 · Vorschau</p>
 <p align="center"><sub>Eine Datei · läuft offline · ohne Konto · sendet keine Daten</sub></p>
 
 <p align="center"><img src="docs/titel.webp" alt="Hauptmenü: Déjà Vu mit blauer Cap und Sprühdose vor der nächtlichen Stadt am Fluss" width="860"></p>
@@ -55,12 +55,12 @@ Es ist Nacht an der Aare, und die Stadt gehört dir. Du bist **Déjà Vu**, Writ
 | Zur letzten sicheren Stelle (nicht in der Nachtpost) | **R** | über *Pause* | **Y** |
 | Pause | **Esc** oder **P** | Pausenknopf | **Start** |
 
-Unter *Optionen* spiegelst du die beiden Sticks, änderst Blicktempo und Deckkraft, schaltest Klangeffekte, Balancierhilfe und die ruhige Kamera und wechselst ins Vollbild. Dort wählst du auch die Grafikstufe und siehst, ob gerade die Grafikkarte oder der Prozessor zeichnet.
+Unter *Optionen* spiegelst du die beiden Sticks, änderst Blicktempo und Deckkraft, schaltest Balancierhilfe und ruhige Kamera, regelst den Ton und wechselst ins Vollbild. Dort wählst du auch die Grafikstufe und siehst, ob gerade die Grafikkarte oder der Prozessor zeichnet.
 
 ## Leise durch die Nacht
 
-- Schleichen macht am wenigsten Lärm, Sprinten am meisten. Eine Landung hört man weit, eine abgefederte kaum.
-- Über dem Kopf einer Wache siehst du, ob sie aufmerksam wird. Dann um eine Hausecke oder aufs Dach (über die niedrigen Gartenmauern sieht sie hinweg): Sie kennt nur den Ort, an dem sie dich zuletzt gesehen oder gehört hat.
+- Schleichen macht am wenigsten Lärm, Sprinten am meisten. Eine Landung hört man weit, eine abgefederte kaum. Mit Ton hörst du es selbst: Deine Schritte klingen so laut, wie die Wachen sie hören. Alles Wichtige siehst du auch ohne Ton.
+- Über dem Kopf einer Wache siehst du, ob sie aufmerksam wird. Dann um eine Hausecke oder aufs Dach (über die niedrigen Gartenmauern sieht sie hinweg): Sie kennt nur den Ort, an dem sie dich zuletzt gesehen oder gehört hat. Steht etwas im Weg, geht sie aussen herum.
 - Vom Hören allein wirst du nicht erwischt, aber sie kommt nachsehen.
 - Wirst du entdeckt, geht es an der letzten Zwischenstation weiter.
 
@@ -68,7 +68,7 @@ Unter *Optionen* spiegelst du die beiden Sticks, änderst Blicktempo und Deckkra
 
 <p align="center"><img src="docs/atelier.webp" alt="Atelier: ein Tag aus vier Ebenen mit den Buchstaben DV" width="860"></p>
 
-Mit dem Stift öffnest du das Blatt: Tag-Stift, Pinsel, Sprühdose und Radierer, vier Ebenen, Auswahl zum Drehen, Vergrössern und Umfärben, auch für mehrere Striche zugleich. *Vorschau im Spiel* zeigt dein Motiv auf der Wand, bevor du es setzt. *PNG* sichert ein transparentes Bild, *Datei sichern* die bearbeitbare Zeichnung. **Was du zeichnest, gehört dir.**
+Mit dem Stift öffnest du das Blatt: Tag-Stift, Pinsel, Sprühdose und Radierer, vier Ebenen, Auswahl zum Drehen, Vergrössern und Umfärben, auch für mehrere Striche zugleich. *Vorschau im Spiel* zeigt dein Motiv auf der Wand, bevor du es setzt. Auf dem Blatt geht auch die Tastatur: Pfeile bewegen ein Kreuz, die Leertaste setzt den Stift an und ab. *PNG* sichert ein transparentes Bild, *Datei sichern* die bearbeitbare Zeichnung. **Was du zeichnest, gehört dir.**
 
 Das Spiel malt auf virtuelle Tore. Echte Wände bitte nur mit Erlaubnis.
 
@@ -76,16 +76,18 @@ Das Spiel malt auf virtuelle Tore. Echte Wände bitte nur mit Erlaubnis.
 
 Das Spiel schickt nichts ins Netz. Eine Sicherheitsrichtlinie in der Datei untersagt dem Browser zusätzlich, etwas nachzuladen oder per Skript abzurufen. Es gibt weder Konto noch Werbung noch Zählung. Fortschritt, Zeichnungen und Bestzeiten liegen nur im Speicher deines Browsers.
 
-Eine neue Version ist für den Browser oft eine neue Datei mit eigenem Speicher. Sichere deshalb vor einem Wechsel in der Stadt unter *Pause → Spielstand* eine Datei und öffne sie in der neuen Version wieder.
+Eine neue Version ist für den Browser oft eine neue Datei mit eigenem Speicher. Manche Browser räumen auch von selbst auf: Safari löscht die Daten einer Webseite, wenn du sie sieben Safari-Nutzungstage lang nicht bedienst. Sichere deshalb ab und zu und vor jedem Wechsel in der Stadt unter *Pause → Spielstand* eine Datei und öffne sie in der neuen Version wieder.
+
+Spiele möglichst nur in einem Tab. Hat ein anderer gespeichert, schreibt der ältere nicht mehr und sagt es. Bricht der Browser mitten im Laden einer Datei ab, stellt der nächste Start den alten Stand her.
 
 ## Stand und Grenzen
 
 Dies ist eine Vorschau. Ehrlich gesagt gehört dazu:
 
 - Geprüft wird automatisch in Browsern ohne echte Grafikkarte. **Auf echten Telefonen, mit echten Controllern und Druckstiften ist das Spiel noch nicht abgenommen.**
-- Auf schwachen Geräten kann es ruckeln. In der letzten Messung der Fassung R11 brauchte ein Bild bei reiner Prozessorgrafik und 800 × 456 Bildpunkten im Median 41 ms, etwa jedes zwanzigste 229 ms oder mehr.
-- Der Ton besteht erst aus kurzen Klangeffekten, Musik und Stadtgeräusche fehlen.
-- Das Atelier braucht Maus, Finger oder Stift und lässt sich nicht nur mit der Tastatur bedienen.
+- Auf schwachen Geräten kann es ruckeln. Bei reiner Prozessorgrafik und 800 × 456 Bildpunkten brauchte ein Bild auf unserem Prüfrechner (4 Kerne) im Median 17 ms, etwa jedes zwanzigste 33 ms oder mehr. Eine frühere Messung auf einem anderen Rechner ergab mit R11 41 und 229 ms. Dauert ein Bild länger, senkt das Spiel die Auflösung jetzt auch auf sehr langsamen Geräten.
+- Der Ton ist gerechnet und bisher nur an Messwerten geprüft, nicht mit vielen Ohren und Lautsprechern. Musik gibt es keine.
+- Mit der Tastatur zeichnest du im Atelier von Punkt zu Punkt. Feiner geht es mit Maus, Finger oder Stift.
 
 Was als Nächstes kommt, steht in der [ROADMAP](ROADMAP.md), was sich geändert hat, im [CHANGELOG](CHANGELOG.md).
 
@@ -98,14 +100,14 @@ sha256sum --check SHA256SUMS.txt                                   # Linux, Git 
 ```
 
 ```powershell
-Get-FileHash DEJA_VU_Aareplay_R11_1.html -Algorithm SHA256          # Windows
+Get-FileHash DEJA_VU_Aareplay_R12_1.html -Algorithm SHA256          # Windows
 ```
 
 ## Aufbau des Repositorys
 
 | Ordner oder Datei | Inhalt |
 |---|---|
-| `DEJA_VU_Aareplay_R11_1.html` | das fertige Spiel |
+| `DEJA_VU_Aareplay_R12_1.html` | das fertige Spiel |
 | `quelle/` | Quelltext, Bilder und das Bauskript, das daraus bytegleich die Spieldatei erzeugt |
 | `tests/` | Rechentests, Härtungs- und Browsertests und eine Gegenprobe mit eingebauten Fehlern |
 | `tools/pruefen.mjs` | prüft Sicherheitsrichtlinie, Netzadressen, Version und Prüfsummen |

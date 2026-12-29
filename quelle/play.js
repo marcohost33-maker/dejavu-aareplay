@@ -34,9 +34,9 @@ const scene=new T.Scene(),camera=new T.PerspectiveCamera(49,1,.045,320),actor=wr
 scene.add(actor.root,new T.HemisphereLight(0xffeeff,0xff78ca,.59));for(let [x,y,z,col,k] of [[-3,4,4,0xffeed4,1.13],[4,1,-2,0xff36df,2.2],[-2,2,-3,0x32ffff,1.55]]){let l=new T.DirectionalLight(col,k);l.position.set(x,y,z);scene.add(l)}
 try{let v=Number(localStorage.getItem('dv.aareplay.r3.time'));record=Number.isFinite(v)&&v>0&&v<86400?v:0}catch{}
 function ping(f,d=.1,end=f,amp=.043){
- if(!sound||!audioCtx)return;let a=audioCtx,t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(end,t+d);g.gain.setValueAtTime(amp,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start();o.stop(t+d+.01)
+ if(!sound||!audioCtx)return;let a=audioCtx,t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(end,t+d);g.gain.setValueAtTime(amp,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(rigNow().out);o.start();o.stop(t+d+.01)
 }
-events=k=>{if(k==='star')ping(740,.15,1360);if(k==='land')ping(130,.13,38,.08);if(k==='jump'||k==='kick')ping(185,.11,400);if(k==='reset')ping(210,.31,56);if(k==='cp'||k==='spray')ping(495,.19,880);if(k==='slide'||k==='dodge')ping(99,.16,45)};
+events=k=>{if(k==='star')ping(740,.15,1360);if(k==='land')landed=true;if(k==='jump'||k==='kick')ping(185,.11,400);if(k==='reset')ping(210,.31,56);if(k==='cp'||k==='spray')ping(495,.19,880);if(k==='slide'||k==='dodge')ping(99,.16,45);if(k==='slide'&&sound&&audioCtx)burst12(rigNow(),audioCtx.currentTime,'bandpass',1500,.8,.6*level12(6.8),.36)};
 function unlock(){try{if(sound){audioCtx??=new AudioContext();audioCtx.resume()}}catch{}}
 const keys=new Set(),pressed=new Set(),fingers=new Map(),stick={x:0,z:0};let usingPad=false,drag=null,owner=null,padPrev=[],neutral=true;
 const mapped={Space:'jump',KeyE:'act',KeyQ:'dodge',ShiftLeft:'sprint',ShiftRight:'sprint',KeyC:'low',KeyW:'w',KeyS:'s',KeyA:'a',KeyD:'d',ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d'};
@@ -58,7 +58,7 @@ function change(m){
  $('target').hidden=m!=='place';
  if(m==='home'){leave10();clearTrail();if(free&&P.mode==='ink')cancelPaint();if(free)saveInk();free=false}
  if(mode==='home'&&m!=='home')opener=document.activeElement;
- mode=m;visualSetup();if(m==='game'&&world)openLayer();clear();$('hud').classList.toggle('roam',free);$('use').textContent=free?'Spray':'Aktion';$('hint').hidden=false;for(let [k,id] of [['home','home'],['game','hud'],['studio','studio']])$(id).hidden=k!==m;
+ mode=m;visualSetup();if(m==='game')wake12();else quiet12();if(m==='game'&&world)openLayer();clear();$('hud').classList.toggle('roam',free);$('use').textContent=free?'Spray':'Aktion';$('hint').hidden=false;for(let [k,id] of [['home','home'],['game','hud'],['studio','studio']])$(id).hidden=k!==m;
  $('overlay').hidden=!['pause','help','training','finish','paint','map','sketch','tour','backup','mission','info'].includes(m);
  $('take').hidden=!demo;$('touch').hidden=!mobile||demo;$('hud').classList.toggle('mobile',mobile);
  if(m==='game'||m==='studio')canvas3.focus({preventScroll:true});
@@ -91,20 +91,20 @@ function info(){
 $('info').onclick=info;
 function help(from){
  helpFromGame=from;
- let options=[['Landepunkt im Sprung',predict,v=>predict=v],['Balancierhilfe',assist,v=>assist=v],['Touchsteuerung',mobile,v=>mobile=v],['Ziehen im Bild erlauben',allowDrag,v=>allowDrag=v],['Ruhige Kamera',calm,v=>calm=v],['Sticks und Tasten spiegeln',mirror,v=>mirror=v],['Klangeffekte',sound,v=>{sound=v;if(v)unlock()}]];
+ let options=[['Landepunkt im Sprung',predict,v=>predict=v],['Balancierhilfe',assist,v=>assist=v],['Touchsteuerung',mobile,v=>mobile=v],['Ziehen im Bild erlauben',allowDrag,v=>allowDrag=v],['Ruhige Kamera',calm,v=>calm=v],['Sticks und Tasten spiegeln',mirror,v=>mirror=v],['Ton',sound,v=>{sound=v;if(v)unlock();else quiet12()}]];
  dialog('help','Optionen','<div id="prefNav">'+['Grafik','Steuerung','Spielhilfe'].map((s,i)=>'<button aria-pressed="'+(i===0)+'">'+s+'</button>').join('')+'</div><div id="prefBody" tabindex="0" role="region" aria-label="Einstellungen"><div>'+
  '<label class="row">Grafik<select id="backend"><option value="auto">Automatisch</option><option value="cpu">CPU · 3D</option><option value="gpu">WebGL</option></select></label><label class="row">Auflösung<select id="quality"><option value="auto">Adaptiv</option><option value="0.75">Sparsam</option><option value="1">Normal</option><option value="1.35">Hoch</option><option value="2">Sehr hoch</option></select></label><div id="activeRenderer"></div><p>Adaptiv passt die 3D-Auflösung an die Bildzeit an. Sehr hoch glättet Kanten durch zusätzliche Pixel und kann das Spiel verlangsamen.</p>'+
   options.map(([a,v],i)=>[0,1,4,6].includes(i)?'<label class="row">'+a+'<input type="checkbox" id="op'+i+'" '+(v?'checked':'')+'></label>':'').join('')+
- '</div><div hidden>'+
+ '<label class="row">Lautstärke<select id="loud">'+Object.entries(volumes12).sort((a,b)=>a[0]-b[0]).map(([v,n])=>'<option value="'+v+'">'+n+'</option>').join('')+'</select></label></div><div hidden>'+
   options.map(([a,v],i)=>[2,3,5].includes(i)?'<label class="row">'+a+'<input type="checkbox" id="op'+i+'" '+(v?'checked':'')+'></label>':'').join('')+
  '<label class="row">Stick-Deckkraft<select id="opacity"><option value="1">100 %</option><option value="0.8">80 %</option><option value="0.6">60 %</option></select></label><label class="row">Blicktempo<select id="camRate"><option value="0.65">Sanft</option><option value="1">Normal</option><option value="1.45">Schnell</option></select></label>'+
   [['Laufen','WASD / Pfeile · linker Stick'],['Blick','Rechter Stick oder im Bild ziehen'],['Kamera zentrieren','F · rechter Stick drücken'],['Sprint','Aussenring · Shift · RT'],['Tag-Stift','Stift · T · RB'],['Sprung / Wandkick','Leertaste · A'],['Spray / Leiter / Zug','E · X'],['Schleichen / Rutschen','C halten · B'],['Seitenschritt','Q · LB'],['Zurücksetzen','R · Y'],['Pause','Esc / P · Start']].map(([a,b])=>'<div class="row">'+a+'<b>'+b+'</b></div>').join('')+
- '</div><div hidden><h2>Unterwegs</h2><p>Bewegungsstick innen zum Schleichen, mittig zum Gehen, aussen zum Sprinten. Leise hält dich geduckt. Tief lässt dich beim Sprint rutschen.</p><p>Halte den Sprung für mehr Höhe. Spring vorwärts zur Fassade, um zu klettern. Seitlich hangeln, vorwärts hochziehen oder mit Tief loslassen. Für einen Wandkick parallel zur Wand sprinten, abspringen und nochmals springen.</p><p>Karte oder M öffnet die Schnellreise. In der Spraytour zeigt der Pfeil den nächsten Abzweig. F oder ein Tipp auf die Anzeige richtet die Kamera aus. Spielstände lassen sich in der Freilaufpause als Datei sichern. Dort startest du auch zwei Zeitläufe. Im Lauf zählen Spielsekunden ab der ersten Bewegung. Die Uhr stoppt in der Pause. Energy ist dabei aus.</p><h2>Farbe &amp; Atelier</h2><p>Spray oder E öffnet die Motive. Tief unterbricht am Rolltor. Pink füllt Farbe, Burger heilen, Energy verstärkt Lauf und Sprung für 10 Sekunden. Nachschub kommt nach 22 Spielsekunden.</p><p>Stift oder T öffnet das Skizzenbuch. Projekte enthält ein Beispiel mit vier Ebenen. Bei einem erreichbaren eigenen Tag erscheint dort „Tag bearbeiten“. Mit „Als Kopie“ bleibt das Original stehen. In Auswahl greift „Alle“ die ganze aktive Ebene. Umschalt + Klick wählt mehrere Striche. Plus vergrössert das Blatt, Hand verschiebt den Ausschnitt.</p><h2>Nachtlauf</h2><p>Drei Bilder bis zur Metro. Gelbe Kanten weisen den Weg, der Ring zeigt die erwartete Landung. Ein Sturz kostet zwei Sekunden.</p></div></div>',
+ '</div><div hidden><h2>Unterwegs</h2><p>Bewegungsstick innen zum Schleichen, mittig zum Gehen, aussen zum Sprinten. Leise hält dich geduckt. Tief lässt dich beim Sprint rutschen.</p><p>Halte den Sprung für mehr Höhe. Spring vorwärts zur Fassade, um zu klettern. Seitlich hangeln, vorwärts hochziehen oder mit Tief loslassen. Für einen Wandkick parallel zur Wand sprinten, abspringen und nochmals springen.</p><p>Karte oder M öffnet die Schnellreise. In der Spraytour zeigt der Pfeil den nächsten Abzweig. F oder ein Tipp auf die Anzeige richtet die Kamera aus. Spielstände lassen sich in der Freilaufpause als Datei sichern. Dort startest du auch zwei Zeitläufe. Im Lauf zählen Spielsekunden ab der ersten Bewegung. Die Uhr stoppt in der Pause. Energy ist dabei aus.</p><h2>Farbe &amp; Atelier</h2><p>Spray oder E öffnet die Motive. Tief unterbricht am Rolltor. Pink füllt Farbe, Burger heilen, Energy verstärkt Lauf und Sprung für 10 Sekunden. Nachschub kommt nach 22 Spielsekunden.</p><p>Stift oder T öffnet das Skizzenbuch. Projekte enthält ein Beispiel mit vier Ebenen. Bei einem erreichbaren eigenen Tag erscheint dort „Tag bearbeiten“. Mit „Als Kopie“ bleibt das Original stehen. Auf dem Blatt zeichnen auch Pfeile und Leertaste. In Auswahl greift „Alle“ die ganze aktive Ebene. Umschalt + Klick wählt mehrere Striche. Plus vergrössert das Blatt, Hand verschiebt den Ausschnitt.</p><h2>Nachtlauf</h2><p>Drei Bilder bis zur Metro. Gelbe Kanten weisen den Weg, der Ring zeigt die erwartete Landung. Ein Sturz kostet zwei Sekunden.</p></div></div>',
  [['Zurück',()=>from?pause():change('home')],...(canFullscreen?[['Vollbild wechseln',toggleFullscreen]]:[])]);
  const panes=[...$('prefBody').children],buttons=[...$('prefNav').children];
  buttons.forEach((el,i)=>el.onclick=()=>{panes.forEach((p,j)=>{p.hidden=i!==j;buttons[j].setAttribute('aria-pressed',i===j)});$('prefBody').scrollTop=0});
  let backendUI=()=>{$('activeRenderer').textContent=(renderer.isCPU?'CPU':'WebGL')+'　'+renderer.domElement.width+' × '+renderer.domElement.height+(from?'  ·  Spiel':'  ·  Menü')+(remembered?'':'  ·  Nur Sitzung')};
- for(let [id,val,fn] of [['camRate',lookSpeed,v=>lookSpeed=+v],['opacity',padOpacity,v=>padOpacity=+v],['backend',graphics,v=>{graphics=v;chooseRenderer()}],['quality',prefQuality,v=>{prefQuality=v;dyn=1;slowFrames=fastFrames=0}]]){
+ for(let [id,val,fn] of [['camRate',lookSpeed,v=>lookSpeed=+v],['opacity',padOpacity,v=>padOpacity=+v],['loud',volume,v=>setVolume12(+v)],['backend',graphics,v=>{graphics=v;chooseRenderer()}],['quality',prefQuality,v=>{prefQuality=v;dyn=1;slowFrames=fastFrames=0;patience=135;raised=false}]]){
   $(id).value=String(val);$(id).onchange=e=>{fn(e.target.value);visualSetup();savePrefs();backendUI()}
  }
  options.forEach(([,v,f],i)=>$('op'+i).onchange=e=>{f(e.target.checked);savePrefs();visualSetup();backendUI()});
@@ -267,12 +267,17 @@ function camFollow(dt){
  focus.z-=cos(ang)*(p.mode==='spray'?0:1.53);focus.x+=sin(ang)*(p.mode==='spray'?0:1.53);
  camera.lookAt(focus);camera.fov=(camera.aspect<.88?69:56)+(calm?0:rush*5.2)
 }
+// Ground beside the figure, in its own directions.
+function ground12(x,z){
+ let c=cos(P.face),s=sin(P.face),g=townSurface(P.x+c*x+s*z,-P.s-s*x+c*z,P.y+.36);
+ return g?g.y-P.y:null
+}
 function draw(dt=0){
  let play=mode==='game'||mode==='place',studio=mode==='studio',k=play?P.k:studio?$('anim').value:'pose',portrait=camera.aspect<=1;
  actor.root.visible=true;world.env.visible=play&&!free;if(town)town.root.visible=free;
  if(free&&play){
   let phase=writing?writing.t:['idle','hide'].includes(k)?P.t/clips[k][1]:P.mode==='ink'&&k!=='run'?sprayPhase():P.phase;
-  actor.pose(k,phase,clamp(P.t/clips[k][1]),dt,k==='spray'&&P.mark?.site!=null?P.mark.dir:0);actor.root.position.set(P.x,P.y,-P.s);actor.root.rotation.y=P.face;actor.grip11(P);
+  actor.pose(k,phase,clamp(P.t/clips[k][1]),dt,k==='spray'&&P.mark?.site!=null?P.mark.dir:0);actor.root.position.set(P.x,P.y,-P.s);actor.root.rotation.y=P.face;actor.footing12(P,dt,ground12);actor.grip11(P);
   townCam(dt);if(writing||mode==='place')focusArt();else showFinal7(dt);raceHud();townHud();trailHud9();hud10();camera.updateProjectionMatrix();town.update(dt);renderer.render(scene,camera);return
  }
  let u=studio?(at/clips[k][1])%1:play?clamp(P.t/clips[k][1]):clock/2.4;
@@ -282,7 +287,7 @@ function draw(dt=0){
   let f=studio?3.25:portrait?4.37:2.88,shift=studio?0:portrait?.056*camera.aspect*f:.205*camera.aspect*f*.96;
   camera.fov=50;camera.position.set(-shift,studio?1.07:portrait?1.52:1.08,-3+f);camera.lookAt(-shift,studio?1.04:portrait?.07:1.03,-3);
  }
- world.showLanding(play&&predict?forecast(heldInput):null);camera.updateProjectionMatrix();world.update(clock,actor,play,k);renderer.render(scene,camera)
+ world.showLanding(play&&predict?exact12(()=>forecast(heldInput)):null);camera.updateProjectionMatrix();world.update(clock,actor,play,k);renderer.render(scene,camera)
 }
 function frame(ms){
  requestAnimationFrame(frame);let dt=last?clamp((ms-last)/1000,0,.125):0;last=ms;
@@ -299,14 +304,17 @@ function frame(ms){
    if(demo&&frameNo>=guide.length){takeOver();say('Lauf beendet · Training aktiv');break}
    heldInput=demo?guide[frameNo++]:sample(pad);
    if(writing){if(!free&&P.moving)P.time=++P.ticks*H;acc-=H;if(heldInput.low&&!heldInput.softLow||heldInput.jump){endWriting(false);break}if(night)tick10();if(!writing)break;writeTick(H);if(!writing)break;continue}
-   let ox=P.x,oy=P.y,os=P.s;if(free){let from=P.launch;exploreStep(heldInput);raceStep(heldInput,from);tick10()}else step(heldInput);if(mode!=='game'){acc=0;return}visualSpeed=hypot(P.x-ox,P.y-oy,P.s-os)/H;acc-=H;
+   mark12();let ox=P.x,oy=P.y,os=P.s;if(free){let from=P.launch;exploreStep(heldInput);raceStep(heldInput,from);tick10()}else step(heldInput);if(mode!=='game'){acc=0;return}visualSpeed=hypot(P.x-ox,P.y-oy,P.s-os)/H;acc-=H;
    if(P.done){draw(dt);finish();return}
    if(checkGate())break
   }
  }
  if(mode==='studio'){at+=dt*(half?.5:1);if(spin)look+=dt*.73}
  adapt(dt);
- clock+=dt;draw(dt)
+ clock+=dt;
+ if(mode!=='game'){draw(dt);return}
+ foley12();
+ if(writing)draw(dt);else between12(acc,()=>draw(dt))
 }
 
 let gpu,cpu,soft=false,lost=false,graphics='auto';

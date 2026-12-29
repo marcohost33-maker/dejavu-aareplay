@@ -239,10 +239,10 @@ function showSketch(){
  const a=artBoard;
  let sw=inks.map((k,i)=>'<button type="button" aria-label="'+['Pink','Orange','Gelb','Grün','Cyan','Violett','Weiss','Schwarz'][i]+'"></button>').join('');
  dialog('sketch','Skizzenbuch',
- '<div class="design"><div class="artCanvas"><canvas width="768" height="480" id="sketch" aria-label="Zeichenfläche"></canvas><canvas id="guide7" width="768" height="480" aria-hidden="true"></canvas></div><div id="artBar"><button id="undo">↶ Zurück</button><button id="redo">↷ Vor</button><button id="wipe">Neu</button><button id="slot">Merken</button><button id="reuse">Laden</button></div></div>'+
+ '<div class="design"><div class="artCanvas"><canvas width="768" height="480" id="sketch" tabindex="0" role="application" aria-label="Zeichenfläche" aria-describedby="artNote"></canvas><canvas id="guide7" width="768" height="480" aria-hidden="true"></canvas></div><div id="artBar"><button id="undo">↶ Zurück</button><button id="redo">↷ Vor</button><button id="wipe">Neu</button><button id="slot">Merken</button><button id="reuse">Laden</button></div></div>'+
  '<div class="settings">'+options7()+'<div id="tools7"><div id="nibs">'+Object.values(toolNames).map(k=>'<button>'+k+'</button>').join('')+'</div><div id="tones">'+sw+'</div>'+
  '<label id="widthRow">Strich <input aria-label="Strichbreite" id="nibsize" type="range" min="3" max="44" value="'+a.width+'"><b id="mm"></b></label></div>'+
- '<div id="artNote" role="status">Zeichne mit Finger, Stift oder Maus.</div></div>',
+ '<div id="artNote" role="status">Zeichne mit Finger, Stift, Maus oder Tastatur.</div></div>',
  [['In der Stadt platzieren',()=>{if(hasInk())showPreview()}],['Schliessen',closeSketch]]);
  inks.forEach((k,i)=>$('tones').children[i].style.setProperty('--c',k));
  $('heading').innerHTML='<span>Skizze</span><button id="projects">Projekte</button><button id="unplace" aria-label="Letzten eigenen Tag entfernen">Tag −</button><button id="png">PNG</button>';
@@ -292,7 +292,7 @@ function showSketch(){
  function put8(ids,lines){ids.forEach((i,j)=>a.lines[i]=lines[j])}
  function selected(){return tab==='sel'&&movable()&&a.lines[a.picked]?.layer===a.current?a.lines[a.picked]:null}
  function outline(){
-  guide.clearRect(0,0,768,480);let l=selected();if(!l)return;
+  guide.clearRect(0,0,768,480);cross12();let l=selected();if(!l)return;
   let group=ids8().map(i=>a.lines[i]);
   let b=bounds7({v:group.flatMap(l=>l.v)}),gap=max(...group.map(l=>l.w))*.5+4;
   let x=(b.x-gap)*1.5,y=(b.y-gap)*1.5,w=(b.r-b.x+gap*2)*1.5,h=(b.b-b.y+gap*2)*1.5;
@@ -444,7 +444,7 @@ function showSketch(){
     b.onclick=()=>{let l=selected();if(l)fn(l)};bank.append(b)
    }
   }
-  hintArt(tab==='draw'?'Mit Finger, Stift oder Maus zeichnen.':tab==='sel'?'Antippen · Alle wählt die Ebene · Umschalt für mehrere.':'Oben liegt vorn · Zahl = Striche');
+  hintArt(tab==='draw'?'Mit Finger, Stift, Maus oder Tastatur zeichnen.':tab==='sel'?'Antippen · Alle wählt die Ebene · Umschalt für mehrere.':'Oben liegt vorn · Zahl = Striche');
   view();refresh()
  }
  for(let key of ['draw','sel','stack'])$(key+'7').onclick=()=>chooseTab(key);
@@ -490,7 +490,37 @@ function showSketch(){
   active=null;a.busy=false;refresh();storeDraft()
  }
  a.finishStroke=()=>{if(active)end({pointerId:active.id,type:'blur'})};
- pointer(c,e=>{
+ // Keyboard: a cross takes the place of the pointer. Arrows move it, two at once diagonally. Space puts the pen down and lifts it again.
+ const hand12={x:256,y:160,shown:false},held12=new Set(),ways12={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+ function cross12(){
+  if(!hand12.shown)return;
+  let {x,y}=hand12,r=9/zoom,down=active?.id==='keys';x*=1.5;y*=1.5;
+  for(let [color,w] of [['#18112f',5],[down?'#ff62ae':'#ffffff',2]]){
+   guide.setLineDash([]);guide.lineWidth=w/zoom;guide.strokeStyle=color;guide.beginPath();
+   guide.moveTo(x-r*1.7,y);guide.lineTo(x+r*1.7,y);guide.moveTo(x,y-r*1.7);guide.lineTo(x,y+r*1.7);guide.moveTo(x+r,y);guide.arc(x,y,r,0,TAU);guide.stroke()
+  }
+ }
+ const keyPoint=(type,e)=>{let b=c.getBoundingClientRect();return {type,pointerId:'keys',pointerType:'keys',shiftKey:!!e?.shiftKey,clientX:b.left+hand12.x/512*b.width,clientY:b.top+hand12.y/320*b.height}};
+ c.onfocus=()=>{hand12.shown=c.matches(':focus-visible');if(hand12.shown)hintArt('Pfeile bewegen das Kreuz, zwei zugleich schräg, Umschalt genauer · Leertaste setzt an und ab');outline()};
+ c.onkeyup=e=>e.key==='Meta'?held12.clear():held12.delete(e.code);
+ c.onblur=()=>{held12.clear();if(active?.id==='keys')end(keyPoint('blur'));hand12.shown=false;outline()};
+ c.onkeydown=e=>{
+  let arrow=ways12[e.code],d=[0,0];
+  if(e.ctrlKey||e.metaKey||e.altKey||!arrow&&e.code!=='Space')return;
+  e.preventDefault();e.stopPropagation();hand12.shown=true;
+  if(arrow){
+   if(active&&active.id!=='keys')return;
+   held12.add(e.code);for(let k of held12){d[0]+=ways12[k][0];d[1]+=ways12[k][1]}
+   let n=(e.shiftKey?2:8)/zoom;hand12.x=clamp(hand12.x+d[0]*n,0,512);hand12.y=clamp(hand12.y+d[1]*n,0,320);
+   // Enlarged sheet: the section follows the cross.
+   let X=hand12.x/512*zoom,Y=hand12.y/320*zoom;px=clamp(clamp(px,.08-X,.92-X),1-zoom,0);py=clamp(clamp(py,.08-Y,.92-Y),1-zoom,0);view();
+   if(active)trace(keyPoint('move'));outline()
+  }else if(!e.repeat){
+   if(active?.id==='keys')end(keyPoint('pointerup'));else if(!hand)press(keyPoint('down',e));
+   outline()
+  }
+ };
+ function press(e){
   if(active||artBoard!==a||mode!=='sketch')return;
   let id=e.pointerId;
   if(hand){active={kind:'pan',x:e.clientX,y:e.clientY,px,py,id};a.busy=true;return}
@@ -510,7 +540,8 @@ function showSketch(){
   if(a.lines.length>=72||total>=12288){hintArt('Blatt voll · Merken oder platzieren.');return}
   cacheInk();prepare7(a);let line={tool:a.tool,color:a.color,w:a.width,v:[],layer:a.current};
   a.lines.push(line);active={id,kind:'ink',line};a.busy=true;trace(e)
- },trace,end);
+ }
+ pointer(c,press,trace,end);
  view();refresh()
 }
 function closeSketch(){artBoard?.finishStroke?.();storeDraft();dropArt(ghost);ghost=null;artBoard=null;change('game')}
@@ -709,13 +740,15 @@ function projectShelf(){
   note('Projektdatei · Striche bleiben bearbeitbar.')
  };
  $('example7').onclick=()=>use(example7());
- const pick=$('fileArt');$('loadFile').onclick=()=>pick.click();
+ const pick=$('fileArt');let selection=0;
+ $('loadFile').onclick=()=>{selection++;pick.click()};
+ pick.oncancel=()=>{selection++;note('Auswahl abgebrochen. Dein Blatt bleibt erhalten.')};
  pick.onchange=async()=>{
-  let file=pick.files?.[0];if(!file)return;pick.value='';
+  const token=++selection;let file=pick.files?.[0];if(!file)return;pick.value='';
   try{
    if(file.size>100000)throw Error();
    let q=parseProject(JSON.parse(await file.text()));if(!q)throw Error();
-   use(q)
-  }catch{note('Ungültige Projektdatei · Blatt bleibt erhalten.')}
+   if(token===selection&&pick.isConnected)use(q)
+  }catch{if(token===selection&&pick.isConnected)note('Ungültige Projektdatei · Blatt bleibt erhalten.')}
  }
 }

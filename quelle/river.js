@@ -53,10 +53,10 @@ function panorama(studio){
  // Screen print detail and side ink.
  for(let x=0;x<w;x+=10)for(let y=0;y<190;y+=10)if(abs(x-c)>rad*.72)oval('#16093275',x+(y%20?5:0),y,3*(1-y/190));
 }
-let prefQuality='auto',dyn=1,fastFrames=0,mirror=false,padOpacity=1,remembered=true;
+let prefQuality='auto',dyn=1,fastFrames=0,patience=135,raised=false,mirror=false,padOpacity=1,remembered=true;
 const prefsKey='dv.aareplay.settings.8';
 function savePrefs(){
- try{localStorage.setItem(prefsKey,JSON.stringify({prefQuality,graphics,lookSpeed,mobile,calm,sound,predict,assist,allowDrag,mirror,padOpacity}));remembered=true}catch{remembered=false}
+ try{localStorage.setItem(prefsKey,JSON.stringify({prefQuality,graphics,lookSpeed,mobile,calm,sound,volume,predict,assist,allowDrag,mirror,padOpacity}));remembered=true}catch{remembered=false}
 }
 function getPrefs(){
  try{
@@ -66,6 +66,7 @@ function getPrefs(){
   if(['auto','gpu','cpu'].includes(a.graphics))graphics=a.graphics;
   if([.65,1,1.45].includes(a.lookSpeed))lookSpeed=a.lookSpeed;
   if([1,.8,.6].includes(a.padOpacity))padOpacity=a.padOpacity;
+  if([.5,1,1.6].includes(a.volume))volume=a.volume;
   mobile=bool('mobile',mobile);calm=bool('calm',calm);sound=bool('sound',sound);mirror=bool('mirror',false);
   predict=bool('predict',predict);assist=bool('assist',assist);allowDrag=bool('allowDrag',allowDrag)
  }catch{remembered=false}
@@ -83,12 +84,17 @@ function fitBuffer(){
  $('panorama').hidden=!stage;
  if(stage)panorama(mode==='studio');
 }
+// Lower the resolution after about one second of slow frames. Longer frames weigh more, so that the slowest devices do not wait longest.
+// A higher step that does not hold doubles the wait before the next attempt, otherwise the picture would flicker between two sizes.
 function adapt(dt){
- if(prefQuality!=='auto'||mode!=='game'||dt<=0||dt>.115||document.hidden)return;
- slowFrames=dt>.045?slowFrames+1:max(0,slowFrames-1);
+ if(prefQuality!=='auto'||mode!=='game'||dt<=0||document.hidden)return;
+ slowFrames=dt>.045?slowFrames+max(1,dt/.06):max(0,slowFrames-1);
  fastFrames=dt<.026?fastFrames+1:max(0,fastFrames-3);
- if(slowFrames>=18||fastFrames>=135){
-  let d=clamp(Math.round((dyn+(slowFrames>=18?-.125:.125))*8)/8,.625,1);
+ let slow=slowFrames>=18;
+ if(slow||fastFrames>=patience){
+  if(raised)patience=slow?min(2160,patience*2):135;
+  let d=clamp(Math.round((dyn+(slow?-.125:.125))*8)/8,.625,1);
+  raised=!slow&&d!==dyn;
   if(d!==dyn){dyn=d;fitBuffer()}
   slowFrames=fastFrames=0
  }

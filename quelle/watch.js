@@ -14,13 +14,18 @@ function clearSight10(x,y,z,X,Y,Z){
  return true
 }
 function angle10(a){return Math.atan2(sin(a),cos(a))}
+/** How far the figure is heard, in metres. */
+function loud10(p){
+ let speed=hypot(p.vx,p.v);
+ return (typeof writing!=='undefined'&&writing)||p.mode==='ink'||p.k==='vault'||p.slide&&!p.hush?6.8:p.hush?p.land>.06?2:.65:p.land>.06?5.9:!p.ground?0:p.low?.65:speed>6?8.2:speed>1?2:0
+}
 function sense10(g,p,dt){
  let tx=p.x,tz=-p.s,dx=tx-g.x,dz=tz-g.z,d=hypot(dx,dz),head=town.map.ground(g.x,g.z)+1.64;
- let delta=angle10(Math.atan2(dx,dz)-g.angle),speed=hypot(p.vx,p.v);
+ let delta=angle10(Math.atan2(dx,dz)-g.angle);
  let low=p.low&&d>2.5,eye=p.y+(p.low?1.05:1.53),r=hypot(d,eye-head);
  let range=(g.range+(g.seen?1.4:0))*(low?.525:1);
  let fov=r<range&&(abs(delta)<g.half||d<1.35)&&abs(eye-head)<1.6+.72*d;
- let loud=(typeof writing!=='undefined'&&writing)||p.mode==='ink'||p.k==='vault'||p.slide&&!p.hush?6.8:p.hush?p.land>.06?2:.65:p.land>.06?5.9:!p.ground?0:p.low?.65:speed>6?8.2:speed>1?2:0;
+ let loud=loud10(p);
  let clear=(fov||r<loud)&&clearSight10(g.x,head,g.z,tx,eye,tz);
  g.seen=!!(fov&&clear);g.heard=!!(loud&&r<loud*(clear?1:.28));
  if(g.seen||g.heard){
@@ -34,6 +39,7 @@ function sense10(g,p,dt){
  if(g.seen||g.heard){
   g.lastX=tx;g.lastZ=tz;
   if(g.level>=.19&&!g.path){g.path=[];g.budget=4.2;g.wait=0}
+  if(g.seen||g.for12&&hypot(tx-g.for12.x,tz-g.for12.z)>.8)g.way=g.look=g.for12=null
  }
  g.walk=false;
  let X=g.side>0?g.bx:g.ax,Z=g.side>0?g.bz:g.az;
@@ -41,12 +47,19 @@ function sense10(g,p,dt){
  if(!g.watch&&g.path&&!back){g.path=null;g.wait=.28}
  if(g.watch){X=g.lastX;Z=g.lastZ}
  else if(back){let p=g.path.at(-1);X=p.x;Z=p.z}
+ if(investigate&&!g.seen)detour10(g);
+ // On a detour the next corner leads, the last trace still decides when the search is over.
+ let there=hypot(X-g.x,Z-g.z);
+ if(investigate&&g.way){
+  while(g.way.length>1&&hypot(g.way[0].x-g.x,g.way[0].z-g.z)<.12)g.way.shift();
+  X=g.way[0].x;Z=g.way[0].z
+ }
  let D=hypot(X-g.x,Z-g.z),angle=Math.atan2(X-g.x,Z-g.z);
  let turn=angle10(angle-g.angle);
  g.angle+=clamp(turn,-3.22*dt,3.22*dt);
  g.state=g.watch?(investigate?(g.seen?'follow':'search'):'look'):back?'return':'patrol';
  if(g.watch&&!investigate||abs(turn)>.27)return;
- if(investigate&&(g.budget<=0||D<1.25||g.path.length>=64))return;
+ if(investigate&&(g.budget<=0||there<1.25||g.path.length>=64))return;
  if(!back&&!investigate){
   if(g.wait>0){g.wait=max(0,g.wait-dt);return}
   if(D<.14){g.side*=-1;g.wait=.72;return}
@@ -60,6 +73,24 @@ function sense10(g,p,dt){
  if(investigate){g.path.push({x:g.x,z:g.z});g.budget=max(0,g.budget-travel)}
  if(back&&D<=travel+.00001)g.path.pop();
  g.x=x;g.z=z;g.phase+=travel*4.94;g.walk=travel>.00001;
+}
+// Contact is lost and a house or wall stands between the patrol and the last trace: go around it. The search runs a little per
+// thought and knows only that trace. Time and distance of a search stay as they were. No way within twelve metres: straight on.
+function detour10(g){
+ if(g.way||g.look===false)return;
+ if(!g.look){
+  if(segment9({x:g.x,z:g.z},{x:g.lastX,z:g.lastZ},.275)){g.for12={x:g.lastX,z:g.lastZ};g.look=false;return}
+  // The figure may have hugged a wall. A patrol needs more room, so it heads for free ground beside the trace.
+  let to=g.for12={x:g.lastX,z:g.lastZ},near=[to];
+  for(let r of [.45,.9])for(let j=0;j<8;j++)near.push({x:to.x+r*sin(j*PI/4),z:to.z+r*cos(j*PI/4)});
+  near=near.filter(q=>walk9(q.x,q.z,.44)&&segment9(q,to,.2)).sort((a,b)=>dist9(a,to)-dist9(b,to))[0];
+  if(!near){g.look=false;return}
+  g.look={search:street9({x:g.x,z:g.z},near),left:16}
+ }
+ let s=g.look.search.next(),way=s.value;
+ if(!s.done){if(!--g.look.left)g.look=false;return}
+ g.look=false;
+ if(way&&way.reduce((n,p,i)=>i?n+dist9(p,way[i-1]):0,0)<12)g.way=way.slice(1)
 }
 // Nia recommends a route. Mission validation always uses the real destination.
 let assist11=true;
@@ -119,6 +150,7 @@ function caught10(){
 function tick10(){
  let n=night;if(!n||mode!=='game')return;
  n.ticks++;n.grace=max(0,n.grace-H);
+ if(n.ticks%6===0)for(let g of n.guards)g.was={x:g.x,z:g.z,angle:g.angle,phase:g.phase};
  if(n.ticks%6===0&&!n.grace){
   for(let g of n.guards){sense10(g,P,6*H);n.peak=max(n.peak,g.level);if(g.heard)n.noise=true}
   if(n.guards.some(g=>g.level>=1)){caught10();return}
@@ -226,7 +258,7 @@ function scene10(){
 function animate10(){
  let n=night,{crew,arrow,parcel}=nightSet,t=n.ticks*H;
  for(let i=0;i<4;i++){
-  let {g,body,hands,legs}=crew[i],guard=i>=2,a=guard?n.guards[i-2]:jobs10[i*2],phase=a.walk?sin(a.phase):0;
+  let {g,body,hands,legs}=crew[i],guard=i>=2,a=guard?guard12(n.guards[i-2],n.ticks):jobs10[i*2],phase=a.walk?sin(a.phase):0;
   g.position.set(a.x,town.map.ground(a.x,a.z),a.z);
   if(guard)crew[i].alert.visible=!!(a.watch&&a.level>.19);
   g.rotation.y=guard?a.angle:Math.atan2(P.x-a.x,-P.s-a.z);

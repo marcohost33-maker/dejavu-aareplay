@@ -112,6 +112,85 @@ test('Skizze: zeichnen, zuruecknehmen, an die Flaeche setzen, neu laden', async 
   });
 });
 
+test('Skizze nur mit der Tastatur: ansetzen, ziehen, absetzen, verschieben und in die Stadt setzen', async () => {
+  await mit({}, async seite => {
+    await seite.evaluate(() => { enterTown(3); bild(2); }); await seite.keyboard.press('t');
+    const druecke = async (taste, n = 1) => { while (n-- > 0) await seite.keyboard.press(taste); };
+    const bis = async wahl => { for (let i = 0; i < 60; i++) { if (await seite.evaluate(w => document.activeElement.matches(w), wahl)) return; await druecke('Tab'); } assert.fail(wahl + ' mit Tab nicht erreichbar'); };
+    await druecke('Tab'); await bis('#sketch');
+    assert.notEqual(await seite.evaluate(() => getComputedStyle($('sketch').parentElement).outlineStyle), 'none', 'sichtbarer Fokus');
+    const linien = () => seite.evaluate(() => artBoard.lines.map(l => l.v.slice()));
+    await druecke('ArrowLeft', 6); assert.equal((await linien()).length, 0, 'ohne Ansetzen entsteht kein Strich');
+    await druecke('Space'); await druecke('ArrowRight', 9); await druecke('ArrowDown', 5); await druecke('Space'); await druecke('ArrowRight', 4);
+    let [strich] = await linien(); assert.ok(strich, 'Leertaste und Pfeile ziehen einen Strich');
+    assert.equal(strich.length, 45, '15 Punkte'); assert.ok(Math.abs(strich.at(-3) - strich[0] - 72) <= 1 && Math.abs(strich.at(-2) - strich[1] - 40) <= 1, 'folgt den Pfeilen');
+    await druecke('Space'); await seite.keyboard.down('ArrowUp'); await druecke('ArrowRight', 3); await seite.keyboard.up('ArrowUp');
+    const schraeg = (await linien())[1]; assert.deepEqual([schraeg.at(-3) - schraeg[0], schraeg.at(-2) - schraeg[1]].map(v => Math.round(v / 8)), [3, -4], 'zwei Pfeile zugleich ziehen schraeg');
+    await druecke('Shift+ArrowUp', 3); await druecke('Tab');
+    assert.deepEqual([(await linien()).length, await seite.evaluate(() => artBoard.busy)], [2, false], 'Verlassen des Blatts setzt den Stift ab');
+    await druecke('Control+z'); assert.equal((await linien()).length, 1);
+    await seite.focus('#sel7'); await druecke('Enter'); await seite.focus('#sketch'); await druecke('ArrowLeft', 7); await druecke('ArrowDown', 4); await druecke('Space'); await druecke('ArrowUp', 2); await druecke('Space');
+    let [neu] = await linien(); assert.ok(neu.every((v, i) => Math.abs(v - strich[i] + (i % 3 === 1 ? 16 : 0)) <= 1), 'Auswahl um 16 nach oben');
+    await seite.focus('#more7'); await druecke('Enter'); await seite.focus('#sketch'); await druecke('ArrowRight', 60);
+    assert.ok(await seite.evaluate(() => { let b = $('sketch').parentElement.getBoundingClientRect(), r = $('sketch').getBoundingClientRect(); return r.right < b.right + b.width * .2; }), 'der Ausschnitt folgt dem Kreuz');
+    await bis('#sheet .major'); await druecke('Enter'); await seite.focus('#under'); await druecke('Enter'); await bis('#signNow'); await druecke('Enter');
+    assert.equal(await seite.evaluate(() => { for (let i = 0; i < 40 && writing; i++) bild(6); return tattoos.length; }), 1);
+  });
+});
+
+test('Ton: Schritte so laut wie das Gehoer der Wachen, Stille in der Pause, Lautstaerke bleibt gemerkt', async t => {
+  await mit({}, async (seite, { kontext }) => {
+    // Offline gerechnet, damit kein Lautsprecher noetig ist. Bei Laut darf nichts uebersteuern.
+    const pegel = await seite.evaluate(async () => {
+      const miss = async (klang, laut = 1) => {
+        const alt = volume; volume = laut; const ctx = new OfflineAudioContext(1, 22050, 44100); klang(rig12(ctx)); volume = alt;
+        const d = (await ctx.startRendering()).getChannelData(0); let q = 0, spitze = 0; for (const v of d) { q += v * v; spitze = Math.max(spitze, Math.abs(v)); } return { q: Math.sqrt(q / d.length), spitze };
+      };
+      const gang = async (g, laut) => miss(b => tread12(b, .02, g, level12(loud10({ ...blank(), low: laut === 'leise', v: { leise: 2, gehen: 4, sprint: 8.9 }[laut], ground: true }))));
+      const aus = { still: await miss(() => {}), boden: {} };
+      for (const g of Object.keys(grounds12)) aus.boden[g] = [await gang(g, 'leise'), await gang(g, 'gehen'), await gang(g, 'sprint')];
+      aus.voll = await miss(b => { for (const l in b.loops) b.loops[l].g.gain.value = .1; for (let i = 0; i < 6; i++) tread12(b, .02, 'Dach', .5); }, 1.6);
+      return aus;
+    });
+    assert.ok(pegel.still.q < 1e-6);
+    for (const [g, [leise, gehen, sprint]] of Object.entries(pegel.boden)) assert.ok(leise.q > 1e-5 && gehen.q > leise.q * 1.5 && sprint.q > gehen.q * 1.5, `${g}: ${leise.q} ${gehen.q} ${sprint.q}`);
+    assert.ok(pegel.voll.spitze < 1 && pegel.voll.spitze > .1, 'Spitze ' + pegel.voll.spitze);
+    t.diagnostic(JSON.stringify(Object.fromEntries(Object.entries(pegel.boden).map(([g, l]) => [g, l.map(x => +x.q.toFixed(4))]))));
+    // Im Spiel: Schritte beim Laufen, keine im Stand, Fluss und Stadt verstummen mit der Pause.
+    await seite.click('#play'); await seite.waitForFunction(() => mode === 'game' && free && audioCtx);
+    const schritte = () => seite.evaluate(() => { const alt = tread12; let n = 0; tread12 = () => { n++; }; heard12.at = -9; Object.defineProperty(audioCtx, 'currentTime', { get: () => clock, configurable: true }); bild(60); delete audioCtx.currentTime; tread12 = alt; return n; });
+    assert.equal(await schritte(), 0, 'im Stand'); await seite.keyboard.down('w'); const n = await schritte(); await seite.keyboard.up('w'); assert.ok(n >= 2 && n <= 4, n + ' Schritte in einer Sekunde Gehen');
+    const stufen = () => seite.evaluate(() => Object.fromEntries(Object.entries(rig.loops).map(([k, l]) => [k, l.level])));
+    assert.ok((await stufen()).city > 0);
+    await seite.keyboard.press('Escape'); assert.deepEqual(await stufen(), { river: 0, city: 0, air: 0, can: 0 });
+    await seite.waitForFunction(() => audioCtx.state !== 'running');
+    await seite.evaluate(() => help(true)); await seite.selectOption('#loud', '0.5'); assert.equal(await seite.evaluate(() => volume), .5);
+    const neu = await oeffne(browser, { kontext }); assert.equal(await neu.seite.evaluate(() => volume), .5, 'nach dem Neuladen'); assert.deepEqual(neu.probleme, []);
+  });
+  // Unsinn im gemerkten Wert aendert nichts, ohne Ton laeuft alles gleich.
+  await mit({ speicher: { 'dv.aareplay.settings.8': '{"volume":"constructor","sound":false}' } }, async seite => {
+    await seite.click('#play'); await seite.waitForFunction(() => mode === 'game' && free);
+    assert.deepEqual(await seite.evaluate(() => { bild(30); return [volume, sound, rig, mode]; }), [1, false, null, 'game']);
+  });
+});
+
+test('Im Spiel: Zwischenbilder auf schnellen Schirmen, Regler auf langsamen, Fuesse auf dem Dach', async () => {
+  await mit({}, async seite => {
+    const r = await seite.evaluate(() => {
+      const alt = renderer.render, orte = []; renderer.render = () => { if (free) orte.push([actor.root.position.x, actor.root.position.z]); };
+      enterTown(8, true); const y = townSurface(-104, 20, 5).y; P = { ...blank(), x: -104, y, s: -20, wallT: 0, safe: [-104, y, -20] }; yaw = Math.PI / 2; keys.add('KeyW'); keys.add('ShiftLeft'); bild(288, 1000 / 144); keys.clear();
+      const d = orte.slice(-100).map((p, i, l) => i ? Math.hypot(p[0] - l[i - 1][0], p[1] - l[i - 1][1]) : 0).slice(1);
+      prefQuality = 'auto'; dyn = 1; bild(100, 230); const klein = dyn; dyn = 1; slowFrames = fastFrames = 0; fitBuffer();
+      const h = town.map.homes.find(h => !h.hero && !h.yard), x = h.x + h.w * .27, z = h.z + h.d * .3;
+      P = { ...blank(), x, y: roofY(h, x), s: -z, wallT: 0, safe: P.safe, face: Math.PI / 2, surface: 'Dach' }; bild(60);
+      const fuss = ['R', 'L'].map(n => { const f = actor.root.getObjectByName('S_FOOT_' + n).localToWorld(V(0, -.143, .077)); return f.y - townSurface(f.x, f.z, f.y + .5).y; });
+      renderer.render = alt; bild(1); return { schwankung: Math.max(...d) - Math.min(...d), mittel: d.reduce((a, b) => a + b) / d.length, klein, fuss, dach: P.surface };
+    });
+    assert.ok(r.mittel > .05 && r.schwankung < .003, JSON.stringify(r)); assert.equal(r.klein, .625); assert.equal(r.dach, 'Dach');
+    for (const f of r.fuss) assert.ok(Math.abs(f) < .025, 'Sohle ' + f + ' m vom Dach');
+  });
+});
+
 const groessen = [['quer', 844, 390], ['hoch', 390, 844], ['klein quer', 568, 320], ['klein hoch', 320, 568], ['Tablet', 768, 1024], ['Rechner', 1366, 768]];
 for (const [name, breite, hoehe] of groessen) test(`Bildschirm ${name} ${breite}x${hoehe}: alles im Bild und gross genug`, async () => {
   await mit({ breite, hoehe, touch: breite < 1000 }, async seite => {

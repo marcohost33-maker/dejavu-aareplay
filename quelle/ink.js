@@ -6,9 +6,35 @@ const rescueMark='.sicherung',locked=new Set(),kept=new Set();
 let outdated=false,rescueNote='';
 function rescue(key,raw){
  if(kept.has(key)||locked.has(key)||typeof raw!=='string')return;
- try{localStorage.setItem(key+rescueMark,raw);if(localStorage.getItem(key+rescueMark)!==raw)throw Error();kept.add(key)}catch{locked.add(key)}
+ try{
+  // Never evict a previous rescue. Bound the number of copies per key.
+  const dest=[key+rescueMark,key+'.2'+rescueMark];
+  if(!dest.some(k=>localStorage.getItem(k)===raw)){
+   const k=dest.find(k=>localStorage.getItem(k)===null);
+   if(!k)throw Error('Sicherungsplätze belegt');
+   localStorage.setItem(k,raw);
+   if(localStorage.getItem(k)!==raw)throw Error('Sicherung fehlgeschlagen')
+  }
+  kept.add(key)
+ }catch{locked.add(key)}
  rescueNote=locked.has(key)?'Alter Stand unlesbar · Er bleibt unverändert, gespeichert wird nicht':'Alter Stand teils unlesbar · Rohtext gesichert unter Pause › Spielstand'
 }
+// Loading a file changes several keys. The journal holds their old values until every key is written.
+// If the browser stops in between, the next start puts the old state back, last change first.
+const journal12='dv.aareplay.wechsel';
+function undo12(){
+ const raw=rawSave(journal12);if(raw===null)return false;
+ let old=[];
+ try{
+  const s=localStorage,l=JSON.parse(raw);
+  if(Array.isArray(l)&&l.every(a=>Array.isArray(a)&&a.length===2&&typeof a[0]==='string'&&a[0].startsWith('dv.aareplay.')&&a[0]!==journal12&&(a[1]===null||typeof a[1]==='string')))old=l;
+  for(let [k,v] of old.slice().reverse())if(s.getItem(k)!==v)v===null?s.removeItem(k):s.setItem(k,v);
+  s.removeItem(journal12);
+  if(old.length)rescueNote='Das Laden der Datei brach ab · Dein alter Stand ist zurück';
+  return old.length>0
+ }catch{for(let [k] of old)locked.add(k);rescueNote='Alter Stand noch nicht zurück · Gespeichert wird erst nach einem Neustart';return false}
+}
+undo12();
 function rawSave(key){try{return localStorage.getItem(key)}catch{return null}}
 function mayWrite(key){return !outdated&&!locked.has(key)}
 function tellRescue(){if(rescueNote){say(rescueNote,5);rescueNote=''}}
@@ -18,12 +44,14 @@ function saveInk(){
 }
 function loadInk(){
  const raw=rawSave(book);
- if(!raw)return;
+ if(raw===null)return;
  try{
   if(raw.length>5000000)throw Error('Datenmenge');
   let data=JSON.parse(raw);
   const v=decode9(data);
-  if(v.marks.length<data.marks.length||data.bag&&!v.bag||Object.keys(v.drafts).length<Object.keys(data.drafts||{}).length)rescue(book,raw);
+  const badVisits='visits' in data&&(!Array.isArray(data.visits)||data.visits.length!==v.visits.length);
+  const badCool='cool' in data&&(!Array.isArray(data.cool)||data.cool.length!==v.cool.length||data.cool.some((x,i)=>x!==v.cool[i]));
+  if(badVisits||badCool||v.marks.length<data.marks.length||data.bag&&!v.bag||Object.keys(v.drafts).length<Object.keys(data.drafts||{}).length)rescue(book,raw);
   if(v.bag)bag=v.bag;
   marks=v.marks;drafts=v.drafts;visits=new Set(v.visits);
   supply.forEach((a,i)=>a.cool=v.cool[i]);

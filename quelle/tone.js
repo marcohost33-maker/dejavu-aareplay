@@ -1,0 +1,74 @@
+// Sound from noise and filters, no samples. The figure sounds as loud as the patrols hear it: both read loud10().
+// Every cue also has a picture or a text, so the game plays the same in silence.
+let volume=1,rig=null,landed=false;
+const volumes12={'0.5':'Leise','1':'Normal','1.6':'Laut'};
+// Band centre, width, length, strength and body of one footfall.
+const grounds12={
+ Weg:[760,.7,.055,1,1],Dach:[1650,1.5,.045,1.1,.5],Steg:[330,2.4,.09,1.25,1.1],Insel:[2500,.45,.1,.62,.5],Zimmer:[250,1.4,.075,1.2,1],
+ Bank:[430,2.2,.075,1.2,.8],Mauer:[900,.9,.05,1,.7],'Geländer':[2300,8,.1,1.9,.3],Balkon:[620,1.2,.06,1,.9],Absatz:[900,.9,.05,1,.7]
+};
+/** Everything one context needs. Tests pass an offline context. */
+function rig12(ctx){
+ let out=ctx.createGain(),limit=ctx.createDynamicsCompressor(),noise=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),d=noise.getChannelData(0),seed=1938;
+ for(let i=0;i<d.length;i++)d[i]=((seed=Math.imul(seed,1664525)+1013904223>>>0)/2147483648)-1;
+ out.gain.value=volume;limit.threshold.value=-9;limit.ratio.value=14;out.connect(limit);limit.connect(ctx.destination);
+ let b={ctx,out,noise,turn:0,loops:{}};
+ for(let [name,type,f,q] of [['river','bandpass',520,.35],['city','lowpass',150,.5],['air','bandpass',880,.6],['can','highpass',3600,.7]]){
+  let s=ctx.createBufferSource(),w=ctx.createBiquadFilter(),g=ctx.createGain();
+  s.buffer=noise;s.loop=true;w.type=type;w.frequency.value=f;w.Q.value=q;g.gain.value=0;
+  s.connect(w);w.connect(g);g.connect(out);s.start(0,b.turn+=.31);b.loops[name]={g,level:0}
+ }
+ return b
+}
+function rigNow(){return rig&&rig.ctx===audioCtx?rig:rig=rig12(audioCtx)}
+function burst12(b,t,type,f,q,level,length,pan=0){
+ let c=b.ctx,s=c.createBufferSource(),w=c.createBiquadFilter(),g=c.createGain(),end=g;
+ s.buffer=b.noise;w.type=type;w.frequency.value=f;w.Q.value=q;b.turn=(b.turn+.137)%1.4;
+ g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(level,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+.004+length);
+ if(pan&&c.createStereoPanner){end=c.createStereoPanner();end.pan.value=pan;g.connect(end)}
+ s.connect(w);w.connect(g);end.connect(b.out);s.start(t,b.turn,length+.03)
+}
+/** One footfall: the ground's own band and a dull body. */
+function tread12(b,t,ground,level,pan=0){
+ let [f,q,length,strength,body]=grounds12[ground]||grounds12.Dach;
+ burst12(b,t,'bandpass',f*(.94+.12*b.turn),q,level*strength,length,pan);
+ burst12(b,t,'lowpass',170,.6,level*body*1.3,length*1.5,pan)
+}
+/** Hearing distance of the patrols in metres to loudness. */
+function level12(metres){return .5*clamp(metres/8.2)**.75}
+function aim12(b,name,level,pace=.25){
+ let l=b.loops[name];if(level===l.level||level&&abs(level-l.level)<.002)return;
+ l.level=level;l.g.gain.setTargetAtTime(level,b.ctx.currentTime,pace)
+}
+const heard12={p:null,step:0,at:0,guards:[]};
+/** Once per frame while the game runs: footfalls, landing, can, river, wind and the patrols' own steps. */
+function foley12(){
+ if(!sound||!audioCtx)return;
+ let b=rigNow(),p=P,h=heard12,t=audioCtx.currentTime,run=p.k==='run'||p.k==='wall';
+ let step=Math.floor(p.phase*2+(run?0:.5)),ground=p.surface||'Dach';
+ if(h.p!==p){h.p=p;h.step=step;h.guards=[]}
+ if(landed){landed=false;tread12(b,t,ground,level12(p.hush?2:5.9));ping(130,.13,38,p.hush?.02:.08)}
+ if(step!==h.step){
+  h.step=step;
+  if((run||['walk','sneak','balance'].includes(p.k))&&t-h.at>.1){h.at=t;tread12(b,t,ground,level12(run?8.2:loud10(p)))}
+ }
+ aim12(b,'can',p.mode==='ink'&&p.age>=p.lead||p.mode==='spray'&&p.k==='spray'?.085:0,.03);
+ aim12(b,'air',p.ground?p.surface==='Dach'?.012:0:.10*clamp(-p.vy/17),.12);
+ let z=-p.s,bank=free?max(0,abs(p.x-town.map.flow(z))-town.map.half(z)):14;
+ aim12(b,'river',.075*Math.exp(-bank/21));aim12(b,'city',.055);
+ if(!night)return;
+ night.guards.forEach((g,i)=>{
+  let n=Math.floor(g.phase/PI),q=h.guards[i]??={n,alert:false},dx=g.x-p.x,dz=g.z+p.s,d=hypot(dx,dz),alert=!!(g.watch&&g.level>.19);
+  if(n!==q.n){q.n=n;if(d<16)tread12(b,t,'Weg',.34*(1-d/16)**2,.8*clamp((dx*cos(yaw)+dz*sin(yaw))/max(1,d),-1,1))}
+  if(alert&&!q.alert)ping(587,.13,784,.04);
+  q.alert=alert
+ })
+}
+/** Leaving the game: fade out, then let the audio device sleep. */
+function quiet12(){
+ if(!audioCtx)return;
+ if(rig)for(let name in rig.loops)aim12(rig,name,0,.05);
+ setTimeout(()=>{if(mode!=='game')audioCtx.suspend().catch(()=>{})},450)
+}
+function wake12(){if(sound&&audioCtx&&audioCtx.state!=='running')audioCtx.resume().catch(()=>{})}
+function setVolume12(v){volume=v;if(rig)rig.out.gain.setTargetAtTime(v,rig.ctx.currentTime,.03)}

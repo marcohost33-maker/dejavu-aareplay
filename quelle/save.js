@@ -47,56 +47,83 @@ function checkSave9(v){
  return {out,info:bits(m.mask)+' / 4 Tore · Tags '+(a.Aare.length+a.Dach.length)+' · Skizzen '+slots9.slice(2).filter(k=>a[k]).length+' · '+b.bag.paint+'/12 Farbe'}
 }
 // Returns 'saved', 'restored' (nothing changed) or 'partial' (some old values could not be put back).
-function replace9(out){
+function replace9(out,expected,journal=true){
+ if(held12(out))return 'conflict';
  const s=localStorage,changes=[];
  for(let [k,v] of out){
-  let old=s.getItem(k);if(old!==v)changes.push({k,v,old,d:(v?.length||0)-(old?.length||0)})
+  let old=s.getItem(k);
+  if(expected&&expected.get(k)!==old)return 'conflict';
+  if(old!==v)changes.push({k,v,old,d:(v?.length||0)-(old?.length||0)})
  }
  changes.sort((a,b)=>a.d-b.d);
  const done=[],write=(k,v)=>v===null?s.removeItem(k):s.setItem(k,v);
+ if(journal)try{write(journal12,JSON.stringify(changes.map(a=>[a.k,a.old])))}catch{journal=false}
  try{
-  for(let a of changes){write(a.k,a.v);done.push(a)}
+  for(let a of changes){
+   if(s.getItem(a.k)!==a.old)throw Error('Stand geändert');
+   write(a.k,a.v);done.push(a)
+  }
   for(let {k,v} of done)if(s.getItem(k)!==v)throw Error()
  }catch{
-  let stuck=0;
-  for(let {k,old} of done.reverse())try{write(k,old);if(s.getItem(k)!==old)stuck++}catch{stuck++}
-  return stuck?'partial':'restored'
+  let stuck=0,foreign=0;
+  for(let {k,old,v} of done.reverse())try{
+   if(s.getItem(k)!==v){foreign++;continue}
+   write(k,old);if(s.getItem(k)!==old)stuck++}catch{stuck++}
+  // The journal stays only if the next start can still help and no other tab has written since.
+  if(journal&&(foreign||!stuck))write(journal12,null);
+  if(stuck||foreign)return 'partial';
+  // The journal itself needs room. Without it the file may still fit.
+  return journal?replace9(out,expected,false):'restored'
  }
+ if(journal)write(journal12,null);
  return 'saved'
 }
+// Unreadable saves without a stored copy stay protected until the player has downloaded their raw text.
+let released12=false;
+function held12(out){return outdated||!released12&&[...out.keys()].some(k=>locked.has(k))}
 // Raw text of unreadable saves, exactly as found. Downloaded as text, never parsed again here.
 function rescued9(){
  let out={};
- try{for(let i=0;i<localStorage.length;i++){let k=localStorage.key(i);if(k.startsWith('dv.aareplay.')&&k.endsWith(rescueMark))out[k]=localStorage.getItem(k)}}catch{}
+ try{for(let i=0;i<localStorage.length;i++){let k=localStorage.key(i);if(k.startsWith('dv.aareplay.')&&(k.endsWith(rescueMark)||locked.has(k)))out[k]=localStorage.getItem(k)}}catch{}
  return Object.keys(out).length?out:null
 }
 function backup9(){
  let next=null,epoch=0;
- dialog('backup','Spielstand','<div id="save9"><strong>Tour, Bilder, Atelier, Vorräte und Bestzeiten</strong><p>Sichere deinen Fortschritt als Datei. Position und Optionen bleiben ausgenommen.</p><input id="file9" hidden type="file" accept=".json,application/json"><div id="work9" role="status">Beim Laden kannst du den Inhalt zuerst prüfen.</div><button id="restore9" hidden>Ersetzen und neu starten</button></div>',[
+ function cancelSelection(){epoch++;next=null;ok.hidden=true;status.textContent='Auswahl abgebrochen. Dein Spielstand bleibt erhalten.'}
+ dialog('backup','Spielstand','<div id="save9"><strong>Tour, Bilder, Atelier, Vorräte und Bestzeiten</strong><p>Sichere deinen Fortschritt als Datei. Position und Optionen bleiben ausgenommen. Browser räumen ihren Speicher manchmal selbst auf, die Datei bleibt dir.</p><input id="file9" hidden type="file" accept=".json,application/json"><div id="work9" role="status">Beim Laden kannst du den Inhalt zuerst prüfen.</div><button id="restore9" hidden>Ersetzen und neu starten</button></div>',[
   ['Datei sichern',()=>{
    try{
     let {save:v,omitted}=snapshot9(),{info}=checkSave9(v),blob=new Blob([JSON.stringify(v)],{type:'application/json'});
     if(blob.size>6000000)throw Error();
     download9(blob,'DejaVu_Aareplay_Spielstand.json');if(!next)status.textContent='Download angefordert · '+info+(omitted?' · '+omitted+' ungültige Einträge ausgelassen':'')
    }catch{status.textContent='Spielstand konnte nicht vollständig gesichert werden.'}
-  }],['Datei öffnen',()=>{input.value='';input.click()}],
-  ...(rescued9()?[['Unlesbaren Altstand sichern',()=>{download9(new Blob([JSON.stringify(rescued9())],{type:'application/json'}),'DejaVu_Aareplay_Altstand.json');status.textContent='Rohtext des unlesbaren Stands · Download angefordert.'}]]:[]),['Zurück',townPause]]);
+  }],['Datei öffnen',()=>{cancelSelection();status.textContent='Wähle einen Spielstand aus.';input.value='';input.click()}],
+  ...(rescued9()?[['Unlesbaren Altstand sichern',()=>{download9(new Blob([JSON.stringify(rescued9())],{type:'application/json'}),'DejaVu_Aareplay_Altstand.json');released12=true;status.textContent='Rohtext des unlesbaren Stands · Download angefordert.'}]]:[]),['Zurück',townPause]]);
+ const blocked12=()=>outdated||released12||!locked.size?'Ein anderer Tab hat gespeichert. Sichere diese Sitzung als Datei und lade die Seite neu.':'Sichere zuerst den unlesbaren Altstand. Danach kannst du die Datei laden.';
  const input=$('file9'),status=$('work9'),ok=$('restore9');
+ input.oncancel=cancelSelection;
  input.onchange=async()=>{
   let n=++epoch,f=input.files[0];next=null;ok.hidden=true;
   try{
    if(!f||f.size>6000000)throw Error();
    let v=checkSave9(JSON.parse(await f.text()));
    if(epoch!==n||!input.isConnected)return;
-   next=v.out;status.textContent=v.info+' · Der aktuelle Stand wird ersetzt. Sichere ihn vorher als Datei.';ok.hidden=false
+   if(held12(v.out)){status.textContent=blocked12();return}
+   try{next={out:v.out,expected:new Map([...v.out.keys()].map(k=>[k,localStorage.getItem(k)]))}}
+   catch{status.textContent='Speicher gesperrt. Bitte sichere die Sitzung als Datei.';return}
+   status.textContent=v.info+' · Der aktuelle Stand wird ersetzt. Sichere ihn vorher als Datei.';ok.hidden=false
   }catch{if(epoch===n)status.textContent='Ungültige oder zu grosse Datei. Der Spielstand bleibt erhalten.'}
  };
  ok.onclick=()=>{
   if(!next||!ok.isConnected||mode!=='backup')return;
   try{
-   let result=replace9(next);
+   let result=replace9(next.out,next.expected);
+   if(result==='conflict'){
+    next=null;ok.hidden=true;
+    status.textContent='Nichts ersetzt. '+blocked12();return
+   }
    if(result==='restored'){status.textContent='Schreiben fehlgeschlagen. Alter Stand wiederhergestellt.';return}
-   if(result==='partial'){next=null;ok.hidden=true;status.textContent='Schreiben fehlgeschlagen. Der alte Stand ist nur teilweise zurück. Bitte jetzt „Datei sichern“ und dieses Fenster offen lassen.';return}
+   if(result==='partial'){outdated=true;townSaved=tourSaved=styleSaved=false;next=null;ok.hidden=true;status.textContent='Schreiben fehlgeschlagen. Der alte Stand ist nur teilweise zurück. Bitte jetzt „Datei sichern“ und dieses Fenster offen lassen.';return}
   }catch{status.textContent='Speicher gesperrt oder nicht überprüfbar. Bitte sichere die aktuelle Sitzung.';return}
   next=null;ok.disabled=true;free=false;location.reload()
  }

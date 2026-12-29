@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 
 const WURZEL = fileURLToPath(new URL('..', import.meta.url));
 const PYTHON = process.env.PYTHON ? [process.env.PYTHON] : process.platform === 'win32' ? ['py', '-3.12'] : ['python3'];
-const M = 'tests/module/', H = 'tests/haertung.test.mjs', B = 'tests/browser.test.mjs';
+const M = 'tests/module/', H = 'tests/haertung.test.mjs', B = 'tests/browser.test.mjs', S = 'tests/sicherung.test.mjs';
 
 // [Name, Datei in quelle/, alt, neu, Testdatei, zustaendiger Test, Nachbartest]
 const RECHNEN = [
@@ -26,7 +26,14 @@ const RECHNEN = [
   ['Kamera uebersieht die Tafeln', 'roam.js', '}else if(h.box&&(cam||!h.view)&&dx<', '}else if(h.box&&!h.view&&dx<', M + 'test_camera.mjs', 'Kamera am Kraftwerk: keine Tafel zwischen Bild und Figur', 'Kamera bleibt in beiden Innenraumhaeusern ausserhalb der Waende'],
   ['Richtlinie erlaubt Netzverbindungen', 'index.html', "connect-src 'none'", 'connect-src https:', M + 'test_pruefen.mjs', 'Die ausgelieferte Datei besteht alle Pruefungen', 'Pruefwerkzeug erkennt: erlaubtes eval'],
   ['Netzadresse im Code', 'play.js', 'let repaint=true,', "const spur='https://example.org/z';let repaint=true,", M + 'test_pruefen.mjs', 'Die ausgelieferte Datei besteht alle Pruefungen', 'Pruefwerkzeug erkennt: fremde Adresse'],
-  ['Menue nennt eine andere Fassung', 'index.html', 'R11.1</span>', 'R11</span>', M + 'test_pruefen.mjs', 'Die ausgelieferte Datei besteht alle Pruefungen', 'Pruefwerkzeug erkennt: erlaubtes eval'],
+  ['Menue nennt eine andere Fassung', 'index.html', 'R12.1</span>', 'R11</span>', M + 'test_pruefen.mjs', 'Die ausgelieferte Datei besteht alle Pruefungen', 'Pruefwerkzeug erkennt: erlaubtes eval'],
+  ['Regler gibt bei langen Bildern auf', 'river.js', "mode!=='game'||dt<=0||document.hidden", "mode!=='game'||dt<=0||dt>.115||document.hidden", M + 'test_regler.mjs', 'Regler: jede dauerhaft langsame Bildzeit senkt die Aufloesung in Sekunden, ein einzelner Haenger nicht', 'Regler: kein Flackern zwischen zwei Groessen, freie Leistung wird wieder genutzt'],
+  ['Regler lernt nichts aus dem Rueckschritt', 'river.js', 'patience=slow?min(2160,patience*2):135', 'patience=135', M + 'test_regler.mjs', 'Regler: kein Flackern zwischen zwei Groessen, freie Leistung wird wieder genutzt', 'Regler: jede dauerhaft langsame Bildzeit senkt die Aufloesung in Sekunden, ein einzelner Haenger nicht'],
+  ['Zwischenbild zeigt den rohen Takt', 'glide.js', 'glide.share=clamp(left/H)', 'glide.share=1', M + 'test_gleiten.mjs', 'Zwischenbilder: gleichmaessig bei 60 bis 240 Hz, nie voraus, Rechnung unveraendert', null],
+  ['Zwischenbild gleitet ueber die Karte', 'glide.js', 'b[2]-a[2])>.5){show();return}', 'b[2]-a[2])>500){show();return}', M + 'test_gleiten.mjs', 'Zwischenbilder: kein Hineingleiten nach Rueckkehr, Sprung ueber die Karte oder halber Drehung', 'Zwischenbilder: gleichmaessig bei 60 bis 240 Hz, nie voraus, Rechnung unveraendert'],
+  ['Wachen springen von Gedanke zu Gedanke', 'glide.js', 'clamp((ticks%6+glide.share)/6)', '1', M + 'test_gleiten.mjs', 'Zwischenbilder: Wachen gehen gleichmaessig statt in 20 Spruengen je Sekunde', 'Zwischenbilder: gleichmaessig bei 60 bis 240 Hz, nie voraus, Rechnung unveraendert'],
+  ['Fuesse stecken im Dach', 'hero.js', '  if(!height)return;\n  let able=', '  return;\n  let able=', M + 'test_stand.mjs', 'Fuesse stehen auf Dachschraegen, eben bleibt alles wie zuvor', null],
+  ['Wache bleibt am Hindernis stehen', 'watch.js', 'if(investigate&&!g.seen)detour10(g);', '', M + 'test_umweg.mjs', 'Wache sucht um das Hindernis herum, kennt nur die letzte Spur und findet zurueck', null],
 ];
 const NACHBAR = 'Nicht gespeicherte Bestzeit der Dachstrecke wird benannt';
 const BROWSER = [
@@ -48,6 +55,13 @@ const BROWSER = [
   ['Zu kleine Menuetasten', 'index.html', 'padding:.4em .3em;min-height:34px;', 'padding:0;min-height:0;height:18px;overflow:hidden;', B, 'Bildschirm quer 844x390: alles im Bild und gross genug', 'Reduzierte Bewegung des Systems schaltet die ruhige Kamera ein'],
   ['Zurueck haftet nicht am Rand', 'index.html', '.choices{position:sticky;bottom:0;background:#0d0b23}', '.choices{background:#0d0b23}', B, 'Bildschirm klein quer 568x320: alles im Bild und gross genug', 'Reduzierte Bewegung des Systems schaltet die ruhige Kamera ein'],
   ['Regler ohne Namen', 'play.js', 'role="region" aria-label="Lizenztexte"', 'role="img"', B, 'Barrierefreiheit: axe in allen Ansichten', 'Reduzierte Bewegung des Systems schaltet die ruhige Kamera ein'],
+  ['Import trotz neuerem Stand', 'save.js', "if(expected&&expected.get(k)!==old)return 'conflict';", '', S, 'Vorschau erkennt eine Änderung auch vor dem storage-Ereignis', 'Voller Speicher – Schreibfehler hinterlässt denselben Zustand'],
+  ['Zweite Sicherung verdraengt die erste', 'ink.js', "const k=dest.find(k=>localStorage.getItem(k)===null);", 'const k=dest[0];', S, 'Zweiter defekter Stand lässt die erste Sicherung intakt', 'Voller Speicher – Schreibfehler hinterlässt denselben Zustand'],
+  ['Laden ohne Protokoll', 'save.js', 'function replace9(out,expected,journal=true){', 'function replace9(out,expected,journal=false){', S, 'Abbruch nach jedem Schreibschritt – der nächste Start hat den alten oder den neuen Stand, nie eine Mischung', 'Voller Speicher – Schreibfehler hinterlässt denselben Zustand'],
+  ['Gesperrter Altstand sperrt den Import fuer immer', 'save.js', 'released12=true;', '', S, 'Belegte Sicherungsplätze sperren den Import nur, bis der Altstand gesichert ist', 'Voller Speicher – Schreibfehler hinterlässt denselben Zustand', ["released12||!locked.size?'Ein anderer", "!locked.size?'Ein anderer"]],
+  ['Blatt ohne Tastatur', 'sketch.js', "!arrow&&e.code!=='Space')return;", "!arrow||e.code!=='Space')return;", B, 'Skizze nur mit der Tastatur: ansetzen, ziehen, absetzen, verschieben und in die Stadt setzen', 'Vollbildknopf nur, wenn der Browser es kann'],
+  ['Stadt rauscht in der Pause weiter', 'play.js', "if(m==='game')wake12();else quiet12();", 'wake12();', B, 'Ton: Schritte so laut wie das Gehoer der Wachen, Stille in der Pause, Lautstaerke bleibt gemerkt', 'Vollbildknopf nur, wenn der Browser es kann'],
+  ['Spiel zeichnet nur ganze Takte', 'play.js', 'else between12(acc,()=>draw(dt))', 'else draw(dt)', B, 'Im Spiel: Zwischenbilder auf schnellen Schirmen, Regler auf langsamen, Fuesse auf dem Dach', 'Vollbildknopf nur, wenn der Browser es kann'],
 ];
 
 const ordner = mkdtempSync(join(tmpdir(), 'dva-gegenprobe-'));

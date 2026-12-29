@@ -26,7 +26,8 @@ export async function oeffne(browser, { speicher = {}, takt = true, vorher, brei
   seite.on('request', r => { if (!/^(file|data|blob):/.test(r.url())) probleme.push('Netz: ' + r.url()); });
   await seite.addInitScript(({ speicher, takt }) => {
     try {
-      if (!sessionStorage.getItem('gesetzt')) { sessionStorage.setItem('gesetzt', '1'); for (const [k, v] of Object.entries(speicher)) localStorage.setItem(k, v); }
+      // Nach einem Neuladen fehlt die Marke in Chromium gelegentlich. Dann duerfen die Ausgangsdaten den Stand nicht ersetzen.
+      if (performance.navigation?.type !== 1 && !sessionStorage.getItem('gesetzt')) { sessionStorage.setItem('gesetzt', '1'); for (const [k, v] of Object.entries(speicher)) localStorage.setItem(k, v); }
     } catch { /* gesperrter Speicher ist ein eigener Fall */ }
     if (takt) {
       let jetzt = 0;

@@ -28,7 +28,7 @@ jobs:
       - name: Rechenmodule
         run: |
           # Ohne passende Dateien meldet node --test Erfolg mit null Tests. Deshalb zuerst zaehlen.
-          test "$(ls tests/module/test_*.mjs | wc -l)" -ge 15
+          test "$(ls tests/module/test_*.mjs | wc -l)" -ge 19
           node --test "tests/module/test_*.mjs"
       - name: Rauchtest in Chromium
         env:
@@ -38,7 +38,7 @@ jobs:
           npx playwright install --only-shell chromium
           node --test --test-timeout=120000 tests/browser.test.mjs
       - name: Härtung (Spielstände, Speicher, Eingaben)
-        run: node --test tests/haertung.test.mjs
+        run: node --test tests/haertung.test.mjs tests/sicherung.test.mjs
   browser:
     name: Rauchtest ${{ matrix.browser }}
     runs-on: ubuntu-latest
