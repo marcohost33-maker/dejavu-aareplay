@@ -40,6 +40,7 @@ const BROWSER = [
   ['Schleichen bricht den Tag ab', 'play.js', 'heldInput.low&&!heldInput.softLow||heldInput.jump', 'heldInput.low||heldInput.jump', H, 'Automatisches Schleichen bricht den Tag nicht ab, bewusstes Tief schon', NACHBAR],
   ['Strg als Tief', 'play.js', "KeyC:'low',", "KeyC:'low',ControlLeft:'low',", H, 'Strg ist keine Spieltaste, C bleibt Tief', NACHBAR, ["((e.metaKey||e.ctrlKey)&&mode!=='sketch')", "(e.metaKey&&mode!=='sketch')"]],
   ['Tags werden in einem Stueck gezeichnet', 'sketch.js', ' drawQueue(250)\n', ' drawQueue(Infinity)\n', H, 'Vierundzwanzig dichte Tags halten den Stadtstart nicht auf und gehen nicht verloren', NACHBAR],
+  ['Fassadentags in einem Stueck gezeichnet', 'ink.js', ' drawQueue(250);\n', ' drawQueue(Infinity);\n', H, 'Dicht beschriebene Fassadentags halten den Stadtstart nicht auf', NACHBAR],
   ['Fensterwechsel laeuft weiter', 'play.js', 'if(document.hidden)unfocus();last=0', 'last=0', B, 'Stadt: laufen, springen, Pause haelt die Zeit an, Fensterwechsel pausiert', 'Vollbildknopf nur, wenn der Browser es kann'],
   ['Fokus kehrt nicht zurueck', 'play.js', "(opener?.matches('#home button:enabled')?opener:$('play'))", "$('play')", B, 'Menue nur mit der Tastatur: Pfeile, Eingabe, Escape, Fokus kehrt zurueck', 'Reduzierte Bewegung des Systems schaltet die ruhige Kamera ein'],
   ['Bewegungswunsch ignoriert', 'play.js', "calm=matchMedia('(prefers-reduced-motion: reduce)').matches", 'calm=false', B, 'Reduzierte Bewegung des Systems schaltet die ruhige Kamera ein', 'Vollbildknopf nur, wenn der Browser es kann'],

@@ -68,7 +68,8 @@ test('Vierundzwanzig dichte Tags halten den Stadtstart nicht auf und gehen nicht
       localStorage.setItem(book5 + 'Aare', roh); artSession.clear(); readyWorlds.clear();
       openLayer(); aus.sofort = fuellungen; aus.tags = tattoos.length; aus.offen = inkQueue.length;
       const weg = tattoos.at(-1); removeLast(); // Entfernen, bevor er gezeichnet ist
-      aus.bilder = 0; while (inkQueue.length && aus.bilder < 20000) { bild(1); aus.bilder++; }
+      aus.bilder = 0; while (inkQueue.length && aus.bilder < 5) { bild(1); aus.bilder++; }
+      aus.danach = fuellungen; while (inkQueue.length) drawQueue(200);
       art.fill = echt; aus.fuellungen = fuellungen; aus.weg = !weg.o.parent; aus.sichtbar = tattoos.filter(t => t.o.visible).length;
       const c = document.createElement('canvas'); c.width = 512; c.height = 320; const g = c.getContext('2d', { willReadFrequently: true }); paintLines(g, linien);
       const punkte = b => new Uint32Array(b.getContext('2d').getImageData(0, 0, 512, 320).data.buffer), soll = punkte(c);
@@ -78,8 +79,32 @@ test('Vierundzwanzig dichte Tags halten den Stadtstart nicht auf und gehen nicht
     });
     assert.equal(erg.gueltig, true); assert.equal(erg.tags, 24);
     assert(erg.sofort * 2 < erg.fuellungen, `${erg.sofort} von ${erg.fuellungen} Fuellungen in einem Stueck`);
-    assert(erg.offen > 0 && erg.bilder > 1); assert.equal(erg.weg, true); assert.equal(erg.sichtbar, 23);
+    assert(erg.offen > 0 && erg.danach > erg.sofort, 'jedes Bild zeichnet weiter'); assert.equal(erg.weg, true); assert.equal(erg.sichtbar, 23);
     assert(erg.farbig > 20000); assert.equal(erg.anders, 0, 'Bild gleich wie in einem Stueck gezeichnet'); assert.equal(erg.gespeichert, true);
+  });
+});
+
+test('Dicht beschriebene Fassadentags halten den Stadtstart nicht auf', { timeout: 170_000 }, async () => {
+  const v = Array.from({ length: 1024 }, (_, i) => Math.round(i % 2 ? 160 + 100 * Math.sin(i * .11) : 256 + 200 * Math.cos(i * .07)));
+  const marks = Array.from({ length: 6 }, (_, i) => ({ key: 'w0_0_' + i, x: -118 + i, y: 1, z: 80, angle: 0, shape: 'Freihand', floor: false, w: 1.47, h: 1, lines: Array.from({ length: 64 }, () => ({ v })) }));
+  await mit({}, async seite => {
+    const erg = await seite.evaluate(marks => {
+      for (const m of marks) { m.color = palette[0]; for (const l of m.lines) l.c = palette[1]; }
+      const buch = { marks }, art = CanvasRenderingContext2D.prototype, echt = art.stroke;
+      let striche = 0; art.stroke = function (...q) { striche++; return echt.apply(this, q); };
+      localStorage.setItem(book, JSON.stringify(buch)); striche = 0; enterTown(3);
+      const freihand = () => [...town.apply].filter(([k]) => k.startsWith('w0_0_')).map(([, m]) => m);
+      const aus = { tags: freihand().length, sofort: striche, offen: inkQueue.length, bilder: 0 };
+      while (inkQueue.length && aus.bilder < 5) { bild(1); aus.bilder++; }
+      aus.danach = striche; while (inkQueue.length) drawQueue(200);
+      art.stroke = echt; aus.sichtbar = freihand().filter(m => m.visible).length;
+      const c = document.createElement('canvas'); c.width = 512; c.height = 320; paintTag(c.getContext('2d', { willReadFrequently: true }), marks[0]); // wie im Spiel
+      const punkte = b => new Uint32Array(b.getContext('2d').getImageData(0, 0, 512, 320).data.buffer), soll = punkte(c);
+      aus.farbig = soll.filter(p => p).length; aus.anders = freihand().filter(m => punkte(m.material.map.image).some((p, i) => p !== soll[i])).length;
+      return aus;
+    }, marks);
+    assert.equal(erg.tags, 6); assert(erg.sofort < 6 * 128 && erg.offen > 0, `${erg.sofort} Striche in einem Stueck`);
+    assert(erg.danach > erg.sofort, 'jedes Bild zeichnet weiter'); assert.equal(erg.sichtbar, 6); assert(erg.farbig > 5000); assert.equal(erg.anders, 0);
   });
 });
 

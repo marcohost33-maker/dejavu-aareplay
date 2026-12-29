@@ -235,9 +235,9 @@ function banks(scene){
  }
  buildShutters(root,map,plane,texture);
  let apply=new Map();
- function addMark(a,u=1){
+ function addMark(a,u=1,later=false){
   removeTag(a.key);
-  let tex=a.pic!=null?original(a.pic):texture(512,320,g=>paintTag(g,a));
+  let tex=a.pic!=null?original(a.pic):texture(512,320,g=>{if(!later)paintTag(g,a)});
   let m=plane(root,tex,a.w,a.h,a.x,a.y,a.z,a.angle,a.floor?-PI/2:0);
   m.userData.shared=a.pic!=null;
   if(!a.floor)m.material.side=T.FrontSide;
@@ -246,6 +246,7 @@ function banks(scene){
    let normal=V(-a.gx,1,-a.gz).normalize();
    m.quaternion.premultiply(new T.Quaternion().setFromUnitVectors(V(0,1,0),normal))
   }
+  if(later&&a.pic==null){m.visible=false;inkQueue.push({o:m,steps:tagSteps(tex.image.getContext('2d'),a)})}
   reveal(m,u,a.dir);apply.set(a.key,m);return m
  }
  let mist=group(root,'Mist'),dots=[];for(let i=0;i<34;i++)dots.push(mesh(mist,new T.SphereGeometry(.014+.005*(i%4),5,4),new T.MeshBasicMaterial({color:0xff319d})));

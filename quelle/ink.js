@@ -27,7 +27,8 @@ function loadInk(){
   if(v.bag)bag=v.bag;
   marks=v.marks;drafts=v.drafts;visits=new Set(v.visits);
   supply.forEach((a,i)=>a.cool=v.cool[i]);
-  for(let a of marks)town.addMark(a)
+  for(let a of marks)town.addMark(a,1,true);
+ drawQueue(250);
   for(let [i,d] of Object.entries(drafts)){let a=fit(sitePos(+i),d.pic);a.dir=d.dir;town.addMark(a,d.progress)}
  }catch{townSaved=false;rescue(book,raw)}
 }
@@ -104,7 +105,8 @@ function beginInk(a){
  action('ink',P.lead+P.span,P.x,P.y,P.s);move(P.lead?'run':a.floor?'tag':'spray');P.show=0
 }
 
-function paintTag(g,a){
+function paintTag(g,a){for(let _ of tagSteps(g,a));}
+function* tagSteps(g,a){
  g.clearRect(0,0,512,320);g.lineCap='round';g.lineJoin='round';
  function path(v,c,width){
   g.beginPath();g.moveTo(v[0],v[1]);for(let i=2;i<v.length;i+=2)g.lineTo(v[i],v[i+1]);
@@ -120,7 +122,7 @@ function paintTag(g,a){
    path([295,28,121,175,229,162,172,289,406,105,266,126,295,28],a.color,26);path([104,65,155,103],palette[4],15);path([366,217,426,254],palette[4],15)
   }
  }
- for(let l of a.lines)path(l.v,l.c,13)
+ for(let l of a.lines){path(l.v,l.c,13);yield g}
 }
 function markSite(){
  let gate=nearSite(P.x,-P.s,P.y);if(gate)return gate;

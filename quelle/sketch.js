@@ -97,7 +97,7 @@ function stampGeo(a){
  return g
 }
 const inks=['#ff3885','#ff753d','#ffea49','#8fff63','#29edff','#a48bff','#fffbed','#101123'];
-// Drawn point by point, so that a heavy tag can spread over several frames.
+// Drawn point by point, so that a heavy tag can spread over several frames. A yielded context asks for a flush.
 function drawInk(...a){for(let _ of inkSteps(...a));}
 function* inkSteps(g,lines,progress=1,overlay=false){
  if(!overlay)g.clearRect(0,0,512,320);
@@ -130,7 +130,7 @@ function* inkSteps(g,lines,progress=1,overlay=false){
      g.globalAlpha=1
     }
    }
-   lx=x;ly=y;lw=b;yield
+   lx=x;ly=y;lw=b;yield j%32===31?g:null
   }
  }
  g.globalCompositeOperation='source-over'
@@ -140,8 +140,10 @@ const inkQueue=[];let queueBuffer;
 function drawQueue(ms){
  let end=performance.now()+ms;
  while(inkQueue.length){
-  let {o,steps}=inkQueue[0];
-  if(!o.parent||steps.next().done){inkQueue.shift();if(o.parent){o.material.map.needsUpdate=true;o.visible=true}}
+  let {o,steps}=inkQueue[0],r=o.parent?steps.next():{done:true};
+  // Browsers may defer canvas work until it is read, so read one pixel to pay for it here.
+  r.value?.getImageData(0,0,1,1);
+  if(r.done){inkQueue.shift();if(o.parent){o.material.map.needsUpdate=true;o.visible=true}}
   if(performance.now()>=end)return
  }
 }
