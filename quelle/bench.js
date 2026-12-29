@@ -117,11 +117,12 @@ function deviceTest13(){
   };
   for(const k of ['pointerdown','pointermove','pointerup','pointercancel'])cv.addEventListener(k,on);words()
  },()=>{
-  pane.innerHTML='<p id="live15"></p>';again.disabled=false;const t=c.pad??={},live=$('live15');let n=0;
+  pane.innerHTML='<p id="live15"></p>';again.disabled=false;const t=c.pad??={},live=$('live15');let next=0;
   (function look(){
    if(!live.isConnected||c.part!==2||mode!=='probe')return;
    let g;try{g=[...navigator.getGamepads?.()||[]].find(v=>v?.connected)}catch{}
-   if(g)grip15(t,g);if(n++%12===0){
+   // By the clock, not by pictures: on a slow device the words would lag behind.
+   const now=performance.now();if(g)grip15(t,g,now);if(now>=next){next=now+200;
     tell(!g?'Verbinde einen Controller und drück eine Taste.':!t.std?'Erkannt, aber mit unbekannter Belegung. Das Spiel kann ihn nicht lesen.':(t.rest??0)>.17?'Erkannt. Ein Stick meldet in Ruhe mehr, als das Spiel überhört.':'Erkannt. Drück alle Tasten und dreh beide Sticks einmal ganz herum.');
     live.textContent=g?t.down.size+' von '+t.keys+' Tasten · Sticks '+t.live.map(v=>de15(v,2)).join(' und ')+' · Start-Taste geht zurück':'';sum()
    }

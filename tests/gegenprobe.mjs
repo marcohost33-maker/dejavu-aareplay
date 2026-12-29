@@ -209,6 +209,7 @@ const BROWSER = [
   ['Abgeloester Lauf redet weiter', 'bench.js', 'if(run!==probe13.run)return;', '', O, 'Geraetetest: misst, empfiehlt, laesst sich kopieren und hinterlaesst nichts', 'Geraetetest: Finger, Controller und Ton pruefen, auch ohne Stadt, das Ergebnis sammelt sich'],
   ['Langsame Bilder zaehlen zu kurz', 'play.js', 'if(gap>0&&gap<1)tally15(gap)', 'if(gap>0&&gap<1)tally15(dt)', O, 'Geraetetest: misst, empfiehlt, laesst sich kopieren und hinterlaesst nichts', 'Geraetetest: Finger, Controller und Ton pruefen, auch ohne Stadt, das Ergebnis sammelt sich'],
   ['Liegen gebliebener Finger zaehlt mit', 'bench.js', 'for(const s of Object.values(t))s.on.clear();', '', O, 'Geraetetest: Finger, Controller und Ton pruefen, auch ohne Stadt, das Ergebnis sammelt sich', 'Geraetetest: misst, empfiehlt, laesst sich kopieren und hinterlaesst nichts'],
+  ['Anzeige haengt an der Bildrate', 'bench.js', 'if(now>=next){next=now+200;', 'if(now>=next){next=now+5000;', O, 'Geraetetest: Finger, Controller und Ton pruefen, auch ohne Stadt, das Ergebnis sammelt sich', 'Geraetetest: misst, empfiehlt, laesst sich kopieren und hinterlaesst nichts'],
 ];
 
 const ordner = mkdtempSync(join(tmpdir(), 'dva-gegenprobe-'));
@@ -221,6 +222,7 @@ function baue() {
   if (r.status !== 0) throw Error('Bau: ' + (r.stderr || r.stdout));
 }
 const maske = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const meldung = {}; // letzte Ausgabe je Test, fuer den Fall, dass schon die Kontrolle durchfaellt
 /** Ergebnis je Testname: gruen, rot (verletzte Zusicherung) oder ungueltig. */
 function laufe(datei, namen) {
   const r = spawnSync(process.execPath, ['--test', '--test-reporter=tap', '--test-concurrency=1', ...namen.map(n => `--test-name-pattern=^${maske(n)}$`), datei],
@@ -231,7 +233,7 @@ function laufe(datei, namen) {
     if (!t) return;
     const name = t[2].replaceAll('\\#', '#'), ende = zeilen.findIndex((x, k) => k > i && /^\s*\.\.\.\s*$/.test(x));
     const block = zeilen.slice(i, ende).join('\n');
-    aus[name] = t[3] ? 'ungueltig' : t[1] === 'ok' ? 'gruen' : /code: 'ERR_ASSERTION'/.test(block) && !/testTimeoutFailure|cancelledByParent/.test(block) ? 'rot' : 'ungueltig';
+    meldung[name] = block; aus[name] = t[3] ? 'ungueltig' : t[1] === 'ok' ? 'gruen' : /code: 'ERR_ASSERTION'/.test(block) && !/testTimeoutFailure|cancelledByParent/.test(block) ? 'rot' : 'ungueltig';
   });
   return namen.map(n => aus[n] ?? 'ungueltig');
 }
@@ -252,6 +254,7 @@ try {
   for (const [datei, namen] of kontrolle) {
     const erg = laufe(datei, [...namen]), schlecht = [...namen].filter((_, i) => erg[i] !== 'gruen');
     console.log(`${schlecht.length ? 'FEHLER   ' : 'gruen    '} Kontrolle ${datei} (${namen.size})${schlecht.length ? ': ' + schlecht.join('; ') : ''}`);
+    for (const n of schlecht) console.log((meldung[n] ?? 'keine Ausgabe zu ' + n).slice(0, 1800));
     if (schlecht.length) throw Error('Die unveraenderte Kontrolle ist nicht gruen');
   }
   for (const [name, datei, alt, neu, testdatei, test, nachbar, weitere] of faelle) {

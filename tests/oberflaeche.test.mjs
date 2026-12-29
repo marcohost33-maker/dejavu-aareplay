@@ -224,6 +224,8 @@ test('Geraetetest: Finger, Controller und Ton pruefen, auch ohne Stadt, das Erge
   await mit({ breite: 568, hoehe: 320, touch: true }, async seite => {
     await seite.evaluate(() => { help(); $('probeGo13').click(); });
     assert.equal(await seite.evaluate(() => document.activeElement.textContent), 'Berühren', 'beginnt, wo es etwas zu pruefen gibt');
+    // Ein langsames Geraet mit zehn Bildern je Sekunde: Die Anzeige darf trotzdem nicht nachhinken.
+    await seite.evaluate(() => { window.requestAnimationFrame = f => setTimeout(() => f(performance.now()), 100); });
     // Drei Finger, ziehen, loslassen. In Chromium als echte Beruehrung, die anderen bieten dafuer keinen Weg.
     const feld = await seite.locator('#pad15').boundingBox(), punkte = k => [0, 1, 2].map(i => ({ x: feld.x + feld.width * (.2 + .25 * i) + 4 * k, y: feld.y + feld.height * .4 + k, id: i }));
     if (BROWSER === 'chromium') {
@@ -236,8 +238,8 @@ test('Geraetetest: Finger, Controller und Ton pruefen, auch ohne Stadt, das Erge
     assert.equal(await seite.evaluate(() => { const e = id => $('pad15').dispatchEvent(new PointerEvent('pointerdown', { pointerId: id, pointerType: 'pen', pressure: .5, bubbles: true, cancelable: true })); e(50); $('check15').children[0].click(); $('check15').children[1].click(); e(51); const n = check15.touch.pen.most; delete check15.touch.pen; return n; }), 1, 'liegen gebliebener Finger');
     // Controller: Tasten werden gezaehlt, B schliesst nichts, Start geht zurueck.
     await seite.evaluate(() => { const g = window.pad = { id: 'Pruefpad', mapping: 'standard', connected: true, axes: [.03, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) }; navigator.getGamepads = () => [g]; document.hasFocus = () => true; $('check15').children[2].click(); bild(3); });
-    await seite.waitForFunction(() => check15.pad?.rest > .02); assert.equal(await seite.evaluate(() => { pad.buttons[1].pressed = pad.buttons[0].pressed = true; pad.axes = [1, 0, 0, 0]; bild(5); return mode; }), 'probe', 'B schliesst den Test'); await seite.waitForFunction(() => check15.pad.down.size === 2);
-    await seite.evaluate(() => { pad.buttons[1].pressed = pad.buttons[0].pressed = false; pad.axes = [0, 0, 0, 0]; bild(5); }); await seite.waitForTimeout(400);
+    await seite.waitForFunction(() => check15.pad?.rest > .02); assert.equal(await seite.evaluate(() => { pad.buttons[1].pressed = pad.buttons[0].pressed = true; pad.axes = [1, 0, 0, 0]; bild(5); return mode; }), 'probe', 'B schliesst den Test'); await seite.waitForFunction(() => check15.pad.down.size === 2); const seit = await seite.evaluate(async () => { const a = performance.now(); while (!/^2 von/.test($('live15').textContent)) await new Promise(f => setTimeout(f, 10)); return performance.now() - a; }); assert(seit < 1000, 'Anzeige hinkt nach: ' + seit);
+    await seite.evaluate(() => { pad.buttons[1].pressed = pad.buttons[0].pressed = false; pad.axes = [0, 0, 0, 0]; bild(5); }); await seite.waitForFunction(() => /2 von 17 Tasten/.test($('probeText13').textContent));
     assert.match(await seite.textContent('#probeText13'), /Controller: Pruefpad · Belegung erkannt · 2 von 17 Tasten gedrückt · Stick bis 1,00, in Ruhe 0,03/);
     // Ton: erst spielen, dann abhaken.
     await seite.locator('#check15 button').nth(3).click(); assert.equal(await seite.locator('#ear15 input:disabled').count(), 6); for (const i of [0, 2, 4]) await seite.locator('#ear15 button').nth(i).click(); assert.equal(await seite.locator('#ear15 input:disabled').count(), 3); await seite.locator('#ear15 input').nth(2).check();
