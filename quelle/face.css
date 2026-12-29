@@ -71,15 +71,28 @@ button svg{flex:none}
 #touch .padKeys button.on,#touch #camHand button.on{background:#fff;color:#120a28}
 #touch.mirror #camHand #leap{right:auto;left:0}#touch.mirror #camHand #dash{right:auto;left:calc(var(--jump) + 10px)}#touch.mirror #camHand #use{right:auto;left:calc(var(--jump) - 2px)}#touch.mirror #camHand #pen{right:auto;left:calc(var(--jump)*.16)}
 #touch:not(.pad13) #viewStick{display:none}
-#touch.pad13 #viewStick{position:absolute;right:0;bottom:calc(100% + 12px);--stick:clamp(92px,min(24vw,28vh),128px)}#touch.pad13.mirror #viewStick{right:auto;left:0}
+/* Two sticks: both the same size at the same height, one under each thumb. The keys lie on an arc around the right one, the jump
+   beside it where the thumb only has to tip over. --r is the radius of that arc, .67 and .74 are 132 degrees on it. */
+#touch.pad13{--r:calc(var(--stick)*.5 + var(--key)*.5 + 9px);--mid:calc(var(--stick)*.5 - var(--key)*.5)}
+#touch.pad13 #camHand{width:calc(var(--stick) + var(--jump) + 12px);height:calc(var(--stick) + var(--key)*2 + 22px);bottom:max(13px,env(safe-area-inset-bottom))}
+@media(max-height:396px) and (orientation:landscape){#touch.pad13 #camHand{bottom:max(8px,env(safe-area-inset-bottom))}}
+#touch.pad13 #viewStick{position:absolute;right:0;bottom:0}
+#touch.pad13 #camHand #leap{right:calc(var(--stick) + 8px);bottom:calc(var(--stick)*.5 - var(--jump)*.62)}
+#touch.pad13 #camHand #use{right:calc(var(--mid) + var(--r)*.7);bottom:calc(var(--mid) + var(--r)*.76)}
+#touch.pad13 #camHand #dash{right:calc(var(--mid) - var(--r)*.06);bottom:calc(var(--mid) + var(--r))}
+#touch.pad13 #camHand #pen{right:calc(var(--mid) + var(--r)*.46);bottom:calc(var(--mid) + var(--r)*.94 + var(--key))}
+#touch.pad13.mirror #viewStick{right:auto;left:0}
+#touch.pad13.mirror #camHand #leap{right:auto;left:calc(var(--stick) + 8px)}
+@media(max-width:345px){#touch.pad13{--jump:56px}}@media(max-width:319px){#touch.pad13{--jump:50px;--stick:92px}}#touch.pad13.mirror #camHand #use{right:auto;left:calc(var(--mid) + var(--r)*.7)}
+#touch.pad13.mirror #camHand #dash{right:auto;left:calc(var(--mid) - var(--r)*.06)}#touch.pad13.mirror #camHand #pen{right:auto;left:calc(var(--mid) + var(--r)*.46)}
 #moveHand .padKeys{width:calc(var(--stick) + 6px)}#touch #moveHand .padKeys button{border-radius:999px;background:#1a1338d9;border:1.5px solid #ffffff9c;height:max(44px,var(--hit))}
 #touch #moveHand #quiet{color:#a5ffe6;border-color:#68eec0}
 #touch .disc{border-color:#ffffff7a;background:radial-gradient(circle,#ffffff14 0 48%,#120d2a8c 49%)}#touch .disc.held{border-color:#7ff7ff}
 #stick:after{display:none}
-@media(orientation:portrait){#flow13{top:max(32%,calc(max(10px,env(safe-area-inset-top)) + 236px))}#hud.mobile #hint{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 226px);top:auto;max-width:90vw}#hud.mobile #flash,#hud.roam.mobile #flash,#hud.roam.mobile #hint{top:calc(max(10px,env(safe-area-inset-top)) + 178px);bottom:auto;max-width:90vw}}
-@media(orientation:landscape){#hud.mobile #hint{max-width:36vw;font-size:14px;bottom:max(14px,env(safe-area-inset-bottom))}#hud.roam.mobile #flash{max-width:40vw;bottom:max(14px,env(safe-area-inset-bottom))}#hud.mobile #flow13{top:24%}}
+@media(orientation:portrait){#flow13{top:max(32%,calc(max(10px,env(safe-area-inset-top)) + 228px))}#hud.mobile #hint{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 226px);top:auto;max-width:90vw}#hud.mobile #flash,#hud.roam.mobile #flash,#hud.roam.mobile #hint{top:calc(max(10px,env(safe-area-inset-top)) + 178px);bottom:auto;max-width:90vw}}
+@media(orientation:landscape){#hud.mobile #hint{max-width:36vw;font-size:14px;bottom:max(14px,env(safe-area-inset-bottom))}#hud.roam.mobile #flash{max-width:40vw;bottom:max(14px,env(safe-area-inset-bottom))}#hud.mobile #flow13{top:21%}}
 @media(max-height:380px) and (orientation:landscape){#touch{--stick:104px;--jump:64px;--key:45px;--hit:44px}.hand{gap:5px}#hud.mobile #flow13{top:20%;font-size:13px}}
-@media(max-height:355px) and (orientation:landscape){#touch{--stick:94px;--jump:60px}}
+@media(max-height:355px) and (orientation:landscape){#hud.roam.mobile #flash{max-width:36vw}#touch{--stick:94px;--jump:60px}#touch.pad13.mirror #camHand #pen{left:calc(var(--stick) + 41px);bottom:calc(var(--stick)*.5 + var(--jump)*.38 + 8px)}}
 @media(max-width:790px){
  #hud.roam{font-size:15px}.gross13 #hud.roam{font-size:18px}
  #hud.gold13 #district,#hud.tour9 #district{display:none}#way9{top:max(10px,env(safe-area-inset-top));transform:none;left:var(--safe);max-width:calc(100vw - 172px)}
@@ -122,7 +135,7 @@ input[role=switch]:checked{background:#12a9c4;border-color:#8bf6ff}input[role=sw
 #sheet:has(#plan) h1{display:block;grid-column:2;grid-row:1;margin:0;font-size:1.75em}
 #chart13{grid-column:1;grid-row:1/4;display:grid;gap:8px;align-self:center}
 #sheet:has(#plan) #plan{width:100%;height:auto;max-height:80dvh;aspect-ratio:720/680;object-fit:contain;background:#1b2a3a;border:1px solid #6d5ea6;border-radius:14px;cursor:pointer}
-#legend13{display:flex;gap:16px;justify-content:center;font-size:15px;color:#e2dcf5}#legend13 span:before{content:"";display:inline-block;width:.75em;height:.75em;border-radius:50%;margin-right:.4em;background:#ffe341}#legend13 .p2:before{background:#ff6cb0}#legend13 .p3:before{background:var(--gold);box-shadow:0 0 0 2px #0e0a24,0 0 0 3px var(--gold)}
+#legend13{display:flex;flex-wrap:wrap;gap:2px 16px;justify-content:center;font-size:15px;color:#e2dcf5}#legend13 span:before{content:"";display:inline-block;width:.75em;height:.75em;border-radius:50%;margin-right:.4em;background:#ffe341}#legend13 .p2:before{background:#ff6cb0}#legend13 .p4:before{width:1.3em;height:0;border-radius:0;background:none;border-top:2px dashed #ffc23a;vertical-align:.25em}#legend13 .p3:before{background:var(--gold);box-shadow:0 0 0 2px #0e0a24,0 0 0 3px var(--gold)}
 #places13{grid-column:2;grid-row:2;min-width:0}#places13 h2{margin:.7em 0 .35em;font-size:1em}
 #sheet:has(#plan) #gates,#sheet:has(#plan) #stations{grid-template-columns:1fr 1fr;gap:6px;margin:0}
 #sheet:has(#plan) #gates button,#sheet:has(#plan) #stations button{font-size:16px;padding:6px 10px;min-height:42px;text-align:left}
@@ -136,6 +149,7 @@ input[role=switch]:checked{background:#12a9c4;border-color:#8bf6ff}input[role=sw
 @media(max-height:480px) and (orientation:landscape){#sheet:has(#fastLine){width:min(96vw,800px);padding:12px 18px}#sheet:has(#fastLine) h1,#sheet:has(#fastLine) .weiter{display:none}#sheet:has(#fastLine) h2{margin:.4em 0 .3em}#instructions{min-height:0;margin:.3em 0}#sheet:has(#start0) .grid:has(#start0){grid-template-columns:repeat(4,1fr);gap:6px}#sheet:has(#start0) .grid:has(#start0) button{padding:4px 8px;font-size:15px}#sheet:has(#fastLine) .choices{margin-top:8px}}
 @media(max-width:640px) and (max-height:480px) and (orientation:landscape){#sheet:has(#plan) #stations button{font-size:13px;padding:3px 4px;white-space:nowrap}#sheet:has(#plan) #stations{gap:4px}}
 @media(max-width:400px){#flow13{flex-direction:column;align-items:flex-end;gap:0}#flowNum13{font-size:2.4em}}
+@media(max-width:319px) and (orientation:portrait){#hud.roam #side13{top:calc(max(10px,env(safe-area-inset-top)) + 88px)}#flow13{top:max(32%,calc(max(10px,env(safe-area-inset-top)) + 256px))}#hud.mobile #flash,#hud.roam.mobile #flash,#hud.roam.mobile #hint{top:calc(max(10px,env(safe-area-inset-top)) + 206px)}}
 @media(max-width:360px){#hud.roam #way9{gap:.3em;padding-right:8px}#hud.roam #navName9{font-size:13.5px;letter-spacing:-.01em}}
 #probeGo13{min-width:104px}#probeText13{margin:.7em 0;padding:14px;border-radius:10px;background:#0e0a23;color:#eafcff;font:15px/1.6 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}#probeNow13{color:var(--blue);font-size:1.15em}
 @media(max-width:480px){#probeText13{font-size:12.5px;padding:10px}#probeNow13{font-size:1em;margin:.3em 0}}

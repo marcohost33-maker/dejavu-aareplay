@@ -58,6 +58,7 @@ function report13(c=check15){
   const n=advice13(r.ms);
   list.push('Grafik: '+r.card,'Bild: '+r.w+' × '+r.h+' · Schirm '+innerWidth+' × '+innerHeight+' × '+(+devicePixelRatio.toFixed(2))+' · '+r.hz+' Bilder/s',
    ...r.ms.map((t,i)=>lightNames13[i]+': '+de15(t)+' ms je Bild, höchstens '+de15(r.top[i])+' · '+big15(r.load[i][0])+' Dreiecke · '+big15(r.load[i][1])+' Aufrufe'),
+   ...(r.half?['Engpass: '+choke16(r.ms.at(-1),r.half).kind+' · '+de15(r.half)+' statt '+de15(r.ms.at(-1))+' ms mit halber Auflösung']:[]),
    'Stadt: '+de15(built15.ms/1000)+' s Aufbau, längster Schritt '+Math.round(built15.long)+' ms · '+r.textures+' Texturen',
    'Empfehlung: '+(n<0?'Adaptive Auflösung, Effekte aus':lightNames13[n]),
    'Automatik im Spiel: '+lightNames13[level13()]+' · Auflösung '+Math.round(dyn*100)+' %'+(pace13.now?' · '+Math.round(1/pace13.now)+' Bilder/s':''))

@@ -72,6 +72,8 @@ function there14(q){
 /** One tick of the current step. Returns true when the job is finished. */
 function advance14(n){
  const steps=post14(n).steps,step=steps[n.step],i=n.view?0:step.spots.findIndex((q,i)=>!((n.got||0)>>i&1)&&there14(q));
+ // Nobody leads a patrol to a friend, and nobody enjoys a view with one behind.
+ if(n.hunt&&i>=0&&(step.who||step.view)){P.work15=false;if(P.show<=0)say('Erst abschütteln!',1);return false}
  if(!spray15(n,step,i)||i<0)return false;
  const q=step.spots[i];
  // The last look: nobody disturbs it any more, and view15 takes the camera down to the wall.
@@ -132,7 +134,7 @@ function radio14(n,dt){
  for(const g of n.guards){
   const c=g.call;
   if(!c){
-   if(n.hush14||!g.seen||g.level<call14.from||g.order||n.guards.some(o=>o.call))continue;
+   if(n.hush14||!g.seen||g.shock||g.level<call14.from||g.order||n.guards.some(o=>o.call))continue;
    const to=n.guards.findIndex(o=>o!==g&&!o.watch&&!o.path&&!o.order&&hypot(o.x-g.x,o.z-g.z)<call14.reach);
    if(to>=0)g.call={t:0,gap:0,to};
    continue
@@ -164,7 +166,7 @@ function readNights14(){
  for(const k in loose14)nights14[k]=best14(nights14[k],loose14[k]);
  if(typeof dawn15==='function')dawn15()
 }
-/** Stars of a run: 1 delivered, 2 never caught, 4 within the time. */
+/** Stars of a run: 1 delivered, 2 never spotted, 4 within the time. */
 const stars14=(p,ticks,caught)=>1|(caught?0:2)|(ticks*H<=p.goal?4:0);
 /** Keeps the better of both runs. Another tab may have saved in the meantime, so read first. */
 function keep14(p,ticks,stars){

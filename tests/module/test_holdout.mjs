@@ -2,7 +2,7 @@ import test from 'node:test';
 import { rechne, STADT, BLICK } from './laden.mjs';
 
 test('Nachtpost: 26 zurueckgehaltene Wartezeiten, leise schlaegt laut', t => {
- t.diagnostic(JSON.stringify(rechne([...STADT, 'trail', 'watch', 'jobs'], () => {
+ t.diagnostic(JSON.stringify(rechne([...STADT, 'trail', 'watch', 'vault', 'jobs', 'chase'], () => {
   const map=aareSource(()=>{}),lampPosts=[];
   for(let side of [-1,1])for(let z=-319;z<354;z+=23){
    let x=map.flow(z)+side*(map.half(z)+(side<0?39:40));
@@ -11,7 +11,7 @@ test('Nachtpost: 26 zurueckgehaltene Wartezeiten, leise schlaegt laut', t => {
   }
   town={map,lampPosts};townIndex(map);bench10.y=map.ground(-118,70.5);
   finish10=()=>{mode='finish'};
-  const lebt=()=>mode==='game'&&!night.caught;
+  const lebt=()=>mode==='game'&&!night.spotted;
   function go(n,i={}){while(n-->0&&lebt()){exploreStep(i);tick10()}}
   function walk(x,z,quiet=false,fast=false,limit=700){
    for(let j=0;j<limit&&lebt();j++){
@@ -34,7 +34,7 @@ test('Nachtpost: 26 zurueckgehaltene Wartezeiten, leise schlaegt laut', t => {
     walk(-114.4,68.45,leise,schnell,400);go(1,{x:1,jump:true,sprint:true});go(57);
     walk(-110.8,68.4,leise,schnell,300);walk(-111.4,64.8,leise,schnell,400);walk(-110.8,58,leise,schnell,620);
     if(night.noise)q.gehoert++;
-    if(night.caught)q.entdeckt++;
+    if(night.spotted)q.entdeckt++;
     else{assert(mode==='finish'&&night.soft===1&&night.vaults===2,art+' bleibt bei Wartezeit '+wait+' haengen');q.geschafft++}
    }
    assert.equal(q.geschafft+q.entdeckt,26)

@@ -3,7 +3,7 @@ import { rechne, STADT, BLICK } from './laden.mjs';
 
 const SPEICHER = `let mode='game',writing=null,draw;const laden=new Map(),localStorage={getItem:k=>laden.get(k)??null,setItem(k,v){if(voll14)throw Error('voll');laden.set(k,String(v))},removeItem(k){laden.delete(k)}};let voll14=false;`;
 const MIT = { vorspann: SPEICHER + BLICK };
-const alle = [...STADT, 'trail', 'watch', 'jobs'];
+const alle = [...STADT, 'trail', 'watch', 'vault', 'jobs', 'chase'];
 
 test('Funkruf: braucht Sicht und Zeit, bricht ab, nennt nur den letzten Ort, macht niemanden schneller sicher', t => {
  t.diagnostic(JSON.stringify(rechne([...alle, 'beat'], () => {
@@ -81,7 +81,7 @@ test('Auftraege: jeder ist zu Ende spielbar, fehlerfrei und mit allen Sternen, K
   const bericht={};
   for(const [key,warte] of [['post',600],['farben',2200],['dach',1800],['licht',0],['morgen',0]]){
    p=posts14.find(p=>p.key===key);beginn(warte);spiel();assert(ende,key+' nicht geschafft');
-   assert.equal(stars14(p,ende,night.caught),7,key+' '+[ende*H,night.caught]);assert(ende*H>p.goal*.2,key+' Zeitziel sagt nichts');bericht[key]=+(ende*H).toFixed(1);
+   assert.equal(stars14(p,ende,night.caught+(night.spotted||0)),7,key+' '+[ende*H,night.caught,night.spotted]);assert(ende*H>p.goal*.2,key+' Zeitziel sagt nichts');bericht[key]=+(ende*H).toFixed(1);
    // Ertappt an jedem Fundort: zurueck genau dort, auf dem Dach oder im Zimmer und nicht im Haus darunter, und erst einmal ausser Sicht.
    for(const q of [p.check,...p.steps.filter(s=>s.thing).flatMap(s=>s.spots)]){
     beginn(0);night.check=q===p.check?null:q;night.guards[0].level=1;caught10();

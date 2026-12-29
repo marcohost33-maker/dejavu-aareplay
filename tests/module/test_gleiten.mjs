@@ -1,7 +1,7 @@
 import test from 'node:test';
 import { rechne, STADT, BLICK } from './laden.mjs';
 
-const lauf = pruefung => t => { t.diagnostic(JSON.stringify(rechne([...STADT, 'trail', 'watch', 'jobs', 'glide'], pruefung, { vorspann: "let mode='game',writing=null;" + BLICK }))); };
+const lauf = pruefung => t => { t.diagnostic(JSON.stringify(rechne([...STADT, 'trail', 'watch', 'vault', 'jobs', 'chase', 'glide'], pruefung, { vorspann: "let mode='game',writing=null;" + BLICK }))); };
 
 test('Zwischenbilder: gleichmaessig bei 60 bis 240 Hz, nie voraus, Rechnung unveraendert', lauf(() => {
  const map=aareSource(()=>{});town={map,lampPosts:[]};townIndex(map);

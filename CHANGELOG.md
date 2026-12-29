@@ -2,6 +2,33 @@
 
 Die Form folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Die neuste Version steht zuoberst.
 
+## R16 · 2026-12-29
+
+Mehr Schwung: zwei Sticks auf dem Telefon, Flanken ohne Tempoverlust, Drahtseile, Schwimmen in der Aare und Wachen, denen du davonlaufen kannst. Spielstände, Sicherungsdateien, Sterne und Zeichnungen aus R15 und früher passen unverändert.
+
+### Neu
+
+- Zwei Sticks auf dem Telefon sind jetzt der Normalfall: links laufen, rechts umsehen, beide gleich gross und gleich hoch, die Tasten im Bogen um den rechten Daumen. Ziehen im Bild geht weiterhin, und wer mit dem Daumen von einer Taste wegrutscht, dreht damit den Blick. Abschalten lässt sich der rechte Stick unter *Optionen → Steuerung*.
+- Vier Drahtseile, vom Dach auf die Insel, über die Aare und ins Wasser. Unter dem gelben Rahmen springen, um zu greifen, nochmals Sprung springt ab, Tief lässt los. Auf der Insel führt ein Turm aus Kisten zu einem davon. Die Karte zeigt alle vier.
+- In der Aare schwimmst du. Bisher kostete jeder Sturz ins Wasser Leben und setzte dich zurück. Die Strömung trägt flussab, mit vollem Stick kraulst du, am Ufer steigst du aus. Im Zeitlauf gilt weiterhin die alte Regel.
+- Nachtpost: Entdeckt werden beendet den Lauf nicht mehr. Die Wache rennt dir nach, und du kannst sie abhängen. Gefasst bist du erst auf Armlänge. Der Stern für *nie entdeckt* geht schon mit der Verfolgung verloren.
+- Unter *Pause → Spielstand* steht, ob der Browser deinen Stand dauerhaft aufbewahrt, und du kannst ihn darum bitten.
+- Der Gerätetest zeichnet zusätzlich mit halber Auflösung und nennt den Engpass: Bildpunkte oder Stadt.
+
+### Geändert
+
+- Überwinden: Im Sprint geht es mit vollem Tempo über Mauern, Stämme, Strohballen und Kisten, je nach Anlauf als Flanke, Katzensprung oder Seitflanke. Vorher bremste jedes Hindernis dich auf 4 bis 7 Meter je Sekunde. Jetzt gehen 78 von 79 gemessenen Fällen bis Brusthöhe, und der Verlust liegt im Median bei 3 Zentimetern.
+- Die Stadt braucht auf der Grafikkarte im Mittel gut ein Viertel weniger Zeichenaufrufe, weil Bodenstücke zusammengefasst sind.
+
+### Behoben
+
+- Wer von der Seite unter eine Brückenrampe sprang oder im Sprung an die Kante der Insel oder eines Vorplatzes geriet, fiel durch den Boden. Jetzt ist die Kante im Flug eine Wand, und unter den Rampen kannst du durchgehen, statt aufs Deck gehoben zu werden. Die Brückenpfeiler sind fest.
+- Am steilen Hang im Westen sank die Figur beim Springen in den Boden und fiel bis zu 32 Meter tief hindurch. Jetzt steht sie wieder auf, sobald die Füsse den Hang berühren.
+- Wer nach einem kurzen Sprung am Rand eines Strohballens, Stamms oder einer Bank landete, konnte für immer festsitzen. Jetzt kommt man von dort immer wieder weg.
+- Auf Telefonen unter 320 Punkten Breite lagen Tasten und Anzeigen übereinander.
+- Quer auf dem Telefon sassen die beiden Sticks ungleich hoch.
+- Die Prozessorgrafik konnte Formen ohne Eckenliste nicht zeichnen und wäre am ersten Wassertropfen stehen geblieben.
+
 ## R15 · 2026-12-29
 
 Eine Geschichte über fünf Nächte, eine Figur mit Gewicht und Blick, Stiftneigung im Atelier und ein Gerätetest für alles, was wir ohne Geräte nicht prüfen können. Spielstände, Sicherungsdateien und Zeichnungen aus R14 und früher passen unverändert, auch die Sterne.

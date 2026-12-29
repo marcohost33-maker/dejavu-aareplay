@@ -103,7 +103,8 @@ function* banksSteps14(scene){
    let mat=k==='land'&&m===5?1:m===1?2:k==='land'&&(m===7||!m)&&a[j+6]<.76?3:0;
    if(k==='home'&&m===15)mat=4+(a[j+6]<.36?2:h.id%5===0?1:0);
    if(k==='home'&&m===13&&abs(ny)<.1&&!h.hero&&!h.yard&&h.id%3===0)mat=abs(nz)>.65?7:8;
-   let key=mat*10000000+(Math.floor(x/28)+30)*100+Math.floor(z/28)+far*10000;
+   // Ground and roof patterns are a handful of triangles per 28 metres. Larger pieces look the same and save draw calls.
+   let cell=mat&&mat<4?112:mat?56:28,key=mat*10000000+(Math.floor(x/cell)+30)*100+Math.floor(z/cell)+far*10000;
    if(key!==prev){t=chunks.get(key);if(!t)chunks.set(key,t={v:[],c:[],bytes:[],f:[],far,mat});prev=key}
    if(t.v.length>=110000)flush(t);
    let r=a[j+6]*255,g=a[j+7]*255,b=a[j+8]*255;

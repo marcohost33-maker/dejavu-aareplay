@@ -199,7 +199,7 @@ test('Geraetetest: misst, empfiehlt, laesst sich kopieren und hinterlaesst nicht
     const nachher = () => seite.evaluate(() => [rung13, dyn, gpu?.domElement?.width ?? renderer.domElement.width, renderer.info.autoReset]);
     let vorher = await nachher(); await seite.click('#probeGo13'); await seite.waitForFunction(() => mode === 'probe' && !probe13.busy && /Empfehlung/.test($('probeText13')?.textContent ?? ''), null, { timeout: 60000 });
     const text = await seite.textContent('#probeText13'); t.diagnostic(text.replace(/\n/g, ' | '));
-    assert.match(text, /Gerätetest/); assert.match(text, /ms je Bild, höchstens/); assert.match(text, /Stadt: \d+,\d s Aufbau, längster Schritt [1-9]\d* ms · \d+ Texturen/); assert.doesNotMatch(text, /undefined|NaN|Infinity/);
+    assert.match(text, /Gerätetest/); assert.match(text, /ms je Bild, höchstens/); assert.match(text, /Engpass: (Bildpunkte|Stadt und Aufrufe|beides etwa gleich) · \d+,\d statt \d+,\d ms mit halber Auflösung/); assert.match(text, /Stadt: \d+,\d s Aufbau, längster Schritt [1-9]\d* ms · \d+ Texturen/); assert.doesNotMatch(text, /undefined|NaN|Infinity/);
     assert.deepEqual(await nachher(), vorher, 'Stufe und Groesse wie zuvor');
     // Mit Grafikkarte zaehlen alle Durchgaenge: Schatten zeichnen die Stadt und die Figur noch einmal, das Leuchten ein paar Flaechen.
     const karte = await seite.evaluate(() => { if (!document.createElement('canvas').getContext('webgl2')) return false; graphics = 'gpu'; prefQuality = '1'; chooseRenderer(); dyn = .75; fitBuffer(); mode = 'game'; bild(2); pause(); help(true); check15.pic = null; $('probeGo13').click(); return true; });
@@ -255,8 +255,8 @@ test('Beim Spielen wird kein Bild mehr nachgeladen', async t => {
   await mit({ breite: 320, hoehe: 180, vorher }, async seite => {
     if (await seite.evaluate(() => { graphics = 'gpu'; chooseRenderer(); return !!renderer.isCPU; })) return t.skip(BROWSER + ' bietet kein WebGL an');
     await seite.waitForFunction(() => pieces.every(p => p.tex?.image?.complete)); await seite.evaluate(() => warm13());
-    const r = await seite.evaluate(() => { effects = '1'; prefQuality = '1'; fresh12(); const v = hoch; enterTown(3); bild(2); const start = hoch; for (const o of [0, 6]) { enterTown(o); for (let i = 0; i < 4; i++) { yaw += 1.57; bild(1); } } return { aufbau: start - v, spiel: hoch - start }; });
-    t.diagnostic(JSON.stringify(r)); assert.ok(r.aufbau > 8, 'beim Aufbau ' + r.aufbau); assert.equal(r.spiel, 0);
+    const r = await seite.evaluate(() => { effects = '1'; prefQuality = '1'; fresh12(); const v = hoch; enterTown(3); bild(2); const start = hoch; for (const o of [0, 6]) { enterTown(o); for (let i = 0; i < 4; i++) { yaw += 1.57; bild(1); } } let netze = 0; town.root.traverse(o => { if (o.isMesh) netze++; }); return { aufbau: start - v, spiel: hoch - start, netze }; });
+    t.diagnostic(JSON.stringify(r)); assert.ok(r.aufbau > 8, 'beim Aufbau ' + r.aufbau); assert.ok(r.netze < 2300, 'zu viele einzelne Netze: ' + r.netze); assert.equal(r.spiel, 0);
   });
   // Die Stadt stand im Menue schon, als jemand die Darstellung wechselte: dann holt das Betreten die Bilder nach.
   await mit({ breite: 320, hoehe: 180, vorher }, async seite => {
@@ -330,15 +330,15 @@ test('Halbe Drehung: goldene Dosen ueberstehen Menue, Neuladen und Sicherung', a
   });
 });
 
-const schirme = [[320, 568, 1], [360, 640, 1], [390, 844, 1], [568, 320, 1], [667, 375, 1], [844, 390, 1], [911, 420, 1], [768, 1024, 1], [800, 400, 0], [1366, 768, 0], [1920, 1080, 0]];
+const schirme = [[320, 568, 1], [360, 640, 1], [390, 844, 1], [568, 320, 1], [667, 375, 1], [844, 390, 1], [911, 420, 1], [768, 1024, 1], [800, 400, 0], [1366, 768, 0], [1920, 1080, 0], [280, 653, 1], [568, 320, 1, 1], [360, 640, 1, 1]];
 for (const lage of ['frei', 'tour', 'nacht']) test(`Anzeige ueberlappt sich in keiner Groesse: ${lage}`, async () => {
   await mit({ breite: 320, hoehe: 568, touch: true }, async seite => {
     await seite.evaluate(() => { paint13 = () => {}; }); const funde = [];
-    for (const [breite, hoehe, finger] of schirme) {
+    for (const [breite, hoehe, finger, links] of schirme) {
       await seite.setViewportSize({ width: breite, height: hoehe });
       for (const gross of [false, true]) for (const meldung of [false, true]) {
-        const f = await seite.evaluate(([lage, finger, gross, meldung]) => {
-          mobile = !!finger; bigUi = gross; showRate13 = true; leave10(); endRace(); tour.active = false; change('home'); if (lage === 'nacht') start10(); else { enterTown(10); if (lage === 'tour') goal9(1); }
+        const f = await seite.evaluate(([lage, finger, gross, meldung, links]) => {
+          mobile = !!finger; mirror = !!links; bigUi = gross; showRate13 = true; leave10(); endRace(); tour.active = false; change('home'); if (lage === 'nacht') start10(); else { enterTown(10); if (lage === 'tour') goal9(1); }
           bild(3); bag.boost = 9; townSaved = false; for (const n of ['Weiche Landung', 'Weitsprung', 'Dachsprung']) link13(P, n, 400); P.flow.hp = bag.hp;
           if (meldung) say('Goldene Dose  ·  10 von 12  ·  Holzstoss auf der Insel', 9); else P.show = 0; bild(1); if (!meldung) { hint13(lage === 'frei' ? steps13.map(s => s[2]()).sort((a, b) => b.length - a.length)[0] : mobile ? 'Zur Wand + Sprung  ·  Spray' : 'Zur Wand + Sprung  ·  E zum Sprayen'); $('hint').hidden = false; }
           const teile = ['district', 'vitals13', 'state', 'way9', 'job10', 'stats', 'flow13', 'hint', 'flash'].map(i => $(i)).concat(...document.querySelectorAll('#touch button, #touch .disc')).filter(e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden');
@@ -348,8 +348,8 @@ for (const lage of ['frei', 'tour', 'nacht']) test(`Anzeige ueberlappt sich in k
               const k = a.rund ? a : c.rund ? c : null, q = k === a ? c : a; if (k) { const X = (k.x + k.r) / 2, Y = (k.y + k.b) / 2; if (Math.hypot(Math.max(q.x - X, 0, X - q.r), Math.max(q.y - Y, 0, Y - q.b)) > (k.r - k.x) / 2 - 2) continue; }
               aus.push(`${a.n} auf ${c.n} ${Math.round(w)}x${Math.round(h)}`); } });
           return aus;
-        }, [lage, finger, gross, meldung]);
-        funde.push(...f.map(x => `${breite}x${hoehe}${gross ? ' gross' : ''}${meldung ? ' Meldung' : ''}: ${x}`));
+        }, [lage, finger, gross, meldung, links]);
+        funde.push(...f.map(x => `${breite}x${hoehe}${links ? ' gespiegelt' : ''}${gross ? ' gross' : ''}${meldung ? ' Meldung' : ''}: ${x}`));
       }
     }
     assert.deepEqual(funde, []);
@@ -358,7 +358,7 @@ for (const lage of ['frei', 'tour', 'nacht']) test(`Anzeige ueberlappt sich in k
 
 test('Touch: der Stick kommt zum Daumen, die andere Seite dreht den Blick, auch gespiegelt', async () => {
   await mit({ breite: 844, hoehe: 390, touch: true }, async seite => {
-    await seite.evaluate(() => { mobile = true; savePrefs(); }); await stadt(seite);
+    await seite.evaluate(() => { mobile = true; viewPad = false; savePrefs(); }); await stadt(seite);
     const tipp = (art, x, y, id) => seite.evaluate(([art, x, y, id]) => {
       const ziel = art === 'pointerdown' ? document.elementFromPoint(x, y) : id === owner ? $('stick') : canvas3;
       ziel.dispatchEvent(new PointerEvent(art, { pointerId: id, pointerType: 'touch', clientX: x, clientY: y, button: 0, bubbles: true, cancelable: true })); bild(1);
@@ -378,6 +378,121 @@ test('Touch: der Stick kommt zum Daumen, die andere Seite dreht den Blick, auch 
       await tipp('pointerup', X(270), 150, 7); assert.deepEqual(await seite.evaluate(() => [owner, stick.x || 0, stick.z || 0, $('stick').style.transform]), [null, 0, 0, '']);
     }
     await seite.evaluate(() => { mirror = false; allowDrag = false; visualSetup(); }); assert.notEqual(await seite.evaluate(() => getComputedStyle($('viewStick')).display), 'none', 'ohne Ziehen bleibt der Blickstick');
+  });
+});
+
+test('Zwei Sticks: von Anfang an da, gleich gross und gleich hoch, nichts ueberdeckt sich, beide gleichzeitig', async t => {
+  await mit({ breite: 390, hoehe: 844, touch: true }, async seite => {
+    await seite.evaluate(() => { mobile = true; savePrefs(); }); await stadt(seite); assert.equal(await seite.evaluate(() => viewPad), true, 'Standard');
+    for (const spiegel of [false, true]) for (const [width, height] of [[280, 653], [320, 568], [360, 640], [390, 844], [568, 320], [844, 390], [1024, 768]]) {
+      await seite.setViewportSize({ width, height });
+      const r = await seite.evaluate(m => {
+        mirror = m; visualSetup(); bild(1);
+        const l = ['stick', 'viewStick', 'leap', 'use', 'pen', 'dash', 'quiet', 'down'].map(e => { const b = $(e).getBoundingClientRect(); return { e, b, x: b.x + b.width / 2, y: b.y + b.height / 2, r: Math.min(b.width, b.height) / 2 }; }), eng = [];
+        l.forEach((a, i) => { if (a.b.x < 0 || a.b.y < 0 || a.b.right > innerWidth || a.b.bottom > innerHeight) eng.push(a.e + ' ausserhalb'); for (const c of l.slice(0, i)) if (Math.hypot(a.x - c.x, a.y - c.y) < a.r + c.r && !(a.e === 'down' && c.e === 'quiet')) eng.push(a.e + ' auf ' + c.e); });
+        return { eng, dy: Math.abs(l[0].y - l[1].y), dr: Math.abs(l[0].r - l[1].r), klein: Math.min(...l.map(a => a.r * 2)), seite: Math.sign(l[1].x - l[0].x) };
+      }, spiegel), wo = width + 'x' + height + (spiegel ? ' gespiegelt' : '');
+      assert.deepEqual(r.eng, [], wo); assert.ok(r.dy < 1 && r.dr < 1, wo + ' ungleich ' + JSON.stringify(r)); assert.ok(r.klein >= 43.5, wo + ' kleinste Taste ' + r.klein); assert.equal(r.seite, spiegel ? -1 : 1, wo);
+    }
+    await seite.setViewportSize({ width: 844, height: 390 });
+    const r = await seite.evaluate(() => {
+      Element.prototype.setPointerCapture = () => {}; Element.prototype.hasPointerCapture = () => false; mirror = false; visualSetup(); bild(1); const aus = {}, mitte = e => { const b = $(e).getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; };
+      const tipp = (e, art, id, x, y) => e.dispatchEvent(new PointerEvent(art, { pointerId: id, pointerType: 'touch', clientX: x, clientY: y, button: 0, bubbles: true, cancelable: true }));
+      const [a, b] = mitte('stick'), [c, d] = mitte('viewStick'), y0 = yaw, x0 = P.x, s0 = P.s;
+      tipp($('stick'), 'pointerdown', 3, a, b); tipp($('stick'), 'pointermove', 3, a, b - 60); tipp($('viewStick'), 'pointerdown', 4, c, d); tipp($('viewStick'), 'pointermove', 4, c + 40, d);
+      bild(30); aus.lauf = Math.hypot(P.x - x0, P.s - s0); aus.blick = Math.abs(turn13(yaw - y0));
+      tipp($('viewStick'), 'pointerup', 4, c + 40, d); tipp($('stick'), 'pointerup', 3, a, b - 60); bild(40); const y1 = yaw; bild(5); aus.ruhe = Math.abs(turn13(yaw - y1));
+      // Der Daumen rutscht von der Sprungtaste: erst nach sechzehn Punkten dreht er den Blick, ein zweiter gedrueckter Knopf stoert nicht.
+      const [e, f] = mitte('leap'), [g, h] = mitte('dash'), y2 = yaw;
+      tipp($('leap'), 'pointerdown', 5, e, f); tipp($('leap'), 'pointermove', 5, e + 10, f); aus.tippen = Math.abs(turn13(yaw - y2)); tipp($('dash'), 'pointerdown', 6, g, h);
+      tipp($('leap'), 'pointermove', 5, e + 20, f); tipp($('leap'), 'pointermove', 5, e + 70, f); aus.rutschen = Math.abs(turn13(yaw - y2)); tipp($('leap'), 'pointerup', 5, e + 70, f); tipp($('dash'), 'pointerup', 6, g, h); aus.frei = drag === null;
+      // Ein Stift, der nach dem Tippen nur darueber schwebt, dreht nichts und nimmt dem Finger das Bild nicht weg.
+      tipp($('leap'), 'pointerdown', 9, e, f); tipp($('leap'), 'pointerup', 9, e, f); const y3 = yaw; tipp($('leap'), 'pointermove', 9, e + 30, f); tipp($('leap'), 'pointermove', 9, e + 60, f); aus.schweben = [drag, Math.abs(turn13(yaw - y3))];
+      // Wer den Blickstick in einer aelteren Fassung nie eingeschaltet hatte, bekommt ihn jetzt. Wer ihn hier abschaltet, behaelt das.
+      const lies = v => { localStorage.setItem(prefsKey, JSON.stringify(v)); viewPad = true; getPrefs(); return viewPad; }; aus.alt = [lies({ viewPad: false }), lies({ twoSticks16: false }), lies({ twoSticks16: true })]; return aus;
+    });
+    t.diagnostic(JSON.stringify(r)); assert.ok(r.lauf > 1, 'gelaufen ' + r.lauf); assert.ok(r.blick > .2, 'gedreht ' + r.blick); assert.ok(r.ruhe < .01); assert.equal(r.tippen, 0); assert.ok(r.rutschen > .2, 'gerutscht ' + r.rutschen); assert.equal(r.frei, true); assert.deepEqual(r.schweben, [null, 0], 'schwebender Stift'); assert.deepEqual(r.alt, [true, false, true]);
+  });
+});
+
+test('Aare und Drahtseil zeichnen in jeder Grafik ohne Fehler, die Verfolgung passt auf das kleinste Telefon', async t => {
+  await mit({ breite: 320, hoehe: 568, touch: true }, async seite => {
+    await seite.evaluate(() => { mobile = true; savePrefs(); }); await stadt(seite, 1);
+    for (const art of ['cpu', 'gpu']) {
+      const r = await seite.evaluate(art => { try {
+        graphics = art; prefQuality = '1'; chooseRenderer(); const aus = { art: renderer.isCPU ? 'cpu' : 'gpu' }, f = town.map.flow(-250);
+        P = { ...blank(), x: f + 20, s: 250, y: 3, vy: -9, ground: false, wallT: 0, safe: [f - 60, 3, 250] }; bild(40); aus.wasser = P.mode; aus.ringe = water16.rings.filter(q => q.r.visible).length; for (let i = 0; i < 40; i++) exploreStep({ x: 1, sprint: true }); bild(10);
+        const w = cables16[0], X = w.a[0] - w.dx * .5, Z = w.a[2] - w.dz * .5, g = townSurface(X, Z, w.a[1] + 1); P = { ...blank(), x: X, s: -Z, y: g.y, wallT: 0, ground: true, safe: [X, g.y, -Z], surface: g.type, face: Math.atan2(w.dx, w.dz) }; exploreStep({ jump: true }); bild(40); aus.seil = P.mode; aus.rolle = wireArt16.trolley.position.distanceTo(new THREE.Vector3(P.x, P.y + glide16.drop + glide16.grip, -P.s)); return aus; } catch (e) { return { fehler: e.message }; }
+      }, art);
+      t.diagnostic(JSON.stringify(r)); assert.equal(r.fehler, undefined); assert.equal(r.wasser, 'swim'); assert.ok(r.ringe > 0); assert.equal(r.seil, 'wire'); assert.ok(r.rolle < .1, 'Rolle ' + r.rolle);
+    }
+    const r = await seite.evaluate(() => {
+      start10('post'); bild(2); P = { ...blank(), x: -122, s: -73, wallT: 0, ground: true, safe: P.safe, y: town.map.ground(-122, 73) }; const g = night.guards[0]; g.x = -128; g.angle = Math.PI / 2; g.wait = 9;
+      for (let k = 0; k < 400 && !night.hunt; k++) { exploreStep({}); tick10(); } draw(0); const passt = e => $(e).scrollWidth <= $(e).clientWidth + 1, b = $('job10').getBoundingClientRect(), z = $('notice10').getBoundingClientRect();
+      const aus = { text: $('notice10').textContent, hinweis: $('hint').textContent, art: $('job10').dataset.kind, passt: passt('notice10') && z.right <= b.right, gesehen: night.spotted }; for (let k = 0; k < 900 && !night.caught; k++) { exploreStep({}); tick10(); } draw(0); return { ...aus, gefasst: night.caught, jagd: night.hunt };
+    });
+    assert.match(r.text, /jagt dich/); assert.match(r.hinweis, /Weg hier!/); assert.deepEqual([r.art, r.passt, r.gesehen, r.gefasst, r.jagd], ['call', true, 1, 1, null]);
+  });
+});
+
+test('Hauptmenue: der Balken ist erst voll, wenn wirklich alles gefunden ist', async () => {
+  await mit({ breite: 844, hoehe: 390 }, async seite => {
+    const r = await seite.evaluate(() => { enterTown(3); bild(1); const lies = () => { change('home'); const b = $('meter13').getBoundingClientRect(), p = $('meter13').parentElement.getBoundingClientRect(), v = b.width / p.width; enterTown(3); return v; };
+      deeds.cans = 4095; for (let i = 0; i < 4; i++) marks.push({ ...sitePos(i), pic: 0 }); found16.slice(0, 6).forEach(v => visits.add(v)); const fast = lies(); found16.forEach(v => visits.add(v)); return { fast, voll: lies(), n: found16.length }; });
+    assert.equal(r.n, 8); assert.ok(r.fast < .96 && r.voll > r.fast + .05 && r.voll < 1.01, JSON.stringify(r));
+  });
+});
+
+test('Kamera: beim Eintauchen bleibt sie ueber Wasser, am Seil gehoert der Blick dem Spieler, ruhig heisst ruhig', async t => {
+  await mit({ breite: 420, hoehe: 260 }, async seite => {
+    const r = await seite.evaluate(() => {
+      prefQuality = '1'; enterTown(3); bild(2); renderer.render = () => {}; const aus = { nah: 9, weg: 0, tief: 9 }, Z = -250, f = town.map.flow(Z);
+      for (const [y, vy, vx] of [[1, 8.4, 7], [4.2, 2, 5], [9, 0, 8]]) { P = { ...blank(), x: f - 6, s: -Z, y, vy, vx, wallT: 0, safe: [f - 60, 3, -Z] }; yaw = 1.2; pitch = .223; town.len = 4.38; for (let k = 0; k < 110; k++) { bild(1); aus.nah = Math.min(aus.nah, camera.position.distanceTo(new THREE.Vector3(P.x, P.y + 1.2, -P.s))); aus.tief = Math.min(aus.tief, camera.position.y - river16.top); aus.weg += !actor.root.visible; } if (P.mode !== 'swim') throw Error('nicht im Wasser'); }
+      const w = cables16[0], soll = Math.atan2(w.dx, -w.dz), fahrt = (y, stick) => { const X = w.a[0] - w.dx * .5, Q = w.a[2] - w.dz * .5, g = townSurface(X, Q, w.a[1] + 1); P = { ...blank(), x: X, s: -Q, y: g.y, wallT: 0, ground: true, safe: [X, g.y, -Q], surface: g.type, face: Math.atan2(w.dx, w.dz) }; yaw = y; pressed.add('jump'); for (let k = 0; k < 90 && P.mode !== 'wire'; k++) bild(1); let alt = yaw, dreh = 0, schnell = 0; if (stick) { viewOwner = 77; viewStick.x = 1; } for (let k = 0; k < 60; k++) { bild(1); const d = turn13(yaw - alt); dreh += d; schnell = Math.max(schnell, Math.abs(d) * 60); alt = yaw; } viewOwner = null; viewStick.x = 0; const y1 = yaw; bild(20); return { dreh, schnell, nach: Math.abs(turn13(yaw - y1)), rest: Math.abs(turn13(yaw - soll)) }; };
+      aus.stick = fahrt(soll, true); aus.von = fahrt(soll - 2.2, false); calm = true; aus.ruhig = fahrt(soll - 2.2, false); calm = false; return aus;
+    });
+    t.diagnostic(JSON.stringify(r)); assert.ok(r.nah > 2.5, 'Kamera im Kopf: ' + r.nah); assert.ok(r.tief > .1, 'unter Wasser: ' + r.tief); assert.equal(r.weg, 0, 'Figur ausgeblendet');
+    assert.ok(Math.abs(r.stick.dreh) > 2.4, 'Kamera arbeitet gegen den Stick: ' + r.stick.dreh); assert.ok(r.stick.nach < .01, 'dreht nach dem Loslassen zurueck'); assert.ok(r.von.rest < .3 && r.von.schnell < 4.6, 'folgt dem Seil nicht: ' + JSON.stringify(r.von)); assert.ok(r.ruhig.schnell < 1.3, 'ruhige Kamera: ' + r.ruhig.schnell);
+  });
+});
+
+test('Zufallsspieler: jedes Bild entsteht ohne Fehler, durch alle Zustaende hindurch', async t => {
+  await mit({ breite: 420, hoehe: 260 }, async seite => {
+    const r = await seite.evaluate(() => {
+      let q = 21; const z = () => (q = (q * 1664525 + 1013904223) % 4294967296) / 4294967296, fehler = {}, zust = {}, tasten = { KeyW: .75, KeyA: .18, KeyS: .15, KeyD: .18, ShiftLeft: .6, KeyC: .15 };
+      prefQuality = '1'; effects = '0'; enterTown(1); bild(2); renderer.render = () => {}; // Hier zaehlt die Rechnung vor dem Zeichnen.
+      for (let lauf = 0; lauf < 40; lauf++) {
+        const art = lauf % 4, w = cables16[lauf % cables16.length], Z = z() * 300 - 150; keys.clear(); if (night && art !== 3) leave10?.();
+        if (art === 0) { const X = w.a[0] - w.dx * .7, V = w.a[2] - w.dz * .7, g = townSurface(X, V, w.a[1] + 1); P = { ...blank(), x: X, s: -V, y: g.y, wallT: 0, ground: true, safe: [X, g.y, -V], surface: g.type }; yaw = Math.atan2(w.dx, -w.dz); }
+        else if (art === 1) P = { ...blank(), x: town.map.flow(Z) + (z() < .5 ? -1 : 1) * (town.map.half(Z) - 4), s: -Z, y: 5, vy: -5, wallT: 0, safe: P.safe };
+        else if (art === 2) enterTown(Math.floor(z() * 8) + 1);
+        else start10('post');
+        for (let a = 0; a < 26; a++) {
+          for (const [k, p] of Object.entries(tasten)) z() < p ? keys.add(k) : keys.delete(k); if (z() < .3) yaw += (z() - .5) * 2; if (z() < .5) { pressed.add('jump'); keys.add('Space'); } else keys.delete('Space');
+          if (P.mode === 'swim' && a > 6) { keys.clear(); keys.add('KeyW'); keys.add('ShiftLeft'); yaw = P.x > town.map.flow(-P.s) ? PI / 2 : -PI / 2; } // Einmal soll der Ausstieg drankommen.
+          for (let i = 0; i < 12; i++) { const vor = P.mode; try { bild(1); } catch (e) { const id = `${e.message} (${vor || 'frei'} > ${P.mode || 'frei'}, ${P.k})`; fehler[id] = (fehler[id] || 0) + 1; } const id = P.mode || (P.ground ? 'boden' : 'luft'); zust[id] = (zust[id] || 0) + 1; if (![P.x, P.y, P.s, P.vy].every(Number.isFinite)) fehler['keine Zahl nach ' + vor] = 1; }
+          if (mode !== 'game') { change('game'); }
+        }
+      }
+      return { fehler, zust };
+    });
+    t.diagnostic(JSON.stringify(r.zust)); assert.deepEqual(r.fehler, {}); for (const n of ['swim', 'shore', 'wire', 'vault', 'climb', 'pull', 'boden', 'luft']) assert.ok(r.zust[n] > 0, 'nie erreicht: ' + n);
+  });
+});
+
+test('Spielstand: der Browser wird erst auf Tipp um Schutz gebeten, der Text sagt, woran man ist', async () => {
+  const faelle = [[{ da: true, sagt: true }, /noch aufräumen/, true, /dauerhaft/], [{ da: true, sagt: false }, /noch aufräumen/, true, /sagt es nicht zu/], [{ da: true, schon: true }, /dauerhaft/, false], [{ da: false }, /kennt keinen Schutz/, false]];
+  await mit({}, async seite => {
+    for (const [lage, vorher, knopf, nachher] of faelle) {
+      const r = await seite.evaluate(async lage => {
+        window.gebeten = 0; Object.defineProperty(navigator, 'storage', { configurable: true, value: lage.da ? { persisted: async () => !!lage.schon, persist: async () => { window.gebeten++; return lage.sagt; } } : undefined });
+        help(); backup9(); await new Promise(f => setTimeout(f, 30)); const aus = [$('keep16').textContent, !$('ask16').hidden, gebeten]; if (aus[1]) { $('ask16').click(); await new Promise(f => setTimeout(f, 30)); } return [...aus, $('keep16').textContent, $('ask16').hidden, gebeten];
+      }, lage);
+      assert.match(r[0], vorher); assert.equal(r[1], knopf); assert.equal(r[2], 0, 'ungefragt gebeten'); if (nachher) { assert.match(r[3], nachher); assert.deepEqual(r.slice(4), [true, 1]); }
+    }
+  });
+  await mit({ optionen: { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1' } }, async seite => {
+    assert.match(await seite.evaluate(async () => { Object.defineProperty(navigator, 'storage', { configurable: true, value: { persisted: async () => false, persist: async () => false } }); help(); backup9(); await new Promise(f => setTimeout(f, 30)); return $('keep16').textContent; }), /sieben Tagen ohne Besuch.*Home-Bildschirm/);
   });
 });
 
@@ -414,9 +529,9 @@ test('Anzeige: Balken und Kette in der Stadt, nichts davon im Nachtlauf, Nachtpo
 test('Optionen: neue Schalter wirken und bleiben, Unsinn im Speicher aendert nichts', async () => {
   await mit({}, async (seite, { kontext }) => {
     await seite.click('#help'); await seite.selectOption('#effects13', '1'); await seite.locator('#big13').check();
-    await seite.getByRole('button', { name: 'Steuerung' }).click(); await seite.locator('#follow13box').uncheck(); await seite.locator('#viewPad13').check();
-    assert.deepEqual(await seite.evaluate(() => [effects, bigUi, followCam, viewPad, document.documentElement.classList.contains('gross13')]), ['1', true, false, true, true]);
-    const zweite = await oeffne(browser, { kontext }); assert.deepEqual(await zweite.seite.evaluate(() => [effects, bigUi, followCam, viewPad]), ['1', true, false, true]);
+    await seite.getByRole('button', { name: 'Steuerung' }).click(); await seite.locator('#follow13box').uncheck(); await seite.locator('#viewPad13').uncheck();
+    assert.deepEqual(await seite.evaluate(() => [effects, bigUi, followCam, viewPad, document.documentElement.classList.contains('gross13')]), ['1', true, false, false, true]);
+    const zweite = await oeffne(browser, { kontext }); assert.deepEqual(await zweite.seite.evaluate(() => [effects, bigUi, followCam, viewPad]), ['1', true, false, false]);
     assert.deepEqual(await zweite.seite.evaluate(() => { localStorage.setItem(prefsKey, '{"effects":9,"followCam":"nein","bigUi":1}'); effects = 'auto'; getPrefs(); return [effects, followCam, bigUi]; }), ['auto', true, false]);
     assert.deepEqual(zweite.probleme, []); await zweite.schliesse();
   });
@@ -448,9 +563,12 @@ test('Sicherungsdatei traegt die Sterne der Nachtauftraege, aeltere Dateien lade
       start10('farben'); night.ticks = 4000; finish10(); const rang = $('sheet').querySelector('.rank10').textContent; [...$('sheet').querySelectorAll('.choices button')].find(b => b.textContent === 'Alle Nächte').click();
       const karte = $('posts14').querySelector('[value=farben]').closest('label').querySelector('i').textContent; change('home'); const menue = $('nightNote14').textContent; enterTown(3); const datei = snapshot9().save.nights;
       start10('farben'); night.ticks = 9000; night.caught = 1; finish10(); const danach = JSON.stringify(snapshot9().save.nights); Storage.prototype.setItem = echt;
-      start10('post'); night.ticks = 5000; finish10(); return { rang, karte, menue, datei, danach, gespeichert: localStorage.getItem(nightKey14) };
+      start10('post'); night.ticks = 5000; finish10(); const gespeichert = localStorage.getItem(nightKey14);
+      // Entdeckt, aber abgehaengt: Der Stern fuer nie entdeckt fehlt, und so steht es auch da.
+      start10('dach'); night.ticks = 4000; night.spotted = 1; night.shaken = 1; finish10(); const jagd = [nights14.dach[1], $('sheet').querySelector('.rank10').textContent, $('sheet').textContent.includes('1 × · abgehängt 1 ×')];
+      return { rang, karte, menue, datei, danach, gespeichert, jagd };
     });
-    assert.match(voll.rang, /gilt nur jetzt/); assert.equal(voll.karte, '★★★'); assert.equal(voll.menue, '3 von 15 Sternen'); assert.deepEqual(voll.datei, { farben: [4000, 7] }); assert.equal(voll.danach, '{"farben":[4000,7]}');
+    assert.deepEqual(voll.jagd, [5, 'Abgehängt', true]); assert.match(voll.rang, /gilt nur jetzt/); assert.equal(voll.karte, '★★★'); assert.equal(voll.menue, '3 von 15 Sternen'); assert.deepEqual(voll.datei, { farben: [4000, 7] }); assert.equal(voll.danach, '{"farben":[4000,7]}');
     assert.deepEqual(JSON.parse(voll.gespeichert), { farben: [4000, 7], post: [5000, 7] });
     assert.deepEqual(JSON.parse(r.hin), { post: [5000, 7], dach: [9000, 1] }); assert.match(r.info, /4 \/ 15 Sterne/); assert.equal(r.her, null); assert.match(r.infoAlt, /0 \/ 15 Sterne/, 'dass die Sterne gehen, steht nicht da'); assert.equal(r.leer, null); assert.deepEqual(r.boese, ['abgelehnt', 'abgelehnt', 'abgelehnt', 'abgelehnt']);
   });

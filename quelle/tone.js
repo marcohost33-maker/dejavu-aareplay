@@ -44,6 +44,11 @@ function cue14(k){
  else if(k==='reset'){ping(210,.31,56,.036);ping(840,.31,224,.04)}
  else if(k==='flow'){const n=min(9,P.flow?.n||1);ping(420+70*n,.12,640+90*n,.068);ping(840+140*n,.09,1280+180*n,.014)}
  else if(k==='star'){ping(740,.15,1360,.066);ping(1480,.2,2040,.032,.07)}
+ else if(k==='spot'){duck14(b);ping(659,.12,659,.085);ping(988,.12,988,.085,.13);ping(1319,.24,1319,.08,.26)}
+ else if(k==='free'){ping(988,.12,988,.05);ping(740,.14,740,.05,.13);ping(587,.26,587,.05,.27)}
+ else if(k==='splash'){burst12(b,t,'lowpass',900,.5,.5,.42);air(2400,.32,.5);air(700,.3,.28)}
+ else if(k==='grab'){ping(1480,.07,1175,.045);air(3200,.12,.09)}
+ else if(k==='drop')air(1300,.06,.08);
  else if(k==='cp'||k==='spray'){ping(495,.19,880,.06);ping(990,.16,1760,.016)}
 }
 /** One footfall: the ground's own band and a dull body. */
@@ -68,10 +73,11 @@ function foley12(){
  if(landed){landed=false;tread12(b,t,ground,level12(p.hush?2:5.9));ping(130,.13,38,p.hush?.02:.08)}
  if(step!==h.step){
   h.step=step;
-  if((run||['walk','sneak','balance'].includes(p.k))&&t-h.at>.1){h.at=t;tread12(b,t,ground,level12(run?8.2:loud10(p)))}
+  if(p.mode==='swim'){if(p.crawl>.3){burst12(b,t,'bandpass',1150+300*b.turn,.7,.10+.10*p.crawl,.22);burst12(b,t,'lowpass',480,.6,.11,.16)}}
+  else if((run||['walk','sneak','balance'].includes(p.k))&&t-h.at>.1){h.at=t;tread12(b,t,ground,level12(run?8.2:loud10(p)))}
  }
- aim12(b,'can',p.mode==='ink'&&p.age>=p.lead||p.mode==='spray'&&p.k==='spray'||night&&working15(p)?.021:0,.03);
- aim12(b,'air',p.ground?p.surface==='Dach'?.012:0:.06*clamp(-p.vy/17),.12);
+ aim12(b,'can',p.mode==='wire'?.012+.02*clamp(hypot(p.vx,p.v)/14):p.mode==='ink'&&p.age>=p.lead||p.mode==='spray'&&p.k==='spray'||night&&working15(p)?.021:0,.03);
+ aim12(b,'air',p.mode==='wire'?.02+.05*clamp(hypot(p.vx,p.v)/14):p.mode==='swim'?0:p.ground?p.surface==='Dach'?.012:0:.06*clamp(-p.vy/17),.12);
  let z=-p.s,bank=free?max(0,abs(p.x-town.map.flow(z))-town.map.half(z)):14;
  aim12(b,'river',.045*Math.exp(-bank/21));aim12(b,'city',.055);music14(b,t);
  if(!night)return;

@@ -111,11 +111,27 @@ function rescued9(){
  }catch{return null}
  return Object.keys(out).length?out:null
 }
+/**
+ * Browsers clear the storage of pages when space runs out, Safari also after seven days without a visit. A page may ask to be
+ * spared. Some browsers decide by themselves, Firefox asks the player, so this only happens on a tap.
+ */
+const canKeep16=()=>typeof navigator!=='undefined'&&!!navigator.storage?.persist&&!!navigator.storage?.persisted;
+const iosTab16=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)&&navigator.standalone!==true;
+async function keep16(ask=false){
+ if(!canKeep16())return 'fehlt';
+ try{if(await navigator.storage.persisted())return 'fest';if(!ask)return 'offen';return await navigator.storage.persist()?'fest':'nein'}catch{return 'fehlt'}
+}
+const keepText16={fest:'Der Browser bewahrt den Spielstand dauerhaft auf.',offen:'Der Browser darf den Spielstand noch aufräumen.',nein:'Der Browser sagt es nicht zu. Die Datei ist der sichere Weg.',fehlt:'Dieser Browser kennt keinen Schutz. Die Datei ist der sichere Weg.'};
+/** The line about it in the backup window. */
+function showKeep16(state){
+ const box=$('keep16'),b=$('ask16');if(!box)return;
+ box.textContent=keepText16[state]+(state!=='fest'&&iosTab16()?' Safari löscht nach sieben Tagen ohne Besuch. Vom Home-Bildschirm gestartet zählt das Spiel für sich.':'');b.hidden=state!=='offen'
+}
 function backup9(){
  let next=null,epoch=0,tight=false,guarded=true,proof=null;
  function cancelSelection(){epoch++;next=proof=null;check.hidden=true;ok.hidden=true;keep.hidden=true;guarded=true;tight=false;ok.textContent='Ersetzen und neu starten';status.textContent='Auswahl abgebrochen. Dein Spielstand bleibt erhalten.'}
  const gate=locked.size>0||rawSave(journal12)!==null;
- dialog('backup','Spielstand','<div id="save9"><strong>Tour, goldene Dosen, Bilder, Atelier, Vorräte und Bestzeiten</strong><p>Sichere deinen Fortschritt als Datei. Position und Optionen bleiben ausgenommen. Browser räumen ihren Speicher manchmal selbst auf, die Datei bleibt dir.</p><input id="file9" hidden type="file" accept=".json,application/json"><input id="verify12" type="file" hidden accept=".json,application/json"><input id="proof14" type="file" hidden accept=".json,application/json"><button id="check14" hidden>Gesicherte Datei prüfen</button><div id="work9" role="status">Beim Laden kannst du den Inhalt zuerst prüfen.</div><button id="restore9" hidden>Ersetzen und neu starten</button><button id="keep12" hidden>Jetzigen Stand behalten</button></div>',[
+ dialog('backup','Spielstand','<div id="save9"><strong>Tour, goldene Dosen, Bilder, Atelier, Vorräte und Bestzeiten</strong><p>Sichere deinen Fortschritt als Datei. Position und Optionen bleiben ausgenommen. Browser räumen ihren Speicher manchmal selbst auf, die Datei bleibt dir.</p><input id="file9" hidden type="file" accept=".json,application/json"><input id="verify12" type="file" hidden accept=".json,application/json"><input id="proof14" type="file" hidden accept=".json,application/json"><button id="check14" hidden>Gesicherte Datei prüfen</button><div id="work9" role="status">Beim Laden kannst du den Inhalt zuerst prüfen.</div><div id="shield16"><span id="keep16" role="status"></span><button id="ask16" hidden>Schutz anfragen</button></div><button id="restore9" hidden>Ersetzen und neu starten</button><button id="keep12" hidden>Jetzigen Stand behalten</button></div>',[
   ['Datei sichern',()=>{
    try{
     let {save:v,omitted}=snapshot9(),{info}=checkSave9(v),json=JSON.stringify(v),blob=new Blob([json],{type:'application/json'});
@@ -138,6 +154,7 @@ function backup9(){
    }catch{status.textContent='Rohdaten unvollständig. Bitte erneut versuchen.'}
   }]]:[]),
   ...(gate?[['Sicherung prüfen',()=>{cancelSelection();released12=null;verify.value='';verify.click()}]]:[]),['Zurück',townPause]]);
+ keep16().then(showKeep16);$('ask16').onclick=()=>keep16(true).then(showKeep16);
  const blocked12=()=>outdated?'Ein anderer Tab hat gespeichert. Sichere diese Sitzung als Datei und lade die Seite neu.':'Sichere zuerst den unlesbaren Altstand und prüfe die Datei.';
  const verify=$('verify12'),keep=$('keep12'),input=$('file9'),status=$('work9'),ok=$('restore9');
  // Without the journal nothing can be put back. So the saved file has to be read back first, letter for letter.

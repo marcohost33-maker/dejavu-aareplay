@@ -4,7 +4,7 @@ let ahead14=null;
 // How long that took, for the device test: all of it, and the longest single step, which is what somebody feels.
 const built15={ms:0,long:0};
 // How many steps there are, for the progress only. A test counts along.
-const steps14=436;
+const steps14=396;
 function* works14(){
  const t=yield* banksSteps14(scene);
  // Index, houses in the way and textures need the city under its usual name, for the length of one step.

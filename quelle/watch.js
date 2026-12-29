@@ -17,14 +17,15 @@ function angle10(a){return Math.atan2(sin(a),cos(a))}
 /** How far the figure is heard, in metres. */
 function loud10(p){
  let speed=hypot(p.vx,p.v);
- return (typeof writing!=='undefined'&&writing)||typeof working15==='function'&&working15(p)||p.mode==='ink'||p.k==='vault'||p.slide&&!p.hush?6.8:p.hush?p.land>.06?2:.65:p.land>.06?5.9:!p.ground?0:p.low?.65:speed>6?8.2:speed>1?2:0
+ if(p.mode==='swim')return loud16(p);
+ return (typeof writing!=='undefined'&&writing)||typeof working15==='function'&&working15(p)||p.mode==='ink'||p.k==='vault'||p.mode==='wire'||p.slide&&!p.hush?6.8:p.hush?p.land>.06?2:.65:p.land>.06?5.9:!p.ground?0:p.low?.65:speed>6?8.2:speed>1?2:0
 }
 function sense10(g,p,dt){
  let tx=p.x,tz=-p.s,dx=tx-g.x,dz=tz-g.z,d=hypot(dx,dz),head=town.map.ground(g.x,g.z)+1.64;
  let delta=angle10(Math.atan2(dx,dz)-g.angle);
  let low=p.low&&d>2.5,eye=p.y+(p.low?1.05:1.53),r=hypot(d,eye-head);
- let range=(g.range+(g.seen?1.4:0))*(low?.525:1);
- let fov=r<range&&(abs(delta)<g.half||d<1.35)&&abs(eye-head)<1.6+.72*d;
+ let range=(g.range+(g.seen?1.4:0))*(g.hunt?chase16.view:1)*(low?.525:1);
+ let fov=r<range&&(abs(delta)<(g.hunt?chase16.half:g.half)||d<1.35)&&abs(eye-head)<1.6+.72*d;
  let loud=loud10(p);
  let clear=(fov||r<loud)&&clearSight10(g.x,head,g.z,tx,eye,tz);
  g.seen=!!(fov&&clear);g.heard=!!(loud&&r<loud*(clear?1:.28));
@@ -41,7 +42,8 @@ function sense10(g,p,dt){
  if(g.seen||g.heard){
   g.lastX=tx;g.lastZ=tz;
   if(g.level>=.19&&!g.path){g.path=[];g.budget=4.2;g.wait=0}
-  if(g.seen||g.for12&&hypot(tx-g.for12.x,tz-g.for12.z)>.8)g.way=g.look=g.for12=null
+  // Whoever runs keeps a way until the trace has moved on by some metres. A search in progress may finish.
+  if(g.hunt?g.for12&&!g.look?.search&&hypot(tx-g.for12.x,tz-g.for12.z)>1.8:g.seen||g.for12&&hypot(tx-g.for12.x,tz-g.for12.z)>.8)g.way=g.look=g.for12=null
  }
  g.walk=false;
  let {x:X,z:Z}=goal14(g);
@@ -49,7 +51,7 @@ function sense10(g,p,dt){
  if(!g.watch){g.order=null;if(g.path&&!back){g.path=null;g.far=false;g.wait=.28}}
  if(g.watch){X=g.lastX;Z=g.lastZ}
  else if(back){let p=g.path.at(-1);X=p.x;Z=p.z}
- if(investigate&&!g.seen)detour10(g);
+ if(investigate&&(g.hunt||!g.seen))detour10(g);
  // On a detour the next corner leads, the last trace still decides when the search is over.
  let there=hypot(X-g.x,Z-g.z);
  if(investigate&&g.way){
@@ -60,16 +62,16 @@ function sense10(g,p,dt){
  // Sent by a call and arrived: look around.
  if(g.order&&there<1.25)angle+=1.1*sin(g.watch*2.6);
  let turn=angle10(angle-g.angle);
- g.angle+=clamp(turn,-3.22*dt,3.22*dt);
+ const quick=g.hunt?chase16.turn:3.22;g.angle+=clamp(turn,-quick*dt,quick*dt);
  g.state=g.watch?(investigate?(g.seen?'follow':'search'):'look'):back?'return':'patrol';
- if(g.call||g.watch&&!investigate||abs(turn)>.27)return;
+ if(g.call&&!g.hunt||g.watch&&!investigate||abs(turn)>(g.hunt?1:.27))return;
  if(g.order?.wait>0){g.order.wait-=dt;return}
- if(investigate&&(g.budget<=0||there<1.25||g.path.length>=(g.far?320:64)))return;
+ if(investigate&&(g.budget<=0||there<(g.hunt?.6:1.25)||g.path.length>=(g.far===true?320:g.far||64)))return;
  if(!back&&!investigate){
   if(g.wait>0){g.wait=max(0,g.wait-dt);return}
   if(D<.14){turn14g(g);g.wait=.72;return}
  }
- let travel=min(D,dt*(investigate?(g.seen?1.92:1.28):back?2.0:1.42),investigate?g.budget:Infinity);
+ let travel=min(D,dt*(investigate?pace16(g):back?g.far===900?2.6:2.0:1.42),investigate?g.budget:Infinity);
  let f=travel/max(.00001,D),x=mix(g.x,X,f),z=mix(g.z,Z,f);
  if(!walk9(x,z,.275)){
   if(!investigate&&!back)turn14g(g,true);
@@ -91,12 +93,12 @@ function detour10(g){
   for(let r of [.45,.9])for(let j=0;j<8;j++)near.push({x:to.x+r*sin(j*PI/4),z:to.z+r*cos(j*PI/4)});
   near=near.filter(q=>walk9(q.x,q.z,.44)&&segment9(q,to,.2)).sort((a,b)=>dist9(a,to)-dist9(b,to))[0];
   if(!near){g.look=false;return}
-  g.look={search:street9({x:g.x,z:g.z},near),left:g.order?60:16}
+  g.look={search:street9({x:g.x,z:g.z},near),left:g.hunt?90:g.order?60:16}
  }
  let s=g.look.search.next(),way=s.value;
  if(!s.done){if(!--g.look.left)g.look=false;return}
  g.look=false;
- if(way&&way.reduce((n,p,i)=>i?n+dist9(p,way[i-1]):0,0)<(g.order?26:12))g.way=way.slice(1)
+ if(way&&way.reduce((n,p,i)=>i?n+dist9(p,way[i-1]):0,0)<(g.hunt?chase16.reach:g.order?26:12))g.way=way.slice(1)
 }
 // Nia recommends a route. Mission validation always uses the real destination.
 let assist11=true;
@@ -121,6 +123,7 @@ function guidance11(){
  if(P.mode==='hang')return 'Seitwärts hangeln · Vorwärts hoch';
  if(P.mode==='climb'||P.mode==='pull')return 'Vorwärts halten · Hochziehen';
  if(P.mode==='vault')return 'Schwung mitnehmen';
+ if(night.hunt)return flee16(night);
  const caller=night.guards.find(g=>g.call),q=waypoint11(),step=post14().steps[night.step],near=night.guards.reduce((n,g)=>min(n,hypot(g.x-P.x,g.z+P.s)),99);
  if(caller)return 'Raus aus der Sicht · Funkspruch stören!';
  if(working15(P))return near<8.5?'Streife hört dich · Geh in Deckung!':'Sprüht · Stehen bleiben';
@@ -157,7 +160,7 @@ function caught10(){
  let n=night;if(writing)endWriting(false);if(P.mode==='ink')cancelPaint();if(typeof endFlow13==='function')endFlow13();
  const q=n.check||post14(n).check,s=base14(q);
  P={...blank(),x:q.x,y:s.y,s:-q.z,surface:s.type,ticks:P.ticks,time:P.time,wallT:0,safe:P.safe};
- let who=n.guards.find(g=>g.level>=1)?.role||'Streife';n.caught++;n.guards=post14(n).guards();n.grace=1.5;n.hush14=0;clear();align10();say(who+' · Entdeckt! Zurück am Kontrollpunkt',1.8)
+ let who=n.guards.find(g=>g.hunt)?.role||'Streife';n.caught++;calm16(n);n.guards=post14(n).guards();n.grace=1.5;n.hush14=0;clear();align10();say(who+' · Erwischt! Zurück am Kontrollpunkt',1.8)
 }
 function tick10(){
  let n=night;if(!n||mode!=='game')return;
@@ -167,18 +170,18 @@ function tick10(){
   const p=n.view?{x:P.x,y:P.y,s:-1e4,vx:0,v:0,ground:true}:P;// the last look is undisturbed
   for(let g of n.guards){sense10(g,p,6*H);n.peak=max(n.peak,g.level);if(g.heard)n.noise=true}
   radio14(n,6*H);
-  if(n.guards.some(g=>g.level>=1)){caught10();return}
+  if(!n.view&&hunt16(n,6*H)){caught10();return}
  }
  if(!P.ground||P.mode||writing)return;
  if(advance14(n))finish10()
 }
 function finish10(){
- const n=night,p=post14(n),t=n.ticks*H,stars=stars14(p,n.ticks,n.caught),old=(readNights14(),nights14[p.key]),best=!old||n.ticks<old[0],kept=keep14(p,n.ticks,stars);
+ const n=night,p=post14(n),t=n.ticks*H,stars=stars14(p,n.ticks,n.caught+(n.spotted||0)),old=(readNights14(),nights14[p.key]),best=!old||n.ticks<old[0],kept=keep14(p,n.ticks,stars);
  const after=posts14.find(q=>open15(q)&&!nights14[q.key])||posts14.slice(posts14.indexOf(p)+1).find(open15),count=count15(),row=(a,b)=>'<div class="row">'+a+'<b>'+b+'</b></div>';
  leave10();clearTrail();dawn15();if(p.key==='morgen')yaw=Math.atan2(wall15.x-P.x,-P.s-wall15.z);
  dialog('finish',p.end[0],wallView15(count)+'<p>'+p.end[1]+'</p>'+said15(word15(n,stars))+'<p class="stars14" role="img" aria-label="'+bits(stars)+' von 3 Sternen">'+row14(stars)+'</p>'+
-  row('Laufzeit',fmt(t)+(best&&old?' · Bestzeit':''))+row('Unter '+fmt(p.goal).slice(0,-3),stars&4?'✓':'–')+row('Entdeckt',n.caught+' ×')+row('Funkrufe',n.calls+' · gestört '+n.broken)+row('Hürden und Landungen',n.vaults+' · '+n.soft)+row('Höchste Aufmerksamkeit',Math.round(n.peak*100)+' %')+
-  '<p class="rank10">'+(!n.caught?(!n.noise&&n.peak<.4?'Lautlos':'Unentdeckt'):'Zugestellt')+(kept?'':' · Speicher blockiert, gilt nur jetzt')+'</p>',
+  row('Laufzeit',fmt(t)+(best&&old?' · Bestzeit':''))+row('Unter '+fmt(p.goal).slice(0,-3),stars&4?'✓':'–')+row('Entdeckt',(n.spotted||0)+' × · abgehängt '+(n.shaken||0)+' ×')+row('Funkrufe',n.calls+' · gestört '+n.broken)+row('Hürden und Landungen',n.vaults+' · '+n.soft)+row('Höchste Aufmerksamkeit',Math.round(n.peak*100)+' %')+
+  '<p class="rank10">'+(!n.caught&&!n.spotted?(!n.noise&&n.peak<.4?'Lautlos':'Unentdeckt'):n.caught?'Zugestellt':'Abgehängt')+(kept?'':' · Speicher blockiert, gilt nur jetzt')+'</p>',
   [after?['Nacht '+(posts14.indexOf(after)+1)+': '+after.title,()=>briefing10(after.key)]:['Freilauf',()=>change('game')],['Nochmal',()=>start10(p.key)],['Alle Nächte',()=>briefing10(p.key)],['Hauptmenü',()=>change('home')]]);showWall15()
 }
 let pick14='post';
@@ -189,6 +192,7 @@ function word15(n,stars){
  if(n.broken)return ['Leo','Du bist ihnen glatt in den Funk gelaufen. Gut so.'];
  if(stars===7&&!n.noise)return ['Nia','Dich hat niemand gesehen und niemand gehört. Nicht einmal ich.'];
  if(stars===7)return ['Leo','Schon da? Ich habe noch nicht einmal die Dosen geschüttelt.'];
+ if(n.spotted&&!n.caught)return ['Leo','Sie waren dir auf den Fersen, und du bist trotzdem da. Sauber abgehängt.'];
  if(!n.caught)return ['Nia','Unentdeckt. Lass dir ruhig Zeit, das Bild läuft nicht weg.'];
  return ['Leo','Einmal erwischt, trotzdem angekommen. Zählt.']
 }
@@ -212,7 +216,7 @@ function briefing10(key){
  // Without a choice of one's own: the first night that is still open.
  else pick14=(posts14.find(p=>open15(p)&&!nights14[p.key])||posts14.find(p=>p.key===pick14)).key;
  const cards=now?'':'<div id="posts14" role="radiogroup" aria-label="Nacht wählen">'+posts14.map((p,i)=>{const n=nights14[p.key]?.[1]||0,shut=!open15(p);return '<label'+(shut?' class="shut15"':'')+'><input type="radio" name="post14" value="'+p.key+'"'+(p.key===pick14?' checked':'')+'><b><em>'+(i+1)+'</em><span>'+p.title+'</span></b>'+(shut?'<i>Noch zu</i>':'<i role="img" aria-label="'+bits(n)+' von 3 Sternen">'+row14(n)+'</i>')+'</label>'}).join('')+'</div>';
- dialog('mission',now?now.title+' · Pause':'Nachtpost',(now?'':'<div id="nights15">'+wallView15(count15())+cards+'</div>')+'<div id="talk15"></div><div id="brief10"></div><p id="aim14"></p><p>Streifen folgen dir auf Sicht und prüfen den letzten Kontakt. Wer dich zu lange sieht, <b>ruft per Funk Hilfe</b>: Verschwinde vorher, dann bricht der Ruf ab. Volle Anzeige bringt dich zum Kontrollpunkt zurück.</p><label class="radio11"><input type="checkbox" id="guide11" '+(assist11?'checked':'')+'> Nias Funk · Etappenziele auf dem Radar</label><p class="fine14">Radar antippen oder F zum Ausrichten. Sterne und Bestzeiten bleiben, ein angefangener Auftrag nicht.</p>',
+ dialog('mission',now?now.title+' · Pause':'Nachtpost',(now?'':'<div id="nights15">'+wallView15(count15())+cards+'</div>')+'<div id="talk15"></div><div id="brief10"></div><p id="aim14"></p><p>Streifen folgen dir auf Sicht und prüfen den letzten Kontakt. Wer dich zu lange sieht, <b>ruft per Funk Hilfe</b>: Verschwinde vorher, dann bricht der Ruf ab. Volle Anzeige heisst: Sie <b>rennen dir nach</b>. Häng sie im Sprint ab, um die Ecke, über Mauern oder aufs Dach. Nur wer gegriffen wird, landet am Kontrollpunkt.</p><label class="radio11"><input type="checkbox" id="guide11" '+(assist11?'checked':'')+'> Nias Funk · Etappenziele auf dem Radar</label><p class="fine14">Radar antippen oder F zum Ausrichten. Sterne und Bestzeiten bleiben, ein angefangener Auftrag nicht.</p>',
  now?[['Weiter',()=>change('game')],['Neustart',()=>start10(now.key)],['Optionen',()=>help(true)],['Auftrag verlassen',()=>{leave10();enterTown(10,true)}]]:[['Auftrag starten',()=>start10(pick14)],['Zurück',()=>change('home')]]);
  brief14();showWall15();
  for(const e of document.getElementsByName('post14'))e.onchange=()=>{pick14=e.value;brief14()};
@@ -222,30 +226,6 @@ function benchHit10(x,z,y,h,r){
  let a=bench10;
  return abs(x-a.x)<a.w/2+r&&abs(z-a.z)<a.d/2+r&&y<a.y+.74&&y+h>a.y
 }
-function vault10(p,x,z){
- if(p.surface==='Bank'||p.surface==='Mauer')return false;
- let bench=night&&abs(p.x-bench10.x)<bench10.w/2-.18&&abs(-p.s-bench10.z)<1.85;
- let b=bench?bench10:town.near(p.x,-p.s).find(o=>o.cap10&&abs(-p.s-o.z)<o.b-.18&&abs(p.x-o.x)<o.a+1.43);
- if(!b)return false;
- let s=bench?Math.sign(p.s+b.z):Math.sign(b.x-p.x);
- let near=bench?abs(p.s+b.z)-b.d/2:abs(p.x-b.x)-b.a;
- if(!s||near<.12||near>1.43||(bench?z*s>-.65||abs(x)>.55:x*s<.65||abs(z)>.55))return false;
- let Z=bench?b.z+s*1.36:-p.s-z*.32,X=bench?p.x+x*.32:b.x+s*1.32,g=townSurface(X,Z,p.y+.42);
- if(!g||abs(g.y-p.y)>.34||blockTown(X,Z,g.y,1.91))return false;
- let top=bench?b.y+.74:b.y,arc=max(1.16,top-min(p.y,g.y)+.38);
- if(arc>1.64||top-p.y>1.13)return false;
- for(let i=1;i<25;i++){
-  let u=i/24,Y=mix(p.y,g.y,u)+arc*sin(PI*u);
-  if(blockTown(mix(p.x,X,u),mix(-p.s,Z,u),Y,1.64,.22,false,bench?true:b))return false
- }
- action('vault',.41,X,g.y,-Z);p.face=bench?s>0?0:PI:PI/2*s;p.arc10=arc;p.phase=0;return true
-}
-function leap10(p){
- let u=clamp(p.age/p.dur);p.phase=u;p.x=mix(p.fx,p.tx,u);p.s=mix(p.fs,p.ts,u);
- p.y=mix(p.fy,p.ty,u)+p.arc10*sin(PI*u);
- if(u===1){p.mode='';p.ground=true;p.v=-cos(p.face)*6.1;p.vx=sin(p.face)*6.1;p.land=.15;p.coy=.10;move('land');if(night)night.vaults++}
-}
-
 function scene10(){
  const root=group(town.root,'Nachtpost'),mat=new T.MeshBasicMaterial({vertexColors:true});
  const ink=0x15132e,white=0xfff2ce;
@@ -335,9 +315,11 @@ function animate10(){
   }
   g.rotation.y=guard?a.angle:Math.atan2(P.x-a.x,-P.s-a.z);
   body.position.y=.8+.037*abs(phase)+.011*sin(t*3+i);
+  // Whoever runs leans into it.
+  const fast=guard&&a.hunt&&a.walk;body.rotation.x=fast?.24:0;
   for(let j=0;j<2;j++){
-   let d=j?1:-1;legs[j].rotation.x=.47*phase*d;
-   hands[j].rotation.x=-.34*phase*d-.12;
+   let d=j?1:-1;legs[j].rotation.x=(fast?.92:.47)*phase*d;
+   hands[j].rotation.x=-(fast?1.05:.34)*phase*d-(fast?.35:.12);
    hands[j].rotation.z=!guard&&step.who===['Nia','Leo'][i]&&j===1?2.44+.31*sin(t*4):d*.11;
    if(guard&&a.call&&j===1){hands[j].rotation.x=-2.3;hands[j].rotation.z=-.62}
   }
@@ -361,10 +343,10 @@ function radar10(){
  function dot(q,r,color){c.beginPath();c.arc(q.x,q.z,r,0,TAU);c.fillStyle=color;c.fill()}
  for(let g of n.guards){
   let color=g.level>.6?'#ff385e':g.role==='Polizei'?'#509fff':'#ffc24f';
-  let r=(g.range+(g.seen?1.4:0))*(P.low?.525:1),y=town.map.ground(g.x,g.z)+1.64;
+  let half=g.hunt?chase16.half:g.half,r=(g.range+(g.seen?1.4:0))*(g.hunt?chase16.view:1)*(P.low?.525:1),y=town.map.ground(g.x,g.z)+1.64;
   c.beginPath();c.moveTo(g.x,g.z);
   for(let j=-9;j<=9;j++){
-   let ang=g.angle+g.half*j/9,dx=sin(ang),dz=cos(ang),d=.28;
+   let ang=g.angle+half*j/9,dx=sin(ang),dz=cos(ang),d=.28;
    while(d<r&&!blockTown(g.x+d*dx,g.z+d*dz,y,.04,.05,true))d+=.42;
    c.lineTo(g.x+d*dx,g.z+d*dz)
   }
@@ -392,9 +374,9 @@ function hud10(){
  $('goal10').textContent=(n.step+1)+'/'+post14(n).steps.length+' · '+q.name+' '+(fill15?Math.floor(fill15*100)+' %':Math.ceil(d)+' m');
  $('heat10').style.transform='scaleX('+g.level+')';
  const caller=n.guards.find(a=>a.call),sent=n.guards.find(a=>a.order);
- $('job10').dataset.kind=caller?'call':g.level>.64?'hot':g.level>.04?'warm':'ok';
+ $('job10').dataset.kind=n.hunt||caller?'call':g.level>.64?'hot':g.level>.04?'warm':'ok';
  let focus=n.guards.find(a=>a.seen&&a===g)||n.guards.find(a=>a.seen)||n.guards.find(a=>a.heard)||n.guards.find(a=>a.watch);
- $('notice10').textContent=(caller?caller.role+' ruft Hilfe':sent&&!focus?.seen?sent.role+' kommt nachsehen':focus?focus.role+' · '+(focus.seen?'Sicht':focus.heard?'Hört':'Sucht'):g.state==='return'?'Rückweg':P.low?'Leise':'Ausser Sicht')+' · '+fmt(n.ticks*H).slice(0,-3);
+ $('notice10').textContent=(n.hunt?(n.guards.find(a=>a.hunt&&a.seen)||n.guards.find(a=>a.hunt)).role+(n.hunt.gap?' sucht dich':' jagt dich'):caller?caller.role+' ruft Hilfe':sent&&!focus?.seen?sent.role+' kommt nachsehen':focus?focus.role+' · '+(focus.seen?'Sicht':focus.heard?'Hört':'Sucht'):g.state==='return'?'Rückweg':P.low?'Leise':'Ausser Sicht')+' · '+fmt(n.ticks*H).slice(0,-3);
  if(P.mode!=='ink'&&!writing){
   let hint=guidance11();
   $('hint').hidden=false;hint13(hint)

@@ -70,11 +70,11 @@ function takeGold13(p){
  }
 }
 const flowTime13=4.5;
-function link13(p,name,base){
+function link13(p,name,base,kind=name){
  const f=p.flow;
- // A move counts again after three others. Two keys alone cannot feed a chain.
- if(f.past.includes(name))return;
- f.past=[...f.past,name].slice(-3);
+ // A move counts again after three others. Two keys alone cannot feed a chain, nor can one bench with three ways over it.
+ if(f.past.includes(kind))return;
+ f.past=[...f.past,kind].slice(-3);
  f.last=name;f.n++;f.t=flowTime13;f.points=min(99999,f.points+base*min(10,f.n));f.end=0;
  if(f.n<2)return;
  events('flow');
@@ -102,8 +102,10 @@ function flowStep13(p){
  if(p.race)return;
  f.end=max(0,f.end-H);
  if(bag.hp<f.hp)breakFlow13(f);f.hp=bag.hp;
- if(f.mode==='vault'&&!p.mode)link13(p,'Flanke',30);
+ if(f.mode==='vault'&&!p.mode)link13(p,hopNames16[p.hopped16]??'Flanke',30,'Überwinden');
  if(f.mode==='pull'&&!p.mode)link13(p,'Hochzug',40);
+ if(p.ride16){p.ride16='';link13(p,'Drahtseil',50)}
+ if(p.dive16){p.dive16=false;link13(p,'Kopfsprung',60)}
  if(p.k==='kick'&&f.k!=='kick')link13(p,'Wandkick',50);
  if(p.slide>0&&!f.slide)link13(p,p.hush?'Weiche Landung':'Rutschen',p.hush?40:15);
  if(p.wall){f.wall+=H;if(f.wall>=.28&&f.wall-H<.28)link13(p,'Wandlauf',40)}else f.wall=0;
@@ -119,5 +121,5 @@ function flowStep13(p){
   if(house!=null&&f.house!=null&&house!==f.house)link13(p,'Dachsprung',80);else if(far>4.6)link13(p,'Weitsprung',20)
  }
  f.ground=p.ground;f.mode=p.mode;f.k=p.k;f.slide=p.slide;
- if(f.n&&p.ground&&!p.mode){f.t-=H;if(f.t<=0)breakFlow13(f)}
+ if(f.n&&(p.ground&&!p.mode||p.mode==='swim')){f.t-=H;if(f.t<=0)breakFlow13(f)}
 }

@@ -1,5 +1,5 @@
 // The deck around the picture: start menu, vital signs, compass, flow meter, map, following camera, floating stick.
-let followCam=true,viewPad=false,buzz=true,bigUi=false;
+let followCam=true,viewPad=true,buzz=true,bigUi=false;
 const canBuzz=typeof navigator.vibrate==='function';
 function buzz13(k){
  if(!canBuzz||!buzz||!mobile||mode!=='game')return;
@@ -23,7 +23,7 @@ function peek13(){
  let gates=0,seen=0,cans=0;
  if(town){gates=scoreWalls();seen=visits.size;cans=count13()}
  else{
-  try{const v=JSON.parse(rawSave(book)||'null');gates=new Set((Array.isArray(v?.marks)?v.marks:[]).map(m=>m?.site).filter(s=>Number.isInteger(s)&&s>=0&&s<4)).size;seen=Array.isArray(v?.visits)?min(6,v.visits.length):0}catch{}
+  try{const v=JSON.parse(rawSave(book)||'null');gates=new Set((Array.isArray(v?.marks)?v.marks:[]).map(m=>m?.site).filter(s=>Number.isInteger(s)&&s>=0&&s<4)).size;seen=Array.isArray(v?.visits)?min(found16.length,v.visits.length):0}catch{}
   try{const v=JSON.parse(rawSave(flowKey)||'null');if(countsOk13(v))cans=bits(v.cans)}catch{}
  }
  return {gates,seen,cans}
@@ -35,7 +35,7 @@ function menu13(){
  set13('tourNote13',gates===4?'Alle vier Tore fertig':gates+' von 4 Toren');
  set13('watchNote13',record?'Bestzeit '+fmt(record):'Zug über die Dächer');
  readNights14();set13('nightNote14',count14()?count14()+' von '+3*posts14.length+' Sternen':'Fünf Nächte');
- $('meter13').style.transform='scaleX('+(gates/4+cans/12+seen/6)/3+')';return known
+ $('meter13').style.transform='scaleX('+(gates/4+cans/12+seen/found16.length)/3+')';return known
 }
 
 // Vital signs and compass in the city.
@@ -123,6 +123,8 @@ function drawMap13(){
  // The open wall, as long as it really is.
  g.strokeStyle='#ff9d5c';g.lineWidth=5;g.beginPath();g.moveTo(...beside15(-wall15.half,0));g.lineTo(...beside15(wall15.half,0));g.stroke();
  g.fillStyle='#fff2c2';for(let h of m.spans13)g.fillRect(h.a,h.z-3,h.b-h.a,6);
+ // Cables, thick at the upper end.
+ for(const w of cables16){g.strokeStyle='#ffd23a';g.lineWidth=2.4;g.setLineDash([7,4]);g.beginPath();g.moveTo(w.a[0],w.a[2]);g.lineTo(w.b[0],w.b[2]);g.stroke();g.setLineDash([]);g.fillStyle='#0e0a24';g.beginPath();g.arc(w.a[0],w.a[2],6,0,TAU);g.fill();g.fillStyle='#ffd23a';g.beginPath();g.arc(w.a[0],w.a[2],3.6,0,TAU);g.fill()}
  for(let a of marks){if(a.site!=null)continue;g.fillStyle=a.color;g.fillRect(a.x-4,a.z-4,8,8)}
  g.textAlign='center';g.textBaseline='middle';
  const pin=(x,z,r,fill,text,ink)=>{g.fillStyle='#0e0a24';g.beginPath();g.arc(x,z,r+3,0,TAU);g.fill();g.fillStyle=fill;g.beginPath();g.arc(x,z,r,0,TAU);g.fill();g.fillStyle=ink;g.font=r*1.45+'px Display';g.fillText(text,x,z+1)};

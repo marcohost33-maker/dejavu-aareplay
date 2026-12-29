@@ -3,7 +3,7 @@ import { rechne, STADT, BLICK } from './laden.mjs';
 
 // Massstab ist der Fussweg, der nach der Suche bis zur letzten Spur noch bliebe. Luftlinie taugt nicht: der Weg um eine Ecke entfernt sich zuerst.
 test('Wache sucht um das Hindernis herum, kennt nur die letzte Spur und findet zurueck', t => {
- t.diagnostic(JSON.stringify(rechne([...STADT, 'trail', 'watch', 'jobs'], () => {
+ t.diagnostic(JSON.stringify(rechne([...STADT, 'trail', 'watch', 'vault', 'jobs', 'chase'], () => {
   const map=aareSource(()=>{});town={map,lampPosts:[]};townIndex(map);bench10.y=map.ground(-118,70.5);
   night={step:2,ticks:0,caught:0,guards:[],vaults:0,peak:0,soft:0,grace:0};
   const mit=detour10,fern={...blank(),x:-60,s:-160,y:0,wallT:0},fern2={...fern,x:-190,s:100};

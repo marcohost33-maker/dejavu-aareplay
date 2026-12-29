@@ -1,6 +1,6 @@
 <h1 align="center">DÉJÀ VU · Aareplay</h1>
 
-<p align="center"><b><a href="https://github.com/marcohost33-maker/dejavu-aareplay/blob/main/DEJA_VU_Aareplay_R15.html">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version R15 · Vorschau</p>
+<p align="center"><b><a href="https://github.com/marcohost33-maker/dejavu-aareplay/blob/main/DEJA_VU_Aareplay_R16.html">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version R16 · Vorschau</p>
 <p align="center"><sub>Eine Datei · läuft offline · ohne Konto · sendet keine Daten</sub></p>
 
 <p align="center"><img src="docs/titel.webp" alt="Hauptmenü: Déjà Vu mit blauer Cap und Sprühdose vor der nächtlichen Stadt am Fluss" width="860"></p>
@@ -13,10 +13,10 @@ Es ist Nacht an der Aare, und die Stadt gehört dir. Du bist **Déjà Vu**, Writ
 
 | | |
 |---|---|
-| 🌙 **Nachtpost, eine Geschichte in fünf Nächten** | Nia hat eine Wand bekommen, mit Erlaubnis, und Leo die Skizzen dafür. Du bringst die Mappe, sammelst Farbe ein, trägst Post über die Dächer, zündest Laternen an und sprühst am Ende selbst. Nach jeder Nacht ist das Bild an der Wand ein Stück weiter, auch in der freien Stadt. Die Wachen sehen und hören dich, rufen sich per Funk, suchen dort, wo sie dich zuletzt bemerkt haben, und kehren dann auf ihre Runde zurück. Je Nacht gibt es bis zu drei Sterne. |
+| 🌙 **Nachtpost, eine Geschichte in fünf Nächten** | Nia hat eine Wand bekommen, mit Erlaubnis, und Leo die Skizzen dafür. Du bringst die Mappe, sammelst Farbe ein, trägst Post über die Dächer, zündest Laternen an und sprühst am Ende selbst. Nach jeder Nacht ist das Bild an der Wand ein Stück weiter, auch in der freien Stadt. Die Wachen sehen und hören dich, rufen sich per Funk und rennen dir nach, wenn sie dich entdecken. Hängst du sie ab, suchen sie dort, wo sie dich zuletzt bemerkt haben, und kehren dann auf ihre Runde zurück. Je Nacht gibt es bis zu drei Sterne. |
 | 🎨 **Spraytour** | Vier Rolltore, zwei Originalgraffiti, freie Reihenfolge. Das Radar führt dich hin. Am Ende sicherst du ein Plakat mit den gesprühten Motiven als Bild. |
-| 🏙️ **Freie Stadt** | 145 Häuser und zwei Brücken am Fluss. Lauf, klettere und erkunde ohne Zeitdruck. Zwölf goldene Dosen liegen auf Dächern, Stapeln und Inseln, der Kompass zeigt zur nächsten. |
-| 🔗 **Flow** | Reihe verschiedene Manöver aneinander: rutschen, weit springen, hochziehen, von Dach zu Dach. Drei in Folge bringen Farbe, fünf Leben, sieben Energy. |
+| 🏙️ **Freie Stadt** | 145 Häuser und zwei Brücken am Fluss. Lauf, klettere und erkunde ohne Zeitdruck. Vier Drahtseile führen von den Dächern über Gassen und Aare, und wer ins Wasser fällt oder springt, schwimmt. Zwölf goldene Dosen liegen auf Dächern, Stapeln und Inseln, der Kompass zeigt zur nächsten. |
+| 🔗 **Flow** | Reihe verschiedene Manöver aneinander: rutschen, über Mauern flanken, weit springen, hochziehen, am Drahtseil fahren, von Dach zu Dach. Drei in Folge bringen Farbe, fünf Leben, sieben Energy. |
 | ✏️ **Atelier** | Beginne leer oder mit einer von acht Vorlagen und zeichne eigene Tags mit vier Ebenen, Gruppen, Rückgängig und sechs Projektplätzen und setze sie im Spiel auf Wand, Dach oder Boden. |
 | ⏱️ **Uferlauf und Giebelsprung** | Zwei kurze Läufe gegen die Uhr, einer über den Steg zur Insel, einer über die Dächer. |
 | 🧗 **Dachtraining und Nachtlauf** | Eine Strecke mit acht Abschnitten zum Üben, mit Lernstopps oder am Stück auf Zeit. |
@@ -29,9 +29,13 @@ Es ist Nacht an der Aare, und die Stadt gehört dir. Du bist **Déjà Vu**, Writ
 
 <p align="center"><img src="docs/daecher.webp" alt="Über den Dächern: eine goldene Dose auf dem First, daneben die Anzeige für fünf Manöver in Folge" width="860"></p>
 
+<p align="center"><img src="docs/drahtseil.webp" alt="Am Drahtseil: Déjà Vu hängt mit beiden Händen am Bügel und fährt vom Dach über die Strasse zur Aare" width="860"></p>
+
+<p align="center"><img src="docs/aare.webp" alt="In der Aare: Déjà Vu krault bei Abendrot, Ringe laufen über das Wasser" width="860"></p>
+
 <p align="center"><img src="docs/uferstadt.webp" alt="Freie Stadt: Déjà Vu läuft bei Dämmerung am Ufer entlang, Bäume und Häuser werfen Schatten" width="860"></p>
 
-*English summary:* A night by the river Aare. You are Déjà Vu, a graffiti writer with a blue cap: climb façades, shimmy along roof edges, leap across alleys and paint roller shutters with two original pieces. A story in five nights lets you help Nia and Leo turn a bare wall into a mural, past patrolling guards who call each other by radio; stay quiet, there is no combat. Free roaming among 145 houses, a painting tour, a layered sketchbook for your own tags and timed runs round it off. A single HTML file that runs offline, needs no account and sends no data. The game texts are in German. **The source is visible but not open source, see [LICENSE.md](LICENSE.md).**
+*English summary:* A night by the river Aare. You are Déjà Vu, a graffiti writer with a blue cap: climb façades, shimmy along roof edges, leap across alleys and paint roller shutters with two original pieces. A story in five nights lets you help Nia and Leo turn a bare wall into a mural, past patrolling guards who call each other by radio and chase you when they spot you; stay quiet or shake them off, there is no combat. Free roaming among 145 houses with zip lines and a river to swim in, a painting tour, a layered sketchbook for your own tags and timed runs round it off. A single HTML file that runs offline, needs no account and sends no data. The game texts are in German. **The source is visible but not open source, see [LICENSE.md](LICENSE.md).**
 
 ## So startest du
 
@@ -42,17 +46,20 @@ Es ist Nacht an der Aare, und die Stadt gehört dir. Du bist **Déjà Vu**, Writ
 
 ## Steuerung
 
-<p align="center"><img src="docs/handy.webp" alt="Auf dem Telefon: links der Laufstick, rechts der grosse Sprungknopf mit drei Tasten im Bogen" width="720"></p>
+<p align="center"><img src="docs/handy.webp" alt="Auf dem Telefon: zwei gleich grosse Sticks, links laufen, rechts umsehen, die Tasten im Bogen darum" width="720"></p>
 
 | Aktion | Tastatur und Maus | Touch | Gamepad |
 |---|---|---|---|
 | Laufen | **W A S D** oder Pfeile | links aufsetzen und schieben, der Stick kommt zum Daumen | linker Stick |
 | Schleichen | **C** halten | linken Stick nur leicht schieben oder *Leise* | **B** halten |
 | Sprinten | **Umschalt** | linken Stick bis zum Rand | **RT** halten |
-| Umsehen | im Bild ziehen | rechts ziehen, auf Wunsch mit zweitem Stick | rechter Stick |
+| Umsehen | im Bild ziehen | rechter Stick, im Bild ziehen oder vom Knopf wegrutschen | rechter Stick |
 | Kamera ausrichten | **F** | auf den Kompass tippen | rechten Stick drücken |
 | Springen, Wandkick | **Leertaste** | *Sprung* | **A** |
+| Über Mauern, Stämme, Kisten | im Sprint springen | ebenso | ebenso |
 | Klettern | vorwärts an die Wand springen | ebenso | ebenso |
+| Drahtseil | unter dem gelben Rahmen springen, nochmals springt ab, **C** lässt los | ebenso, *Tief* lässt los | ebenso, **B** lässt los |
+| Schwimmen | in Richtung Ufer steigst du aus, mit **Umschalt** kraulst du | Stick bis zum Rand krault | **RT** krault |
 | An der Kante | seitwärts hangeln, vorwärts hochziehen, **C** lässt los | ebenso, *Tief* lässt los | ebenso, **B** lässt los |
 | Weich landen | kurz vor dem Boden **C** | kurz vorher *Tief* | kurz vorher **B** |
 | Sprühen, benutzen | **E** | *Spray* | **X** |
@@ -66,7 +73,7 @@ Siehst du dich eine gute Sekunde lang nicht um, schwenkt die Kamera hinter dich.
 
 <p align="center"><img src="docs/karte.webp" alt="Stadtkarte mit Orten, Toren und den noch fehlenden goldenen Dosen" width="720"></p>
 
-Unter *Optionen* wählst du Auflösung, Licht und Effekte, eine grosse Anzeige, Blicktempo, ruhige Kamera, Deckkraft, Lautstärke und Musik, tauschst links und rechts und schaltest die folgende Kamera oder die Vibration aus. Dort siehst du auch, ob gerade die Grafikkarte oder der Prozessor zeichnet. Schatten, Laternenlicht und Leuchten gibt es nur mit Grafikkarte.
+Unter *Optionen* wählst du Auflösung, Licht und Effekte, eine grosse Anzeige, Blicktempo, ruhige Kamera, Deckkraft, Lautstärke und Musik, tauschst links und rechts und schaltest den rechten Stick, die folgende Kamera oder die Vibration aus. Dort siehst du auch, ob gerade die Grafikkarte oder der Prozessor zeichnet. Schatten, Laternenlicht und Leuchten gibt es nur mit Grafikkarte.
 
 ## Leise durch die Nacht
 
@@ -74,7 +81,8 @@ Unter *Optionen* wählst du Auflösung, Licht und Effekte, eine grosse Anzeige, 
 - Über dem Kopf einer Wache siehst du, ob sie aufmerksam wird. Dann um eine Hausecke oder aufs Dach (über die niedrigen Gartenmauern sieht sie hinweg): Sie kennt nur den Ort, an dem sie dich zuletzt gesehen oder gehört hat. Steht etwas im Weg, geht sie aussen herum.
 - Vom Hören allein wirst du nicht erwischt, aber sie kommt nachsehen.
 - Hat dich eine Wache sicher gesehen, ruft sie eine zweite. Wellen über ihrem Kopf zeigen den Funkruf an. Verschwindest du rechtzeitig aus ihrem Blick, bricht sie ab. Die Gerufene kennt nur die Stelle, an der du zuletzt gesehen wurdest.
-- Wirst du entdeckt, geht es an der letzten Zwischenstation weiter.
+- Hat sie dich entdeckt, rennt sie dir nach. Sie ist schneller als dein Laufen und langsamer als dein Sprint, und sie klettert, springt und schwimmt nicht. Bleibst du ein paar Sekunden ausser Sicht, gibt sie auf. Solange sie dir im Nacken sitzt, übergibst du nichts.
+- Erst wenn sie dich fasst, geht es an der letzten Zwischenstation weiter. Den Stern für *nie entdeckt* kostet schon die Verfolgung.
 
 ## Dein Atelier
 
@@ -90,7 +98,7 @@ Das Spiel malt auf virtuelle Tore. Echte Wände bitte nur mit Erlaubnis.
 
 Das Spiel schickt nichts ins Netz. Eine Sicherheitsrichtlinie in der Datei untersagt dem Browser zusätzlich, etwas nachzuladen oder per Skript abzurufen. Es gibt weder Konto noch Werbung noch Zählung. Fortschritt, Zeichnungen und Bestzeiten liegen nur im Speicher deines Browsers.
 
-Eine neue Version ist für den Browser oft eine neue Datei mit eigenem Speicher. Manche Browser räumen auch von selbst auf: Safari löscht die Daten einer Webseite, wenn du sie sieben Safari-Nutzungstage lang nicht bedienst. Sichere deshalb ab und zu und vor jedem Wechsel in der Stadt unter *Pause → Spielstand* eine Datei und öffne sie in der neuen Version wieder.
+Eine neue Version ist für den Browser oft eine neue Datei mit eigenem Speicher. Manche Browser räumen auch von selbst auf: Safari löscht die Daten einer Webseite, wenn du sie sieben Safari-Nutzungstage lang nicht bedienst. Unter *Pause → Spielstand* siehst du, ob dein Browser den Spielstand dauerhaft aufbewahrt, und kannst ihn darum bitten. Zusagen muss er es nicht. Sichere deshalb ab und zu und vor jedem Wechsel dort eine Datei und öffne sie in der neuen Version wieder.
 
 Spiele möglichst nur in einem Tab. Hat ein anderer gespeichert, schreibt der ältere nicht mehr und sagt es. Bricht der Browser mitten im Laden einer Datei ab, stellt der nächste Start den alten Stand her. Hat inzwischen ein anderer Tab gespeichert, ändert das Spiel nichts und fragt dich unter *Spielstand*: Du sicherst die Rohdaten als Datei und entscheidest, ob du den jetzigen Stand behältst oder einen gesicherten lädst.
 
@@ -101,7 +109,7 @@ Dies ist eine Vorschau. Ehrlich gesagt gehört dazu:
 - Geprüft wird automatisch in Browsern ohne echte Grafikkarte. **Auf echten Telefonen, mit echten Controllern und Druckstiften ist das Spiel noch nicht abgenommen.**
 - Auf schwachen Geräten kann es ruckeln. Bei reiner Prozessorgrafik und 800 × 456 Bildpunkten brauchte ein Bild auf unserem Prüfrechner (4 Kerne) im Median 17 ms, etwa jedes zwanzigste 33 ms oder mehr. Eine frühere Messung auf einem anderen Rechner ergab mit R11 41 und 229 ms.
 - Licht, Schatten und Leuchten kosten Leistung, die wir ohne echte Grafikkarte nicht ehrlich messen können. Das Spiel misst deshalb selbst: Kommt es nicht auf 60 Bilder je Sekunde, nimmt es Schritt für Schritt Leuchten, Auflösung und Schatten zurück und merkt sich, was hält. Geprüft ist das an nachgestellten, nicht an echten Geräten.
-- Unter *Optionen → Grafik* stellst du alles von Hand und begrenzt die Bildrate, das schont den Akku. Der **Gerätetest** dort prüft Bild, Finger, Stift, Controller und Ton, jeden Teil für sich und nur, wenn du willst. Das Bild misst er in der Stadt. Das Ergebnis kopierst du mit einem Knopf, von selbst geht nichts weg. Ein solcher Text von einem echten Telefon hilft uns sehr.
+- Unter *Optionen → Grafik* stellst du alles von Hand und begrenzt die Bildrate, das schont den Akku. Der **Gerätetest** dort prüft Bild, Finger, Stift, Controller und Ton, jeden Teil für sich und nur, wenn du willst. Das Bild misst er in der Stadt und sagt auch, ob eher die Bildpunkte oder eher die Stadt bremsen. Das Ergebnis kopierst du mit einem Knopf, von selbst geht nichts weg. Ein solcher Text von einem echten Telefon hilft uns sehr.
 - Ton und Musik sind gerechnet und bisher nur an Messwerten abgestimmt, nicht mit Ohren an echten Lautsprechern. Die Musik ist anfangs aus, du schaltest sie unter *Optionen → Ton & Spiel* ein. Auf dem iPhone soll deine eigene Musik weiterlaufen und das Spiel dem Stummschalter folgen, am Gerät geprüft ist das noch nicht.
 - Mit der Tastatur zeichnest du im Atelier von Punkt zu Punkt. Feiner geht es mit Maus, Finger oder Stift.
 
@@ -116,14 +124,14 @@ sha256sum --check SHA256SUMS.txt                                   # Linux, Git 
 ```
 
 ```powershell
-Get-FileHash DEJA_VU_Aareplay_R15.html -Algorithm SHA256          # Windows
+Get-FileHash DEJA_VU_Aareplay_R16.html -Algorithm SHA256          # Windows
 ```
 
 ## Aufbau des Repositorys
 
 | Ordner oder Datei | Inhalt |
 |---|---|
-| `DEJA_VU_Aareplay_R15.html` | das fertige Spiel |
+| `DEJA_VU_Aareplay_R16.html` | das fertige Spiel |
 | `quelle/` | Quelltext, Bilder und das Bauskript, das daraus bytegleich die Spieldatei erzeugt |
 | `tests/` | Rechentests, Härtungs-, Browser- und Oberflächentests und eine Gegenprobe mit eingebauten Fehlern |
 | `tools/pruefen.mjs` | prüft Sicherheitsrichtlinie, Netzadressen, Version und Prüfsummen |

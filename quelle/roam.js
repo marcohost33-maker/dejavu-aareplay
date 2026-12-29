@@ -44,12 +44,15 @@ function townIndex(m){
  for(let o of m.apLogs)put({...o,a:1.66,b:.27,c:1,s:0,prop:true},5);
  for(let o of m.apTrees)put({...o,z:o.z+.87,a:1.27,b:1.13,c:1,s:0,prop:true},5);
  const empty=[];town.near=(x,z)=>grid.get(cell(x,z))||empty;
+ if(typeof wires16==='function')wires16(m,put)
 }
 function roofY(h,x){return h.edgeY+h.rise*(1-abs(x-h.x)/(h.w/2))}
 function inProp(o,dx,dz,margin=0){return abs(dx*o.c+dz*o.s)<o.a+margin&&abs(dz*o.c-dx*o.s)<o.b+margin}
 function townSurface(x,z,limit){
  let m=town.map,bridge=m.spanAt13(x,z),river=abs(x-m.flow(z))<m.half(z)&&!m.inIsland(x,z);
  let y=river?-99:m.ground(x,z),type='Weg',house=null,slope=0;
+ // Whoever swims or walks under a bridge is not on it.
+ if(bridge&&limit<m.deck13(bridge,x,z)-.9)bridge=null;
  if(bridge){y=m.deck13(bridge,x,z);type='Steg';if(abs(abs(z-bridge.z)-2.62)<.18&&limit>y+.98){y++;type='Geländer'}}
  else if(m.inIsland(x,z)){y=2.1;type='Insel'}
  else if(abs(x+226)<71&&abs(z-245)<49)y+=.12;
@@ -94,8 +97,13 @@ function blockTown(x,z,y,height,r=.28,cam=false,ignoreBench=false){
   else if(h.prop&&y<h.y-.26&&y+height>(h.lo??h.y-1)&&inProp(h,x-h.x,z-h.z,r*.6))return true
  }
  let q=town.map.spanAt13(x,z);
- if(q&&abs(abs(z-q.z)-2.62)<.1+r&&y<town.map.deck13(q,x,z)+.81)return true;
- if(cam){let g=townSurface(x,z,y+.6);if(g&&y<g.y+.1)return true}
+ if(q){
+  const top=town.map.deck13(q,x,z),side=abs(z-q.z);
+  if(abs(side-2.62)<.1+r&&y<top+.81&&y+height>top-.3)return true;
+  // Below: headroom, and every twelve metres a pair of posts.
+  if(y<top-.9&&(y+height>top-.3||x<q.b-3&&abs(side-1.94)<.27+r&&abs(abs(x-q.a)%12-6)<.27+r))return true
+ }
+ if(cam){let g=townSurface(x,z,y+.6);if(g?y<g.y+.1:y<1.02)return true}
  return false
 }
 function wallAt(x,z,y,range=1.65){
@@ -149,7 +157,10 @@ function handleTownAction(i){
   if(i.low||i.jump){cancelPaint();return}
   brushStep(p);if(p.age>=p.dur){commitPaint();move('idle')}return
  }
- if(p.mode==='vault'){leap10(p);return}
+ if(p.mode==='vault'){hopStep16(p);return}
+ if(p.mode==='wire'){wireStep16(p,i);return}
+ if(p.mode==='swim'){swimStep16(p,i);return}
+ if(p.mode==='shore'){shoreStep16(p);return}
  let w=p.ledge,away=(i.x||0)*w.nx-(i.z||0)*w.nz;
  if(p.mode!=='pull'&&(i.low||i.jump&&away>.24)){stopGrip(!i.low);return}
  let t=clamp(p.age/p.dur),u=smooth(t);
@@ -175,6 +186,13 @@ function handleTownAction(i){
   if(t===1){p.mode='';p.ground=true;p.coy=.1;p.land=.14;p.roof=true;move('land');visit('Dächer')}
  }
 }
+/** So far below an edge the feet still get onto it: a hand's breadth, on crates, walls and benches as much as blockTown() leaves open. */
+const lip16=s=>['Absatz','Mauer','Bank'].includes(s.type)?.26:.12;
+/** In the air an edge higher than that is a wall, or the figure would fall on inside the ground. Slopes are no edges. */
+function edge16(p,X,Z){
+ const g=townSurface(X,Z,p.y+.31);if(!g||g.y<=p.y+lip16(g))return false;
+ const h=townSurface(p.x,-p.s,p.y+.31);return !h||g.y-h.y>.12
+}
 function exploreStep(i={}){
  let p=P;p.after=max(0,(p.after||0)-H);p.t+=H;p.time=++p.ticks*H;
  for(let k of ['block','coy','show','dash','slide','hush','land','cool','buffer','lock','wall'])p[k]=max(0,p[k]-H);
@@ -183,10 +201,10 @@ function exploreStep(i={}){
  let mag=hypot(x,z);if(mag>1){x/=mag;z/=mag}
  let w=wallAt(p.x,-p.s,p.y),into=w?-x*w.nx+z*w.nz:0;
  if(act&&p.ground&&!p.race){openPaint();return}
- if(jump)p.buffer=.13;
+ p.wish16=jump?.5:max(0,(p.wish16||0)-H);if(jump)p.buffer=.13;
  if(!p.ground&&p.vy< -2&&low&&!i.softLow&&!p.wasLow10)p.cushion10=.38;
  p.wasLow10=!!low&&!i.softLow;p.cushion10=max(0,(p.cushion10||0)-H);
- if(p.ground&&p.buffer&&sprint&&!low&&!p.race&&typeof vault10==='function'&&vault10(p,x,z))return;
+ if(p.ground&&p.buffer&&sprint&&!low&&!p.race&&typeof vault16==='function'&&vault16(p,x,z))return;
  if(w&&!p.block&&w.dist<1.57&&p.y<roofY(w.h,p.x)-1.37&&!low&&
     (p.buffer&&into>.25||!p.ground&&into>.63&&hold&&w.dist<.66&&!p.wall)){
    if(roofGrip(w))return
@@ -212,10 +230,12 @@ function exploreStep(i={}){
   let d=Math.atan2(p.vx,-p.v)-p.face;p.face+=Math.atan2(sin(d),cos(d))*.23
  }
  const high=p.low?1.4:1.89;
- let ox=p.x,os=p.s,oy=p.y;
+ let ox=p.x,os=p.s,oy=p.y,shut=null;
+ // Obstacles keep a margin around them. Whoever came down into that margin may walk or jump out of it, but not further in.
+ const hit=(X,Z,y)=>blockTown(X,Z,y,high)&&!((shut??=blockTown(ox,-os,oy,high))&&!blockTown(X,Z,y,high,0));
  for(let [dx,ds] of [[p.vx*H,0],[0,p.v*H]]){
   let X=p.x+dx,Z=-p.s-ds;
-  if(!blockTown(X,Z,p.y,high)){p.x=X;p.s=-Z}
+  if(!hit(X,Z,p.y)&&!(p.ground?0:edge16(p,X,Z))){p.x=X;p.s=-Z}
   else if(dx)p.vx=0;else if(ds)p.v=0
  }
  if(!p.ground&&sprint&&w&&w.dist<.76&&abs(into)<.48&&mag>.68&&!p.block&&p.wallT<.9&&p.y>w.h.Y+.3){
@@ -227,12 +247,12 @@ function exploreStep(i={}){
   p.hush=0;
   if(!hold&&p.vy>4.35&&p.k!=='kick')p.vy=max(4.35,p.vy-58*H);
   p.vy-=(p.vy>0?20.2:23.5)*H;
-  if(p.vy>0&&blockTown(p.x,-p.s,p.y+p.vy*H,high))p.vy=0;
+  if(p.vy>0&&hit(p.x,-p.s,p.y+p.vy*H))p.vy=0;
   p.y+=p.vy*H;
-  // Running up a roof, the slope can rise faster than a short jump. Then the feet are down again although the jump still climbs.
+  // Running up a roof or a steep bank, the slope can rise faster than a short jump. Then the feet are down again although the jump still climbs.
   // Without that they sink into the roof, and a hand's breadth deeper the wall no longer lets anybody out.
-  const steep=s?.type==='Dach'&&p.y<s.y-.02;
-  if(s&&p.y<=s.y+.005&&(p.vy<=0||steep)&&oy>=s.y-.12){let impact=max(0,-p.vy);if(s.house&&p.launch!=null&&p.launch!==s.house.id)visit('Dachsprung');p.launch=null;p.ground=true;p.land=.145;p.wallT=p.wall=0;p.vy=0;events('land');if(p.cushion10&&impact>12&&impact<22.5){
+  const steep=s&&(s.type==='Dach'||lip16(s)<.2)&&p.y<s.y-.02;
+  if(s&&p.y<=s.y+.005&&(p.vy<=0||steep)&&oy>=s.y-lip16(s)){let impact=max(0,-p.vy);if(s.house&&p.launch!=null&&p.launch!==s.house.id)visit('Dachsprung');p.launch=null;p.ground=true;p.land=.145;p.wallT=p.wall=0;p.vy=0;events('land');if(p.cushion10&&impact>12&&impact<22.5){
   // Soft landing: hush covers the roll and the moment in which its speed fades.
   p.slide=.31;p.hush=.4;p.low=true;p.cushion10=0;p.cool=.55;
   if(typeof night!=='undefined'&&night)night.soft++;
@@ -245,7 +265,10 @@ function exploreStep(i={}){
    if(!s.house&&!w&&s.type!=='Geländer'&&s.type!=='Absatz'&&s.type!=='Mauer'&&s.type!=='Bank'&&!blockTown(p.x,-p.s,p.y,high)&&townSurface(p.x+p.vx*.22,-p.s-p.v*.22,p.y+.4))p.safe=[p.x,p.y,p.s]
   }
  }
- if(!s&&p.y<.72||p.y< -6){returnSafe();hardFall(14);return}
+ if(typeof grabWire16==='function'&&grabWire16(p))return;
+ // Into the water. A time trial has no time for a swim.
+ if(!s&&p.y<.4&&!p.race&&typeof dive16==='function'&&wet16(p.x,-p.s)){dive16(p);return}
+ if(!s&&p.y<.4||p.y< -6){returnSafe();hardFall(14);return}
  let v=hypot(p.x-ox,p.s-os)/H;
  move(!p.ground?p.wall?'wall':p.k==='kick'&&p.t<.32?'kick':p.vy>5.9?'takeoff':'air':p.slide?'slide':p.dash?'dodge':p.low?v>.23?'sneak':'hide':p.land?'land':beam?'balance':v>6?'run':v>.22?'walk':'idle');
  p.phase+=v*H/(p.k==='run'||p.k==='wall'?4.04:p.low?1.98:3.49)
@@ -296,7 +319,7 @@ function room13(f,angle,tilt,dist,dt,own){
 }
 function townCam(dt){
  let p=P,tilt=pitch,angle=yaw,dist=camera.aspect<.86?5:4.28;
- let f=V(p.x,p.y+(p.low?.82:1.12),-p.s);
+ let f=V(p.x,p.y+(p.low?.82:1.12)+(typeof sway16==='function'?sway16(p):0),-p.s);
  if(p.mark?.site!=null&&(p.mode==='ink'||!p.mode&&p.after>0)){
   let a=p.mark,t=p.mode==='ink'?smooth(clamp(p.age/.39)):smooth(clamp(p.after/.6));
   let d=-a.angle-angle;angle+=Math.atan2(sin(d),cos(d))*t;
@@ -304,6 +327,10 @@ function townCam(dt){
   f.lerp(V(a.x+a.n*.45,a.y-.06,a.z),t)
  }else if(p.mode==='ink'){let d=(-p.mark.angle)-yaw;angle+=Math.atan2(sin(d),cos(d))*smooth(clamp(p.age/.25));if(p.mark.floor){tilt=.94;angle+=1.23;f.lerp(V(p.mark.x,p.mark.y+.28,p.mark.z),.52)}else{angle+=.51;tilt=.14}dist=3.15}
  if(p.mode==='climb'||p.mode==='hang'||p.mode==='pull'){let a=-p.ledge.ang-angle;angle+=Math.atan2(sin(a),cos(a));tilt=.07;dist=4.68}
+ if(p.mode==='swim'||p.mode==='shore'){f.y=max(f.y+.62,river16.top+.45);dist+=.35;tilt=max(tilt,.12)}else if(p.mode==='wire'){
+  // Beside the cable, not behind it: otherwise the cable covers the way.
+  const u=smooth(clamp(p.age/.5));f.y+=.25*u;dist+=1.1*u;tilt=mix(tilt,max(tilt,.16),u);angle+=.27*u
+ }
  if(p.surface==='Dach'&&p.ground)tilt+=.14;
  if(!p.mode&&p.mark?.floor&&p.after>0){
   let u=smooth(clamp(p.after/.54));angle+=1.23*u;tilt=mix(tilt,.94,u);f.lerp(V(p.mark.x,p.mark.y+.28,p.mark.z),.52*u);dist=mix(dist,3.15,u)

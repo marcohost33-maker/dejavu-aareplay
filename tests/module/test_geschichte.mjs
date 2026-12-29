@@ -2,7 +2,7 @@ import test from 'node:test';
 import { rechne, STADT, BLICK } from './laden.mjs';
 
 const MIT = { vorspann: `let mode='game',writing=null,draw,mobile=false,calm=false,repaint=false;const localStorage={getItem:()=>null,setItem(){},removeItem(){}};` + BLICK };
-const alle = [...STADT, 'trail', 'watch', 'jobs', 'dawn'];
+const alle = [...STADT, 'trail', 'watch', 'vault', 'jobs', 'chase', 'dawn'];
 const STADTPLAN = `const map=aareSource(()=>{});town={map,lampPosts:[]};townIndex(map);bench10.y=map.ground(-118,70.5);let gesagt=[];say=t=>gesagt.push(t);draw=()=>{};
  const stell=(x,z)=>{const g=townSurface(x,z,map.ground(x,z)+1.2);P={...blank(),x,s:-z,y:g.y,wallT:0,surface:g.type,ground:true};return P};
  const nacht=(key,step=0)=>{const p=posts14.find(p=>p.key===key);return night={post:key,step,got:0,ticks:0,caught:0,guards:p.guards(),vaults:0,peak:0,soft:0,grace:0,check:null,calls:0,broken:0,hush14:0}};

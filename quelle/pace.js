@@ -140,6 +140,8 @@ function cardName13(){
 }
 /** The highest level that leaves a quarter of the 16.7 ms for the game itself. -1: none, the resolution has to give way. */
 function advice13(ms){let best=-1;ms.forEach((t,i)=>{if(t<=12)best=i});return best}
+/** What takes the time: the pixels, or everything that does not depend on them. full, half: milliseconds with whole and half edges. */
+function choke16(full,half){const fill=clamp((full-half)/.75/max(.01,full));return {fill,kind:fill>.6?'Bildpunkte':fill<.4?'Stadt und Aufrufe':'beides etwa gleich'}}
 async function measure13(tell=()=>{}){
  const q=probe13,info=renderer.info,top=[],load=[],tick=()=>new Promise(r=>requestAnimationFrame(r)),alive=()=>mode==='probe'&&!document.hidden&&q.run===run,gaps=[],ms=[];
  const kept=rung13,run=q.run=(q.run||0)+1,cpuDraw=renderer.isCPU,gl=cpuDraw?null:gpu.getContext(),px=new Uint8Array(4);
@@ -148,16 +150,20 @@ async function measure13(tell=()=>{}){
  // One picture is several passes: shadows, city, glow. The counters have to add them up.
  q.busy=true;const keptSize=dyn;dyn=1;fitBuffer();if(!cpuDraw)info.autoReset=false;
  try{
-  for(let level=0;level<(canLight13()?3:1);level++){
-   q.level=level;tell(lightNames13[level]+' …');const t=[];
+  // The last round draws the richest picture once more with half the edges. That shows what holds the device back.
+  const rounds=canLight13()?3:1;let half=0;
+  for(let j=0;j<=rounds;j++){
+   const level=min(j,rounds-1),small=j===rounds;if(small){dyn=.5;fitBuffer()}
+   q.level=level;tell(small?'Halbe Auflösung …':lightNames13[level]+' …');const t=[];
    for(let i=0;i<16;i++){
     await tick();if(!alive())return null;
     if(!cpuDraw)info.reset();const a=performance.now();paint13();gl?.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);
     if(i>3)t.push(performance.now()-a)
    }
+   if(small){half=mid13(t);break}
    ms.push(mid13(t));top.push(Math.max(...t));load.push([info.render.triangles,info.render.calls])
   }
-  return {ms,top,load,textures:info.memory?.textures||0,hz:Math.round(1000/mid13(gaps)),w:renderer.domElement.width,h:renderer.domElement.height,card:cardName13()}
+  dyn=1;fitBuffer();return {ms,top,load,half,textures:info.memory?.textures||0,hz:Math.round(1000/mid13(gaps)),w:renderer.domElement.width,h:renderer.domElement.height,card:cardName13()}
  }finally{
   // Pressed twice: the second run waits for its display times and has not touched anything yet.
   q.busy=false;if(!cpuDraw)info.autoReset=true;dyn=keptSize;rung13=kept;fitBuffer();repaint=true

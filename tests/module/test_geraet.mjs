@@ -1,7 +1,7 @@
 import test from 'node:test';
 import { rechne } from './laden.mjs';
 
-const rohr = `let sound=true,audioCtx=null,free=false,town=null,dyn=1,built15={ms:0,long:0},pace13={now:0},rung13=0,stufe=2;const PI=Math.PI,TAU=2*PI,max=Math.max,min=Math.min,abs=Math.abs,hypot=Math.hypot,document={title:'Deja Vu Aareplay R15 · Test'},navigator={userAgent:'Mozilla/5.0 (Probe)',maxTouchPoints:5};
+const rohr = `let sound=true,audioCtx=null,free=false,town=null,dyn=1,built15={ms:0,long:0},pace13={now:0},rung13=0,stufe=2;const PI=Math.PI,TAU=2*PI,max=Math.max,min=Math.min,abs=Math.abs,hypot=Math.hypot,document={title:'Deja Vu Aareplay R16 · Test'},navigator={userAgent:'Mozilla/5.0 (Probe)',maxTouchPoints:5};
  const lightNames13=['Ohne','Schatten','Leuchten'],mid13=a=>a.slice().sort((x,y)=>x-y)[a.length>>1],level13=()=>stufe,advice13=()=>1,innerWidth=800,innerHeight=360,devicePixelRatio=2.75,fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')+'.00',lean15=e=>e.altitudeAngle??null,cos15=Math.cos,performance={now:()=>0};
  const run15={ms:new Uint32Array(126),time:0,level:[0,0,0],moves:0,rung:-1};`;
 const ALLE = { vorspann: rohr };
@@ -37,3 +37,9 @@ test('Geraetetest: Anteile der Bildzeiten, und ohne Messung bleibt der Text kurz
  assert.match(report13().at(-1),/^Gespielt: 2:00 · .*95 % unter 17 ms, 99 % unter 34 ms · Ohne 0 %, Schatten 25 %, Leuchten 75 % · 2 Wechsel$/);
  assert.equal(big15(1234567),'1 234 567');assert.equal(big15(999),'999');assert.equal(de15(2.345,2),'2,35')
 }));
+
+test('Geraetetest: halbe Aufloesung zeigt, was das Geraet bremst', () => rechne(['hero', 'river', 'pace'], () => {
+ // Drei Viertel der Bildpunkte fallen weg. Bleibt die Zeit gleich, liegt es nicht an ihnen.
+ assert.deepEqual([[20,5],[20,8],[20,12.5],[20,17],[20,20],[20,23],[0,0]].map(a=>choke16(...a).kind),['Bildpunkte','Bildpunkte','beides etwa gleich','Stadt und Aufrufe','Stadt und Aufrufe','Stadt und Aufrufe','Stadt und Aufrufe']);
+ assert.equal(choke16(20,5).fill,1);assert.equal(choke16(20,24).fill,0)
+}, { vorspann: 'let mode="home",mobile=false,renderer=null,camera=null,scene=null;' }));

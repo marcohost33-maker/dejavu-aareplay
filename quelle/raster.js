@@ -110,9 +110,12 @@ function inkRenderer(canvas){
   }
   if(n>=3)raster(edge[0],edge[1],edge[2]);if(n===4)raster(edge[0],edge[2],edge[3])
  }
+ // Shapes without a list of corners simply take them in order.
+ let rows=new Uint16Array(0);
+ const row16=n=>{if(rows.length<n)rows=Uint16Array.from({length:n},(_,i)=>i);return rows.length===n?rows:rows.subarray(0,n)};
  function drawObject(o){
   let mat=o.material;writeDepth=mat.depthWrite;if(mat.isShaderMaterial||!frustum.intersectsObject(o))return;
-  let g=o.geometry,attr=g.attributes,pts=attr.position.array,norm=attr.normal?.array,uv=attr.uv?.array,clr=attr.color?.array,I=g.index.array;
+  let g=o.geometry,attr=g.attributes,pts=attr.position.array,norm=attr.normal?.array,uv=attr.uv?.array,clr=attr.color?.array,I=g.index?g.index.array:row16(pts.length/3);
   if(pts.length/3>=49990)throw Error('Mesh zu gross');
   lit=mat.isMeshStandardMaterial===true;both=mat.side===T.DoubleSide;blend=mat.blending===T.AdditiveBlending;
   tex=mat.map?atlas(mat.map):null;if(mat.map&&!tex)return;

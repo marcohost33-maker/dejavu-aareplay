@@ -56,7 +56,7 @@ function panorama(studio){
 let prefQuality='auto',dyn=1,mirror=false,padOpacity=1,remembered=true;
 const prefsKey='dv.aareplay.settings.8';
 function savePrefs(){
- try{localStorage.setItem(prefsKey,JSON.stringify({prefQuality,graphics,effects,lookSpeed,mobile,calm,sound,volume,predict,assist,allowDrag,mirror,padOpacity,followCam,viewPad,buzz,bigUi,rate13,showRate13,steps13:learn13.mask,penFeel14:feel14.pen,handFeel14:feel14.hand,penTilt15:feel14.tilt,music}));remembered=true}catch{remembered=false}
+ try{localStorage.setItem(prefsKey,JSON.stringify({prefQuality,graphics,effects,lookSpeed,mobile,calm,sound,volume,predict,assist,allowDrag,mirror,padOpacity,followCam,twoSticks16:viewPad,buzz,bigUi,rate13,showRate13,steps13:learn13.mask,penFeel14:feel14.pen,handFeel14:feel14.hand,penTilt15:feel14.tilt,music}));remembered=true}catch{remembered=false}
 }
 function getPrefs(){
  try{
@@ -65,7 +65,7 @@ function getPrefs(){
   if(['auto','0.75','1','1.35','2'].includes(a.prefQuality))prefQuality=a.prefQuality;
   if(['auto','gpu','cpu'].includes(a.graphics))graphics=a.graphics;
   if(['auto','0','1','2'].includes(a.effects))effects=a.effects;
-  followCam=bool('followCam',true);viewPad=bool('viewPad',false);buzz=bool('buzz',true);bigUi=bool('bigUi',false);showRate13=bool('showRate13',false);
+  followCam=bool('followCam',true);viewPad=bool('twoSticks16',true);buzz=bool('buzz',true);bigUi=bool('bigUi',false);showRate13=bool('showRate13',false);
   if(Number.isInteger(a.steps13)&&a.steps13>=0&&a.steps13<=allSteps13)learn13.mask=a.steps13;
   if(['auto','max','30'].includes(a.rate13))rate13=a.rate13;
   if([0,1,2].includes(a.penFeel14))feel14.pen=a.penFeel14;
@@ -163,6 +163,6 @@ function pauseTown8(){
  if(r){dialog('pause',races[r.id],'<h2>'+fmt(r.ticks*H)+'</h2><p>'+(r.id?'Spring vorwärts an die Fassade. Klettere aufs Dach und spring mit Anlauf nach links zum nächsten Haus.':'Laufe über die Brücke durch die drei leuchtenden Ringe. Lande auf der Insel.')+'</p><p>'+(r.best?'Bestzeit '+fmt(r.best*H):'Noch keine Bestzeit')+'</p>',[['Weiter',()=>change('game')],['Neu starten',()=>startRace(r.id)],['Optionen',()=>help(true)],['Lauf beenden',()=>{endRace();change('game')}]]);return}
  const trouble=rawSave(journal12)!==null?'<p class="warn13">Das Laden einer Datei blieb unklar. Gespeichert wird erst wieder, wenn du es unter Spielstand klärst.</p>':outdated?'<p class="warn13">Ein anderer Tab hat weitergespielt. Dieser Tab speichert nicht mehr. Seite neu laden, um dort anzuschliessen.</p>':'';
  const tile=(name,now,all)=>'<div class="tile13"><b>'+now+(all?'<small> / '+all+'</small>':'')+'</b><span>'+name+'</span>'+(all?'<i class="bar13"><i data-part="'+now/all+'"></i></i>':'')+'</div>';
- dialog('pause','Pause',trouble+'<div id="tiles13">'+tile('Tore',scoreWalls(),4)+tile('Goldene Dosen',count13(),12)+tile('Entdeckungen',visits.size,6)+tile('Bester Flow',deeds.best,0)+'</div><div class="discover">'+['Farbe','Dächer','Einblick','Steg','Insel','Dachsprung'].map(s=>'<span>'+(visits.has(s)?'✓ ':'○ ')+s+'</span>').join('')+'</div>',[['Weiter',()=>change('game')],['Stadtkarte',townMap],['Optionen',()=>help(true)],['Sicherer Ort',()=>{returnSafe();change('game')}],['Spielstand',backup9],['Hauptmenü',()=>change('home')]]);
+ dialog('pause','Pause',trouble+'<div id="tiles13">'+tile('Tore',scoreWalls(),4)+tile('Goldene Dosen',count13(),12)+tile('Entdeckungen',visits.size,found16.length)+tile('Bester Flow',deeds.best,0)+'</div><div class="discover">'+found16.map(s=>'<span>'+(visits.has(s)?'✓ ':'○ ')+s+'</span>').join('')+'</div>',[['Weiter',()=>change('game')],['Stadtkarte',townMap],['Optionen',()=>help(true)],['Sicherer Ort',()=>{returnSafe();change('game')}],['Spielstand',backup9],['Hauptmenü',()=>change('home')]]);
  for(const e of $('tiles13').querySelectorAll('[data-part]'))e.style.transform='scaleX('+e.dataset.part+')'
 }

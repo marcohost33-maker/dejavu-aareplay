@@ -11,6 +11,7 @@
 @media(max-height:500px){#sheet:has(#brief10){padding:10px 14px}#sheet:has(#brief10) h1{font-size:22px;margin:0 0 6px}#brief10{gap:5px 8px;padding:7px}#brief10 span,#sheet:has(#brief10) p{font-size:13px;margin:3px 0}#sheet:has(#brief10) .choices{margin:7px 0;gap:5px}#sheet:has(#brief10) button{font-size:15px;padding:6px}}
 .radio11{display:flex;align-items:center;justify-content:center;gap:.6em;color:#79fff1;background:#191332;border:1px solid #534976;padding:8px 12px;border-radius:12px;font-size:16px;cursor:pointer}.radio11 input{height:20px;width:20px;accent-color:#ddff60;margin:0}
 #job10 #notice10{white-space:nowrap}
+#job10 span{grid-template-columns:minmax(0,1fr);overflow:hidden}#job10 span>*{overflow:hidden;text-overflow:ellipsis}
 @media(max-height:460px){.radio11{padding:4px;font-size:14px}}
 /* Keep transient messages clear of the head and the two stick zones. */
 @media(orientation:portrait) and (max-width:910px){

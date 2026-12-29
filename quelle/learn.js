@@ -1,8 +1,8 @@
 // First steps in the city. One thing at a time, said where it is needed and gone as soon as it is done once.
 // Whoever already does it never reads the line. After walking and looking around, hints of the place such as a gate or a wall come first.
 const steps13=[
- ['lauf','Laufen',()=>key13((mirror?'Rechter':'Linker')+' Daumen: laufen','WASD laufen','Linker Stick: laufen')],
- ['blick','Umsehen',()=>key13((mirror?'Links':'Rechts')+' ziehen: umsehen','Maus ziehen: umsehen','Rechter Stick: umsehen')],
+ ['lauf','Laufen',()=>key13((mirror?'Rechter':'Linker')+(viewPad?' Stick: laufen':' Daumen: laufen'),'WASD laufen','Linker Stick: laufen')],
+ ['blick','Umsehen',()=>key13(viewPad?(mirror?'Linker':'Rechter')+' Stick: umsehen':(mirror?'Links':'Rechts')+' ziehen: umsehen','Maus ziehen: umsehen','Rechter Stick: umsehen')],
  ['spray','Sprayen',()=>'Zum Rolltor, dann '+key13('Spray','E','X')],
  ['sprung','Springen',()=>key13('Sprung','Leertaste','A')+': halten für mehr Höhe'],
  ['sprint','Sprinten',()=>key13('Stick ganz nach aussen: Sprint','Shift halten: Sprint','RT halten: Sprint')],
