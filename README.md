@@ -74,7 +74,9 @@ Unter *Optionen* wählst du Auflösung, Licht und Effekte, eine grosse Anzeige, 
 
 ## Dein Atelier
 
-<p align="center"><img src="docs/atelier.webp" alt="Atelier: ein Tag aus vier Ebenen mit den Buchstaben DV" width="860"></p>
+<p align="center"><img src="docs/atelier.webp" alt="Atelier: ein Reiher im Abendrot, gezeichnet aus Strichen auf vier Ebenen, daneben Werkzeuge, Farben und die Wahl der Linie" width="860"></p>
+
+<p align="center"><img src="docs/vorlagen.webp" alt="Acht Vorlagen: Aareblitz, Aare, Aarewelle, Krone, Dose, Dachkatze, Reiher und Dächer" width="620"></p>
 
 Mit dem Stift öffnest du das Blatt: Tag-Stift, Pinsel, Sprühdose und Radierer, vier Ebenen, Auswahl zum Drehen, Vergrössern und Umfärben, auch für mehrere Striche zugleich. Unter *Projekte → Vorlagen* liegen acht fertige Motive, deren Striche du weiter bearbeiten kannst. Mit einem Druckstift wählst du neben der Strichbreite *weich*, *normal* oder *fest*, mit Finger und Maus eine gleichmässige oder eine lebendige Linie. *Vorschau im Spiel* zeigt dein Motiv auf der Wand, bevor du es setzt. Auf dem Blatt geht auch die Tastatur: Pfeile bewegen ein Kreuz, die Leertaste setzt den Stift an und ab. *PNG* sichert ein transparentes Bild, *Datei sichern* die bearbeitbare Zeichnung. **Was du zeichnest, gehört dir.**
 

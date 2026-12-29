@@ -298,10 +298,11 @@ test('Ton: Schritte so laut wie das Gehoer der Wachen, Stille in der Pause, Laut
 test('Musik: anfangs aus, wechselt mit dem Lauf, holt nichts nach, tritt bei Warnungen zurueck und aendert das Spiel nicht', async t => {
   await mit({}, async (seite, { kontext }) => {
     // Lautheit nach BS.1770 (K-Gewichtung, 400 ms), dazu ein Hochpass wie ein Telefonlautsprecher.
+    // Ein unhoerbares Grundrauschen haelt den Begrenzer wach, wie im Spiel die Stadt. Firefox laesst ihn sonst schlafen und misst seinen Anlauf mit.
     const l = await seite.evaluate(async () => {
       enterTown(3); bild(2); const SR = 24000, alt = [audioCtx, rig];
       const laut = async (klang, dauer = 1) => {
-        const c = new OfflineAudioContext(1, SR * (dauer + .8), SR); Object.defineProperty(c, 'currentTime', { get: () => .7 }); audioCtx = c; rig = null; klang(rigNow()); const roh = await c.startRendering(); [audioCtx, rig] = alt;
+        const c = new OfflineAudioContext(1, SR * (dauer + .8), SR); Object.defineProperty(c, 'currentTime', { get: () => .7 }); audioCtx = c; rig = null; rigNow().loops.city.g.gain.value = 1e-5; klang(rig); const roh = await c.startRendering(); [audioCtx, rig] = alt;
         const o = new OfflineAudioContext(1, roh.length, SR); let n = o.createBufferSource(); n.buffer = roh; n.start(); for (const [type, f, gain] of [['highshelf', 1500, 4], ['highpass', 38, 0], ['highpass', 450, 0], ['highpass', 450, 0]]) { const w = o.createBiquadFilter(); w.type = type; w.frequency.value = f; w.gain.value = gain; n.connect(w); n = w; } n.connect(o.destination);
         const d = (await o.startRendering()).getChannelData(0), W = SR * .4 | 0; let best = 0; for (let a = SR * .55 | 0; a + W <= d.length; a += SR * .05 | 0) { let e = 0; for (let i = a; i < a + W; i++) e += d[i] * d[i]; best = Math.max(best, e / W); } return +(10 * Math.log10(best + 1e-12) - .69).toFixed(1);
       };
