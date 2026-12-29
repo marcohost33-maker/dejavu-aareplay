@@ -103,27 +103,27 @@ function pipePose17(a,p){
 let pipeArt17=null;
 /** All pipes in one mesh per part of the city. */
 function setupPipes17(){
- const root=group(town.root,'Rohre'),mat=relight13(new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}),'wall'),cells=new Map(),ink=0x17112f,copper=0x63c7b4,warm=0xffc23a,o=pipe17;pipeArt17=[];
+ const root=group(town.root,'Rohre'),mat=relight13(new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}),'wall'),cells=new Map(),ink=0x17112f,copper=0x63c7b4,warm=0xffc23a,o=pipe17,tube=(a,b,h)=>new T.CylinderGeometry(a,b,h,6,1,true);pipeArt17=[];
  for(const q of pipes17){
-  const k=Math.floor(q.h.x/70)+','+Math.floor(q.h.z/70);if(!cells.has(k))cells.set(k,[]);cells.get(k).push(q)
+  const k=Math.floor(q.h.x/110)+','+Math.floor(q.h.z/110);if(!cells.has(k))cells.set(k,[]);cells.get(k).push(q)
  }
  for(const [k,list] of cells){
   const g=group(root,'Rohr'+k),m=batch(g,mat);let X=0,Z=0;
   for(const q of list){
    const w=q.w,h=q.h,at=d=>placeWall(w,w.u,d),[x,z]=at(o.off),y0=max(q.low,town.map.ground(x,z))-.05,y1=q.lip-.2-o.neck;X+=x/list.length;Z+=z/list.length;
-   m.part(new T.CylinderGeometry(.066,.066,y1-y0,8),copper,x,(y0+y1)/2,z);
+   m.part(tube(.066,.066,y1-y0),copper,x,(y0+y1)/2,z);
    // The bend up to the gutter, in short pieces.
-   for(let j=0;j<4;j++){
-    const a=y1+o.neck*j/4,b=y1+o.neck*(j+1)/4,[x0]=at(axisD17(q,a)),[x1]=at(axisD17(q,b)),l=hypot(x1-x0,b-a);
-    m.part(new T.CylinderGeometry(.066,.066,l+.05,8),copper,(x0+x1)/2,(a+b)/2,z,Math.atan2(x0-x1,b-a))
+   for(let j=0;j<3;j++){
+    const a=y1+o.neck*j/3,b=y1+o.neck*(j+1)/3,[x0]=at(axisD17(q,a)),[x1]=at(axisD17(q,b)),l=hypot(x1-x0,b-a);
+    m.part(tube(.066,.066,l+.05),copper,(x0+x1)/2,(a+b)/2,z,Math.atan2(x0-x1,b-a))
    }
-   const [xg]=at(o.over);m.part(new T.CylinderGeometry(.14,.07,.18,8),warm,xg,q.lip-.2,z);
+   const [xg]=at(o.over);m.part(tube(.14,.07,.18),warm,xg,q.lip-.2,z);
    // The gutter along the whole edge of the roof. The houses by the river have their strip of light there.
    if(!h.edge)m.box(xg,q.lip-.07,h.z,.13,.10,h.d+1.5,copper);
-   for(let y=y0+.75;y<y1-.1;y+=1.05){m.part(new T.CylinderGeometry(.088,.088,.085,8),warm,x,y,z);m.box(x-w.nx*o.off*.5,y,z,o.off,.05,.05,ink)}
-   m.part(new T.CylinderGeometry(.085,.085,.16,8),ink,x,y0+.08,z)
+   for(let y=y0+.75;y<y1-.1;y+=1.25){m.part(tube(.088,.088,.085),warm,x,y,z);m.box(x-w.nx*o.off*.5,y,z,o.off,.05,.05,ink)}
+   m.part(tube(.085,.085,.16),ink,x,y0+.08,z)
   }
   m.finish();pipeArt17.push({g,X,Z})
  }
 }
-function drawPipes17(){for(const {g,X,Z} of pipeArt17||[])g.visible=hypot(X-camera.position.x,Z-camera.position.z)<150}
+function drawPipes17(){for(const {g,X,Z} of pipeArt17||[])g.visible=hypot(X-camera.position.x,Z-camera.position.z)<170}
