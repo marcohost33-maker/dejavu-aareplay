@@ -27,7 +27,7 @@ function checkGate(){
  return false
 }
 let visualSpeed=0,predict=true,heldInput={};
-let demo=false,frameNo=0,slowFrames=0;
+let demo=false,frameNo=0;
 let renderer,world,clock=0,last=0,acc=0,mode='home',yaw=0,pitch=.315,look=0,rush=0,at=0,spin=false,half=false,
  mobile=matchMedia('(pointer:coarse)').matches,calm=matchMedia('(prefers-reduced-motion: reduce)').matches,quality=mobile?1:1.35,sound=true,runLatch=false,audioCtx,record=0;
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(49,1,.045,320),actor=writer();
@@ -64,7 +64,7 @@ function change(m){
  if(m==='home'){leave10();clearTrail();if(free&&P.mode==='ink')cancelPaint();if(free){endFlow13();keepSpot13();saveInk()}free=false}
  if(mode==='home'&&m!=='home')opener=document.activeElement;
  mode=m;if(!free){$('vitals13').hidden=$('flow13').hidden=true;$('state').hidden=false;$('hud').classList.remove('gold13','tour9');$('use').classList.remove('ready13')}visualSetup();if(m==='game')wake12();else quiet12();if(m==='game'&&world)openLayer();clear();$('hud').classList.toggle('roam',free);$('use').textContent=free?'Spray':'Aktion';$('hint').hidden=false;for(let [k,id] of [['home','home'],['game','hud'],['studio','studio']])$(id).hidden=k!==m;
- $('overlay').hidden=!['pause','help','training','finish','paint','map','sketch','tour','backup','mission','info'].includes(m);
+ $('overlay').hidden=!['pause','help','training','finish','paint','map','sketch','tour','backup','mission','info','probe'].includes(m);
  $('take').hidden=!demo;$('touch').hidden=!mobile||demo;$('hud').classList.toggle('mobile',mobile);
  if(m==='game'||m==='studio')canvas3.focus({preventScroll:true});
  lessonUi();if(m==='home'){endRace();demo=lessons=false;waitFor='';(opener?.matches('#home button:enabled')?opener:$('play')).focus({preventScroll:true});startAt();practice=false;menu13()}
@@ -103,8 +103,10 @@ function help(from){
   pick('quality','Auflösung','Adaptiv hält das Bild flüssig',[['auto','Adaptiv'],['0.75','Sparsam'],['1','Normal'],['1.35','Hoch'],['2','Sehr hoch']])+
   pick('effects13','Licht und Effekte','Schatten, Laternenlicht, Wasser, Leuchten',[['auto','Automatisch'],['0','Aus'],['1','Licht und Schatten'],['2','Alles mit Leuchten']])+
   pick('backend','Darstellung','CPU nur, wenn WebGL Probleme macht',[['auto','Automatisch'],['gpu','WebGL'],['cpu','CPU · 3D']])+
+  pick('rate13','Bildrate','Auf Telefonen höchstens 60, das schont den Akku',[['auto','Automatisch'],['max','Wie der Schirm'],['30','Höchstens 30']])+
+  toggle('rateBox13','Bildrate anzeigen','In der Stadt oben links',showRate13)+
   toggle('big13','Grosse Anzeige','Schrift und Balken im Spiel grösser',bigUi)+
-  '<div id="activeRenderer"></div></div><div hidden>'+
+  '<div class="row"><span>Gerätetest<small>'+(from&&free?'Misst, was dein Gerät schafft':'Startet in der Stadt: Pause, Optionen')+'</small></span><button id="probeGo13" '+(from&&free?'':'disabled')+'>Messen</button></div><div id="activeRenderer"></div></div><div hidden>'+
   toggle('follow13box','Kamera folgt','Schwenkt nach, wenn du dich nicht umsiehst',followCam)+
   toggle('op4','Ruhige Kamera','Weniger Schwung und Bewegung',calm)+
   pick('camRate','Blicktempo','',[['0.65','Sanft'],['1','Normal'],['1.45','Schnell']])+
@@ -113,6 +115,7 @@ function help(from){
   toggle('op5','Links und rechts tauschen','',mirror)+pick('opacity','Deckkraft der Tasten','',[['1','100 %'],['0.8','80 %'],['0.6','60 %']])+
   (canBuzz?toggle('buzz13box','Vibration','',buzz):'')+'</div><div hidden>'+
   toggle('op6','Ton','',sound)+pick('loud','Lautstärke','',Object.entries(volumes12).sort((a,b)=>a[0]-b[0]))+
+  toggle('learnBox13','Erste Schritte','Zeigt die Grundgriffe, bis du sie einmal gemacht hast',learn13.mask!==allSteps13)+
   toggle('op0','Landepunkt im Sprung','Ring zeigt die erwartete Landung im Nachtlauf',predict)+toggle('op1','Balancierhilfe','Hält dich auf schmalen Stegen',assist)+
   '</div><div hidden><h2>Tasten</h2>'+
   [['Laufen','WASD / Pfeile · linker Stick'],['Blick','Maus ziehen · rechter Stick'],['Kamera ausrichten','F · rechter Stick drücken'],['Sprint','Shift · RT · Aussenring'],['Sprung, Wandkick','Leertaste · A'],['Sprühen, Leiter, Zug','E · X'],['Schleichen, Rutschen','C · B'],['Seitenschritt','Q · LB'],['Tag-Stift','T · RB'],['Karte','M'],['Sicherer Ort','R · Y'],['Pause','Esc / P · Start']].map(line).join('')+
@@ -125,13 +128,13 @@ function help(from){
  buttons.forEach((el,i)=>el.onclick=()=>{panes.forEach((p,j)=>{p.hidden=i!==j;buttons[j].setAttribute('aria-pressed',i===j)});$('prefBody').scrollTop=0});
  let backendUI=()=>{$('activeRenderer').textContent=(renderer.isCPU?'CPU':'WebGL')+'　'+renderer.domElement.width+' × '+renderer.domElement.height+(from?'  ·  Spiel':'  ·  Menü')+(remembered?'':'  ·  Nur Sitzung')};
  const apply=()=>{visualSetup();savePrefs();backendUI()};
- for(let [id,val,fn] of [['camRate',lookSpeed,v=>lookSpeed=+v],['opacity',padOpacity,v=>padOpacity=+v],['loud',volume,v=>setVolume12(+v)],['backend',graphics,v=>{graphics=v;fresh12();chooseRenderer()}],['quality',prefQuality,v=>{prefQuality=v;fresh12()}],['effects13',effects,v=>{effects=v;spare13=false;fresh12()}]]){
+ for(let [id,val,fn] of [['camRate',lookSpeed,v=>lookSpeed=+v],['opacity',padOpacity,v=>padOpacity=+v],['loud',volume,v=>setVolume12(+v)],['backend',graphics,v=>{graphics=v;fresh12();chooseRenderer()}],['quality',prefQuality,v=>{prefQuality=v;fresh12()}],['effects13',effects,v=>{effects=v;fresh12()}],['rate13',rate13,v=>{rate13=v;fresh12()}]]){
   $(id).value=String(val);$(id).onchange=e=>{fn(e.target.value);apply()}
  }
- for(let [id,fn] of [['op0',v=>predict=v],['op1',v=>assist=v],['op2',v=>mobile=v],['op3',v=>allowDrag=v],['op4',v=>calm=v],['op5',v=>mirror=v],['op6',v=>{sound=v;if(v)unlock();else quiet12()}],
-  ['big13',v=>bigUi=v],['follow13box',v=>followCam=v],['viewPad13',v=>viewPad=v],['buzz13box',v=>buzz=v]])if($(id))$(id).onchange=e=>{fn(e.target.checked);apply()};
+ for(let [id,fn] of [['op0',v=>predict=v],['op1',v=>assist=v],['op2',v=>{mobile=v;fresh12()}],['op3',v=>allowDrag=v],['op4',v=>calm=v],['op5',v=>mirror=v],['op6',v=>{sound=v;if(v)unlock();else quiet12()}],
+  ['big13',v=>bigUi=v],['rateBox13',v=>showRate13=v],['learnBox13',learnAgain13],['follow13box',v=>followCam=v],['viewPad13',v=>viewPad=v],['buzz13box',v=>buzz=v]])if($(id))$(id).onchange=e=>{fn(e.target.checked);apply()};
+ $('probeGo13').onclick=deviceTest13;
  backendUI()
-
 }
 function training(){
  let path=0;
@@ -162,7 +165,7 @@ $('atlas').onclick=()=>{if(!writing)townMap()};
  $('show').onclick=()=>{at=0;look=-.72;change('studio')};$('homeBtn').onclick=()=>change('home');$('prev').onclick=()=>turnClip(-1);$('next').onclick=()=>turnClip(1);
 $('turn').onclick=()=>{$('turn').classList.toggle('major',spin=!spin)};$('slow').onclick=()=>{$('slow').classList.toggle('major',half=!half)};
 $('pause').onclick=pause;$('practice').onclick=training;$('help').onclick=()=>help(false);
-function back(){if(mode==='mission')change(night?'game':'home');else if(mode==='tour')change('game');else if(mode==='backup')townPause();else if(mode==='finish'&&free)change('game');else if(mode==='place')$('backArt').click();else if(mode==='sketch'){if(artBoard.inShelf)showSketch();else closeSketch()}else if(mode==='paint'||mode==='map')change('game');else if(mode==='game')pause();else if(mode==='pause')change('game');else if(mode==='help'&&helpFromGame)pause();else if(mode!=='home')change('home')}
+function back(){if(mode==='probe')help(true);else if(mode==='mission')change(night?'game':'home');else if(mode==='tour')change('game');else if(mode==='backup')townPause();else if(mode==='finish'&&free)change('game');else if(mode==='place')$('backArt').click();else if(mode==='sketch'){if(artBoard.inShelf)showSketch();else closeSketch()}else if(mode==='paint'||mode==='map')change('game');else if(mode==='game')pause();else if(mode==='pause')change('game');else if(mode==='help'&&helpFromGame)pause();else if(mode!=='home')change('home')}
 window.addEventListener('keydown',e=>{
  if(mode==='sketch'&&artBoard.inShelf&&e.code!=='Escape'&&e.code!=='Tab')return;
  if(((e.metaKey||e.ctrlKey)&&mode!=='sketch')||e.altKey)return;let c=e.code;
@@ -318,7 +321,7 @@ function draw(dt=0){
  world.showLanding(play&&predict?exact12(()=>forecast(heldInput)):null);camera.updateProjectionMatrix();world.update(clock,actor,play,k);paint13()
 }
 function frame(ms){
- requestAnimationFrame(frame);let dt=last?clamp((ms-last)/1000,0,.125):0;last=ms;
+ requestAnimationFrame(frame);if(!due13(ms))return;let dt=last?clamp((ms-last)/1000,0,.125):0;last=ms;
  if(inkQueue.length&&!document.hidden)drawQueue(8);
  let pad=padInput(dt);if(mode==='game'&&!writing){aimStick(dt);followStep13(dt)}if(!['studio','game','home'].includes(mode)||document.hidden)return;
  if(mode==='game'){
@@ -338,7 +341,7 @@ function frame(ms){
   }
  }
  if(mode==='studio'){at+=dt*(half?.5:1);if(spin)look+=dt*.73}
- adapt(dt);
+ adapt(dt);if(mode==='game'&&free&&!night&&!P.race&&!writing)learnTick13(dt);
  clock+=dt;
  if(mode!=='game'){draw(dt);return}
  foley12();
@@ -362,11 +365,11 @@ async function init(){
   const vendor=probe?.getExtension('WEBGL_debug_renderer_info');
   soft=!probe||!!vendor&&/swiftshader|llvmpipe|software/i.test(probe.getParameter(vendor.UNMASKED_RENDERER_WEBGL));
   probe?.getExtension('WEBGL_lose_context')?.loseContext();probe=null;
-  getPrefs();menuIcons();menu13();
-  chooseRenderer();window.addEventListener('resize',resize);await document.fonts.load('24px Display');world=city(scene);
-  canvas3.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;unfocus();chooseRenderer();if(mode==='pause')say('CPU-Grafik aktiv')});
+  getPrefs();menuIcons();learnStart13(menu13());
+  chooseRenderer();recall13();window.addEventListener('resize',resize);await document.fonts.load('24px Display');world=city(scene);
+  canvas3.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;unfocus();chooseRenderer();fresh12();if(mode==='pause')say('CPU-Grafik aktiv')});
   canvas3.addEventListener('webglcontextrestored',()=>{lost=false;shades13.at=null;fresh12();chooseRenderer()});
-  draw();requestAnimationFrame(frame)
+  draw();requestAnimationFrame(frame);setTimeout(warm13,500)
  }catch(e){$('fail').hidden=false;console.error(e)}
 }
 init()

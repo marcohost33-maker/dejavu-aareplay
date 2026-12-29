@@ -53,10 +53,10 @@ function panorama(studio){
  // Screen print detail and side ink.
  for(let x=0;x<w;x+=10)for(let y=0;y<190;y+=10)if(abs(x-c)>rad*.72)oval('#16093275',x+(y%20?5:0),y,3*(1-y/190));
 }
-let prefQuality='auto',dyn=1,fastFrames=0,patience=135,raised=false,mirror=false,padOpacity=1,remembered=true;
+let prefQuality='auto',dyn=1,mirror=false,padOpacity=1,remembered=true;
 const prefsKey='dv.aareplay.settings.8';
 function savePrefs(){
- try{localStorage.setItem(prefsKey,JSON.stringify({prefQuality,graphics,effects,lookSpeed,mobile,calm,sound,volume,predict,assist,allowDrag,mirror,padOpacity,followCam,viewPad,buzz,bigUi}));remembered=true}catch{remembered=false}
+ try{localStorage.setItem(prefsKey,JSON.stringify({prefQuality,graphics,effects,lookSpeed,mobile,calm,sound,volume,predict,assist,allowDrag,mirror,padOpacity,followCam,viewPad,buzz,bigUi,rate13,showRate13,steps13:learn13.mask}));remembered=true}catch{remembered=false}
 }
 function getPrefs(){
  try{
@@ -65,7 +65,9 @@ function getPrefs(){
   if(['auto','0.75','1','1.35','2'].includes(a.prefQuality))prefQuality=a.prefQuality;
   if(['auto','gpu','cpu'].includes(a.graphics))graphics=a.graphics;
   if(['auto','0','1','2'].includes(a.effects))effects=a.effects;
-  followCam=bool('followCam',true);viewPad=bool('viewPad',false);buzz=bool('buzz',true);bigUi=bool('bigUi',false);
+  followCam=bool('followCam',true);viewPad=bool('viewPad',false);buzz=bool('buzz',true);bigUi=bool('bigUi',false);showRate13=bool('showRate13',false);
+  if(Number.isInteger(a.steps13)&&a.steps13>=0&&a.steps13<=allSteps13)learn13.mask=a.steps13;
+  if(['auto','max','30'].includes(a.rate13))rate13=a.rate13;
   if([.65,1,1.45].includes(a.lookSpeed))lookSpeed=a.lookSpeed;
   if([1,.8,.6].includes(a.padOpacity))padOpacity=a.padOpacity;
   if([.5,1,1.6].includes(a.volume))volume=a.volume;
@@ -86,28 +88,6 @@ function fitBuffer(){
  $('panorama').hidden=!stage;
  if(stage)panorama(mode==='studio');
 }
-// Lower the resolution after about one second of slow frames. Longer frames weigh more, so that the slowest devices do not wait longest.
-// A higher step that does not hold doubles the wait before the next attempt, otherwise the picture would flicker between two sizes.
-// A steady 30 pictures a second can be the display itself, an iPhone saving power for example. It may climb too, only slower.
-// While a higher step is on trial, slow frames count three times.
-function adapt(dt){
- if(prefQuality!=='auto'||mode!=='game'||dt<=0||document.hidden)return;
- let steady=dt<.038&&before12>=.026&&before12<.038;before12=dt;
- slowFrames=dt>.045?slowFrames+max(raised?3:1,dt/.06):max(0,slowFrames-1);
- fastFrames=dt<.026?fastFrames+1:steady?fastFrames+.25:max(0,fastFrames-3);
- let slow=slowFrames>=18;
- if(slow||fastFrames>=patience){
-  if(raised)patience=slow?min(2160,patience*2):135;
-  let d=clamp(Math.round((dyn+(slow?-.125:.125))*8)/8,.625,1);
-  raised=!slow&&d!==dyn;
-  // Still too slow at the smallest size: the glow goes as well.
-  if(slow&&d===dyn&&typeof spare13!=='undefined'&&!spare13)spare13=true;
-  if(d!==dyn){dyn=d;fitBuffer()}
-  slowFrames=fastFrames=0
- }
-}
-let before12=0;
-function fresh12(){dyn=1;if(typeof spare13!=='undefined')spare13=false;slowFrames=fastFrames=0;patience=135;raised=false}
 function visualSetup(){
  $('touch').classList.toggle('mirror',mirror);$('touch').classList.toggle('pad13',viewPad||!allowDrag);document.documentElement.classList.toggle('gross13',bigUi);$('touch').style.opacity=padOpacity;
  if(!renderer)return;

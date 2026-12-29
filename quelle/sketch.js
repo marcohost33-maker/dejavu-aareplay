@@ -151,7 +151,7 @@ function textMesh(a,later=false){
  let geo=stampGeo(a);if(!geo)return null;
  let c=document.createElement('canvas');c.width=512;c.height=320;let g=c.getContext('2d',{willReadFrequently:true});if(!later)paintLines(g,a.lines);
  let tex=new T.CanvasTexture(c);tex.encoding=T.sRGBEncoding;tex.anisotropy=4;
- let mat=new T.MeshBasicMaterial({map:tex,alphaTest:.09,transparent:true,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+ let mat=house13(new T.MeshBasicMaterial({map:tex,alphaTest:.09,transparent:true,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
  let o=mesh(free?town.root:world.env,geo,mat);o.name='Tag';
  if(later){o.visible=false;inkQueue.push({o,steps:layerSteps(g,a.lines,1,queueBuffer??=document.createElement('canvas'))})}
  return o
@@ -265,8 +265,7 @@ function showSketch(){
   let c=document.createElement('canvas');c.width=1536;c.height=960;let g=c.getContext('2d',{willReadFrequently:true});g.scale(3,3);paintLines(g,visibleLines(a));
   c.toBlob(blob=>{
    if(!blob){hintArt('Bild konnte nicht erzeugt werden.');return}
-   let url=URL.createObjectURL(blob),l=document.createElement('a');l.href=url;l.download='DejaVu_Tag.png';l.click();
-   setTimeout(()=>URL.revokeObjectURL(url),30000);hintArt('PNG · 1536 × 960 · transparenter Hintergrund')
+   download9(blob,'DejaVu_Tag.png');hintArt('PNG · 1536 × 960 · transparenter Hintergrund')
   })
  };
  let c=$('sketch'),g=c.getContext('2d',{willReadFrequently:true}),active=null,total=0;
@@ -675,6 +674,7 @@ function focusArt(finished=null){
   let q=f.clone().addScaledVector(dir,j);
   if(blockTown(q.x,q.z,q.y-.06,.12,.07,true)){d=max(.45,j-.1);break}
  }
+ if(free)town.hide=null;
  camera.position.copy(f).addScaledVector(dir,d);
  camera.up.copy(a.floor?v:V(0,1,0));camera.lookAt(f);camera.up.set(0,1,0);camera.fov=57;
  if(finished||mode==='place'||d<.92)actor.root.visible=false
@@ -737,8 +737,7 @@ function projectShelf(){
  $('saveFile').onclick=()=>{
   let q=pack();if(!q)return;
   a.name=q.name;storeDraft();
-  let url=URL.createObjectURL(new Blob([JSON.stringify(q)],{type:'application/json'})),l=document.createElement('a');
-  l.href=url;l.download='DejaVu_'+q.name.replace(/[^a-z0-9äöü_-]/gi,'_')+'.json';l.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+  download9(new Blob([JSON.stringify(q)],{type:'application/json'}),'DejaVu_'+q.name.replace(/[^a-z0-9äöü_-]/gi,'_')+'.json');
   note('Projektdatei · Striche bleiben bearbeitbar.')
  };
  $('example7').onclick=()=>use(example7());

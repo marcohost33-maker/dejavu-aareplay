@@ -32,7 +32,7 @@ function menu13(){
  set13('stand13',known?gates+' / 4 Tore  ·  '+cans+' / 12 goldene Dosen':'Freilauf an der Aare');
  set13('tourNote13',gates===4?'Alle vier Tore fertig':gates+' von 4 Toren');
  set13('watchNote13',record?'Bestzeit '+fmt(record):'Zug über die Dächer');
- $('meter13').style.transform='scaleX('+(gates/4+cans/12+seen/6)/3+')'
+ $('meter13').style.transform='scaleX('+(gates/4+cans/12+seen/6)/3+')';return known
 }
 
 // Vital signs and compass in the city.
@@ -69,6 +69,7 @@ const follow13={yaw:0,pitch:0,idle:0};
 const turn13=a=>Math.atan2(sin(a),cos(a));
 function followStep13(dt){
  const f=follow13;
+ const by=abs(turn13(yaw-f.yaw))+abs(pitch-f.pitch);if(by<.5)learn13.look+=by;
  if(abs(turn13(yaw-f.yaw))>1e-6||pitch!==f.pitch||viewOwner!==null||drag)f.idle=0;else f.idle+=dt;
  const v=hypot(P.vx,P.v);
  if(followCam&&free&&P.ground&&!P.mode&&!P.race&&P.surface!=='Dach'&&P.k!=='balance'&&!writing&&f.idle>1.1&&v>1.6){

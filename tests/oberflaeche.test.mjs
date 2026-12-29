@@ -81,6 +81,75 @@ test('Nur WebGL 1: die Stadt bleibt sichtbar, einfach ohne Licht', async t => {
       return { cpu: !!renderer.isCPU, zwei: renderer.capabilities.isWebGL2, stufe: level13(), stadt: n / (w * h), fehler: gl.getError() };
     });
     t.diagnostic(JSON.stringify(r)); assert.ok(r.stadt > .5, 'Anteil der Stadt am Bild ' + r.stadt); assert.deepEqual([r.cpu, r.zwei, r.stufe, r.fehler], [false, false, 0, 0]);
+    await seite.evaluate(() => town.root.traverse(m => m.layers.enable(0))); const w = await seite.evaluate(HAUSWEG); t.diagnostic(JSON.stringify(w)); assert.ok(w.weg && w.anders > .5 && w.gleich < .02, 'Haus im Weg ohne WebGL 2 ' + JSON.stringify(w));
+  });
+});
+
+// Mit dem Ruecken zur Wand steht die Kamera im Haus. Es faellt aus dem Bild, Himmel und Boden bleiben.
+const HAUSWEG = `(() => {
+  const h = town.map.homes.find(h => !h.hero && !h.yard && !h.edge && h.id > 20), x = h.x + h.w / 2 + .6, z = h.z, s = townSurface(x, z, h.Y + 2);
+  P = { ...blank(), x, s: -z, y: s.y, wallT: 0, safe: [x, s.y, -z], surface: s.type }; pitch = .2; yaw = Math.atan2(1, 0); const alt = paint13; paint13 = () => {}; bild(40); paint13 = alt; actor.root.visible = true;
+  const lies = () => { paint13(); const c = renderer.domElement, k = document.createElement('canvas'); k.width = 96; k.height = 54; const g = k.getContext('2d'); g.drawImage(c, 0, 0, 96, 54); return g.getImageData(0, 0, 96, 54).data; };
+  const weg = town.hide === h, frei = lies(); town.hide = null; const zu = lies(); town.hide = h; const wieder = lies(), mitte = (a, b) => { let n = 0; for (let y = 14; y < 44; y++) for (let x = 38; x < 58; x++) { const i = 4 * (y * 96 + x); if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 30) n++; } return n / 600; };
+  return { weg, laenge: town.len, figur: actor.root.visible, anders: mitte(frei, zu), gleich: mitte(frei, wieder) };
+})()`;
+for (const art of ['gpu', 'cpu']) test('Mit dem Ruecken zur Wand gibt das Haus den Blick frei: ' + art, async t => {
+  await mit({ breite: 480, hoehe: 270 }, async seite => {
+    if (await seite.evaluate(a => { graphics = a; effects = '1'; prefQuality = '1'; chooseRenderer(); enterTown(3); return a === 'gpu' && !!renderer.isCPU; }, art)) return t.skip(BROWSER + ' bietet kein WebGL an');
+    const r = await seite.evaluate(HAUSWEG); t.diagnostic(JSON.stringify(r));
+    assert.ok(r.weg && r.figur && r.laenge > 4, JSON.stringify(r)); assert.ok(r.anders > .5, 'Wand verdeckt sonst: ' + r.anders); assert.ok(r.gleich < .02, 'stabil: ' + r.gleich);
+  });
+});
+
+test('Erste Schritte: eins nach dem andern, weg sobald gekonnt, gemerkt, abschaltbar', async () => {
+  await mit({}, async (seite, { kontext }) => {
+    await seite.evaluate(() => { paint13 = () => {}; }); await seite.click('#play'); await seite.waitForFunction(() => mode === 'game' && free);
+    const zeile = () => seite.evaluate(() => $('hint').hidden ? '' : $('hint').textContent), tu = f => seite.evaluate(f);
+    await tu(() => bild(100)); assert.equal(await zeile(), 'WASD laufen'); assert.equal(await tu(() => $('hud').dataset.learn), 'lauf');
+    await tu(() => { keys.add('KeyW'); bild(50); keys.clear(); bild(2); }); assert.match(await zeile(), /^✓\s+Laufen$/); await tu(() => bild(90)); assert.equal(await zeile(), 'Maus ziehen: umsehen');
+    await tu(() => { for (let i = 0; i < 12; i++) { yaw += .06; bild(2); } bild(90); }); assert.equal(await tu(() => learn13.mask), 3); assert.match(await zeile(), /Originalgraffiti/, 'jetzt spricht der Ort');
+    // Fern vom Tor kommt das Springen dran. Wer es kann, liest nichts davon.
+    await tu(() => { enterTown(8); P.show = 0; bild(100); }); assert.match(await zeile(), /^Leertaste/);
+    await tu(() => { pressed.add('jump'); keys.add('Space'); bild(20); keys.clear(); bild(120); }); assert.match(await zeile(), /^Shift/);
+    // Niemand muss: nach drei Runden zu 14 Sekunden gibt die Zeile auf, dazwischen ruht sie.
+    const ruhe = await tu(() => { let still = 0; for (let i = 0; i < 40 && !(learn13.mask & 16); i++) { bild(180); if ($('hint').hidden) still++; } return [learn13.mask & 16, still]; }); assert.equal(ruhe[0], 16); assert.ok(ruhe[1] >= 12, 'Pausen ' + ruhe[1]);
+    // Im Rennen und beim Zeichnen schweigt sie. Der Stand bleibt nach dem Neuladen.
+    assert.equal(await tu(() => { P.race = { }; const a = learnLine13(); P.race = null; return a; }), '');
+    const zweite = await oeffne(browser, { kontext }); assert.equal(await zweite.seite.evaluate(() => learn13.mask), await tu(() => learn13.mask));
+    await zweite.seite.evaluate(k => { localStorage.setItem(k, '{"steps13":999}'); learn13.mask = -1; getPrefs(); }, await tu(() => prefsKey)); assert.equal(await zweite.seite.evaluate(() => learn13.mask), -1, 'Unsinn zaehlt nicht'); await zweite.schliesse();
+    // Wieder einschalten faengt vorne an, ausschalten laesst sie ruhen.
+    await tu(() => pause()); await seite.evaluate(() => help(true)); await seite.getByRole('button', { name: 'Hilfe' }).click(); const da = await seite.locator('#learnBox13').isVisible(); if (!da) await seite.getByRole('button', { name: 'Ton & Spiel' }).click();
+    await seite.locator('#learnBox13').uncheck(); assert.equal(await tu(() => learn13.mask === allSteps13), true); await seite.locator('#learnBox13').check(); assert.equal(await tu(() => learn13.mask), 0);
+  });
+});
+
+test('Wer schon gespielt hat, bekommt die Ersten Schritte nicht', async () => {
+  await mit({}, async (seite, { kontext }) => {
+    await seite.evaluate(() => { enterTown(3); visits.add('Insel'); saveInk(); localStorage.removeItem(prefsKey); }); const zweite = await oeffne(browser, { kontext });
+    assert.equal(await zweite.seite.evaluate(() => learn13.mask === allSteps13), true); await zweite.schliesse();
+  });
+});
+
+test('Geraetetest: misst, empfiehlt, laesst sich kopieren und hinterlaesst nichts', async t => {
+  await mit({ breite: 480, hoehe: 270 }, async seite => {
+    assert.equal(await seite.evaluate(() => { help(); return $('probeGo13').disabled; }), true, 'ohne Stadt gibt es nichts zu messen');
+    await seite.evaluate(() => { back(); prefQuality = effects = 'auto'; fresh12(); enterTown(3); bild(3); dyn = .75; rung13 = 1; fitBuffer(); pause(); help(true); });
+    const vorher = await seite.evaluate(() => [rung13, dyn, gpu?.domElement?.width ?? renderer.domElement.width]);
+    await seite.click('#probeGo13'); await seite.waitForFunction(() => mode === 'probe' && !probe13.busy && /Empfehlung/.test($('probeText13')?.textContent ?? ''), null, { timeout: 60000 });
+    const text = await seite.textContent('#probeText13'); t.diagnostic(text.replace(/\n/g, ' | '));
+    assert.match(text, /Gerätetest/); assert.match(text, /ms je Bild/); assert.doesNotMatch(text, /undefined|NaN|Infinity/);
+    assert.deepEqual(await seite.evaluate(() => [rung13, dyn, gpu?.domElement?.width ?? renderer.domElement.width]), vorher, 'Stufe und Groesse wie zuvor');
+    assert.equal(await seite.evaluate(() => probe13.busy), false); await seite.keyboard.press('Escape'); await seite.waitForFunction(() => mode === 'help');
+  });
+});
+
+test('Beim Spielen wird kein Bild mehr nachgeladen', async t => {
+  const vorher = () => { window.hoch = 0; for (const K of [window.WebGL2RenderingContext, window.WebGLRenderingContext]) for (const n of ['texImage2D', 'texSubImage2D']) { const o = K?.prototype[n]; if (o) K.prototype[n] = function (...a) { if (a.at(-1)?.width) window.hoch++; return o.apply(this, a); }; } };
+  await mit({ breite: 320, hoehe: 180, vorher }, async seite => {
+    if (await seite.evaluate(() => { graphics = 'gpu'; chooseRenderer(); return !!renderer.isCPU; })) return t.skip(BROWSER + ' bietet kein WebGL an');
+    await seite.waitForFunction(() => pieces.every(p => p.tex?.image?.complete)); await seite.evaluate(() => warm13());
+    const r = await seite.evaluate(() => { effects = '1'; prefQuality = '1'; fresh12(); const v = hoch; enterTown(3); bild(2); const start = hoch; for (const o of [0, 6]) { enterTown(o); for (let i = 0; i < 4; i++) { yaw += 1.57; bild(1); } } return { aufbau: start - v, spiel: hoch - start }; });
+    t.diagnostic(JSON.stringify(r)); assert.ok(r.aufbau > 8, 'beim Aufbau ' + r.aufbau); assert.equal(r.spiel, 0);
   });
 });
 
@@ -156,9 +225,9 @@ for (const lage of ['frei', 'tour', 'nacht']) test(`Anzeige ueberlappt sich in k
       await seite.setViewportSize({ width: breite, height: hoehe });
       for (const gross of [false, true]) for (const meldung of [false, true]) {
         const f = await seite.evaluate(([lage, finger, gross, meldung]) => {
-          mobile = !!finger; bigUi = gross; leave10(); endRace(); tour.active = false; change('home'); if (lage === 'nacht') start10(); else { enterTown(10); if (lage === 'tour') goal9(1); }
+          mobile = !!finger; bigUi = gross; showRate13 = true; leave10(); endRace(); tour.active = false; change('home'); if (lage === 'nacht') start10(); else { enterTown(10); if (lage === 'tour') goal9(1); }
           bild(3); bag.boost = 9; townSaved = false; for (const n of ['Weiche Landung', 'Weitsprung', 'Dachsprung']) link13(P, n, 400); P.flow.hp = bag.hp;
-          if (meldung) say('Goldene Dose  ·  10 von 12  ·  Holzstoss auf der Insel', 9); else P.show = 0; bild(1); if (!meldung) { hint13(mobile ? 'Zur Wand + Sprung  ·  Spray' : 'Zur Wand + Sprung  ·  E zum Sprayen'); $('hint').hidden = false; }
+          if (meldung) say('Goldene Dose  ·  10 von 12  ·  Holzstoss auf der Insel', 9); else P.show = 0; bild(1); if (!meldung) { hint13(lage === 'frei' ? steps13.map(s => s[2]()).sort((a, b) => b.length - a.length)[0] : mobile ? 'Zur Wand + Sprung  ·  Spray' : 'Zur Wand + Sprung  ·  E zum Sprayen'); $('hint').hidden = false; }
           const teile = ['district', 'vitals13', 'state', 'way9', 'job10', 'stats', 'flow13', 'hint', 'flash'].map(i => $(i)).concat(...document.querySelectorAll('#touch button, #touch .disc')).filter(e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden');
           const v = teile.map(e => { const b = e.getBoundingClientRect(); return { n: e.id, x: b.x, y: b.y, r: b.right, b: b.bottom, taste: !!e.closest('#touch'), rund: !!e.closest('#touch') && getComputedStyle(e).borderRadius.startsWith('50%') }; }), aus = [];
           v.forEach((a, i) => { if (a.x < -1 || a.y < -1 || a.r > innerWidth + 1 || a.b > innerHeight + 1) aus.push(a.n + ' ausserhalb');

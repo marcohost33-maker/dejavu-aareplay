@@ -245,7 +245,7 @@ function openPaint(){
 }
 
 function enterTown(j=0,intro=false){
- clearTrail();endRace();if(!town){town=banks(scene);townIndex(town.map);setupSupply();loadInk();readTour();setupGold13()}
+ clearTrail();endRace();if(!town){town=banks(scene);townIndex(town.map);setupSupply();loadInk();readTour();setupGold13();upload13(town.root)}
  if(P.mode==='ink')cancelPaint();endFlow13();
  townStart=j;free=true;demo=lessons=practice=false;waitFor='';let [,x,z,a]=j>=10?station(j-10):districts[j];
  if(intro){a+=.72;z-=2.8}
@@ -256,9 +256,9 @@ function enterTown(j=0,intro=false){
    if(g&&!g.house&&!blockTown(X,Z,g.y,1.9)){x=X;z=Z;s=g;break outer}
   }
  }
- P={...blank(),x,s:-z,y:s.y,wallT:0,face:PI-a,safe:[x,s.y,-z],surface:s.type};town.len=4.38;
+ P={...blank(),x,s:-z,y:s.y,wallT:0,face:PI-a,safe:[x,s.y,-z],surface:s.type};town.len=4.38;town.cut=town.hide=null;
  yaw=a;pitch=.223;rush=0;runLatch=false;change('game');
- if(j>=10){pitch=intro?.16:.116;say('Vier Tore  ·  Zwei Originale  ·  '+(mobile?'Spray':'E')+' für Motive',2.15)}
+ if(j>=10){pitch=intro?.16:.116;if(intro&&learn13.mask===0)say('Willkommen in A-Town',1.5);else say('Vier Tore  ·  Zwei Originale  ·  '+(mobile?'Spray':'E')+' für Motive',2.15)}
  if(j===9)say('Auf den First, dann links übers Gässchen!',3);if(!j)say('Mal sehen, was die Stadt so draufhat.',1.9)
  return tellRescue()
 }
@@ -276,12 +276,15 @@ function townMap(){
 function townHud(){
  let w=wallAt(P.x,-P.s,P.y,2.35),z=-P.s;
  let gate=nearSite(P.x,z,P.y);let name=gate?.name||districts.reduce((a,b)=>hypot(P.x-a[1],z-a[2])<hypot(P.x-b[1],z-b[2])?a:b)[0];
- let msg=P.mode==='ink'?(P.age<P.lead?'Zur Wand':Math.floor(coverage()*100)+' %  ·  Tief '+(P.mark.site!=null?'pausiert':'bricht ab')):P.mode==='hang'?'Seitwärts hangeln  ·  Vorwärts hoch':P.mode==='climb'?'Klettern  ·  Tief löst den Griff':P.wall?'Nochmals springen  ·  Wandkick':gate?(mobile?'Spray':'E')+'  ·  '+(drafts[gate.site]?'Weitersprühen':'Originalgraffiti'):writing?'Tag zeichnen':w?'Zur Wand + Sprung  ·  '+(mobile?'Spray':'E zum Sprayen'):P.surface==='Dach'?'Über den Dächern':P.time<8?(mobile?(mirror?'Rechts Tempo  ·  Links Blick':'Links Tempo  ·  Rechts Blick'):'WASD laufen  ·  Ziehen zum Umsehen  ·  M Karte'):'';
+ let msg=P.mode==='ink'?(P.age<P.lead?'Zur Wand':Math.floor(coverage()*100)+' %  ·  Tief '+(P.mark.site!=null?'pausiert':'bricht ab')):P.mode==='hang'?'Seitwärts hangeln  ·  Vorwärts hoch':P.mode==='climb'?'Klettern  ·  Tief löst den Griff':P.wall?'Nochmals springen  ·  Wandkick':gate?(mobile?'Spray':'E')+'  ·  '+(drafts[gate.site]?'Weitersprühen':'Originalgraffiti'):writing?'Tag zeichnen':w?'Zur Wand + Sprung  ·  '+(mobile?'Spray':'E zum Sprayen'):'';
+ // Walking and looking around come before everything. Then the place speaks, then the other steps, then small talk.
+ const step=!msg||early13()?learnLine13():'';if(step)msg=step;else if(!msg&&P.surface==='Dach')msg='Über den Dächern';else if(!msg&&P.time<8)msg=mobile?(mirror?'Rechts Tempo  ·  Links Blick':'Links Tempo  ·  Rechts Blick'):'WASD laufen  ·  Ziehen zum Umsehen  ·  M Karte';
+ $('hint').dataset.step=step?'1':'';const lit=step&&learn13.ok<=0?steps13[step13()][0]:'';if($('hud').dataset.learn!==lit)$('hud').dataset.learn=lit;
  const label=(id,s)=>{if($(id).textContent!==s)$(id).textContent=s};
  label('area',name);label('art','Farbe '+bag.paint+'/12');label('stars','');label('timer','');if(writing)msg=writing.approach?'Zur Fläche':'Tag-Stift  ·  '+Math.round(100*writing.t)+' %';if(tour.active&&!P.mode&&!w&&!gate)msg='';hint13(msg);$('hint').hidden=!msg;
  $('use').classList.toggle('ready13',!!(gate||w)&&!P.mode);
  let near=supply.find(a=>!a.cool&&hypot(a.x-P.x,a.z-z)<1.36);
- const news=[near&&!P.mode?{paint:'Spraydose',burger:'Burger',energy:'Energy'}[near.type]:'',bag.boost?'⚡ '+Math.ceil(bag.boost)+' s':'',townSaved&&tourSaved&&deedsSaved?'':'Nur Sitzung'].filter(Boolean).join('　');
+ const news=[near&&!P.mode?{paint:'Spraydose',burger:'Burger',energy:'Energy'}[near.type]:'',bag.boost?'⚡ '+Math.ceil(bag.boost)+' s':'',showRate13&&pace13.now?Math.round(1/pace13.now)+' B/s · Licht '+level13()+' · '+Math.round(dyn*100)+' %':'',townSaved&&tourSaved&&deedsSaved?'':'Nur Sitzung'].filter(Boolean).join('　');
  label('state',news);$('state').hidden=!news;vitals13();$('district').classList.toggle('busy13',P.mode==='ink');$('flash').hidden=P.show<=0;label('flash',P.notice);$('alert').hidden=true;
  $('bar').style.transform='scaleX('+(P.mode==='ink'?coverage():scoreWalls()/4)+')';
 }

@@ -132,7 +132,7 @@ function banks(scene){
   let c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d',{willReadFrequently:true}),w,h);let t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;return t
  }
  function plane(p,tex,w,h,x,y,z,ang=0,rx=0){
-  let m=mesh(p,new T.PlaneGeometry(w,h),(tex===halo?m=>m:relight13)(new T.MeshBasicMaterial({map:tex,transparent:true,alphaTest:.04,side:T.DoubleSide}),'mark'),x,y,z);
+  let m=mesh(p,new T.PlaneGeometry(w,h),(tex===halo?house13:relight13)(new T.MeshBasicMaterial({map:tex,transparent:true,alphaTest:.04,side:T.DoubleSide}),'mark'),x,y,z);
   m.rotation.set(rx,ang,0,'YXZ');return m
  }
  function glow(color){return texture(128,128,g=>{let l=g.createRadialGradient(64,64,0,64,64,64);l.addColorStop(0,color);l.addColorStop(1,'#00000000');g.fillStyle=l;g.fillRect(0,0,128,128)})}

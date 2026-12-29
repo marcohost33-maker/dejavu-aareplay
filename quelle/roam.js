@@ -246,6 +246,41 @@ function returnSafe(){
  let [x,y,s]=p.safe;P={...blank(),x,s,y,wallT:0,safe:p.safe,ticks:p.ticks,time:p.time,face:p.face};pitch=.27;clear()
 }
 function visit(name){if(!visits.has(name)){visits.add(name);say('Entdeckt   ·   '+name);saveInk()}}
+/** Free way for the camera from the pivot, straight back. One house can be left out, together with everything in it. */
+function reach13(f,angle,tilt,dist,without=null){
+ const c=cos(tilt),dx=-sin(angle)*c,dy=sin(tilt),dz=cos(angle)*c;
+ // Fine enough for the thin eaves above a slope.
+ for(let j=.12;j<dist+.1;j+=.065){
+  const x=f.x+dx*j,y=f.y+dy*j,z=f.z+dz*j,h=without;
+  if(h&&y>h.Y+.3&&abs(x-h.x)<h.w/2+.35&&abs(z-h.z)<h.d/2+.35)continue;
+  if(blockTown(x,z,y-.09,.18,.14,true,h||false))return clamp(j-.15,.19,dist)
+ }
+ return dist
+}
+/** The house whose wall is right next to the figure. Inside a room the walls stay. */
+function wallHouse13(f){
+ let best=null,near=9;
+ for(const h of town.near(f.x,f.z)){
+  if(!h.solid||f.y>roofY(h,f.x)-.3)continue;
+  const d=hypot(max(0,abs(f.x-h.x)-h.w/2),max(0,abs(f.z-h.z)-h.d/2));
+  if(d>0&&d<(h===town.cut?1.6:1.15)&&d<near){near=d;best=h}
+ }
+ return best
+}
+/**
+ * With the back to a wall there is no room for a camera behind the figure. Instead of pushing it into the head,
+ * the camera stays where it is and the house in its way is left out of the picture until the view is free again.
+ */
+function room13(f,angle,tilt,dist,dt,own){
+ const t=town,raw=reach13(f,angle,tilt,dist),h=own?wallHouse13(f):null,grow=1-Math.exp(-dt*(h?5:9));
+ if(h)t.cut=h;else if(!own)t.cut=null;
+ const far=t.cut&&raw<dist?reach13(f,angle,tilt,dist,t.cut):raw,had=t.len||far;
+ // Away from the wall the camera comes back out of the house first, then the house returns.
+ if(t.cut&&!h){t.len=min(far,mix(had,raw,1-Math.exp(-dt*5)));if(t.len<=raw+.02)t.cut=null}
+ else t.len=far<had?far:mix(had,far,grow);
+ t.hide=t.cut&&raw<t.len-.01?t.cut:null;
+ return t.len
+}
 function townCam(dt){
  let p=P,tilt=pitch,angle=yaw,dist=camera.aspect<.86?5:4.28;
  let f=V(p.x,p.y+(p.low?.82:1.12),-p.s);
@@ -260,12 +295,7 @@ function townCam(dt){
  if(!p.mode&&p.mark?.floor&&p.after>0){
   let u=smooth(clamp(p.after/.54));angle+=1.23*u;tilt=mix(tilt,.94,u);f.lerp(V(p.mark.x,p.mark.y+.28,p.mark.z),.52*u);dist=mix(dist,3.15,u)
  }
- let dir=V(-sin(angle)*cos(tilt),sin(tilt),cos(angle)*cos(tilt)),len=dist;
- for(let j=.12;j<dist;j+=.095){
-  let q=f.clone().addScaledVector(dir,j);
-  if(blockTown(q.x,q.z,q.y-.09,.18,.14,true)){len=max(.19,j-.15);break}
- }
- town.len=len<town.len?len:mix(town.len,len,1-Math.exp(-dt*9));let l=town.len||len;
+ let dir=V(-sin(angle)*cos(tilt),sin(tilt),cos(angle)*cos(tilt)),l=room13(f,angle,tilt,dist,dt,!p.mode&&!(p.mark&&p.after>0));
  camera.position.copy(f).addScaledVector(dir,l);
  if(l<.74)actor.root.visible=false;
  f.y+=.11;camera.lookAt(f);

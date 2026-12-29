@@ -1,46 +1,96 @@
 import test from 'node:test';
 import { rechne } from './laden.mjs';
 
-const UMFELD = "let mode='game',slowFrames=0;const document={hidden:false};";
-const lauf = pruefung => t => { t.diagnostic(JSON.stringify(rechne(['hero', 'river'], pruefung, { vorspann: UMFELD }))); };
+// Ein nachgestelltes Geraet: Rechenzeit je Bild aus festem Anteil und Anteil je Bildpunkt und Effektstufe, danach wartet das Bild auf den Schirm.
+const UMFELD = `let mode='game',effects='auto',mobile=true;const document={hidden:false},devicePixelRatio=2,ablage={};let last=0;
+let renderer={isCPU:false,capabilities:{isWebGL2:true}};const localStorage={getItem:k=>ablage[k]??null,setItem:(k,v)=>{ablage[k]=v}};
+function geraet({fest=3,stufen=[3,8,11],schirm=1/60}){
+ let n=0;return ()=>{n++;const roh=(fest+stufen[level13()]*dyn*dyn)/1000*(1+.06*Math.sin(n*1.7));return Math.ceil(roh/schirm-1e-9)*schirm}
+}
+let wechsel=0,licht=0;
+function spiele(g,sekunden,jede){let z=0,war=level13();while(z<sekunden){const dt=g();adapt(min(.125,dt));z+=dt;if(level13()!==war){licht++;war=level13()}jede?.(z,dt)}}
+function neu(m=true,e='auto',q='auto',r='auto'){mobile=m;effects=e;prefQuality=q;rate13=r;fresh12();wechsel=licht=0}
+fitBuffer=()=>{wechsel++};`;
+const lauf = pruefung => t => { t.diagnostic(JSON.stringify(rechne(['hero', 'river', 'pace', { text: UMFELD.slice(UMFELD.indexOf('function geraet')) }], pruefung, { vorspann: UMFELD.slice(0, UMFELD.indexOf('function geraet')) }))); };
 
-test('Regler: jede dauerhaft langsame Bildzeit senkt die Aufloesung in Sekunden, ein einzelner Haenger nicht', lauf(() => {
- fitBuffer=()=>{};
- const dauer={};
- for(const ms of [50,80,100,115,116,125,230,600]){
-  dyn=1;slowFrames=fastFrames=0;patience=135;raised=false;let zeit=0,erste=0;
-  while(dyn>.625&&zeit<60000){adapt(min(.125,ms/1000));zeit+=ms;if(!erste&&dyn<1)erste=zeit}
-  assert(dyn===.625,ms+' ms je Bild: Aufloesung bleibt bei '+dyn);
-  assert(erste<=max(1300,ms*9),ms+' ms je Bild: erste Stufe erst nach '+erste+' ms');dauer[ms]=erste
+test('Regler: jedes Geraet wird in Sekunden fluessig, mit dem besten Bild, das es haelt', lauf(() => {
+ const aus={};
+ for(const [name,m,stufen,fest] of [['Telefon stark',true,[2,6,8],3],['Telefon mittel',true,[5,16,20],3],['Telefon schwach',true,[9,30,38],4],['Laptop stark',false,[2,5,8],2],['Laptop alt',false,[8,24,34],4]]){
+  neu(m);const g=geraet({fest,stufen});let fluessig=0;
+  spiele(g,40,(z,dt)=>{if(dt>.0217)fluessig=z});
+  const l=ladder13(),haelt=l.findIndex(([e,q])=>(fest+stufen[e]*q*q)*1.06<=1000/60);
+  assert(rung13===haelt,name+': Stufe '+rung13+' statt '+haelt);aus[name]=[l[rung13],+fluessig.toFixed(1)];
+  // Die ersten sieben Sekunden sind die Suche. Danach darf nur ein kurzer Versuch nach oben ruckeln.
+  let holprig=0;spiele(g,300,(z,dt)=>{if(dt>.0217)holprig+=dt});assert(holprig<12,name+': '+holprig.toFixed(1)+' s holprig in fuenf Minuten');
  }
- dyn=1;slowFrames=fastFrames=0;
- for(let i=0;i<600;i++)adapt(i%30?.0167:.125);
- assert(dyn===1,'zwei Haenger je Sekunde senken nichts');
+ assert(aus['Telefon stark'][0][1]===1&&aus['Telefon stark'][0][0]===1,'starkes Telefon behaelt alles');
+ return aus
+}));
+
+test('Regler: sehr langsame Bilder senken schneller, ein einzelner Haenger senkt nichts', lauf(() => {
+ const dauer={};
+ for(const ms of [50,80,115,125,230,600]){
+  neu();let z=0;while(!rung13&&z<60){adapt(min(.125,ms/1000));z+=ms/1000}
+  assert(z<=max(1.3,ms*.009),ms+' ms je Bild: erste Stufe erst nach '+z.toFixed(1)+' s');dauer[ms]=+z.toFixed(2)
+ }
+ neu();for(let i=0;i<600;i++)adapt(i%30?.0167:.125);
+ assert(rung13===0,'zwei Haenger je Sekunde senken nichts');
  return dauer
 }));
 
-test('Regler: kein Flackern zwischen zwei Groessen, freie Leistung wird wieder genutzt', lauf(() => {
- let wechsel=0;fitBuffer=()=>{wechsel++};
- // Bei voller Groesse zu langsam, eine Stufe darunter schnell. Ohne wachsende Wartezeit springt der Regler alle 3,6 s,
- // also rund 160-mal. Mit 2,7 bis 43 s Wartezeit bleiben rechnerisch hoechstens 20 Wechsel.
- dyn=1;slowFrames=fastFrames=0;patience=135;raised=false;
- let zeit=0;while(zeit<300){let dt=dyn===1?.05:.02;adapt(dt);zeit+=dt}
- assert(wechsel<=20,wechsel+' Wechsel in fuenf Minuten');
- // Last faellt weg: der Regler kommt trotzdem zurueck und vergisst die Fehlversuche.
- zeit=0;while(zeit<90){adapt(.0167);zeit+=.0167}
- assert(dyn===1&&patience===135,'zurueck auf voll: '+dyn+', Geduld '+patience);
- return {wechsel}
+test('Regler: ein Schirm mit 30 Bildern oder ein bremsender Prozessor kostet kein Bild', lauf(() => {
+ const aus={};
+ // Stromsparen auf dem iPhone: der Schirm selbst zeigt nur 30 Bilder. Ein Versuch ganz unten zeigt es, danach bleibt das volle Bild.
+ for(const [name,g] of [['Schirm 30',geraet({schirm:1/30})],['Prozessor',geraet({fest:38,stufen:[.2,.5,.7],schirm:1/240})]]){
+  neu();let voll=0;spiele(g,200,z=>{if(rung13)voll=z});
+  assert(rung13===0,name+': bleibt auf Stufe '+rung13);assert(voll<9,name+': volles Bild erst nach '+voll.toFixed(1)+' s');aus[name]=+voll.toFixed(1)
+ }
+ assert(aus['Schirm 30']<3,'der Schirm verraet sich an gleichmaessigen 33 ms');
+ // Ein Haenger beim Laden kommt dazu.
+ neu();for(let i=0;i<14;i++)adapt(.125);assert(rung13>0,'Haenger senkt');spiele(geraet({schirm:1/30}),60);assert(rung13===0,'kommt zurueck: '+rung13);
+ // Stockt es am Anfang lange, gilt das danach nicht als normal.
+ neu();spiele(()=>.12,9);spiele(geraet({fest:3,stufen:[4,30,40]}),60);assert(1/pace13.now>46,'gewoehnt sich nicht an langsame Bilder: '+pace13.now);
+ // Prozessor mal mehr, mal weniger beschaeftigt: die Suche wird seltener, nicht dauernd.
+ neu();const voll=geraet({fest:38,stufen:[.2,.5,.7],schirm:1/240}),leer=geraet({fest:25,stufen:[.2,.5,.7],schirm:1/240});let unten=0;
+ for(let i=0;i<20;i++){spiele(voll,15,(z,dt)=>{if(rung13)unten+=dt});spiele(leer,15,(z,dt)=>{if(rung13)unten+=dt})}
+ assert(unten<40,'in zehn Minuten '+unten.toFixed(0)+' s kleiner als noetig');aus.unten=+unten.toFixed(0);
+ return aus
 }));
 
-test('Regler: ein Schirm mit 30 Bildern je Sekunde bekommt nach einem Haenger wieder die volle Groesse', lauf(() => {
- let wechsel=0;fitBuffer=()=>{wechsel++};
- // Stromsparen auf dem iPhone: der Schirm selbst zeigt nur 30 Bilder. Ein langer Haenger beim Laden senkt die Groesse.
- fresh12();let zeit=0;for(let i=0;i<12;i++)adapt(.125);assert(dyn<1,'Haenger senkt');
- while(dyn<1&&zeit<120){adapt(1/30);zeit+=1/30}
- assert(dyn===1,'bleibt bei '+dyn);assert(zeit<45,'erst nach '+zeit.toFixed(0)+' s');let zurueck=zeit;
- // Grenzfall: eine Stufe tiefer genau 30 Bilder, voll aber abwechselnd 33 und 50 ms. Volle Groesse darf hoechstens kurz probiert werden.
- fresh12();dyn=.875;wechsel=0;zeit=0;let holprig=0,n=0;
- while(zeit<300){let dt=dyn===1&&n++%2?.05:1/30;if(dyn===1)holprig+=dt;adapt(dt);zeit+=dt}
- assert(wechsel<=12&&holprig<12,wechsel+' Wechsel, '+holprig.toFixed(1)+' s holprig');
- return {zurueck:+zurueck.toFixed(1),wechsel,holprig:+holprig.toFixed(1)}
+test('Regler: kein Flackern, Schatten gehen hoechstens einmal probeweise an, freie Leistung wird genutzt', lauf(() => {
+ // Stufe 1 haelt nie, Stufe 0 immer.
+ neu();spiele(geraet({fest:2,stufen:[6,60,70]}),600);assert(level13()===0,'Licht '+level13());assert(licht<=3,licht+' Wechsel des Lichts');const l=licht;
+ // Volle Groesse zu langsam, eine Stufe darunter schnell.
+ neu();spiele(geraet({fest:2,stufen:[4,16,20]}),300);assert(wechsel<=16,wechsel+' Wechsel in fuenf Minuten');const w=wechsel;
+ // Last faellt weg.
+ spiele(geraet({fest:2,stufen:[2,5,6]}),200);assert(rung13===0,'zurueck auf voll: '+rung13);
+ return {licht:l,wechsel:w}
+}));
+
+test('Regler: feste Wahl bleibt fest, gemerkter Stand kommt wieder, CPU regelt nur die Aufloesung', lauf(() => {
+ const lahm=()=>.07;
+ neu(true,'2','1');assert(ladder13().length===1);spiele(lahm,20);assert(level13()===2&&rung13===0,'beides fest');
+ neu(true,'2','auto');spiele(geraet({stufen:[5,20,30]}),30);assert(level13()===2&&dyn<1,'Effekte fest, Aufloesung gibt nach');
+ neu(false,'auto','1');spiele(geraet({fest:2,stufen:[4,11,30]}),30);assert(dyn===1&&level13()===1,'Aufloesung fest, Leuchten geht: '+level13());
+ neu(true);spiele(geraet({fest:4,stufen:[9,30,38]}),30);const r=rung13;assert(r>0);rung13=0;dyn=1;recall13();assert(rung13===r&&dyn===ladder13()[r][1],'gemerkt '+rung13);
+ for(const v of ['','[]','[6,99]','[6,-1]','[4,2]','{"a":1}','[6,1.5]']){ablage[paceKey]=v;rung13=0;dyn=1;recall13();assert(rung13===0&&dyn===1,'kaputt: '+v)}
+ // Rechnet die CPU, sind 25 Bilder noch kein Grund zu verkleinern. Mitten im Lauf gewechselt bleibt der Regler heil.
+ neu(false);spiele(lahm,3);renderer.isCPU=true;assert(level13()===0);adapt(.05);spiele(()=>.04,10);
+ fresh12();spiele(()=>.04,20);assert(dyn===1,'25 Bilder reichen');spiele(()=>.02+.1*dyn*dyn,20);assert(dyn===.625,'langsame CPU: '+dyn);
+ renderer.isCPU=false;return {r}
+}));
+
+test('Bildrate: Telefone zeichnen hoechstens rund 60 Bilder, auf Wunsch 30, am Schirm mit 60 oder 90 faellt keines aus', lauf(() => {
+ const zaehle=(hz,runde)=>{let n=0;last=0;for(let i=1;i<=hz*4;i++){let ms=1000+i*1000/hz;if(runde)ms=Math.round(ms);if(due13(ms)){n++;last=ms}}return Math.round(n/4)};
+ const aus={};
+ for(const [m,r,hz,soll] of [[true,'auto',60,60],[true,'auto',90,90],[true,'auto',120,60],[true,'auto',144,72],[true,'max',120,120],[false,'auto',144,144],[true,'30',60,30],[false,'30',144,29],[true,'30',120,30],[true,'30',90,30]]){
+  mobile=m;rate13=r;for(const runde of [false,true]){const n=zaehle(hz,runde);assert(Math.abs(n-soll)<=2,[m,r,hz,runde]+': '+n);aus[r+hz+(m?'T':'')]=n}
+ }
+ last=5000;assert(due13(20),'neue Zeitrechnung');rate13='30';mobile=true;neu(true,'auto','auto','30');spiele(()=>1/30,20);assert(rung13===0,'gewollte 30 Bilder gelten nicht als langsam');
+ return aus
+}));
+
+test('Geraetetest: Empfehlung laesst dem Spiel ein Viertel der Zeit', lauf(() => {
+ assert(advice13([2,6,9])===2);assert(advice13([2,6,13])===1);assert(advice13([12,14,20])===0);assert(advice13([13,20,30])===-1);assert(advice13([4])===0);
+ assert(mid13([5,1,9,2,3])===3);return 'ok'
 }));

@@ -34,11 +34,47 @@ test('Kamera bleibt in beiden Innenraumhaeusern ausserhalb der Waende', t => {
      yaw=rot*PI/36;pitch=v;town.len=4.28;actor.root.visible=true;townCam(.08);
      let q=camera.position;a.proben++;
      if(!actor.root.visible)a.ausgeblendet++;else a.sichtbar++;
-     assert(!blockTown(q.x,q.z,q.y-.05,.1,.045,true),'Kamera steckt in Haus '+h.id)
+     // Von aussen an der Wand darf sie hinein, aber nur, wenn das Haus dafuer aus dem Bild genommen ist.
+     if(town.hide)assert(town.hide===h&&(abs(x-h.x)>h.w/2||abs(z-h.z)>h.d/2),'Haus '+h.id+' fehlt im eigenen Zimmer');
+     else assert(!blockTown(q.x,q.z,q.y-.05,.1,.045,true),'Kamera steckt in Haus '+h.id)
     }
    }
    assert(a.proben>=1000&&a.sichtbar>a.proben*.7)
   }
+  return stats
+ }, { vorspann })));
+});
+
+test('Mit dem Ruecken zur Wand bleibt die Figur im Bild, das Haus im Weg macht Platz', t => {
+ t.diagnostic(JSON.stringify(rechne(STADT, () => {
+  let m=aareSource(()=>{});town={map:m,lampPosts:[]};townIndex(m);
+  let stats={orte:0,ansichten:0,ohneHaus:0,ruck:0},vor=null;
+  for(let h of m.homes.filter(h=>h.hero||h.yard||h.id%9===0))for(let [nx,nz] of [[0,1],[0,-1],[1,0],[-1,0]]){
+   let x=h.x+nx*(h.w/2+2.2),z=h.z+nz*(h.d/2+2.2),s=townSurface(x,z,200);
+   if(!s||s.type==='Dach'||blockTown(x,z,s.y,1.9))continue;
+   // Wirklich hinlaufen, bis die Wand haelt.
+   P={...blank(),x,s:-z,y:s.y,wallT:0,safe:[x,s.y,-z],surface:s.type};
+   for(let i=0;i<150;i++)exploreStep({x:-nx,z:nz});
+   if(!P.ground||P.mode||!wallAt(P.x,-P.s,P.y,.6))continue;
+   stats.orte++;town.len=4.28;town.cut=town.hide=null;
+   // Eine Runde in vier Sekunden bei 60 Bildern, nach einer halben Sekunde Anlauf.
+   for(let i=-30;i<240;i++){
+    yaw=max(0,i)/240*TAU;actor.root.visible=true;townCam(1/60);
+    let q=camera.position.clone();
+    if(i>0){
+     stats.ansichten++;if(town.hide)stats.ohneHaus++;if(q.distanceTo(vor)>.5)stats.ruck++;
+     assert(actor.root.visible,'Figur fehlt an Haus '+h.id);
+     assert(q.distanceTo(V(P.x,P.y+1.1,-P.s))>1.2,'Kamera klebt an der Figur, Haus '+h.id);
+     // Ohne ausgeblendetes Haus steht die Kamera nie in einer Wand.
+     assert(!blockTown(q.x,q.z,q.y-.05,.1,.045,true,town.hide||false)||town.hide&&(town.hide.hero||town.hide.yard),'Kamera steckt, Haus '+h.id)
+    }
+    vor=q
+   }
+   // Frei weg von der Wand: das Haus kommt zurueck.
+   P={...P,x:h.x+nx*(h.w/2+9),s:-(h.z+nz*(h.d/2+9))};let g=townSurface(P.x,-P.s,200);
+   if(g&&g.type!=='Dach'){P.y=g.y;yaw=Math.atan2(nx,-nz);for(let i=0;i<90;i++)townCam(1/60);assert.equal(town.hide,null,'Haus '+h.id+' bleibt weg')}
+  }
+  assert(stats.orte>40&&stats.ohneHaus>stats.ansichten*.3);assert(stats.ruck<stats.ansichten*.003,stats.ruck+' Spruenge');
   return stats
  }, { vorspann })));
 });

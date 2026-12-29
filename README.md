@@ -1,6 +1,6 @@
 <h1 align="center">DÉJÀ VU · Aareplay</h1>
 
-<p align="center"><b><a href="https://github.com/marcohost33-maker/dejavu-aareplay/blob/main/DEJA_VU_Aareplay_R13.html">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version R13 · Vorschau</p>
+<p align="center"><b><a href="https://github.com/marcohost33-maker/dejavu-aareplay/blob/main/DEJA_VU_Aareplay_R13_1.html">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version R13.1 · Vorschau</p>
 <p align="center"><sub>Eine Datei · läuft offline · ohne Konto · sendet keine Daten</sub></p>
 
 <p align="center"><img src="docs/titel.webp" alt="Hauptmenü: Déjà Vu mit blauer Cap und Sprühdose vor der nächtlichen Stadt am Fluss" width="860"></p>
@@ -34,7 +34,7 @@ Es ist Nacht an der Aare, und die Stadt gehört dir. Du bist **Déjà Vu**, Writ
 1. *HTML herunterladen* öffnen und dort den Knopf *Download raw file* drücken.
 2. Die Datei mit einem aktuellen Browser öffnen. Es ist keine Installation nötig, nur JavaScript muss aktiv sein. Der erste Aufbau der Stadt dauert ein paar Sekunden.
    - Auf iPhone und iPad zeigt die Vorschau der Dateien-App kein JavaScript. Dort braucht es eine App, die HTML-Dateien mit JavaScript ausführt. Am einfachsten spielst du am Computer oder auf einem Android-Gerät.
-3. Für den Einstieg **Nachtpost** wählen. Wer zuerst üben will, nimmt **Training**. Beim nächsten Mal bringt dich **Weiterspielen** dorthin zurück, wo du aufgehört hast.
+3. Für den Einstieg **Nachtpost** oder **Stadt erkunden** wählen. In der Stadt zeigt dir eine Zeile am Bildrand einen Griff nach dem andern und verschwindet, sobald du ihn kannst. Wer lange üben will, nimmt **Training**. Beim nächsten Mal bringt dich **Weiterspielen** dorthin zurück, wo du aufgehört hast.
 
 ## Steuerung
 
@@ -92,8 +92,9 @@ Spiele möglichst nur in einem Tab. Hat ein anderer gespeichert, schreibt der ä
 Dies ist eine Vorschau. Ehrlich gesagt gehört dazu:
 
 - Geprüft wird automatisch in Browsern ohne echte Grafikkarte. **Auf echten Telefonen, mit echten Controllern und Druckstiften ist das Spiel noch nicht abgenommen.**
-- Auf schwachen Geräten kann es ruckeln. Bei reiner Prozessorgrafik und 800 × 456 Bildpunkten brauchte ein Bild auf unserem Prüfrechner (4 Kerne) im Median 17 ms, etwa jedes zwanzigste 33 ms oder mehr. Eine frühere Messung auf einem anderen Rechner ergab mit R11 41 und 229 ms. Dauert ein Bild länger, senkt das Spiel die Auflösung jetzt auch auf sehr langsamen Geräten.
-- Licht, Schatten und Leuchten kosten Leistung, die wir ohne echte Grafikkarte nicht ehrlich messen können. Auf dem Telefon läuft deshalb die mittlere Stufe. Bleibt das Bild trotz kleinerer Auflösung zu langsam, fällt das Leuchten weg. Unter *Optionen → Grafik* schaltest du es selbst.
+- Auf schwachen Geräten kann es ruckeln. Bei reiner Prozessorgrafik und 800 × 456 Bildpunkten brauchte ein Bild auf unserem Prüfrechner (4 Kerne) im Median 17 ms, etwa jedes zwanzigste 33 ms oder mehr. Eine frühere Messung auf einem anderen Rechner ergab mit R11 41 und 229 ms.
+- Licht, Schatten und Leuchten kosten Leistung, die wir ohne echte Grafikkarte nicht ehrlich messen können. Das Spiel misst deshalb selbst: Kommt es nicht auf 60 Bilder je Sekunde, nimmt es Schritt für Schritt Leuchten, Auflösung und Schatten zurück und merkt sich, was hält. Geprüft ist das an nachgestellten, nicht an echten Geräten.
+- Unter *Optionen → Grafik* stellst du alles von Hand und begrenzt die Bildrate, das schont den Akku. Der **Gerätetest** dort misst in der Stadt, was dein Gerät schafft. Das Ergebnis kopierst du mit einem Knopf, von selbst geht nichts weg. Ein solcher Text von einem echten Telefon hilft uns sehr.
 - Der Ton ist gerechnet und bisher nur an Messwerten geprüft, nicht mit vielen Ohren und Lautsprechern. Musik gibt es keine. Auf dem iPhone soll deine eigene Musik weiterlaufen und das Spiel dem Stummschalter folgen, am Gerät geprüft ist das noch nicht.
 - Mit der Tastatur zeichnest du im Atelier von Punkt zu Punkt. Feiner geht es mit Maus, Finger oder Stift.
 
@@ -108,14 +109,14 @@ sha256sum --check SHA256SUMS.txt                                   # Linux, Git 
 ```
 
 ```powershell
-Get-FileHash DEJA_VU_Aareplay_R13.html -Algorithm SHA256          # Windows
+Get-FileHash DEJA_VU_Aareplay_R13_1.html -Algorithm SHA256          # Windows
 ```
 
 ## Aufbau des Repositorys
 
 | Ordner oder Datei | Inhalt |
 |---|---|
-| `DEJA_VU_Aareplay_R13.html` | das fertige Spiel |
+| `DEJA_VU_Aareplay_R13_1.html` | das fertige Spiel |
 | `quelle/` | Quelltext, Bilder und das Bauskript, das daraus bytegleich die Spieldatei erzeugt |
 | `tests/` | Rechentests, Härtungs-, Browser- und Oberflächentests und eine Gegenprobe mit eingebauten Fehlern |
 | `tools/pruefen.mjs` | prüft Sicherheitsrichtlinie, Netzadressen, Version und Prüfsummen |

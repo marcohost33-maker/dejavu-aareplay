@@ -2,12 +2,14 @@
 // Everything here works on display colours after the encoding step, the palette of the city stays the same.
 // The CPU renderer never sees this file's shaders. Nothing in here changes a rule of the game.
 const sunLow13=V(.236,.253,-1).normalize(),sunKey13=V(.30,.62,-1).normalize();
-let effects='auto',spare13=false;
+let effects='auto';
 const light13={
  // three only sends its own cameraPosition to lit materials, a basic material would read 0,0,0.
  uEye:{value:V()},uTime:{value:0},uSun:{value:sunLow13},uKey:{value:sunKey13},uOn:{value:0},
  uShade:{value:null},uShadeM:{value:new T.Matrix4()},uShadeT:{value:new T.Vector2(1,1)},uShadeOn:{value:0},
  uBody:{value:new T.Vector4(1,1,1,0)},
+ // Middle and half size of the house the camera stands in, see room13. Zero size: none.
+ uCut:{value:new T.Vector4()},
  uSelf:{value:null},uSelfM:{value:new T.Matrix4()},uSelfOn:{value:0},
  uLamp:{value:Array.from({length:6},()=>new T.Vector4(0,-999,0,0))}
 };
@@ -60,10 +62,18 @@ float sun13(vec3 w,vec3 N){
  }
  return lit;
 }`;
+// Moves every corner inside that house in front of the near plane. No discard, so tiled phone chips keep their early depth test.
+function leave13(s){
+ s.uniforms.uCut=light13.uCut;
+ s.vertexShader='uniform vec4 uCut;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec2 q=abs((modelMatrix*vec4(transformed,1.)).xz-uCut.xy);if(q.x<uCut.z&&q.y<uCut.w)gl_Position.z=-2.*gl_Position.w;}')
+}
+/** For pictures and lamps on a wall that keep their own colours. */
+function house13(mat){mat.userData.house13=true;mat.onBeforeCompile=leave13;mat.customProgramCacheKey=()=>'h13';return mat}
 /** kind: wall, land, road, water, mark. The colour of the material stays the base of everything. */
 function relight13(mat,kind){
- mat.customProgramCacheKey=()=>'r13'+kind;
+ mat.customProgramCacheKey=()=>'r13'+kind;const house=kind==='wall'||kind==='mark';mat.userData.house13=house;
  mat.onBeforeCompile=(s,r)=>{
+  if(house)leave13(s);
   // WebGL 1 lacks what this needs. There the plain colours stay.
   if(!r.capabilities.isWebGL2)return;
   Object.assign(s.uniforms,light13);
@@ -126,12 +136,6 @@ function dome13(){
 
 // Shadows. The city stands still: its map is drawn once and again only after about ten metres. The figure has a small map of its own.
 const shades13={city:null,self:null,cam:new T.OrthographicCamera(-1,1,1,-1,1,260),own:new T.OrthographicCamera(-1.55,1.55,1.55,-1.55,1,40),at:null,old:null,flat:null,bias:new T.Matrix4().set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1)};
-/** 0 off, 1 light and shadows, 2 also glow. */
-function level13(){
- if(!renderer||renderer.isCPU||!renderer.capabilities.isWebGL2)return 0;
- if(effects==='auto')return spare13?1:mobile?1:2;
- return Number(effects)
-}
 function depthTarget13(size){
  const t=new T.WebGLRenderTarget(size,size,{minFilter:T.NearestFilter,magFilter:T.NearestFilter,generateMipmaps:false});
  t.depthTexture=new T.DepthTexture(size,size,T.UnsignedIntType);return t
@@ -148,7 +152,7 @@ function depth13(target,cam){
 }
 /** Before the picture: refresh what moved. */
 function shadows13(){
- const s=shades13,on=level13()>0&&free&&!!town;light13.uOn.value=on?1:0;
+ const s=shades13,on=(probe13.busy?probe13.level:level13())>0&&free&&!!town;light13.uOn.value=on?1:0;
  // Forget the place as well. Otherwise the same spot would stay without shadows after a night run.
  if(!on){light13.uShadeOn.value=light13.uSelfOn.value=light13.uBody.value.w=0;s.at=null;return}
  light13.uTime.value=calm?0:clock;light13.uEye.value.copy(camera.position);
@@ -215,10 +219,17 @@ function glowPass13(){
  run(g.add,null,u=>{u.a.value=g.a.texture;u.b.value=g.d.texture;u.k.value=free?.62:.8});
  renderer.setRenderTarget(null);renderer.autoClear=clear
 }
+/** Leave out the house in front of the camera. Its shadow stays, the sun does not care where the camera is. */
+function hide13(){
+ const h=free&&town?town.hide:null,c=light13.uCut.value;
+ // Eaves reach out .7, the balcony of some houses 1.5 to the front.
+ if(h)c.set(h.x,h.z+(h.edge?.4:0),h.w/2+.78,h.d/2+(h.edge?1.2:.78));else c.set(0,0,0,0)
+}
 /** One picture of the world. The only place that calls the renderer for the game view. */
 function paint13(){
+ hide13();
  if(renderer.isCPU){renderer.render(scene,camera);return}
- const play=mode==='game'||mode==='place',level=level13();
+ const play=mode==='game'||mode==='place'||probe13.busy,level=probe13.busy?probe13.level:level13();
  shadows13();renderer.render(scene,camera);
  if(level>1&&play)glowPass13()
 }

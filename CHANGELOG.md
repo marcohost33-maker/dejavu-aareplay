@@ -2,6 +2,25 @@
 
 Die Form folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Die neuste Version steht zuoberst.
 
+## R13.1 · 2026-12-29
+
+Flüssiger auf schwächeren Geräten, freie Sicht an der Wand und ein sanfter Einstieg. Spielstände und Sicherungsdateien aus R13 und früher passen unverändert.
+
+### Neu
+
+- Erste Schritte in der Stadt: laufen, umsehen, sprayen, springen, sprinten, klettern, goldene Dose. Eine Zeile nach der andern, jede verschwindet, sobald du den Griff kannst. Wer schon gespielt hat, sieht sie nicht. Unter *Optionen → Ton & Spiel* schaltest du sie aus oder beginnst von vorn.
+- Gerätetest unter *Optionen → Grafik*: misst in der Stadt, wie lange ein Bild auf deinem Gerät in jeder Stufe dauert, und empfiehlt eine. Das Ergebnis lässt sich kopieren.
+- Bildrate wählbar: automatisch (Telefone höchstens 60, das schont den Akku), wie der Schirm oder höchstens 30. Auf Wunsch steht sie oben links.
+
+### Geändert
+
+- Die Automatik zielt auf 60 Bilder je Sekunde statt auf 22. Sie nimmt nacheinander Leuchten, Auflösung und Schatten zurück, prüft jeden Schritt und macht ihn rückgängig, wenn er nichts bringt. Was hält, merkt sie sich für den nächsten Start.
+- Alle Texturen der Stadt gehen beim Aufbau an die Grafikkarte, nicht erst beim ersten Hinsehen.
+
+### Behoben
+
+- Mit dem Rücken zur Wand fuhr die Kamera in die Figur, in fast jeder zweiten Blickrichtung war sie nicht zu sehen. Jetzt bleibt die Kamera stehen und das Haus im Weg wird ausgeblendet.
+
 ## R13 · 2026-12-29
 
 Neue Oberfläche, Licht und Schatten, eine Kamera, die mitgeht, und zwei neue Anreize in der Stadt. Spielstände aus R11.1, R12.1 und R12.3 passen unverändert. Eine Sicherungsdatei aus R13 enthält zusätzlich die goldenen Dosen.

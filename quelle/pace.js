@@ -1,0 +1,129 @@
+// Keeps the picture fluid. A ladder leads from the full picture down to the cheapest one, each rung lighter than the one above.
+// The browser tells no load, only when it shows the next picture. So every step is a trial: it is measured and taken back if it does not hold.
+const rungs13={
+ 2:[[2,1],[2,.875],[2,.75],[1,.75],[1,.625],[0,.75],[0,.625]],
+ 1:[[1,1],[1,.875],[1,.75],[1,.625],[0,.75],[0,.625]],
+ 0:[[0,1],[0,.875],[0,.75],[0,.625]]
+};
+const paceKey='dv.aareplay.pace.13';
+let rate13='auto',showRate13=false,rung13=0,patience=4;
+const pace13={list:[],time:0,wait:.25,frames:0,good:0,raised:false,seen:[],jump:-1,sure:false,cap:0,hold:0,tries:0,top:0,now:0};
+/** Light, shadows and glow need WebGL 2 on the graphics card. */
+function canLight13(){return !!renderer&&!renderer.isCPU&&renderer.capabilities.isWebGL2}
+/** What the automatic may choose from. A fixed option leaves only the other half of the ladder. */
+function ladder13(){
+ const size=prefQuality==='auto',best=!canLight13()?0:effects==='auto'?(mobile?1:2):-1;
+ if(best<0){const e=Number(effects);return size?rungs13[0].map(([,q])=>[e,q]):[[e,1]]}
+ return size?rungs13[best]:Array.from({length:best+1},(_,i)=>[best-i,1])
+}
+/** 0 off, 1 light and shadows, 2 also glow. */
+function level13(){
+ if(!canLight13())return 0;
+ if(effects!=='auto')return Number(effects);
+ const l=ladder13();return l[min(rung13,l.length-1)][0]
+}
+function setRung13(r){
+ const l=ladder13(),p=pace13;rung13=clamp(r,0,l.length-1);dyn=l[rung13][1];
+ p.list.length=0;p.time=p.good=p.frames=0;p.wait=.25;fitBuffer();
+ // The next visit starts where this one worked, instead of stuttering through the same search again.
+ try{localStorage.setItem(paceKey,JSON.stringify([l.length,rung13]))}catch{}
+}
+/** New options or another renderer: start over from the full picture. */
+function fresh12(){Object.assign(pace13,{raised:false,seen:[],jump:-1,sure:false,cap:0,hold:0,tries:0,top:0});patience=4;setRung13(0)}
+function recall13(){
+ try{const v=JSON.parse(localStorage.getItem(paceKey)||'null'),n=ladder13().length;if(Array.isArray(v)&&v[0]===n&&Number.isInteger(v[1])&&v[1]>0&&v[1]<n)setRung13(v[1])}catch{}
+}
+/** Phones stop at about 60 pictures a second. More would only cost heat, and heat costs speed. */
+function due13(ms){const gap=rate13==='30'?29:rate13==='auto'&&mobile?10.4:0;return !last||ms<last||ms-last>=gap}
+function limit13(){const p=pace13;return max(p.cap*1.12,renderer?.isCPU||rate13==='30'?.045:.0217)}
+/**
+ * Looks at three quarters of a second at a time. The slowest quarter of the pictures may drop out, more than that counts as slow.
+ * No rung helps against a display that saves power at 30 pictures a second, or against a busy processor. Then the picture goes
+ * back up to the best rung that was no slower, and that pace is accepted for a while.
+ */
+function adapt(dt){
+ if(mode!=='game'||dt<=0||document.hidden)return;
+ const p=pace13;
+ if(p.wait>0||p.frames<2){p.wait-=dt;p.frames++;return}
+ p.list.push(dt);p.time+=dt;
+ if(p.time<.75||p.list.length<6)return;
+ const s=p.list.sort((a,b)=>a-b),at=f=>s[min(s.length-1,s.length*f|0)],pace=at(.75),even=at(.9)-at(.1)<.003,spent=p.time;
+ p.list=[];p.time=0;p.now=pace;
+ const l=ladder13(),end=l.length-1;if(!end)return;
+ if(pace>limit13()){
+  p.good=0;
+  if(p.raised){
+   // That rung does not hold. Wait longer before the next try. Shadows that come and go would be worse than none: that door stays shut.
+   p.raised=false;patience=min(90,patience*2);
+   if(l[rung13][0]!==l[rung13+1][0])p.top=rung13+1;
+   setRung13(rung13+1);return
+  }
+  if(rung13<end){
+   p.seen[rung13]=pace;
+   // Even steps of 33 ms are either the display itself or a card that just misses every second picture. One look at the lowest rung tells.
+   if(even&&pace>.030&&pace<.036&&!p.sure){p.jump=rung13;p.sure=true;setRung13(end)}
+   else setRung13(rung13+clamp(Math.round(pace/limit13()),1,3));
+   return
+  }
+  p.cap=pace;p.hold=20*2**min(4,p.tries++);p.jump=-1;const r=p.seen.findIndex(t=>t*.85<pace);p.seen=[];if(r>=0)setRung13(r);
+  return
+ }
+ // Clearly faster than the accepted pace: whatever held it back is gone. Look again, less often each time.
+ if(p.cap&&(p.hold-=spent)<=0&&pace<p.cap*.85)p.cap=0;
+ if(p.jump>=0){const r=p.jump+1;p.jump=-1;if(r<end){setRung13(r);return}}
+ p.seen=[];p.good+=spent;
+ if(rung13>p.top&&p.good>=patience){if(p.raised)patience=4;setRung13(rung13-1);p.raised=true}
+}
+
+// Device test. Between two pictures the browser waits for the display, so the frame rate hides how much room is left.
+// Reading one pixel back forces the graphics card to finish first. That gives the real time for one picture.
+const probe13={busy:false,level:0,text:''};
+const lightNames13=['Ohne Effekte','Licht und Schatten','Alles mit Leuchten'];
+const mid13=a=>a.slice().sort((x,y)=>x-y)[a.length>>1];
+function cardName13(){
+ if(renderer.isCPU)return 'CPU';
+ const gl=gpu.getContext(),x=gl.getExtension('WEBGL_debug_renderer_info');
+ return String(gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:gl.RENDERER)).slice(0,90)+(canLight13()?' · WebGL 2':' · WebGL 1')
+}
+/** The highest level that leaves a quarter of the 16.7 ms for the game itself. -1: none, the resolution has to give way. */
+function advice13(ms){let best=-1;ms.forEach((t,i)=>{if(t<=12)best=i});return best}
+async function measure13(tell=()=>{}){
+ const q=probe13,tick=()=>new Promise(r=>requestAnimationFrame(r)),alive=()=>mode==='probe'&&!document.hidden,gaps=[],ms=[];
+ const kept=rung13,cpuDraw=renderer.isCPU,gl=cpuDraw?null:gpu.getContext(),px=new Uint8Array(4);
+ tell('Schirm …');
+ for(let i=0,t=await tick();i<24;i++){const n=await tick();gaps.push(n-t);t=n}
+ q.busy=true;const keptSize=dyn;dyn=1;fitBuffer();
+ try{
+  for(let level=0;level<(canLight13()?3:1);level++){
+   q.level=level;tell(lightNames13[level]+' …');const t=[];
+   for(let i=0;i<16;i++){
+    await tick();if(!alive())return null;
+    const a=performance.now();paint13();gl?.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);
+    if(i>3)t.push(performance.now()-a)
+   }
+   ms.push(mid13(t))
+  }
+  return {ms,hz:Math.round(1000/mid13(gaps)),w:renderer.domElement.width,h:renderer.domElement.height,card:cardName13()}
+ }finally{q.busy=false;dyn=keptSize;rung13=kept;fitBuffer();repaint=true}
+}
+function report13(r){
+ const n=advice13(r.ms),c=x=>x.toFixed(1).replace('.',',');
+ return [document.title.split(' · ')[0]+' · Gerätetest','Grafik: '+r.card,'Bild: '+r.w+' × '+r.h+' · Schirm '+innerWidth+' × '+innerHeight+' × '+(+devicePixelRatio.toFixed(2))+' · '+r.hz+' Bilder/s',
+  ...r.ms.map((t,i)=>lightNames13[i]+': '+c(t)+' ms je Bild'),
+  'Empfehlung: '+(n<0?'Adaptive Auflösung, Effekte aus':lightNames13[n]),
+  'Automatik im Spiel: '+lightNames13[level13()]+' · Auflösung '+Math.round(dyn*100)+' %'+(pace13.now?' · '+Math.round(1/pace13.now)+' Bilder/s':'')]
+}
+async function copy13(text,button){
+ let ok=false;try{await navigator.clipboard.writeText(text);ok=true}catch{}
+ if(!ok){const s=getSelection(),r=document.createRange();r.selectNodeContents($('probeText13'));s.removeAllRanges();s.addRange(r);try{ok=document.execCommand('copy')}catch{}}
+ button.textContent=ok?'Kopiert':'Markiert · bitte kopieren'
+}
+function deviceTest13(){
+ dialog('probe','Gerätetest','<p id="probeNow13" role="status">Startet …</p><pre id="probeText13" tabindex="0" role="region" aria-label="Ergebnis" hidden></pre><p class="weiter">Gemessen wird an deinem Ort mit voller Auflösung. Das Ergebnis bleibt auf diesem Gerät, bis du es selbst weitergibst.</p>',[['Ergebnis kopieren',()=>copy13(probe13.text,$('sheet').querySelector('.major'))],['Nochmals messen',deviceTest13],['Zurück',()=>help(true)]]);
+ const [copy,again]=$('sheet').querySelectorAll('.choices button'),note=$('probeNow13'),out=$('probeText13');copy.disabled=again.disabled=true;
+ measure13(s=>{note.textContent=s}).then(r=>{
+  if(!note.isConnected)return;again.disabled=false;
+  if(!r){note.textContent='Messung abgebrochen.';return}
+  const lines=report13(r);probe13.text=lines.join('\n');out.textContent=probe13.text;out.hidden=false;copy.disabled=false;note.textContent=lines.at(-2);copy.focus({preventScroll:true})
+ },e=>{console.warn(e);if(note.isConnected){note.textContent='Messung nicht möglich.';again.disabled=false}})
+}

@@ -226,7 +226,7 @@ test('Ton kommt nach einem Anruf mit der naechsten Eingabe wieder, ein haengende
     const neu = await seite.evaluate(() => { bild(5); return [kanaele.length, kanaele[0].stumm, rig.ctx === audioCtx, mode]; });
     assert.deepEqual(neu, [2, true, true, 'game']);
     // Gelandet ohne Ton: beim Einschalten kommt kein spaeter Aufprall. Neue Grafikart: die Aufloesung faengt voll an.
-    assert.deepEqual(await seite.evaluate(() => { sound = false; events('land'); bild(2); sound = true; const spaet = landed; dyn = .625; patience = 2160; fresh12(); return [spaet, dyn, patience]; }), [false, 1, 135]);
+    assert.deepEqual(await seite.evaluate(() => { sound = false; events('land'); bild(2); sound = true; const spaet = landed; dyn = .625; patience = 64; fresh12(); return [spaet, dyn, patience]; }), [false, 1, 4]);
     // In der Pause bleibt es still, auch bei Eingaben.
     await seite.evaluate(() => pause()); await seite.waitForFunction(() => audioCtx.state === 'suspended'); await seite.keyboard.press('KeyR');
     assert.equal(await seite.evaluate(() => audioCtx.state), 'suspended');
@@ -240,13 +240,15 @@ test('Im Spiel: Zwischenbilder auf schnellen Schirmen, Regler auf langsamen, Fue
       const alt = paint13, orte = []; paint13 = () => { if (free) orte.push([actor.root.position.x, actor.root.position.z]); };
       enterTown(8, true); const y = townSurface(-104, 11, 5).y; P = { ...blank(), x: -104, y, s: -11, wallT: 0, safe: [-104, y, -11] }; yaw = Math.PI / 2; keys.add('KeyW'); keys.add('ShiftLeft'); bild(288, 1000 / 144); keys.clear();
       const d = orte.slice(-100).map((p, i, l) => i ? Math.hypot(p[0] - l[i - 1][0], p[1] - l[i - 1][1]) : 0).slice(1);
-      prefQuality = 'auto'; dyn = 1; bild(100, 230); const klein = dyn; dyn = 1; slowFrames = fastFrames = 0; fitBuffer();
+      // Ein Geraet, dem Licht und volle Aufloesung zu viel sind. Die Automatik muss unter die Grenze kommen und dort bleiben.
+      prefQuality = effects = 'auto'; fresh12(); const ziel = limit13() * 1000, dauer = () => Math.max(16.7, 5 + dyn * dyn * [1.1, 1.8, 2.6][level13()] * ziel); let lang = 0;
+      for (let i = 0; i < 1500; i++) { const ms = dauer(); if (i > 900 && ms > ziel) lang++; bild(1, ms); } const klein = [dauer() / ziel, dyn, lang]; prefQuality = '1'; fresh12(); fitBuffer();
       const h = town.map.homes.find(h => !h.hero && !h.yard), x = h.x + h.w * .27, z = h.z + h.d * .3;
       P = { ...blank(), x, y: roofY(h, x), s: -z, wallT: 0, safe: P.safe, face: Math.PI / 2, surface: 'Dach' }; bild(60);
       const fuss = ['R', 'L'].map(n => { const f = actor.root.getObjectByName('S_FOOT_' + n).localToWorld(V(0, -.143, .077)); return f.y - townSurface(f.x, f.z, f.y + .5).y; });
       paint13 = alt; bild(1); return { schwankung: Math.max(...d) - Math.min(...d), mittel: d.reduce((a, b) => a + b) / d.length, klein, fuss, dach: P.surface };
     });
-    assert.ok(r.mittel > .05 && r.schwankung < .003, JSON.stringify(r)); assert.equal(r.klein, .625); assert.equal(r.dach, 'Dach');
+    assert.ok(r.mittel > .05 && r.schwankung < .003, JSON.stringify(r)); assert.ok(r.klein[0] < 1 && r.klein[1] < 1 && r.klein[2] < 60, 'Regler ' + r.klein); assert.equal(r.dach, 'Dach');
     for (const f of r.fuss) assert.ok(Math.abs(f) < .025, 'Sohle ' + f + ' m vom Dach');
   });
 });
