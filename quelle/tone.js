@@ -3,6 +3,8 @@
 let volume=1,rig=null,landed=false;
 // During a call the clock of the context stands still. Sounds added then would all start at once afterwards.
 const deaf12=()=>!sound||!audioCtx||audioCtx.state==='interrupted';
+// Measured against the usual loudness on phones, the whole mix was about 20 dB too low. The limiter catches the peaks.
+const loud14=3.4;
 const volumes12={'0.5':'Leise','1':'Normal','1.6':'Laut'};
 // Band centre, width, length, strength and body of one footfall.
 const grounds12={
@@ -13,7 +15,10 @@ const grounds12={
 function rig12(ctx){
  let out=ctx.createGain(),limit=ctx.createDynamicsCompressor(),noise=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),d=noise.getChannelData(0),seed=1938;
  for(let i=0;i<d.length;i++)d[i]=((seed=Math.imul(seed,1664525)+1013904223>>>0)/2147483648)-1;
- out.gain.value=volume;limit.threshold.value=-9;limit.ratio.value=14;out.connect(limit);limit.connect(ctx.destination);
+ out.gain.value=volume*loud14;limit.threshold.value=-9;limit.ratio.value=14;limit.attack.value=.001;out.connect(limit);
+ // The limiter lets the first thousandth of a hard hit through. A bent line behind it rounds that off instead of clipping it.
+ const bend=ctx.createWaveShaper(),line=new Float32Array(1025);for(let i=0;i<1025;i++){const x=(i-512)/512*2,a=abs(x);line[i]=a<.6?x:Math.sign(x)*(.6+.36*Math.tanh((a-.6)/.36))}
+ bend.curve=line;const half=ctx.createGain();half.gain.value=.5;limit.connect(half);half.connect(bend);bend.connect(ctx.destination);
  let b={ctx,out,noise,turn:0,loops:{}};
  for(let [name,type,f,q] of [['river','bandpass',520,.35],['city','lowpass',150,.5],['air','bandpass',880,.6],['can','highpass',3600,.7]]){
   let s=ctx.createBufferSource(),w=ctx.createBiquadFilter(),g=ctx.createGain();
@@ -29,6 +34,17 @@ function burst12(b,t,type,f,q,level,length,pan=0){
  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(level,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+.004+length);
  if(pan&&c.createStereoPanner){end=c.createStereoPanner();end.pan.value=pan;g.connect(end)}
  s.connect(w);w.connect(g);end.connect(b.out);s.start(t,b.turn,length+.03)
+}
+/** Short signals. Small loudspeakers give nothing back below about 400 Hz, so every low sweep has a partner above. */
+function cue14(k){
+ if(deaf12())return;const b=rigNow(),t=b.ctx.currentTime,air=(f,level,length)=>burst12(b,t,'bandpass',f,.8,level,length);
+ if(k==='jump'||k==='kick'){ping(185,.11,400,.045);ping(555,.1,1200,.045);air(1500,.07,.07)}
+ else if(k==='dodge'){ping(99,.16,45,.045);air(1050,.18,.15)}
+ else if(k==='slide'){ping(99,.16,45,.043);air(1500,.6*level12(6.8),.36)}
+ else if(k==='reset'){ping(210,.31,56,.036);ping(840,.31,224,.04)}
+ else if(k==='flow'){const n=min(9,P.flow?.n||1);ping(420+70*n,.12,640+90*n,.068);ping(840+140*n,.09,1280+180*n,.014)}
+ else if(k==='star'){ping(740,.15,1360,.066);ping(1480,.2,2040,.032,.07)}
+ else if(k==='cp'||k==='spray'){ping(495,.19,880,.06);ping(990,.16,1760,.016)}
 }
 /** One footfall: the ground's own band and a dull body. */
 function tread12(b,t,ground,level,pan=0){
@@ -54,28 +70,28 @@ function foley12(){
   h.step=step;
   if((run||['walk','sneak','balance'].includes(p.k))&&t-h.at>.1){h.at=t;tread12(b,t,ground,level12(run?8.2:loud10(p)))}
  }
- aim12(b,'can',p.mode==='ink'&&p.age>=p.lead||p.mode==='spray'&&p.k==='spray'?.085:0,.03);
- aim12(b,'air',p.ground?p.surface==='Dach'?.012:0:.10*clamp(-p.vy/17),.12);
+ aim12(b,'can',p.mode==='ink'&&p.age>=p.lead||p.mode==='spray'&&p.k==='spray'?.021:0,.03);
+ aim12(b,'air',p.ground?p.surface==='Dach'?.012:0:.06*clamp(-p.vy/17),.12);
  let z=-p.s,bank=free?max(0,abs(p.x-town.map.flow(z))-town.map.half(z)):14;
- aim12(b,'river',.075*Math.exp(-bank/21));aim12(b,'city',.055);
+ aim12(b,'river',.045*Math.exp(-bank/21));aim12(b,'city',.055);music14(b,t);
  if(!night)return;
  night.guards.forEach((g,i)=>{
   let n=Math.floor(g.phase/PI),q=h.guards[i]??={n,alert:false},dx=g.x-p.x,dz=g.z+p.s,d=hypot(dx,dz),alert=!!(g.watch&&g.level>.19);
   if(n!==q.n){q.n=n;if(d<16)tread12(b,t,'Weg',.34*(1-d/16)**2,.8*clamp((dx*cos(yaw)+dz*sin(yaw))/max(1,d),-1,1))}
   // The call in two notes up, the all clear in two notes down, the arrival of the message as a short trill.
   const call=!!g.call,order=!!g.order;
-  if(call&&!q.call){ping(988,.1,988,.045);ping(1319,.16,1319,.04,.12)}
-  if(!call&&q.call&&!night.guards.some(o=>o.order)){ping(740,.1,740,.035);ping(494,.2,494,.035,.12)}
-  if(order&&!q.order)ping(1175,.22,1480,.045);
+  if(call&&!q.call){duck14(b);ping(988,.1,988,.075);ping(1319,.16,1319,.066,.12)}
+  if(!call&&q.call&&!night.guards.some(o=>o.order)){ping(740,.1,740,.055);ping(494,.2,494,.055,.12)}
+  if(order&&!q.order)ping(1175,.22,1480,.07);
   q.call=call;q.order=order;
-  if(alert&&!q.alert)ping(587,.13,784,.04);
+  if(alert&&!q.alert){duck14(b);ping(587,.13,784,.07);ping(1174,.13,1568,.035)}
   q.alert=alert
  })
 }
 /** Leaving the game: fade out, then let the audio device sleep. */
 function quiet12(){
  if(!audioCtx)return;
- if(rig)for(let name in rig.loops)aim12(rig,name,0,.05);
+ if(rig){for(let name in rig.loops)aim12(rig,name,0,.05);music14(rig,rig.ctx.currentTime,false)}
  setTimeout(()=>{if(mode!=='game')audioCtx.suspend().catch(()=>{})},450)
 }
 // No look at the state: right after suspend() it can still say running.
@@ -90,4 +106,4 @@ function rouse12(){
  if(audioCtx&&silent12&&now-silent12>3000){audioCtx.close().catch(()=>{});audioCtx=null;silent12=0}
  silent12||=now;unlock()
 }
-function setVolume12(v){volume=v;if(rig)rig.out.gain.setTargetAtTime(v,rig.ctx.currentTime,.03)}
+function setVolume12(v){volume=v;if(rig)rig.out.gain.setTargetAtTime(v*loud14,rig.ctx.currentTime,.03)}

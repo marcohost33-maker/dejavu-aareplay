@@ -56,7 +56,7 @@ function panorama(studio){
 let prefQuality='auto',dyn=1,mirror=false,padOpacity=1,remembered=true;
 const prefsKey='dv.aareplay.settings.8';
 function savePrefs(){
- try{localStorage.setItem(prefsKey,JSON.stringify({prefQuality,graphics,effects,lookSpeed,mobile,calm,sound,volume,predict,assist,allowDrag,mirror,padOpacity,followCam,viewPad,buzz,bigUi,rate13,showRate13,steps13:learn13.mask}));remembered=true}catch{remembered=false}
+ try{localStorage.setItem(prefsKey,JSON.stringify({prefQuality,graphics,effects,lookSpeed,mobile,calm,sound,volume,predict,assist,allowDrag,mirror,padOpacity,followCam,viewPad,buzz,bigUi,rate13,showRate13,steps13:learn13.mask,penFeel14:feel14.pen,handFeel14:feel14.hand,music}));remembered=true}catch{remembered=false}
 }
 function getPrefs(){
  try{
@@ -68,10 +68,12 @@ function getPrefs(){
   followCam=bool('followCam',true);viewPad=bool('viewPad',false);buzz=bool('buzz',true);bigUi=bool('bigUi',false);showRate13=bool('showRate13',false);
   if(Number.isInteger(a.steps13)&&a.steps13>=0&&a.steps13<=allSteps13)learn13.mask=a.steps13;
   if(['auto','max','30'].includes(a.rate13))rate13=a.rate13;
+  if([0,1,2].includes(a.penFeel14))feel14.pen=a.penFeel14;
+  if([0,1].includes(a.handFeel14))feel14.hand=a.handFeel14;
   if([.65,1,1.45].includes(a.lookSpeed))lookSpeed=a.lookSpeed;
   if([1,.8,.6].includes(a.padOpacity))padOpacity=a.padOpacity;
   if([.5,1,1.6].includes(a.volume))volume=a.volume;
-  mobile=bool('mobile',mobile);calm=bool('calm',calm);sound=bool('sound',sound);mirror=bool('mirror',false);
+  mobile=bool('mobile',mobile);calm=bool('calm',calm);sound=bool('sound',sound);music=bool('music',false);mirror=bool('mirror',false);
   predict=bool('predict',predict);assist=bool('assist',assist);allowDrag=bool('allowDrag',allowDrag)
  }catch{remembered=false}
 }

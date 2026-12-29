@@ -22,12 +22,16 @@ test('Kein ungeschützter zweiter Schreibversuch',()=>{
  assert.equal(replace9(values),'restored');assert.deepEqual([...m],before);
 });
 test('Rohsicherungen sind keine Spielstandziele',()=>{
- const {m,undo12}=setup();m.set(C+'.sicherung','früh');m.set(J,JSON.stringify([[A,'16'],[C+'.sicherung',null]]));
+ const {m,undo12}=setup();m.set(C+'.sicherung','früh');m.set(J,JSON.stringify([[A,'16','58'],[C+'.sicherung',null,'früh']]));
  assert.equal(undo12(),false);assert.equal(m.get(A),'58');assert.equal(m.get(C+'.sicherung'),'früh');
 });
 test('Doppelte Ziele werden vor der ersten Änderung abgewiesen',()=>{
- const {m,undo12}=setup();m.set(J,JSON.stringify([[A,'43'],[A,'48']]));
+ const {m,undo12}=setup();m.set(J,JSON.stringify([[A,'43','58'],[A,'48','58']]));
  assert.equal(undo12(),false);assert.equal(m.get(A),'58');
+});
+test('Dieselben Einträge mit erlaubten Zielen werden zurückgenommen',()=>{
+ const {m,undo12}=setup();m.set(C,'neu');m.set(J,JSON.stringify([[A,'16','58'],[C,null,'neu']]));
+ assert.equal(undo12(),true);assert.equal(m.get(A),'16');assert.equal(m.has(C),false);assert.equal(m.has(J),false);
 });
 test('Ein noch ausstehender Wechsel darf nicht verdrängt werden',()=>{
  const {m,replace9}=setup();m.set(J,JSON.stringify([[A,'21']]));const before=[...m];

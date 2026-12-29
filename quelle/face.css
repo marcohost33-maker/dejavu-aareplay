@@ -141,3 +141,13 @@ input[role=switch]:checked{background:#12a9c4;border-color:#8bf6ff}input[role=sw
 @media(max-width:480px){#probeText13{font-size:12.5px;padding:10px}#probeNow13{font-size:1em;margin:.3em 0}}
 #hud[data-learn=lauf] #stick,#hud[data-learn=sprint] #stick,#hud[data-learn=sprung] #touch #leap,#hud[data-learn=spray] #touch #use.ready13{box-shadow:0 0 0 4px #ffe14d,0 0 22px #ffe14daa}
 @media(prefers-reduced-motion:no-preference){#hud[data-learn=lauf] #stick,#hud[data-learn=sprint] #stick,#hud[data-learn=sprung] #touch #leap,#hud[data-learn=spray] #touch #use.ready13{animation:ruf13 1.4s ease-in-out infinite}@keyframes ruf13{50%{box-shadow:0 0 0 9px #ffe14d33,0 0 26px #ffe14d55}}}
+#sheet #shelf #stencils14{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0}
+#sheet #shelf #stencils14 button{display:flex;flex-direction:column;align-items:stretch;gap:2px;padding:5px;min-height:0;font-size:15px;text-align:center;color:#eafcff;background:#130e27}
+#stencils14 canvas{display:block;width:100%;aspect-ratio:8/5;border-radius:6px;background:#3a3357}
+#sheet:has(#stencils14){width:min(96vw,720px)}
+#widthRow #feel14{min-height:30px;padding:2px 9px;font-size:14px;white-space:nowrap;flex:none}
+@media(max-width:480px){#sheet #shelf #stencils14{grid-template-columns:1fr 1fr;gap:6px}#sheet #shelf #stencils14 button{font-size:14px;padding:4px}#sheet:has(#stencils14) #shelf{margin:4px 0}}
+@media(max-height:420px) and (orientation:landscape){#sheet:has(#stencils14){width:min(96vw,680px)}#sheet:has(#stencils14) #projectInfo{display:none}}
+#sheet:has(#sketch) .settings{min-width:0}
+#sheet:has(#sketch) #widthRow input{width:0;flex:1 1 44px}#tools7{min-width:0;grid-template-columns:minmax(0,1fr)}
+@media(max-height:360px){#widthRow #feel14{font-size:13px;padding:2px 5px}#sheet:has(#sketch) #widthRow{gap:5px}#widthRow #mm{min-width:1.1em}}

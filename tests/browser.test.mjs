@@ -130,6 +130,66 @@ test('Auftraege: waehlen, Wache ruft per Funk, Dosen einsammeln, Sterne bleiben 
   });
 });
 
+test('Die Stadt entsteht im Menue: in kleinen Schritten, unsichtbar, ohne den Spielstand zu lesen, und dieselbe wie am Stueck', async () => {
+  await mit({}, async (seite, { kontext }) => {
+    // Im Hintergrund fertig, waehrend das Menue offen bleibt.
+    await seite.waitForFunction(() => ahead14?.town, null, { timeout: 60_000 });
+    const vor = await seite.evaluate(() => [mode, town, scene.getObjectByName('Aare').visible, ahead14.n, steps14]);
+    assert.deepEqual(vor.slice(0, 3), ['home', null, false]); assert.ok(Math.abs(vor[3] / vor[4] - 1) < .02, 'Schrittzahl fuer die Anzeige stimmt nicht: ' + vor[3]);
+    // Ein anderes Fenster hat inzwischen gespielt. Gelesen wird erst beim Betreten.
+    const abdruck = () => { let h = 0, n = 0; const f = new Float32Array(1), u = new Uint32Array(f.buffer); town.root.traverse(o => { if (!o.isMesh || o.name === 'Fleck') return; n++; for (const k of ['position', 'color', 'foot']) { const a = o.geometry.attributes[k]?.array; if (a) for (let i = 0; i < a.length; i += 5) { f[0] = a[i]; h = Math.imul(h ^ u[0], 16777619) >>> 0; } } }); return [n, h]; };
+    const a = await seite.evaluate(`(() => { localStorage.setItem(flowKey, '{"cans":3,"best":70,"spot":null}'); const t = performance.now(); enterTown(3); const ms = performance.now() - t; bild(1); return [count13(), ahead14, scene.children.filter(o => o.name === 'Aare').length, town.root.visible, (${abdruck})(), ms]; })()`);
+    assert.deepEqual(a.slice(0, 4), [2, null, 1, true]);
+    // Sofort hinein: alles am Stueck, gleiche Stadt.
+    const zweite = await oeffne(browser, { kontext }); const b = await zweite.seite.evaluate(`(() => { ahead14 = null; scene.getObjectByName('Aare')?.removeFromParent(); const t = performance.now(); enterTown(3); const ms = performance.now() - t; bild(1); return [(${abdruck})(), ms, scene.children.filter(o => o.name === 'Aare').length]; })()`);
+    assert.deepEqual(b[0], a[4], 'vorab gebaut ist nicht dieselbe Stadt'); assert.equal(b[2], 1); assert.ok(a[5] < b[1] / 4, 'Betreten dauert ' + a[5] + ' statt ' + b[1]); assert.deepEqual(zweite.probleme, []); await zweite.schliesse();
+  });
+});
+
+test('Wer sofort spielen will, sieht den Fortschritt; im Spiel wird nicht gebaut; ein Fehler im Aufbau sperrt nichts', async () => {
+  await mit({}, async (seite, { kontext }) => {
+    const texte = await seite.evaluate(async () => {
+      drop14(); const s = new Set(), m = new MutationObserver(() => s.add($('playName13').textContent)); m.observe($('playName13'), { childList: true, characterData: true, subtree: true });
+      $('play').click(); const gesperrt = $('play').disabled; for (let n = 0; n < 2000 && mode !== 'game'; n++) await new Promise(r => setTimeout(r, 10)); m.disconnect(); return { gesperrt, frei: !$('play').disabled, mode, free, zahlen: [...s].map(t => +(/(\d+) %/.exec(t) || [])[1]).filter(Number.isFinite) };
+    });
+    assert.deepEqual([texte.gesperrt, texte.frei, texte.mode, texte.free], [true, true, 'game', true]); assert.ok(texte.zahlen.length >= 4 && texte.zahlen.every((v, i, l) => !i || v > l[i - 1]) && texte.zahlen.at(-1) > 60, 'Fortschritt ' + texte.zahlen);
+    const zweite = await oeffne(browser, { kontext });
+    const r = await zweite.seite.evaluate(async () => {
+      const warte = ms => new Promise(r => setTimeout(r, ms)); for (let n = 0; n < 300 && !(ahead14?.n > 20); n++) await warte(10); begin(); await warte(30); const a = [mode, ahead14.n]; await warte(900); const b = ahead14.n; change('home');
+      // Ein Schritt scheitert: der Rest verschwindet, beim Betreten entsteht die Stadt neu.
+      const echt = banksSteps14; let mal = 0; drop14(); banksSteps14 = function* (s) { if (!mal++) { group(s, 'Aare'); throw Error('Probe'); } return yield* echt(s); }; let fehler = ''; $('play').click(); for (let n = 0; n < 2000 && mode !== 'game'; n++) await warte(10); banksSteps14 = echt;
+      return { a, b, mode, mal, frei: !$('play').disabled, staedte: scene.children.filter(o => o.name === 'Aare').length };
+    });
+    assert.equal(r.a[0], 'game'); assert.equal(r.b, r.a[1], 'baut waehrend des Spiels'); assert.deepEqual([r.mode, r.mal, r.frei, r.staedte], ['game', 2, true, 1]); assert.deepEqual(zweite.probleme, []); await zweite.schliesse();
+  });
+});
+
+test('Atelier: Stift ansetzen und nachdruecken, Kennlinie waehlen, lebendige Linie, Vorlage nehmen und zuruecknehmen', async () => {
+  await mit({}, async (seite, { kontext }) => {
+    const r = await seite.evaluate(async () => {
+      enterTown(1); bild(2); openSketch(); const c = $('sketch'), warte = ms => new Promise(r => setTimeout(r, ms));
+      c.setPointerCapture = () => {}; const box = c.getBoundingClientRect(), ereignis = (art, x, y, pressure, pointerType) => c.dispatchEvent(new PointerEvent(art, { pointerId: 7, isPrimary: true, bubbles: true, button: art === 'pointermove' ? -1 : 0, buttons: art === 'pointerup' ? 0 : 1, clientX: box.left + x / 512 * box.width, clientY: box.top + y / 320 * box.height, pressure, pointerType }));
+      const letzte = () => artBoard.lines.at(-1).v, aus = { hinweis: $('artNote').textContent, anfang: $('feel14').textContent };
+      // Antippen, liegen lassen, zudruecken, loslassen: ein kraeftiger Punkt.
+      ereignis('pointerdown', 100, 100, .02, 'pen'); for (const d of [.2, .5, .9, .6]) ereignis('pointermove', 100, 100, d, 'pen'); ereignis('pointerup', 100, 100, 0, 'pen'); aus.punkt = letzte().slice(); aus.stift = $('feel14').textContent;
+      // Leicht gezogen und abgehoben: kein Klecks am Ende.
+      const zug = () => { ereignis('pointerdown', 40, 200, .3, 'pen'); for (let i = 1; i < 12; i++) ereignis('pointermove', 40 + i * 9, 200, .3, 'pen'); ereignis('pointerup', 160, 200, 0, 'pen'); return letzte().filter((_, i) => i % 3 === 2); };
+      aus.normal = zug(); $('feel14').click(); aus.festText = $('feel14').textContent; aus.fest = zug(); $('feel14').click(); aus.weich = zug();
+      // Finger: erst gleichmaessig, dann lebendig.
+      const finger = async () => { ereignis('pointerdown', 40, 260, .5, 'touch'); for (let i = 1; i < 14; i++) { await warte(i < 7 ? 40 : 3); ereignis('pointermove', 40 + (i < 7 ? i * 3 : 21 + (i - 7) * 45), 260, .5, 'touch'); } ereignis('pointerup', 310, 260, 0, 'touch'); return letzte().filter((_, i) => i % 3 === 2); };
+      aus.gleich = await finger(); aus.fingerText = $('feel14').textContent; $('feel14').click(); aus.lebendig = await finger(); aus.gemerkt = JSON.parse(localStorage.getItem(prefsKey)); aus.vor = artBoard.lines.length;
+      $('projects').click(); $('more14').click(); await warte(400); const kacheln = [...$('stencils14').children]; aus.kacheln = kacheln.map(b => [b.textContent, b.querySelector('canvas').getContext('2d').getImageData(0, 0, 256, 160).data.some(x => x)]);
+      kacheln[3].click(); aus.name = artBoard.name; aus.striche = artBoard.lines.length; aus.gueltig = !!parseProject(readArt('draft')); $('undo').click(); aus.nach = artBoard.lines.length; return aus;
+    });
+    assert.match(r.hinweis, /Vorlage/); assert.equal(r.anfang, 'Linie: gleich'); assert.deepEqual(r.punkt, [100, 100, 129], 'Punkt waechst nicht mit dem Druck'); assert.equal(r.stift, 'Druck: normal');
+    assert.ok(r.normal.every(v => v === 63), 'Klecks beim Abheben: ' + r.normal); assert.equal(r.festText, 'Druck: fest'); assert.ok(r.fest.every(v => v === 44) && r.weich.every(v => v === 87), r.fest + ' / ' + r.weich);
+    assert.ok(r.gleich.every(v => v === 100)); assert.equal(r.fingerText, 'Linie: gleich'); assert.ok(Math.max(...r.lebendig.slice(0, 7)) > 95 && r.lebendig.at(-1) < 50 && Math.min(...r.lebendig) >= 28, 'lebendig ' + r.lebendig);
+    assert.deepEqual([r.gemerkt.penFeel14, r.gemerkt.handFeel14], [0, 1]);
+    assert.equal(r.kacheln.length, 8); assert.ok(r.kacheln.every(k => k[0] && k[1]), JSON.stringify(r.kacheln)); assert.deepEqual([r.name, r.striche, r.gueltig, r.nach], ['Krone', 38, true, r.vor]);
+    const zweite = await oeffne(browser, { kontext }); assert.deepEqual(await zweite.seite.evaluate(() => [feel14.pen, feel14.hand]), [0, 1]); await zweite.schliesse();
+  });
+});
+
 test('Skizze: zeichnen, zuruecknehmen, an die Flaeche setzen, neu laden', async () => {
   await mit({}, async (seite, { kontext }) => {
     await seite.evaluate(() => { enterTown(3); bild(2); }); await seite.keyboard.press('t');
@@ -232,6 +292,41 @@ test('Ton: Schritte so laut wie das Gehoer der Wachen, Stille in der Pause, Laut
   await mit({ speicher: { 'dv.aareplay.settings.8': '{"volume":"constructor","sound":false}' } }, async seite => {
     await seite.click('#play'); await seite.waitForFunction(() => mode === 'game' && free);
     assert.deepEqual(await seite.evaluate(() => { bild(30); return [volume, sound, rig, mode]; }), [1, false, null, 'game']);
+  });
+});
+
+test('Musik: anfangs aus, wechselt mit dem Lauf, holt nichts nach, tritt bei Warnungen zurueck und aendert das Spiel nicht', async t => {
+  await mit({}, async (seite, { kontext }) => {
+    // Lautheit nach BS.1770 (K-Gewichtung, 400 ms), dazu ein Hochpass wie ein Telefonlautsprecher.
+    const l = await seite.evaluate(async () => {
+      enterTown(3); bild(2); const SR = 24000, alt = [audioCtx, rig];
+      const laut = async (klang, dauer = 1) => {
+        const c = new OfflineAudioContext(1, SR * (dauer + .8), SR); Object.defineProperty(c, 'currentTime', { get: () => .7 }); audioCtx = c; rig = null; klang(rigNow()); const roh = await c.startRendering(); [audioCtx, rig] = alt;
+        const o = new OfflineAudioContext(1, roh.length, SR); let n = o.createBufferSource(); n.buffer = roh; n.start(); for (const [type, f, gain] of [['highshelf', 1500, 4], ['highpass', 38, 0], ['highpass', 450, 0], ['highpass', 450, 0]]) { const w = o.createBiquadFilter(); w.type = type; w.frequency.value = f; w.gain.value = gain; n.connect(w); n = w; } n.connect(o.destination);
+        const d = (await o.startRendering()).getChannelData(0), W = SR * .4 | 0; let best = 0; for (let a = SR * .55 | 0; a + W <= d.length; a += SR * .05 | 0) { let e = 0; for (let i = a; i < a + W; i++) e += d[i] * d[i]; best = Math.max(best, e / W); } return +(10 * Math.log10(best + 1e-12) - .69).toFixed(1);
+      };
+      const spiele = (mood, heat) => laut(b => { const m = b.band = band14(b); m.bus.gain.value = beat14.level; for (let k = 0; k < 2; k++) for (const x of sheet14(k + 8, mood, heat)) play14(b, m, x, .7 + (k * 16 + x[1]) * sixteenth14); }, 5.6);
+      const aus = { fluss: await laut(b => { b.loops.river.g.gain.value = .045 * Math.exp(-20 / 21); }), sprint: await laut(b => tread12(b, .72, 'Weg', level12(8.2))), gehen: await laut(b => tread12(b, .72, 'Weg', level12(5.9))), wache: await laut(b => tread12(b, .72, 'Weg', .34 * (1 - 5 / 16) ** 2)), signal: {}, tag: [], nacht: [await spiele('night', 0), await spiele('night', 2)] };
+      for (const k of ['jump', 'dodge', 'slide', 'reset', 'flow', 'star', 'cp']) aus.signal[k] = await laut(() => cue14(k)); for (const h of [0, 1, 2, 3]) aus.tag.push(await spiele('day', h)); return aus;
+    });
+    t.diagnostic(JSON.stringify(l));
+    for (const [k, v] of Object.entries(l.signal)) assert.ok(v > l.fluss + 2 && v < l.sprint + 6, k + ' ' + v); assert.ok(l.signal.star > l.gehen, 'Belohnung leiser als ein Schritt');
+    assert.ok(l.tag.every(v => v < l.sprint - 3), 'Musik zu laut ' + l.tag); assert.ok(l.nacht.every(v => v < l.wache), 'Musik verdeckt Wachen ' + l.nacht);
+    // Im Spiel, mit gestellter Uhr: Zeitpunkte liegen nie in der Vergangenheit, nach drei Sekunden Stillstand kein Schwall.
+    const r = await seite.evaluate(async () => {
+      change('game'); unlock(); let jetzt = 10; Object.defineProperty(audioCtx, 'currentTime', { get: () => jetzt, configurable: true }); const noten = [], alt = play14; play14 = (b, m, n, t) => { noten.push([n[0], t, jetzt]); }; const aus = {};
+      const lauf = s => { noten.length = 0; for (let i = 0; i < s * 30; i++) { jetzt += 1 / 30; foley12(); } return [...new Set(noten.map(n => n[0]))].sort().join(' '); };
+      aus.ohne = [lauf(4), !!rig.band]; music = true; const p = P; P = { ...p, v: 0, vx: 0, ground: true, flow: { n: 0 } }; aus.stehen = lauf(6); P = { ...P, v: 4 }; lauf(3); aus.gehen = lauf(3); P = { ...P, v: 9 }; lauf(3); aus.laufen = lauf(3); P = { ...P, flow: { n: 4 } }; lauf(3); aus.flow = lauf(12); P = { ...P, v: 0, flow: { n: 0 } }; aus.nochVoll = lauf(3); lauf(18); aus.ruhig = lauf(4);
+      P = { ...P, v: 9 }; lauf(6); const vor = noten.length; lauf(1); const normal = noten.length; noten.length = 0; jetzt += 3; foley12(); aus.stau = [noten.length, normal, noten.every(n => n[1] >= n[2] - .011)]; lauf(4); aus.frueh = noten.every(n => n[1] >= n[2] - .011 && n[1] < n[2] + .36);
+      const g = rig.band.duck.gain, ziele = [], echt = g.setTargetAtTime; g.setTargetAtTime = (v, t) => { ziele.push(v); return g; }; duck14(rig); aus.weicht = ziele; g.setTargetAtTime = echt; P = p;
+      const gb = rig.band.bus.gain; gb.setTargetAtTime = v => { aus.pause = v; return gb; }; pause(); aus.an = rig.band.on; change('game'); noten.length = 0; foley12(); aus.wieder = [aus.pause, rig.band.on]; play14 = alt; delete gb.setTargetAtTime; delete audioCtx.currentTime; pause(); return aus;
+    });
+    assert.deepEqual(r.ohne, ['', false], 'ohne Auswahl entsteht nichts'); assert.equal(r.stehen, 'bell pad'); assert.equal(r.gehen, 'bass bell hat pad'); assert.equal(r.laufen, 'bass bell hat kick pad snare'); assert.equal(r.flow, 'bass bell hat kick lead pad snare');
+    assert.match(r.nochVoll, /kick/); assert.equal(r.ruhig, 'bell pad'); assert.ok(r.stau[0] <= r.stau[1] && r.stau[2], 'Schwall ' + r.stau); assert.ok(r.frueh); assert.deepEqual(r.weicht, [.32, 1]); assert.deepEqual([r.an, r.wieder], [false, [.11, true]]);
+    // Schalter: gemerkt, und der Lauf der Figur ist mit und ohne Musik derselbe.
+    await seite.evaluate(() => { music = false; help(true); }); await seite.getByRole('button', { name: 'Ton & Spiel' }).click(); await seite.locator('#tune14').check(); assert.equal(await seite.evaluate(() => JSON.parse(localStorage.getItem(prefsKey)).music), true);
+    const weg = an => seite.evaluate(an => { music = an; enterTown(3); change('game'); let s = ''; pressed.clear(); keys.add('KeyW'); keys.add('ShiftLeft'); bild(90); s = [P.x, P.y, P.s, P.phase].join(); clear(); return s; }, an); assert.equal(await weg(true), await weg(false));
+    const neu = await oeffne(browser, { kontext }); assert.equal(await neu.seite.evaluate(() => music), true); await neu.schliesse();
   });
 });
 

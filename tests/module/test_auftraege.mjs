@@ -92,6 +92,8 @@ test('Auftraege: jeder ist zu Ende spielbar, fehlerfrei und mit allen Sternen, K
    beginn(0);night.guards=[];night.step=1;folge.forEach((i,n)=>{const q=p.steps[1].spots[i];P={...blank(),x:q.x,s:-q.z,y:base14(q).y,wallT:0,ground:true,surface:base14(q).type};assert.equal(night.step,1);advance14(night);const got=night.got;if(n<2){advance14(night);assert.equal(night.got,got);assert.equal(open14().length,2-n)}});
    assert.equal(night.step,2);assert.equal(night.got,0)
   }
+  // Wer neben einer eingesammelten Dose stehen bleibt, liest die Meldung einmal und nicht in jedem Schritt.
+  {let n=0;const alt=say;say=()=>{n++};beginn(0);night.guards=[];night.step=1;n=0;const q=p.steps[1].spots[1];P={...blank(),x:q.x,s:-q.z,y:base14(q).y,wallT:0,ground:true,surface:base14(q).type};for(let k=0;k<30;k++)advance14(night);say=alt;assert.equal(n,1,'Meldungen')}
   // Unter dem Dach und im Stockwerk darueber zaehlt nicht.
   beginn(0);night.guards=[];night.step=1;const q=p.steps[1].spots[0];P={...blank(),x:q.x,s:-q.z,y:map.ground(q.x,q.z),wallT:0,ground:true,surface:'Weg'};advance14(night);assert.equal(night.got,0);
   return bericht

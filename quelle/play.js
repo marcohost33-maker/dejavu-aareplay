@@ -39,7 +39,7 @@ readRecord();
 function ping(f,d=.1,end=f,amp=.043,wait=0){
  if(deaf12())return;let a=audioCtx,t=a.currentTime+wait,o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(end,t+d);g.gain.setValueAtTime(amp,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(rigNow().out);o.start(t);o.stop(t+d+.01)
 }
-events=k=>{buzz13(k);if(k==='flow')ping(420+70*min(9,P.flow?.n||1),.12,640+90*min(9,P.flow?.n||1),.034);if(k==='star')ping(740,.15,1360);if(k==='land')landed=true;if(k==='jump'||k==='kick')ping(185,.11,400);if(k==='reset')ping(210,.31,56);if(k==='cp'||k==='spray')ping(495,.19,880);if(k==='slide'||k==='dodge')ping(99,.16,45);if(k==='slide'&&!deaf12())burst12(rigNow(),audioCtx.currentTime,'bandpass',1500,.8,.6*level12(6.8),.36)};
+events=k=>{buzz13(k);if(k==='land')landed=true;else cue14(k)};
 function unlock(){try{if(sound){
  if(!audioCtx){if(navigator.audioSession)navigator.audioSession.type='ambient';audioCtx=new AudioContext()}
  audioCtx.resume().catch(()=>{})}}catch{}}
@@ -114,7 +114,7 @@ function help(from){
   toggle('op2','Touchsteuerung','',mobile)+toggle('viewPad13','Zweiter Stick für den Blick','Sonst genügt Ziehen auf der freien Seite',viewPad)+
   toggle('op5','Links und rechts tauschen','',mirror)+pick('opacity','Deckkraft der Tasten','',[['1','100 %'],['0.8','80 %'],['0.6','60 %']])+
   (canBuzz?toggle('buzz13box','Vibration','',buzz):'')+'</div><div hidden>'+
-  toggle('op6','Ton','',sound)+pick('loud','Lautstärke','',Object.entries(volumes12).sort((a,b)=>a[0]-b[0]))+
+  toggle('op6','Ton','',sound)+pick('loud','Lautstärke','',Object.entries(volumes12).sort((a,b)=>a[0]-b[0]))+toggle('tune14','Musik','Ruhig im Stehen, voller beim Laufen und im Flow',music)+
   toggle('learnBox13','Erste Schritte','Zeigt die Grundgriffe, bis du sie einmal gemacht hast',learn13.mask!==allSteps13)+
   toggle('op0','Landepunkt im Sprung','Ring zeigt die erwartete Landung im Nachtlauf',predict)+toggle('op1','Balancierhilfe','Hält dich auf schmalen Stegen',assist)+
   '</div><div hidden><h2>Tasten</h2>'+
@@ -132,7 +132,7 @@ function help(from){
   $(id).value=String(val);$(id).onchange=e=>{fn(e.target.value);apply()}
  }
  for(let [id,fn] of [['op0',v=>predict=v],['op1',v=>assist=v],['op2',v=>{mobile=v;fresh12()}],['op3',v=>allowDrag=v],['op4',v=>calm=v],['op5',v=>mirror=v],['op6',v=>{sound=v;if(v)unlock();else quiet12()}],
-  ['big13',v=>bigUi=v],['rateBox13',v=>showRate13=v],['learnBox13',learnAgain13],['follow13box',v=>followCam=v],['viewPad13',v=>viewPad=v],['buzz13box',v=>buzz=v]])if($(id))$(id).onchange=e=>{fn(e.target.checked);apply()};
+  ['tune14',v=>{music=v;if(v)unlock()}],['big13',v=>bigUi=v],['rateBox13',v=>showRate13=v],['learnBox13',learnAgain13],['follow13box',v=>followCam=v],['viewPad13',v=>viewPad=v],['buzz13box',v=>buzz=v]])if($(id))$(id).onchange=e=>{fn(e.target.checked);apply()};
  $('probeGo13').onclick=deviceTest13;
  backendUI()
 }
@@ -158,7 +158,8 @@ function enterCity13(){
  if(resume13()&&!warned)say(mobile?'Weiter geht’s':'Weiter geht’s  ·  M Karte',1.8)
 }
 $('play').onclick=()=>{unlock();if(town){enterCity13();return}
- set13('playName13','Stadt wird aufgebaut …');$('play').disabled=true;setTimeout(()=>{try{if(mode==='home')enterCity13()}finally{$('play').disabled=false;menu13()}},40)};
+ const show=n=>set13('playName13','Stadt wird aufgebaut … '+n+' %'),open=()=>{$('play').disabled=false;menu13()};
+ show(0);$('play').disabled=true;setTimeout(()=>hurry14(show,()=>{try{if(mode==='home')enterCity13()}finally{open()}}),20)};
 $('atlas').onclick=()=>{if(!writing)townMap()};
  $('way9').onclick=tapTour9;$('job10').onclick=align10;$('courier').onclick=()=>{unlock();briefing10()};
  $('badge').onclick=()=>{unlock();$('badge').disabled=true;setTimeout(()=>{try{if(mode==='home'){enterTown(10,true);draw(0);openTour()}}finally{$('badge').disabled=false}},32)};
@@ -370,7 +371,7 @@ async function init(){
   chooseRenderer();recall13();window.addEventListener('resize',resize);await document.fonts.load('24px Display');world=city(scene);
   canvas3.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;unfocus();chooseRenderer();fresh12();if(mode==='pause')say('CPU-Grafik aktiv')});
   canvas3.addEventListener('webglcontextrestored',()=>{lost=false;shades13.at=null;fresh12();chooseRenderer()});
-  draw();requestAnimationFrame(frame);setTimeout(warm13,500)
+  draw();requestAnimationFrame(frame);setTimeout(warm13,500);setTimeout(idle14,700)
  }catch(e){$('fail').hidden=false;console.error(e)}
 }
 init()

@@ -19,9 +19,8 @@ async function warm13(){
  }catch{}
 }
 /** Send every picture of the city to the graphics chip while it is being built, not when a street is seen for the first time. */
-function upload13(root){
+function upload13(root,done=new Set()){
  if(renderer.isCPU)return;
- const done=new Set();
  root.traverse(o=>{const t=o.material?.map;if(t?.image&&!done.has(t)&&t.image.complete!==false){done.add(t);renderer.initTexture(t)}})
 }
 // The moving edge changes both world position and UV. No texture upload per frame.

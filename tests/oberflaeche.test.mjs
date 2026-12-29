@@ -216,6 +216,12 @@ test('Beim Spielen wird kein Bild mehr nachgeladen', async t => {
     const r = await seite.evaluate(() => { effects = '1'; prefQuality = '1'; fresh12(); const v = hoch; enterTown(3); bild(2); const start = hoch; for (const o of [0, 6]) { enterTown(o); for (let i = 0; i < 4; i++) { yaw += 1.57; bild(1); } } return { aufbau: start - v, spiel: hoch - start }; });
     t.diagnostic(JSON.stringify(r)); assert.ok(r.aufbau > 8, 'beim Aufbau ' + r.aufbau); assert.equal(r.spiel, 0);
   });
+  // Die Stadt stand im Menue schon, als jemand die Darstellung wechselte: dann holt das Betreten die Bilder nach.
+  await mit({ breite: 320, hoehe: 180, vorher }, async seite => {
+    await seite.evaluate(() => { graphics = 'cpu'; chooseRenderer(); }); await seite.waitForFunction(() => pieces.every(p => p.tex?.image?.complete));
+    const r = await seite.evaluate(() => { slice14(Infinity); graphics = 'gpu'; effects = '1'; prefQuality = '1'; chooseRenderer(); fresh12(); warm13(); enterTown(3); bild(2); const start = hoch; for (const o of [0, 6]) { enterTown(o); for (let i = 0; i < 4; i++) { yaw += 1.57; bild(1); } } return { cpu: !!renderer.isCPU, spiel: hoch - start }; });
+    assert.deepEqual(r, { cpu: false, spiel: 0 });
+  });
 });
 
 test('Menue zeigt den Stand und setzt am letzten Ort fort', async () => {

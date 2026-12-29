@@ -1,5 +1,8 @@
 // Geometry routines of the Aareplay map. Coordinates are local metres.
-function aareSource(emit){
+/** Runs a build to its end. Every builder of the city is a list of short steps, so the menu can spread them out. */
+const rush14=steps=>{let r;do r=steps.next();while(!r.done);return r.value};
+const aareSource=emit=>rush14(aareSteps14(emit));
+function* aareSteps14(emit){
 const geoBuildActive=false,S={geoMode:false},lerp=mix;
 function flush(kind,info=null){if(vertices.length)emit(kind,vertices,info);vertices=[]}
 const COLORS={ground:'#829c67',river:'#377e98',island:'#8fab76',road:'#aaa69a',roof:'#bf755c',wall:'#d9d0b7'};
@@ -74,16 +77,16 @@ function water(x,z){return Math.abs(x-flow(z))<half(z)&&!inIsland(x,z)&&!onPlant
 function ground(x,z){if(S.geoMode)return geoAltitude(x,z);return onPlant(x,z)?5.1:onFootbridge(x,z)?3.5:inIsland(x,z)?2.45:x31Height(x,z)}
 function walkable(x,z){if(S.geoMode)return geoWalkable(x,z);if(!Number.isFinite(x)||!Number.isFinite(z)||Math.abs(x)>395||Math.abs(z)>375||water(x,z))return false;if(!x31Free(x,z))return false;for(const b of solids){if(!b.xa31&&Math.abs(x-b.x)<b.w/2+.7&&Math.abs(z-b.z)<b.d/2+.7)return false}return true}
 // Preserve existing geometry exactly; smooth only the shared terrain shading.
-function xa13TerrainGrid(){
+function* xa13TerrainGrid(){
  const step=11,N=75,points=[],normals=[];
  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=-406+i*step,z=-406+j*step;points.push([x,terrain(x,z),z]);normals.push([0,0,0]);}
- const faces=[];
+ yield;const faces=[];
  function face(a,b,c){ // original clockwise topology; lighting normal oriented upward
   const p=points[a],q=points[b],r=points[c],u=q.map((v,k)=>v-p[k]),v=r.map((v,k)=>v-p[k]);
   const n=[v[1]*u[2]-v[2]*u[1],v[2]*u[0]-v[0]*u[2],v[0]*u[1]-v[1]*u[0]];
   for(const i of [a,b,c])for(let k=0;k<3;k++)normals[i][k]+=n[k];faces.push([a,b,c]);
  }
- for(let j=0;j<N-1;j++)for(let i=0;i<N-1;i++){const a=j*N+i,b=a+1,d=a+N+1,e=a+N;face(a,b,d);face(a,d,e);}
+ for(let j=0;j<N-1;j++)for(let i=0;i<N-1;i++){const a=j*N+i,b=a+1,d=a+N+1,e=a+N;face(a,b,d);face(a,d,e);if(!i&&j%18===17)yield}
  const rgb=points.map(([x,y,z])=>{
   // Bounded, continuous macro palette; no stochastic color discontinuities between cells.
   const t=.5+.29*Math.sin(x*.021+z*.014)+.16*Math.sin(z*.047-x*.009),west=1-clamp((x+305)/82,0,1),east=clamp((x-255)/82,0,1);
@@ -91,11 +94,11 @@ function xa13TerrainGrid(){
   return base.map((v,k)=>lerp(lerp(v,[113,131,99][k],west),[126,155,116][k],east)/255);
  });
  for(const n of normals){const l=Math.hypot(...n);if(!(l>0&&n[1]>0))throw Error('XA13 terrain normal');for(let k=0;k<3;k++)n[k]/=l;}
- return {points,normals,rgb,faces};
+ yield;return {points,normals,rgb,faces};
 }
-function meshGround(){
+function* meshGround(){
  const old=meshMaterial;meshMaterial=M_TERRAIN;
- const g=xa13TerrainGrid();for(const face of g.faces){for(const i of face){const n=g.normals[i];vertices.push(...g.points[i],n[0],n[1]+4*M_TERRAIN,n[2],...g.rgb[i]);}triangleTotal++;}
+ const g=yield* xa13TerrainGrid();for(const face of g.faces){for(const i of face){const n=g.normals[i];vertices.push(...g.points[i],n[0],n[1]+4*M_TERRAIN,n[2],...g.rgb[i]);}triangleTotal++;}
  meshMaterial=old;
 }
 function river(){
@@ -317,7 +320,7 @@ function x32Yard({block:B,pane,face,patch,trim,cream,stone,join}){
 function x32Ramp(z){return -.005-.47*Math.min(1,Math.max(0,(z-9.58)/5.4))}
 
 const XA31={model:{},groups:[],stage:0,shop:false,homes:[],obstacles:[],home:null,active:false,inside:false,view:0,walk:0,water:false,angle:0,tilt:0};
-function x31Build(x,z,w,d,base,levels,wall,roof,edge=false,hero=false){
+function* x31Build(x,z,w,d,base,levels,wall,roof,edge=false,hero=false){
  const start=vertices.length/9,old=meshMaterial,id=XA31.homes.length;
  const W=w/2,D=d/2,h=levels*3.15,hh=Math.min(4.1,w*.285),Y=base+(hero?.41:edge&&z===-92?.41:.21),seed=Math.round(x*49-z*13);
  const cl=['#3d6659','#595d47','#4e626e','#714643','#526551'][hero?0:id%5],join=hero?'#78432b':['#72432f','#734733','#674332','#855537'][id%4],trim='#49302a',stone='#a99c87',cream='#f0dfbf';
@@ -439,8 +442,10 @@ function x31Build(x,z,w,d,base,levels,wall,roof,edge=false,hero=false){
    block(s*2.76,3.51,D+1.51,2.48,.32,.43,'#513528');
   }
  }
+ if(open)yield;
  if(yard)x32Yard({block,patch,pane,face,p,rod,W,D,cream,trim,join,stone});
- if(hero)x31Furnish({block,patch,pane,face,p,rod,W,D,cream,trim,join,stone});
+ if(hero)yield* x31Furnish({block,patch,pane,face,p,rod,W,D,cream,trim,join,stone});
+ if(open)yield;
  spec.vertices=vertices.length/9-start;
  if(open){
   const first=start*9,end=vertices.length,split=XA31.groups.filter(g=>g.first>=first);
@@ -453,7 +458,7 @@ function x31Build(x,z,w,d,base,levels,wall,roof,edge=false,hero=false){
  }
  meshMaterial=old;solids.push({x,z,w:w+1.5,d:d+1.5,xa31:open});flush('home',spec);XA31.groups=[];
 }
-function x31Furnish({block:B,patch,pane,face,p,rod,W,D,cream,trim,join,stone}){
+function* x31Furnish({block:B,patch,pane,face,p,rod,W,D,cream,trim,join,stone}){
  const f=XA31.home;
  const colors=['#9c2336','#f75549','#ffcf85','#ffecc4','#a9223a','#ef7771'];
  let index=0;
@@ -584,17 +589,17 @@ function x31Free(x,z){
  return true;
 }
 
-function houses(){let count=0;for(let i=0;i<195;i++){const east=i>119,x=east?116+rand(i*3+3)*230:-116-rand(i*3+3)*250,z=-310+rand(i*5+7)*628;
+function* houses(){let count=0;for(let i=0;i<195;i++){const east=i>119,x=east?116+rand(i*3+3)*230:-116-rand(i*3+3)*250,z=-310+rand(i*5+7)*628;
 if(Math.abs(x-flow(z))<half(z)+22||(!east&&x < -270&&z<45)|| (east&&x>190&&z<-155&&z>-350)||(!east&&x<-170&&z>175&&z<295)||Math.abs(z-32)<32&&x>-190&&x<45)continue;
 let w=8+rand(i+10)*10,d=10+rand(i+19)*15;if(Math.abs(x+210)<20&&z>195&&z<310)continue;
 const y=terrain(x,z),col=['#d6c9af','#e1dbd0','#c6c9b7','#d6bfaa','#d2cbbf'][i%5];const [a,b]=x31Plot(x,z,w,d);
-x31Build(a,b,w,d,terrain(a,b),rand(i+21)>.79?3:2,col,roofColor(i));
-XA31.homes[count].old=[x,z];count++;}
+yield* x31Build(a,b,w,d,terrain(a,b),rand(i+21)>.79?3:2,col,roofColor(i));
+XA31.homes[count].old=[x,z];count++;yield}
 // Visible road-edge cottages and color variation around the plant
-for(let i=0;i<11;i++){const z=-142+i*25;const x=flow(z)-half(z)-67;x31Build(x,z,12,15,terrain(x,z),2,'#e5d7c6',roofColor(i+3),true,i===10)}
+for(let i=0;i<11;i++){const z=-142+i*25;const x=flow(z)-half(z)-67;yield* x31Build(x,z,12,15,terrain(x,z),2,'#e5d7c6',roofColor(i+3),true,i===10);yield}
 return count}
-function trees(){for(let i=0;i<340;i++){let x=-383+rand(i+12)*770,z=-370+rand(i*3+161)*740;if(Math.abs(x-flow(z))<half(z)+2&&!inIsland(x,z))continue;if(x>167&&x<357&&z<-180&&z>-348)continue;if(x<-165&&x>-324&&z>160&&z<309)continue;if(solids.some(b=>Math.abs(x-b.x)<b.w/2+4&&Math.abs(z-b.z)<b.d/2+4))continue;let scale=7+rand(i+99)*9;if(inIsland(x,z))scale*=.7;coneTree(x,z,scale,i)}
-for(let k=0;k<24;k++){const z=-162+k*14,x=islandCenter(z)+(rand(k+477)-.5)*islandWidth(z)*1.2;coneTree(x,z,9+rand(k+609)*6,400+k)} }
+function* trees(){for(let i=0;i<340;i++){let x=-383+rand(i+12)*770,z=-370+rand(i*3+161)*740;if(Math.abs(x-flow(z))<half(z)+2&&!inIsland(x,z))continue;if(x>167&&x<357&&z<-180&&z>-348)continue;if(x<-165&&x>-324&&z>160&&z<309)continue;if(solids.some(b=>Math.abs(x-b.x)<b.w/2+4&&Math.abs(z-b.z)<b.d/2+4))continue;let scale=7+rand(i+99)*9;if(inIsland(x,z))scale*=.7;coneTree(x,z,scale,i);if(i%12===0)yield}
+for(let k=0;k<24;k++){const z=-162+k*14,x=islandCenter(z)+(rand(k+477)-.5)*islandWidth(z)*1.2;coneTree(x,z,9+rand(k+609)*6,400+k);if(k%12===0)yield} }
 function foliageLobe(x,y,z,rx,ry,rz,id){
  if(![x,y,z,rx,ry,rz,id].every(Number.isFinite)||Math.min(rx,ry,rz)<=0)throw RangeError('ENV1C_CROWN_INPUT');
  const n=12,p=[],normals=[],faces=[],center=[x,y,z];
@@ -781,7 +786,7 @@ function other(){meshMaterial=0;for(const b of spans13)crossing13(b); // island 
 // A handful of island paths and lookout
 for(let z=-170;z<170;z+=2){let x=islandCenter(z),y=islandCenter(z+2);quad([x-1.5,2.13,z],[y-1.5,2.13,z+2],[y+1.5,2.13,z+2],[x+1.5,2.13,z],'#cbbb97')}
 for(const [x,z,label,kind] of [[-138,68,'Wasserkraftwerk','kraftwerk'],[12,-36,'Vogelinsel','insel'],[-226,241,'Schrebergärten','garten'],[260,-254,'Sportanlagen','sport'],[17,175,'Fussbrücke','bruecke']])hotspots.push({x,z,label,kind});}
-meshGround();river();sidePaths();if(xa13RoadStats.segments!==304||xa13RoadStats.faces>8000)throw Error("XA13 road geometry budget");Object.freeze(xa13RoadStats);flush('land');plant();flush('plant');park();gardens();flush('parks');houses();other();flush('cross');// Shared positions for the authored mesh, collision and objective logic.
+yield* meshGround();yield;river();yield;sidePaths();yield;if(xa13RoadStats.segments!==304||xa13RoadStats.faces>8000)throw Error("XA13 road geometry budget");Object.freeze(xa13RoadStats);flush('land');yield;plant();flush('plant');yield;park();yield;gardens();flush('parks');yield;yield* houses();other();flush('cross');yield;// Shared positions for the authored mesh, collision and objective logic.
 const apRoad=z=>flow(z)-half(z)-15;
 const apTrees=[126,103,79].map((z,i)=>({z,x:apRoad(z)+(i===1?-3.3:3.3),h:2.35+i*.32}));
 const apLogs=[133,111,87].map(z=>({x:apRoad(z),z}));
@@ -804,6 +809,7 @@ const apWood=[];
   }
   for(let i=0;i<7;i++)env1bBox(x,y+.23+i*(h-.32)/7,z+1.98,1,.095,.16,'#e0ab67');
   for(let s of [-1,1])env1bBox(x+s*.39,y,z+1.91,.09,h,.1,'#563719');
+  yield
  }
  for(let t of apLogs){
   let {x,z}=t,y=r94bSurface(x,z);t.y=y+.56;meshMaterial=M_BARK;
@@ -819,7 +825,8 @@ const apWood=[];
  for(let i=0;i<21;i++){
   let z=69+i*4.2,x=apRoad(z)-(5+rand(i+217)*5);
   if(i%4===1)x=apRoad(z)+8+rand(i+91)*3;
-  r94bTree(x,z,6.3+rand(510+i)*7.4,510+i);apWood.push({x,z,tall:6.3+rand(510+i)*7.4})
+  r94bTree(x,z,6.3+rand(510+i)*7.4,510+i);apWood.push({x,z,tall:6.3+rand(510+i)*7.4});
+  if(i%5===4)yield
  }
  for(let i=0;i<1350;i++){
   let z=70+rand(i+734)*81,x=apRoad(z)+(i%2?1:-1)*(1.55+Math.pow(rand(i+8173),2)*6),y=r94bSurface(x,z),h=.115+rand(i+3998)*.38;
@@ -832,11 +839,12 @@ const apWood=[];
    let col=['#f6c24a','#fff9cb','#bba1ef'][i%3];
    for(let j=0;j<3;j++)triangle([x-.045,y+h,z],[x+.05,y+h+.05,z],[x,y+h+.1,z+.08*(j-1)],col)
   }
-  if(i%28===1)r100d1Append(r100d1Fern(x,y,z,i+731,.56))
+  if(i%28===1)r100d1Append(r100d1Fern(x,y,z,i+731,.56));
+  if(i%150===149)yield
  }
  meshMaterial=old;
 }
-flush('wood');const tops23=[],hides23=[],spots23=[];
+flush('wood');yield;const tops23=[],hides23=[],spots23=[];
 const places23={
  stroh:[[-86,138],[-66,190],[18,-8],[-214,262],[-240,284],[124,106],[272,-240]],
  fels:[[-90,118],[-82,204],[14.5,-41],[-176,232],[130,72],[236,-280],[-308,-118],[-316,-150]],
@@ -943,13 +951,14 @@ function grass23(x,z,id){
  let id=0;
  for(const [kind,list] of Object.entries(places23))for(const [x,z] of list){
   id++;const rot=rand(id*91)*TAU,o={x,z,rot,c:Math.cos(rot),s:Math.sin(rot)};meshMaterial=M_LAND;spots23.push({x,z,kind});
-  if(kind==='busch')bush23(x,z,id);else if(kind==='gras')grass23(x,z,id);else if(kind==='baum'){const tall=7.4+1.6*rand(id*7);r94bTree(x,z,tall,9*id+4);apWood.push({x,z,tall})}else build[kind](o,id)
+  if(kind==='busch')bush23(x,z,id);else if(kind==='gras')grass23(x,z,id);else if(kind==='baum'){const tall=7.4+1.6*rand(id*7);r94bTree(x,z,tall,9*id+4);apWood.push({x,z,tall})}else build[kind](o,id);
+  if(id%4===0)yield
  }
  meshMaterial=old
 }
 
-flush('places');const r94bTreeStart=vertices.length/9;trees();
-flush('trees');const baseStaticVertexCount=vertices.length/VERTEX_STRIDE;
+flush('places');yield;const r94bTreeStart=vertices.length/9;yield* trees();
+flush('trees');yield;const baseStaticVertexCount=vertices.length/VERTEX_STRIDE;
 // One strong bough on every tree, low enough for a cat to reach along the trunk and too high for a dog.
 const climbs23=[];
 {
@@ -959,7 +968,8 @@ const climbs23=[];
   r94bTube([t.x,y-.28,t.z],[t.x+c*.75,y-.06,t.z+s*.75],.17,.145,7,i+61000);
   r94bTube([t.x+c*.7,y-.075,t.z+s*.7],[t.x+c*len,y-.02,t.z+s*len],.145,.085,7,i+62000);
   const top={x:t.x+c*(.3+len)/2,z:t.z+s*(.3+len)/2,c,s,a:(len-.3)/2,b:.1,y:y+.075,lo:y-.2,kind:'ast'};
-  tops23.push(top);climbs23.push({x:t.x,z:t.z,base,y:y+.075,eye:-1e9,a,R:t.h?.84:.89,top,h})
+  tops23.push(top);climbs23.push({x:t.x,z:t.z,base,y:y+.075,eye:-1e9,a,R:t.h?.84:.89,top,h});
+  if(i%60===0)yield
  }
  meshMaterial=old
 }
@@ -1008,7 +1018,7 @@ function worldDecor(){
     box(x,y,z,1.15,.20,.85,i%3?'#b6bd9c':'#a4b39a');
   }
 }
-worldDecor();
-flush('decor');
+yield;worldDecor();
+flush('decor');yield;
  return {flow,half,islandWidth,islandCenter,inIsland,spanAt13,deck13,spans13,ground:r94bSurface,terrain,homes:XA31.homes,home:XA31.home,yard:XA31.yard,obs:XA31.obstacles,solids,trees:[...r94bTrees,...apWood,...apTrees],tops:tops23,spots:spots23,apLogs,apTrees,x31Height,x31Surface,x32Ramp,rand}
 }

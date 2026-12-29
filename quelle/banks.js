@@ -1,7 +1,10 @@
 // Aareplay districts. Preserve all generated triangles and their local coordinates.
 let town=null,free=false;
-function banks(scene){
+const banks=scene=>rush14(banksSteps14(scene));
+function* banksSteps14(scene){
  const root=group(scene,'Aare'),tiles=[],basic=relight13(new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}),'wall');
+ // Out of the picture until somebody enters. draw() shows it.
+ root.visible=false;
  const rgb=Array.from({length:256},(_,i)=>i<11?i/3294.6:((i/255+.055)/1.055)**2.4);
  const channel=x=>rgb[clamp(Math.round(x),0,255)];
  const patternMat=[];
@@ -29,7 +32,7 @@ function banks(scene){
     }
    }
   });tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=8;
-  patternMat.push(relight13(new T.MeshBasicMaterial({map:tex,side:T.DoubleSide}),['land','water','road'][j]))
+  patternMat.push(relight13(new T.MeshBasicMaterial({map:tex,side:T.DoubleSide}),['land','water','road'][j]));yield
  }
 
  // Surface detail only. UVs on pitched roofs follow the ridge. Two masonry projections use facade normals.
@@ -56,13 +59,13 @@ function banks(scene){
    }
    for(let j=0;j<5400;j++)bar(j%2?'#22102416':'#fff0bd21',R()*w,R()*h,1+4*R(),2)
   });tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=8;
-  patternMat.push(relight13(new T.MeshBasicMaterial({map:tex,side:T.DoubleSide}),'wall'))
+  patternMat.push(relight13(new T.MeshBasicMaterial({map:tex,side:T.DoubleSide}),'wall'));yield
  }
  const chunks=new Map();let count=0;
  function flush(t){
   if(!t.v.length)return;
   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(t.v,3));geo.setAttribute('color',new T.Float32BufferAttribute(t.c,3));geo.setAttribute('foot',new T.Float32BufferAttribute(t.f,1));
-  geo.setIndex(Array.from({length:t.v.length/3},(_,i)=>i));geo.computeBoundingSphere();
+  const n=t.v.length/3;geo.setIndex(new T.BufferAttribute((n>65535?Uint32Array:Uint16Array).from({length:n},(_,i)=>i),1));geo.computeBoundingSphere();
   if(t.mat){
    let uv=[],size=t.mat===2?14:8;
    for(let j=0;j<t.v.length;j+=3){
@@ -126,8 +129,9 @@ function banks(scene){
    count++
   }
  }
- let map=aareSource(emit);
- for(let t of chunks.values())flush(t);chunks.clear();
+ /** Everything collected so far becomes meshes, a few at a time. */
+ function* pour(){let n=0;for(let t of chunks.values()){n+=t.v.length;flush(t);if(n>40000){n=0;yield}}chunks.clear();yield}
+ let map=yield* aareSteps14(emit);yield* pour();
  function texture(w,h,f){
   let c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d',{willReadFrequently:true}),w,h);let t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;return t
  }
@@ -170,7 +174,7 @@ function banks(scene){
     b(0,2.72,D+1.21,3.0,.11,.05,trim)
    }
   }
-  B.finish()
+  B.finish();if(id%6===0)yield
  }
  // Forecourt paving follows the same two triangles as the original terrain grid.
  let paving=[],street=[];
@@ -185,7 +189,7 @@ function banks(scene){
    pad(paving,put(X,Z),put(X+.778,Z),put(X+.778,Z+.67),put(X,Z+.67),[.43+F,.405+F,.59+F])
   }
  }
- emit('plaza',paving);
+ emit('plaza',paving);yield;
  // Continue the existing cross street to the river road with a paved connection.
  const strips=[];
  for(let j=0;j<80;j++){
@@ -195,7 +199,7 @@ function banks(scene){
   }
  }
  emit('lane',strips);
- places13(emit,map,pad);
+ places13(emit,map,pad);yield;
  // Terraces, canopies and modest retaining walls. The jumpable caps follow the local grade.
  const detail=(x,z,w,d,h)=>{
   let y=map.ground(x,z);
@@ -215,11 +219,12 @@ function banks(scene){
   // It lies on the ground and stays when the house is left out of the picture.
   fold.setAttribute('foot',new T.Float32BufferAttribute(new Float32Array(p.count),1));fold.userData.own13=true;
   shadow.geometry.dispose();shadow.geometry=fold;shadow.name='Fleck';
-  shadow.material.depthWrite=false;tiles.push([shadow,x,z,55])
+  shadow.material.depthWrite=false;tiles.push([shadow,x,z,55]);if(h.id%12===0)yield
  }
  for(let {x,z} of map.trees){
   let s=plane(root,shade,6.4,4.8,x+.6,map.ground(x,z)+.04,z+.3,0,-PI/2);s.material.depthWrite=false;tiles.push([s,x,z,43])
  }
+ yield;
  let plants=[];
  for(let h of map.homes.filter(h=>h.edge)){
   for(let i=0;i<288;i++){
@@ -231,7 +236,7 @@ function banks(scene){
  }
  emit('grass',plants);
 
- for(let t of chunks.values())flush(t);chunks.clear();
+ yield* pour();
  const lampPosts=[];
  for(let side of [-1,1])for(let z=-319;z<354;z+=23){
   let x=map.flow(z)+side*(map.half(z)+(side<0?39:40)),y=map.ground(x,z);
@@ -242,7 +247,7 @@ function banks(scene){
   let l=plane(g,halo,3,3,0,3.83,0);l.material.depthWrite=false;
   tiles.push([g,x,z,94]);lampPosts.push([x,z,l])
  }
- buildShutters(root,map,plane,texture);
+ yield;buildShutters(root,map,plane,texture);yield;
  let apply=new Map();
  function addMark(a,u=1,later=false){
   removeTag(a.key);

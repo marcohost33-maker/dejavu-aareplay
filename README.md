@@ -13,11 +13,11 @@ Es ist Nacht an der Aare, und die Stadt gehört dir. Du bist **Déjà Vu**, Writ
 
 | | |
 |---|---|
-| 🌙 **Nachtpost** | Sprich mit Nia, hol die Mappe vom Dach und bring sie Leo. Die Wachen sehen und hören dich, suchen dort, wo sie dich zuletzt bemerkt haben, und kehren dann auf ihre Runde zurück. Nias Funk zeigt dir einen Weg, du kannst ihn abschalten. |
+| 🌙 **Nachtaufträge** | *Nachtpost*: Sprich mit Nia, hol die Mappe vom Dach und bring sie Leo. *Farbrunde*: drei Dosen einsammeln. *Dachpost*: zwei Briefkästen über die Dächer. Die Wachen sehen und hören dich, rufen sich per Funk, suchen dort, wo sie dich zuletzt bemerkt haben, und kehren dann auf ihre Runde zurück. Je Auftrag gibt es bis zu drei Sterne. |
 | 🎨 **Spraytour** | Vier Rolltore, zwei Originalgraffiti, freie Reihenfolge. Das Radar führt dich hin. Am Ende sicherst du ein Plakat mit den gesprühten Motiven als Bild. |
 | 🏙️ **Freie Stadt** | 145 Häuser und zwei Brücken am Fluss. Lauf, klettere und erkunde ohne Zeitdruck. Zwölf goldene Dosen liegen auf Dächern, Stapeln und Inseln, der Kompass zeigt zur nächsten. |
 | 🔗 **Flow** | Reihe verschiedene Manöver aneinander: rutschen, weit springen, hochziehen, von Dach zu Dach. Drei in Folge bringen Farbe, fünf Leben, sieben Energy. |
-| ✏️ **Atelier** | Zeichne eigene Tags mit vier Ebenen, Gruppen, Rückgängig und sechs Projektplätzen und setze sie im Spiel auf Wand, Dach oder Boden. |
+| ✏️ **Atelier** | Beginne leer oder mit einer von acht Vorlagen und zeichne eigene Tags mit vier Ebenen, Gruppen, Rückgängig und sechs Projektplätzen und setze sie im Spiel auf Wand, Dach oder Boden. |
 | ⏱️ **Uferlauf und Giebelsprung** | Zwei kurze Läufe gegen die Uhr, einer über den Steg zur Insel, einer über die Dächer. |
 | 🧗 **Dachtraining und Nachtlauf** | Eine Strecke mit acht Abschnitten zum Üben, mit Lernstopps oder am Stück auf Zeit. |
 
@@ -27,12 +27,12 @@ Es ist Nacht an der Aare, und die Stadt gehört dir. Du bist **Déjà Vu**, Writ
 
 <p align="center"><img src="docs/uferstadt.webp" alt="Freie Stadt: Déjà Vu läuft bei Dämmerung am Ufer entlang, Bäume und Häuser werfen Schatten" width="860"></p>
 
-*English summary:* A night by the river Aare. You are Déjà Vu, a graffiti writer with a blue cap: climb façades, shimmy along roof edges, leap across alleys and paint roller shutters with two original pieces. Deliver Nia's sketches past patrolling guards by staying quiet; there is no combat. Free roaming among 145 houses, a painting tour, a layered sketchbook for your own tags and timed runs round it off. A single HTML file that runs offline, needs no account and sends no data. The game texts are in German. **The source is visible but not open source, see [LICENSE.md](LICENSE.md).**
+*English summary:* A night by the river Aare. You are Déjà Vu, a graffiti writer with a blue cap: climb façades, shimmy along roof edges, leap across alleys and paint roller shutters with two original pieces. Three night jobs take you past patrolling guards, who call each other by radio; stay quiet, there is no combat. Free roaming among 145 houses, a painting tour, a layered sketchbook for your own tags and timed runs round it off. A single HTML file that runs offline, needs no account and sends no data. The game texts are in German. **The source is visible but not open source, see [LICENSE.md](LICENSE.md).**
 
 ## So startest du
 
 1. *HTML herunterladen* öffnen und dort den Knopf *Download raw file* drücken.
-2. Die Datei mit einem aktuellen Browser öffnen. Es ist keine Installation nötig, nur JavaScript muss aktiv sein. Der erste Aufbau der Stadt dauert ein paar Sekunden.
+2. Die Datei mit einem aktuellen Browser öffnen. Es ist keine Installation nötig, nur JavaScript muss aktiv sein. Die Stadt entsteht im Hintergrund, während du im Menü bist.
    - Auf iPhone und iPad zeigt die Vorschau der Dateien-App kein JavaScript. Dort braucht es eine App, die HTML-Dateien mit JavaScript ausführt. Am einfachsten spielst du am Computer oder auf einem Android-Gerät.
 3. Für den Einstieg **Nachtpost** oder **Stadt erkunden** wählen. In der Stadt zeigt dir eine Zeile am Bildrand einen Griff nach dem andern und verschwindet, sobald du ihn kannst. Wer lange üben will, nimmt **Training**. Beim nächsten Mal bringt dich **Weiterspielen** dorthin zurück, wo du aufgehört hast.
 
@@ -62,20 +62,21 @@ Siehst du dich eine gute Sekunde lang nicht um, schwenkt die Kamera hinter dich.
 
 <p align="center"><img src="docs/karte.webp" alt="Stadtkarte mit Orten, Toren und den noch fehlenden goldenen Dosen" width="720"></p>
 
-Unter *Optionen* wählst du Auflösung, Licht und Effekte, eine grosse Anzeige, Blicktempo, ruhige Kamera, Deckkraft und Lautstärke, tauschst links und rechts und schaltest die folgende Kamera oder die Vibration aus. Dort siehst du auch, ob gerade die Grafikkarte oder der Prozessor zeichnet. Schatten, Laternenlicht und Leuchten gibt es nur mit Grafikkarte.
+Unter *Optionen* wählst du Auflösung, Licht und Effekte, eine grosse Anzeige, Blicktempo, ruhige Kamera, Deckkraft, Lautstärke und Musik, tauschst links und rechts und schaltest die folgende Kamera oder die Vibration aus. Dort siehst du auch, ob gerade die Grafikkarte oder der Prozessor zeichnet. Schatten, Laternenlicht und Leuchten gibt es nur mit Grafikkarte.
 
 ## Leise durch die Nacht
 
 - Schleichen macht am wenigsten Lärm, Sprinten am meisten. Eine Landung hört man weit, eine abgefederte kaum. Mit Ton hörst du es selbst: Deine Schritte klingen so laut, wie die Wachen sie hören. Alles Wichtige siehst du auch ohne Ton.
 - Über dem Kopf einer Wache siehst du, ob sie aufmerksam wird. Dann um eine Hausecke oder aufs Dach (über die niedrigen Gartenmauern sieht sie hinweg): Sie kennt nur den Ort, an dem sie dich zuletzt gesehen oder gehört hat. Steht etwas im Weg, geht sie aussen herum.
 - Vom Hören allein wirst du nicht erwischt, aber sie kommt nachsehen.
+- Hat dich eine Wache sicher gesehen, ruft sie eine zweite. Wellen über ihrem Kopf zeigen den Funkruf an. Verschwindest du rechtzeitig aus ihrem Blick, bricht sie ab. Die Gerufene kennt nur die Stelle, an der du zuletzt gesehen wurdest.
 - Wirst du entdeckt, geht es an der letzten Zwischenstation weiter.
 
 ## Dein Atelier
 
 <p align="center"><img src="docs/atelier.webp" alt="Atelier: ein Tag aus vier Ebenen mit den Buchstaben DV" width="860"></p>
 
-Mit dem Stift öffnest du das Blatt: Tag-Stift, Pinsel, Sprühdose und Radierer, vier Ebenen, Auswahl zum Drehen, Vergrössern und Umfärben, auch für mehrere Striche zugleich. *Vorschau im Spiel* zeigt dein Motiv auf der Wand, bevor du es setzt. Auf dem Blatt geht auch die Tastatur: Pfeile bewegen ein Kreuz, die Leertaste setzt den Stift an und ab. *PNG* sichert ein transparentes Bild, *Datei sichern* die bearbeitbare Zeichnung. **Was du zeichnest, gehört dir.**
+Mit dem Stift öffnest du das Blatt: Tag-Stift, Pinsel, Sprühdose und Radierer, vier Ebenen, Auswahl zum Drehen, Vergrössern und Umfärben, auch für mehrere Striche zugleich. Unter *Projekte → Vorlagen* liegen acht fertige Motive, deren Striche du weiter bearbeiten kannst. Mit einem Druckstift wählst du neben der Strichbreite *weich*, *normal* oder *fest*, mit Finger und Maus eine gleichmässige oder eine lebendige Linie. *Vorschau im Spiel* zeigt dein Motiv auf der Wand, bevor du es setzt. Auf dem Blatt geht auch die Tastatur: Pfeile bewegen ein Kreuz, die Leertaste setzt den Stift an und ab. *PNG* sichert ein transparentes Bild, *Datei sichern* die bearbeitbare Zeichnung. **Was du zeichnest, gehört dir.**
 
 Das Spiel malt auf virtuelle Tore. Echte Wände bitte nur mit Erlaubnis.
 
@@ -95,7 +96,7 @@ Dies ist eine Vorschau. Ehrlich gesagt gehört dazu:
 - Auf schwachen Geräten kann es ruckeln. Bei reiner Prozessorgrafik und 800 × 456 Bildpunkten brauchte ein Bild auf unserem Prüfrechner (4 Kerne) im Median 17 ms, etwa jedes zwanzigste 33 ms oder mehr. Eine frühere Messung auf einem anderen Rechner ergab mit R11 41 und 229 ms.
 - Licht, Schatten und Leuchten kosten Leistung, die wir ohne echte Grafikkarte nicht ehrlich messen können. Das Spiel misst deshalb selbst: Kommt es nicht auf 60 Bilder je Sekunde, nimmt es Schritt für Schritt Leuchten, Auflösung und Schatten zurück und merkt sich, was hält. Geprüft ist das an nachgestellten, nicht an echten Geräten.
 - Unter *Optionen → Grafik* stellst du alles von Hand und begrenzt die Bildrate, das schont den Akku. Der **Gerätetest** dort misst in der Stadt, was dein Gerät schafft. Das Ergebnis kopierst du mit einem Knopf, von selbst geht nichts weg. Ein solcher Text von einem echten Telefon hilft uns sehr.
-- Der Ton ist gerechnet und bisher nur an Messwerten geprüft, nicht mit vielen Ohren und Lautsprechern. Musik gibt es keine. Auf dem iPhone soll deine eigene Musik weiterlaufen und das Spiel dem Stummschalter folgen, am Gerät geprüft ist das noch nicht.
+- Ton und Musik sind gerechnet und bisher nur an Messwerten abgestimmt, nicht mit Ohren an echten Lautsprechern. Die Musik ist anfangs aus, du schaltest sie unter *Optionen → Ton & Spiel* ein. Auf dem iPhone soll deine eigene Musik weiterlaufen und das Spiel dem Stummschalter folgen, am Gerät geprüft ist das noch nicht.
 - Mit der Tastatur zeichnest du im Atelier von Punkt zu Punkt. Feiner geht es mit Maus, Finger oder Stift.
 
 Was als Nächstes kommt, steht in der [ROADMAP](ROADMAP.md), was sich geändert hat, im [CHANGELOG](CHANGELOG.md).

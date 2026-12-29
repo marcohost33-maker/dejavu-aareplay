@@ -4,7 +4,27 @@ Die Form folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Die neu
 
 ## R14 · 2026-12-29
 
-Die nächsten Schritte der Roadmap. In Arbeit.
+Neue Aufträge, Wachen, die sich absprechen, Klettern mit festen Griffen, ein Atelier mit Vorlagen und zuschaltbare Musik. Spielstände, Sicherungsdateien und Zeichnungen aus R13.1 und früher passen unverändert. Sicherungsdateien aus R14 enthalten zusätzlich die Sterne der Aufträge, Zeichnungen liest auch R13.1.
+
+### Neu
+
+- Zwei neue Nachtaufträge neben der Nachtpost: In der *Farbrunde* sammelst du drei Dosen ein, bei der *Dachpost* trägst du Post über die Dächer in zwei Briefkästen. Jeder Auftrag gibt bis zu drei Sterne: zugestellt, nie entdeckt, in der Zielzeit. Sterne und Bestzeiten bleiben.
+- Wachen rufen sich. Eine Wache, die dich sicher gesehen hat, greift zum Funk. Das siehst du als Wellen über ihr, du hörst es, und du kannst den Ruf abwenden, indem du aus ihrem Blick verschwindest. Es kommt höchstens eine zweite Wache, nur aus der Nähe und nur bis zur Stelle, an der du zuletzt gesehen wurdest. Danach ist eine Weile Ruhe.
+- Acht Vorlagen im Atelier unter *Projekte → Vorlagen*: Aareblitz, Aare, Aarewelle, Krone, Dose, Dachkatze, Reiher und Dächer. Jede besteht aus gewöhnlichen Strichen auf vier Ebenen.
+- Stiftdruck in drei Kennlinien: weich, normal, fest. *Normal* entspricht genau der bisherigen. Für Finger und Maus gibt es die Linie *lebendig*: Langsam wird dick, schnell wird dünn, am Ende läuft der Strich aus.
+- Musik unter *Optionen → Ton & Spiel*, anfangs aus. Sie wird im Browser gerechnet, ohne Dateien. Im Stehen spielen nur Fläche und Glocken, beim Gehen kommt der Bass dazu, beim Laufen die Trommeln, im Flow eine Melodie. Nachts bleibt sie dunkel und leise und tritt zurück, wenn dich eine Wache bemerkt.
+
+### Geändert
+
+- Klettern: Hände und Füsse greifen feste Punkte an Wand, Balkon und Dachkante und bleiben dort, bis sie nachfassen. Vorher glitten sie über die Wand. Das gilt auch beim Hangeln und beim Hochziehen. Wege und Tempo sind gleich geblieben.
+- Die Stadt entsteht schon im Menü, in Schritten von wenigen Millisekunden. *Stadt erkunden* dauert auf dem Prüfrechner danach rund 25 ms statt knapp einer Sekunde. Wer sofort klickt, sieht einen echten Fortschritt statt eines eingefrorenen Bildes. Die Geometrie ist bis auf die letzte Zahl dieselbe wie in R13.1.
+- Klang neu abgestimmt, nach Messung: Alles ist rund 10 dB lauter. Sprung, Ausweichen und Zurücksetzen lagen so tief, dass kleine Lautsprecher sie kaum wiedergeben, jetzt haben sie Obertöne. Die Sprühdose übertönt die Schritte nicht mehr, der Warnton der Wachen geht am Ufer nicht mehr im Fluss unter.
+
+### Behoben
+
+- Atelier: Wer den Stift leicht aufsetzte und dann zudrückte, bekam trotzdem nur einen dünnen Punkt. Beim Abheben konnte am Ende ein Klecks in voller Breite entstehen.
+- Spielstand, drei Lücken aus einer Fremdprüfung: Ist der Speicher voll, ersetzt das Spiel erst, nachdem du die eben gesicherte Datei zurückgelesen hast. Ändert sich dein Stand, während eine Datei gelesen wird, bricht es ab. Eine unvollständige Sicherung gilt nicht mehr als Absicherung.
+- Mit der Einstellung *Laut* konnten viele gleichzeitige Geräusche übersteuern.
 
 ## R13.1 · 2026-12-29
 
