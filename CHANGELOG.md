@@ -2,6 +2,32 @@
 
 Die Form folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Die neuste Version steht zuoberst.
 
+## R13 · 2026-12-29
+
+Neue Oberfläche, Licht und Schatten, eine Kamera, die mitgeht, und zwei neue Anreize in der Stadt. Spielstände aus R11.1, R12.1 und R12.3 passen unverändert. Eine Sicherungsdatei aus R13 enthält zusätzlich die goldenen Dosen.
+
+### Neu
+
+- Licht: Häuser, Bäume und die Figur werfen Schatten, Laternen erhellen ihre Umgebung, das Wasser bewegt sich und spiegelt den Himmel, Wolken und Sterne stehen darüber, Neon und Fenster leuchten. Unter *Optionen → Grafik* wählst du die Stufe. Der Prozessor zeichnet wie bisher ohne diese Effekte.
+- Flow: Verschiedene Manöver in Folge ergeben eine Kette mit Farbe, Leben und Energy als Lohn. Dasselbe Manöver zählt nicht zweimal hintereinander. In Zeitläufen gibt es keinen Flow, in der Nachtpost keinen Lohn.
+- Zwölf goldene Dosen auf Dächern, Stapeln und Inseln. Der Kompass zeigt zur nächsten.
+- *Weiterspielen* setzt dich dort ab, wo du aufgehört hast. Das Menü zeigt deinen Stand.
+- Die Kamera schwenkt hinter die Figur, wenn du dich eine gute Sekunde lang nicht umsiehst. Läufst du auf sie zu, bleibt sie stehen. Abschaltbar.
+- Touch: Der Laufstick kommt zum Daumen, Ziehen auf der anderen Seite dreht den Blick. Die Tasten liegen im Bogen um einen grossen Sprungknopf. Den zweiten Stick gibt es auf Wunsch.
+- Stadtkarte in voller Bildschirmschärfe. Orte und Tore lassen sich antippen.
+- Optionen in vier Bereichen, dazu *Grosse Anzeige* und *Vibration*.
+- Sportplatz mit Rasen, Linien und Laufbahn, Gärten mit Beeten, Fenster am Kraftwerk.
+
+### Geändert
+
+- Menü, Spielanzeige, Pause und Fenster sind neu gestaltet. Leben und Farbe stehen als Balken da, Tasten als Tastenkappen.
+- Die Taste F richtet die Kamera hinter die Figur. *Sicherer Ort* behält die Blickrichtung.
+
+### Behoben
+
+- Die Nachtpost öffnete sich aus dem Hauptmenü vor schwarzem Grund.
+- Auf Telefonen im Querformat waren Pause und Training teils abgeschnitten.
+
 ## R12.3 · 2026-12-29
 
 Berichtigt Fehler aus R12.1 und schliesst bekannte Lücken. Spielstände aus R11.1 und R12.1 passen unverändert. R12.2 war eine Prüffassung ohne Veröffentlichung. Ihr dreispaltiges Protokoll und ihre Prüfung der gesicherten Datei sind hier übernommen und ergänzt.

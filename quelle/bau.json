@@ -1,6 +1,6 @@
 {
-  "module": ["three.min", "hero", "course", "pieces", "city", "raster", "aare", "banks", "roam", "ink", "pads", "atelier", "sketch", "river", "trail", "save", "watch", "glide", "tone", "play"],
-  "stile": ["river.css", "trail.css", "watch.css"],
+  "module": ["three.min", "hero", "course", "pieces", "city", "raster", "light", "aare", "banks", "roam", "ink", "flow", "pads", "atelier", "sketch", "river", "trail", "save", "watch", "glide", "tone", "deck", "play"],
+  "stile": ["river.css", "trail.css", "watch.css", "face.css"],
   "lizenzen": ["Three-LICENSE.txt", "OFL.txt"],
   "schrift": "BarlowCondensed_700Bold.ttf",
   "bilder": {"#IMG1#": "mural1.webp", "#IMG2#": "mural2.webp", "#IMG3#": "mural3.webp"},

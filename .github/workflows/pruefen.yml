@@ -28,7 +28,7 @@ jobs:
       - name: Rechenmodule
         run: |
           # Ohne passende Dateien meldet node --test Erfolg mit null Tests. Deshalb zuerst zaehlen.
-          test "$(ls tests/module/test_*.mjs | wc -l)" -ge 22
+          test "$(ls tests/module/test_*.mjs | wc -l)" -ge 23
           node --test "tests/module/test_*.mjs"
       - name: Rauchtest in Chromium
         env:
@@ -37,6 +37,10 @@ jobs:
           npm ci --ignore-scripts
           npx playwright install --only-shell chromium
           node --test --test-timeout=120000 tests/browser.test.mjs
+      - name: Oberfläche, Licht und Steuerung
+        env:
+          DVA_WEBGL: pflicht
+        run: node --test --test-timeout=120000 tests/oberflaeche.test.mjs
       - name: Härtung (Spielstände, Speicher, Eingaben)
         run: node --test tests/haertung.test.mjs tests/sicherung.test.mjs
   browser:
@@ -67,6 +71,9 @@ jobs:
         run: |
           npm ci --ignore-scripts
           xvfb-run -a node --test --test-timeout=120000 tests/browser.test.mjs
+      - name: Oberfläche, Licht und Steuerung
+        if: ${{ !cancelled() }}
+        run: xvfb-run -a node --test --test-timeout=120000 tests/oberflaeche.test.mjs
       - name: Spielstände sichern und laden
         if: ${{ !cancelled() }}
         run: xvfb-run -a node --test --test-timeout=120000 tests/sicherung.test.mjs

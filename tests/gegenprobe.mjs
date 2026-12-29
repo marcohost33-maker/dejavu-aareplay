@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 
 const WURZEL = fileURLToPath(new URL('..', import.meta.url));
 const PYTHON = process.env.PYTHON ? [process.env.PYTHON] : process.platform === 'win32' ? ['py', '-3.12'] : ['python3'];
-const M = 'tests/module/', H = 'tests/haertung.test.mjs', B = 'tests/browser.test.mjs', S = 'tests/sicherung.test.mjs';
+const M = 'tests/module/', H = 'tests/haertung.test.mjs', B = 'tests/browser.test.mjs', S = 'tests/sicherung.test.mjs', O = 'tests/oberflaeche.test.mjs';
 
 // [Name, Datei in quelle/, alt, neu, Testdatei, zustaendiger Test, Nachbartest]
 const RECHNEN = [
@@ -26,7 +26,10 @@ const RECHNEN = [
   ['Kamera uebersieht die Tafeln', 'roam.js', '}else if(h.box&&(cam||!h.view)&&dx<', '}else if(h.box&&!h.view&&dx<', M + 'test_camera.mjs', 'Kamera am Kraftwerk: keine Tafel zwischen Bild und Figur', 'Kamera bleibt in beiden Innenraumhaeusern ausserhalb der Waende'],
   ['Richtlinie erlaubt Netzverbindungen', 'index.html', "connect-src 'none'", 'connect-src https:', M + 'test_pruefen.mjs', 'Die ausgelieferte Datei besteht alle Pruefungen', 'Pruefwerkzeug erkennt: erlaubtes eval'],
   ['Netzadresse im Code', 'play.js', 'let repaint=true,', "const spur='https://example.org/z';let repaint=true,", M + 'test_pruefen.mjs', 'Die ausgelieferte Datei besteht alle Pruefungen', 'Pruefwerkzeug erkennt: fremde Adresse'],
-  ['Menue nennt eine andere Fassung', 'index.html', 'R12.3</span>', 'R11</span>', M + 'test_pruefen.mjs', 'Die ausgelieferte Datei besteht alle Pruefungen', 'Pruefwerkzeug erkennt: erlaubtes eval'],
+  ['Menue nennt eine andere Fassung', 'index.html', 'R13</span>', 'R11</span>', M + 'test_pruefen.mjs', 'Die ausgelieferte Datei besteht alle Pruefungen', 'Pruefwerkzeug erkennt: erlaubtes eval'],
+  ['Kette zaehlt Wiederholungen', 'flow.js', ' if(f.last===name)return;\n', '', M + 'test_gold.mjs', 'Flow: nur Abwechslung zaehlt, die Frist laeuft am Boden, Lohn kommt in Stufen', 'Taten: gueltige Staende kommen zurueck, kaputte bleiben als Rohtext erhalten'],
+  ['Goldene Dose durch die Decke', 'flow.js', '||p.y<c.y-.6', '', M + 'test_gold.mjs', 'Jede goldene Dose ist mit Spieleingaben erreichbar', 'Taten: gueltige Staende kommen zurueck, kaputte bleiben als Rohtext erhalten'],
+  ['Hochzug zaehlt nicht', 'flow.js', "if(f.mode==='pull'&&!p.mode)", "if(f.mode==='zug'&&!p.mode)", M + 'test_gold.mjs', 'Flow entsteht aus echten Manoevern: Rutschen, Weitsprung, Hochzug, Dachsprung', 'Taten: gueltige Staende kommen zurueck, kaputte bleiben als Rohtext erhalten'],
   ['Regler gibt bei langen Bildern auf', 'river.js', "mode!=='game'||dt<=0||document.hidden", "mode!=='game'||dt<=0||dt>.115||document.hidden", M + 'test_regler.mjs', 'Regler: jede dauerhaft langsame Bildzeit senkt die Aufloesung in Sekunden, ein einzelner Haenger nicht', 'Regler: kein Flackern zwischen zwei Groessen, freie Leistung wird wieder genutzt'],
   ['Regler lernt nichts aus dem Rueckschritt', 'river.js', 'patience=slow?min(2160,patience*2):135', 'patience=135', M + 'test_regler.mjs', 'Regler: kein Flackern zwischen zwei Groessen, freie Leistung wird wieder genutzt', 'Regler: jede dauerhaft langsame Bildzeit senkt die Aufloesung in Sekunden, ein einzelner Haenger nicht'],
   ['Zwischenbild zeigt den rohen Takt', 'glide.js', 'glide.share=clamp(left/H)', 'glide.share=1', M + 'test_gleiten.mjs', 'Zwischenbilder: gleichmaessig bei 60 bis 240 Hz, nie voraus, Rechnung unveraendert', null],
@@ -62,7 +65,7 @@ const BROWSER = [
   ['Fokus kehrt nicht zurueck', 'play.js', "(opener?.matches('#home button:enabled')?opener:$('play'))", "$('play')", B, 'Menue nur mit der Tastatur: Pfeile, Eingabe, Escape, Fokus kehrt zurueck', 'Reduzierte Bewegung des Systems schaltet die ruhige Kamera ein'],
   ['Bewegungswunsch ignoriert', 'play.js', "calm=matchMedia('(prefers-reduced-motion: reduce)').matches", 'calm=false', B, 'Reduzierte Bewegung des Systems schaltet die ruhige Kamera ein', 'Vollbildknopf nur, wenn der Browser es kann'],
   ['Vollbildknopf ohne Merkmalstest', 'play.js', "$('voll').hidden=!canFullscreen", "$('voll').hidden=false", B, 'Vollbildknopf nur, wenn der Browser es kann', 'Reduzierte Bewegung des Systems schaltet die ruhige Kamera ein'],
-  ['Zu kleine Menuetasten', 'index.html', 'padding:.4em .3em;min-height:34px;', 'padding:0;min-height:0;height:18px;overflow:hidden;', B, 'Bildschirm quer 844x390: alles im Bild und gross genug', 'Reduzierte Bewegung des Systems schaltet die ruhige Kamera ein'],
+  ['Zu kleine Menuetasten', 'face.css', '#more13 button{flex:1;', '#home #more13 button{flex:1;padding:0;min-height:0;height:18px;overflow:hidden;', B, 'Bildschirm quer 844x390: alles im Bild und gross genug', 'Reduzierte Bewegung des Systems schaltet die ruhige Kamera ein'],
   ['Zurueck haftet nicht am Rand', 'index.html', '.choices{position:sticky;bottom:0;background:#0d0b23}', '.choices{background:#0d0b23}', B, 'Bildschirm klein quer 568x320: alles im Bild und gross genug', 'Reduzierte Bewegung des Systems schaltet die ruhige Kamera ein'],
   ['Regler ohne Namen', 'play.js', 'role="region" aria-label="Lizenztexte"', 'role="img"', B, 'Barrierefreiheit: axe in allen Ansichten', 'Reduzierte Bewegung des Systems schaltet die ruhige Kamera ein'],
   ['Import trotz neuerem Stand', 'save.js', "if(expected&&expected.get(k)!==old)return 'conflict';", '', S, 'Vorschau erkennt eine Änderung auch vor dem storage-Ereignis', 'Voller Speicher – Schreibfehler hinterlässt denselben Zustand'],
@@ -79,6 +82,17 @@ const BROWSER = [
   ['Blatt ohne Tastatur', 'sketch.js', "!arrow&&e.code!=='Space')return;", "!arrow||e.code!=='Space')return;", B, 'Skizze nur mit der Tastatur: ansetzen, ziehen, absetzen, verschieben und in die Stadt setzen', 'Vollbildknopf nur, wenn der Browser es kann'],
   ['Stadt rauscht in der Pause weiter', 'play.js', "if(m==='game')wake12();else quiet12();", 'wake12();', B, 'Ton: Schritte so laut wie das Gehoer der Wachen, Stille in der Pause, Lautstaerke bleibt gemerkt', 'Vollbildknopf nur, wenn der Browser es kann'],
   ['Spiel zeichnet nur ganze Takte', 'play.js', 'else between12(acc,()=>draw(dt))', 'else draw(dt)', B, 'Im Spiel: Zwischenbilder auf schnellen Schirmen, Regler auf langsamen, Fuesse auf dem Dach', 'Vollbildknopf nur, wenn der Browser es kann'],
+  ['Schattierer kennt den Kameraort nicht', 'light.js', 'light13.uEye.value.copy(camera.position);', '', O, 'Licht: Schatten der Stadt und der Figur, Leuchten, ohne Fehler der Grafikschnittstelle', 'Sicherungsdatei traegt die goldenen Dosen, aeltere Dateien laden weiterhin'],
+  ['Schatten fehlen nach dem Wiedereinschalten', 'light.js', 's.at=null;return}', 'return}', O, 'Licht: Schatten der Stadt und der Figur, Leuchten, ohne Fehler der Grafikschnittstelle', 'Sicherungsdatei traegt die goldenen Dosen, aeltere Dateien laden weiterhin'],
+  ['Schatten fehlen nach Kontextverlust', 'play.js', 'lost=false;shades13.at=null;', 'lost=false;', O, 'Kommt der Grafikkontext zurueck, sind auch die Schatten wieder da', 'Sicherungsdatei traegt die goldenen Dosen, aeltere Dateien laden weiterhin'],
+  ['Stadt unsichtbar ohne WebGL 2', 'light.js', 'if(!r.capabilities.isWebGL2)return;', '', O, 'Nur WebGL 1: die Stadt bleibt sichtbar, einfach ohne Licht', 'Sicherungsdatei traegt die goldenen Dosen, aeltere Dateien laden weiterhin'],
+  ['Kamera kaempft gegen das Umsehen', 'deck.js', 'viewOwner!==null||drag)f.idle=0;', 'viewOwner!==null||drag)f.idle+=0;', O, 'Kamera folgt nach einer Sekunde, haelt beim Umsehen und beim Laufen zur Kamera still', 'Sicherungsdatei traegt die goldenen Dosen, aeltere Dateien laden weiterhin'],
+  ['Stick kommt nicht zum Daumen', 'deck.js', "pad.style.transform='translate('+(x-b.x)+'px,'+(y-b.y)+'px)';", '', O, 'Touch: der Stick kommt zum Daumen, die andere Seite dreht den Blick, auch gespiegelt', 'Sicherungsdatei traegt die goldenen Dosen, aeltere Dateien laden weiterhin'],
+  ['Karte rechnet ohne Randmass', 'deck.js', '/k)/.89,z=', '/k),z=', O, 'Karte: scharf, antippbar, zeigt fehlende Dosen; Kompass fuehrt zur naechsten', 'Sicherungsdatei traegt die goldenen Dosen, aeltere Dateien laden weiterhin'],
+  ['Menue vergisst den Ort', 'deck.js', "known?'Weiterspielen':", "known&&town?'Weiterspielen':", O, 'Menue zeigt den Stand und setzt am letzten Ort fort', 'Sicherungsdatei traegt die goldenen Dosen, aeltere Dateien laden weiterhin'],
+  ['Anzeige bleibt im Nachtlauf', 'play.js', "if(!free)$('vitals13').hidden=$('flow13').hidden=true;", '', O, 'Anzeige: Balken und Kette in der Stadt, nichts davon im Nachtlauf, Nachtpost mit Hintergrund', 'Sicherungsdatei traegt die goldenen Dosen, aeltere Dateien laden weiterhin'],
+  ['Kamera-Option nicht gespeichert', 'river.js', 'padOpacity,followCam,viewPad', 'padOpacity,viewPad', O, 'Optionen: neue Schalter wirken und bleiben, Unsinn im Speicher aendert nichts', 'Sicherungsdatei traegt die goldenen Dosen, aeltere Dateien laden weiterhin'],
+  ['Sicherung ohne goldene Dosen', 'save.js', ',deeds:{...deeds}},omitted', '},omitted', O, 'Sicherungsdatei traegt die goldenen Dosen, aeltere Dateien laden weiterhin', 'Optionen: neue Schalter wirken und bleiben, Unsinn im Speicher aendert nichts'],
 ];
 
 const ordner = mkdtempSync(join(tmpdir(), 'dva-gegenprobe-'));

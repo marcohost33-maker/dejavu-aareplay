@@ -1,6 +1,6 @@
 <h1 align="center">DÉJÀ VU · Aareplay</h1>
 
-<p align="center"><b><a href="https://github.com/marcohost33-maker/dejavu-aareplay/blob/main/DEJA_VU_Aareplay_R12_3.html">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version R12.3 · Vorschau</p>
+<p align="center"><b><a href="https://github.com/marcohost33-maker/dejavu-aareplay/blob/main/DEJA_VU_Aareplay_R13.html">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version R13 · Vorschau</p>
 <p align="center"><sub>Eine Datei · läuft offline · ohne Konto · sendet keine Daten</sub></p>
 
 <p align="center"><img src="docs/titel.webp" alt="Hauptmenü: Déjà Vu mit blauer Cap und Sprühdose vor der nächtlichen Stadt am Fluss" width="860"></p>
@@ -15,7 +15,8 @@ Es ist Nacht an der Aare, und die Stadt gehört dir. Du bist **Déjà Vu**, Writ
 |---|---|
 | 🌙 **Nachtpost** | Sprich mit Nia, hol die Mappe vom Dach und bring sie Leo. Die Wachen sehen und hören dich, suchen dort, wo sie dich zuletzt bemerkt haben, und kehren dann auf ihre Runde zurück. Nias Funk zeigt dir einen Weg, du kannst ihn abschalten. |
 | 🎨 **Spraytour** | Vier Rolltore, zwei Originalgraffiti, freie Reihenfolge. Das Radar führt dich hin. Am Ende sicherst du ein Plakat mit den gesprühten Motiven als Bild. |
-| 🏙️ **Freie Stadt** | 145 Häuser und zwei Brücken am Fluss. Lauf, klettere und erkunde ohne Zeitdruck. |
+| 🏙️ **Freie Stadt** | 145 Häuser und zwei Brücken am Fluss. Lauf, klettere und erkunde ohne Zeitdruck. Zwölf goldene Dosen liegen auf Dächern, Stapeln und Inseln, der Kompass zeigt zur nächsten. |
+| 🔗 **Flow** | Reihe verschiedene Manöver aneinander: rutschen, weit springen, hochziehen, von Dach zu Dach. Drei in Folge bringen Farbe, fünf Leben, sieben Energy. |
 | ✏️ **Atelier** | Zeichne eigene Tags mit vier Ebenen, Gruppen, Rückgängig und sechs Projektplätzen und setze sie im Spiel auf Wand, Dach oder Boden. |
 | ⏱️ **Uferlauf und Giebelsprung** | Zwei kurze Läufe gegen die Uhr, einer über den Steg zur Insel, einer über die Dächer. |
 | 🧗 **Dachtraining und Nachtlauf** | Eine Strecke mit acht Abschnitten zum Üben, mit Lernstopps oder am Stück auf Zeit. |
@@ -31,19 +32,19 @@ Es ist Nacht an der Aare, und die Stadt gehört dir. Du bist **Déjà Vu**, Writ
 1. *HTML herunterladen* öffnen und dort den Knopf *Download raw file* drücken.
 2. Die Datei mit einem aktuellen Browser öffnen. Es ist keine Installation nötig, nur JavaScript muss aktiv sein. Der erste Aufbau der Stadt dauert ein paar Sekunden.
    - Auf iPhone und iPad zeigt die Vorschau der Dateien-App kein JavaScript. Dort braucht es eine App, die HTML-Dateien mit JavaScript ausführt. Am einfachsten spielst du am Computer oder auf einem Android-Gerät.
-3. Für den Einstieg **Nachtpost** wählen. Wer zuerst üben will, nimmt **Dachtraining**.
+3. Für den Einstieg **Nachtpost** wählen. Wer zuerst üben will, nimmt **Training**. Beim nächsten Mal bringt dich **Weiterspielen** dorthin zurück, wo du aufgehört hast.
 
 ## Steuerung
 
-<p align="center"><img src="docs/handy.webp" alt="Auf dem Telefon: zwei Steuersticks und sechs Tasten um das Spielbild" width="720"></p>
+<p align="center"><img src="docs/handy.webp" alt="Auf dem Telefon: links der Laufstick, rechts der grosse Sprungknopf mit drei Tasten im Bogen" width="720"></p>
 
 | Aktion | Tastatur und Maus | Touch | Gamepad |
 |---|---|---|---|
-| Laufen | **W A S D** oder Pfeile | linker Stick | linker Stick |
+| Laufen | **W A S D** oder Pfeile | links aufsetzen und schieben, der Stick kommt zum Daumen | linker Stick |
 | Schleichen | **C** halten | linken Stick nur leicht schieben oder *Leise* | **B** halten |
 | Sprinten | **Umschalt** | linken Stick bis zum Rand | **RT** halten |
-| Umsehen | im Bild ziehen | rechter Stick | rechter Stick |
-| Kamera ausrichten | **F** | in Nachtpost und Spraytour auf das Radar tippen | rechten Stick drücken |
+| Umsehen | im Bild ziehen | rechts ziehen, auf Wunsch mit zweitem Stick | rechter Stick |
+| Kamera ausrichten | **F** | auf den Kompass tippen | rechten Stick drücken |
 | Springen, Wandkick | **Leertaste** | *Sprung* | **A** |
 | Klettern | vorwärts an die Wand springen | ebenso | ebenso |
 | An der Kante | seitwärts hangeln, vorwärts hochziehen, **C** lässt los | ebenso, *Tief* lässt los | ebenso, **B** lässt los |
@@ -55,7 +56,9 @@ Es ist Nacht an der Aare, und die Stadt gehört dir. Du bist **Déjà Vu**, Writ
 | Zur letzten sicheren Stelle (nicht in der Nachtpost) | **R** | über *Pause* | **Y** |
 | Pause | **Esc** oder **P** | Pausenknopf | **Start** |
 
-Unter *Optionen* spiegelst du die beiden Sticks, änderst Blicktempo und Deckkraft, schaltest Balancierhilfe und ruhige Kamera, regelst den Ton und wechselst ins Vollbild. Dort wählst du auch die Grafikstufe und siehst, ob gerade die Grafikkarte oder der Prozessor zeichnet.
+Siehst du dich eine gute Sekunde lang nicht um, schwenkt die Kamera hinter dich. Auf der Stadtkarte bringt dich ein Klick zu jedem Ort.
+
+Unter *Optionen* wählst du Auflösung, Licht und Effekte, eine grosse Anzeige, Blicktempo, ruhige Kamera, Deckkraft und Lautstärke, tauschst links und rechts und schaltest die folgende Kamera oder die Vibration aus. Dort siehst du auch, ob gerade die Grafikkarte oder der Prozessor zeichnet. Schatten, Laternenlicht und Leuchten gibt es nur mit Grafikkarte.
 
 ## Leise durch die Nacht
 
@@ -86,6 +89,7 @@ Dies ist eine Vorschau. Ehrlich gesagt gehört dazu:
 
 - Geprüft wird automatisch in Browsern ohne echte Grafikkarte. **Auf echten Telefonen, mit echten Controllern und Druckstiften ist das Spiel noch nicht abgenommen.**
 - Auf schwachen Geräten kann es ruckeln. Bei reiner Prozessorgrafik und 800 × 456 Bildpunkten brauchte ein Bild auf unserem Prüfrechner (4 Kerne) im Median 17 ms, etwa jedes zwanzigste 33 ms oder mehr. Eine frühere Messung auf einem anderen Rechner ergab mit R11 41 und 229 ms. Dauert ein Bild länger, senkt das Spiel die Auflösung jetzt auch auf sehr langsamen Geräten.
+- Licht, Schatten und Leuchten kosten Leistung, die wir ohne echte Grafikkarte nicht ehrlich messen können. Auf dem Telefon läuft deshalb die mittlere Stufe. Bleibt das Bild trotz kleinerer Auflösung zu langsam, fällt das Leuchten weg. Unter *Optionen → Grafik* schaltest du es selbst.
 - Der Ton ist gerechnet und bisher nur an Messwerten geprüft, nicht mit vielen Ohren und Lautsprechern. Musik gibt es keine. Auf dem iPhone soll deine eigene Musik weiterlaufen und das Spiel dem Stummschalter folgen, am Gerät geprüft ist das noch nicht.
 - Mit der Tastatur zeichnest du im Atelier von Punkt zu Punkt. Feiner geht es mit Maus, Finger oder Stift.
 
@@ -100,16 +104,16 @@ sha256sum --check SHA256SUMS.txt                                   # Linux, Git 
 ```
 
 ```powershell
-Get-FileHash DEJA_VU_Aareplay_R12_3.html -Algorithm SHA256          # Windows
+Get-FileHash DEJA_VU_Aareplay_R13.html -Algorithm SHA256          # Windows
 ```
 
 ## Aufbau des Repositorys
 
 | Ordner oder Datei | Inhalt |
 |---|---|
-| `DEJA_VU_Aareplay_R12_3.html` | das fertige Spiel |
+| `DEJA_VU_Aareplay_R13.html` | das fertige Spiel |
 | `quelle/` | Quelltext, Bilder und das Bauskript, das daraus bytegleich die Spieldatei erzeugt |
-| `tests/` | Rechentests, Härtungs- und Browsertests und eine Gegenprobe mit eingebauten Fehlern |
+| `tests/` | Rechentests, Härtungs-, Browser- und Oberflächentests und eine Gegenprobe mit eingebauten Fehlern |
 | `tools/pruefen.mjs` | prüft Sicherheitsrichtlinie, Netzadressen, Version und Prüfsummen |
 
 ## Rechte

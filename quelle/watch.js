@@ -313,7 +313,7 @@ function hud10(){
  $('notice10').textContent=focus?focus.role+' · '+(focus.seen?'Sicht':focus.heard?'Hört':'Sucht'):g.state==='return'?'Rückweg':P.low?'Leise':'Ausser Sicht';
  if(P.mode!=='ink'&&!writing){
   let hint=guidance11();
-  $('hint').hidden=false;$('hint').textContent=hint
+  $('hint').hidden=false;hint13(hint)
  }
  if(n.radar==null||n.ticks-n.radar>=9||n.yaw!==yaw||n.last!==n.step||n.wp!==q){radar10();n.radar=n.ticks;n.yaw=yaw;n.last=n.step;n.wp=q}
 }

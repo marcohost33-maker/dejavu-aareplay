@@ -29,9 +29,11 @@ function loft(rows,N=16){
 const clips={idle:['Atmen',2.4],walk:['Gehen',.70],run:['Sprint',.46],takeoff:['Absprung',.13],air:['Flug',.38],land:['Landung',.16],wall:['Wandlauf',.48],kick:['Wandsprung',.32],climb:['Klettern',.70],hang:['Kantengriff',.63],rail:['Stangenhang',.64],pull:['Hochziehen',.55],vault:['Überwinden',.36],slide:['Rutschen',.46],sneak:['Schleichen',.94],hide:['Ducken',1.6],balance:['Balance',.86],dodge:['Ausweichen',.19],spray:['Sprayen',.8],subway:['Einstieg',.8],pose:['Writer',2.4],wink:['Augenzwinkern',1.65],tag:['Bodentag',1.1],pen:['Tag-Stift',1.18],penLow:['Tag am Boden',1.18]};
 function writer(){
  const root=group(null,'DejaVu'),joints=[],mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.74});
- mat.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <output_fragment>',`
+ mat.onBeforeCompile=s=>{s.uniforms.uBody=light13.uBody;s.fragmentShader='uniform vec4 uBody;\n'+s.fragmentShader.replace('#include <output_fragment>',`
  float rim = pow(1.0-max(0.0,dot(normal,normalize(vViewPosition))),3.2);
  outgoingLight += mix(vec3(.12,.6,1.),vec3(1.,.055,.58),smoothstep(-.35,.35,normal.x))*rim*step(.012,max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)))*.76;
+ // In the city the figure keeps below the glow and takes the tint of sun or shade.
+ outgoingLight = mix(outgoingLight, outgoingLight*uBody.rgb/(1.+.92*max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b)))*1.16, uBody.w);
  #include <output_fragment>`)};
  let b;
  function joint(h,n,x,y,z){b?.finish();let g=group(h,n,x,y,z);joints.push(g);b=batch(g,mat);return g}

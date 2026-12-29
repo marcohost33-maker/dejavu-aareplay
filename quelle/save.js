@@ -21,7 +21,7 @@ function snapshot9(){
  let mask=tour.mask&city.marks.reduce((n,m)=>m.site==null?n:n|(1<<m.site),0),target=tour.target;
  while(mask!==15&&mask&(1<<target))target=(target+1)%4;
  readRecord();
- return {save:{format:'DV-Aareplay',version:1,city,mission:{...tour,mask,target},art,times:[record,trialBest(0),trialBest(1)]},omitted}
+ return {save:{format:'DV-Aareplay',version:1,city,mission:{...tour,mask,target},art,times:[record,trialBest(0),trialBest(1)],deeds:{...deeds}},omitted}
 }
 function checkSave9(v){
  function need(ok){if(!ok)throw Error('Format')}
@@ -45,7 +45,10 @@ function checkSave9(v){
  }
  need(Array.isArray(t)&&t.length===3&&t.every((x,i)=>Number.isFinite(x)&&x>=0&&(i?Number.isSafeInteger(x)&&x<86400/H:x<86400)));
  t.forEach((x,i)=>out.set(i?'dv.aareplay.r8.trial.'+(i-1):'dv.aareplay.r3.time',String(x)));
- return {out,info:bits(m.mask)+' / 4 Tore · Tags '+(a.Aare.length+a.Dach.length)+' · Skizzen '+slots9.slice(2).filter(k=>a[k]).length+' · '+b.bag.paint+'/12 Farbe'}
+ // Files up to R12.3 know no golden cans.
+ if(v.deeds!=null)need(deedsOk13(v.deeds));
+ out.set(flowKey,v.deeds!=null?JSON.stringify({cans:v.deeds.cans,best:v.deeds.best,spot:v.deeds.spot}):null);
+ return {out,info:bits(m.mask)+' / 4 Tore · '+(v.deeds!=null?bits(v.deeds.cans)+' / 12 goldene Dosen · ':'')+'Tags '+(a.Aare.length+a.Dach.length)+' · Skizzen '+slots9.slice(2).filter(k=>a[k]).length+' · '+b.bag.paint+'/12 Farbe'}
 }
 // Returns 'saved', 'conflict' (nothing touched), 'restored' (nothing changed) or 'partial' (some old values are not back yet).
 // guarded=false skips the journal. Only for a player who has saved a file because old and new do not fit side by side.

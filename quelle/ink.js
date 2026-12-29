@@ -23,7 +23,7 @@ function rescue(key,raw){
 // stops in between, the next start puts the old state back, last change first. A value that is neither old nor new came
 // from elsewhere: then nothing is touched, and the player decides under Spielstand. R12.1 wrote [key, old] only.
 const journal12='dv.aareplay.wechsel';
-const targets12=new Set([book,'dv.aareplay.tour9','dv.aareplay.r3.time','dv.aareplay.r8.trial.0','dv.aareplay.r8.trial.1',
+const targets12=new Set([book,'dv.aareplay.tour9','dv.aareplay.r3.time','dv.aareplay.r8.trial.0','dv.aareplay.r8.trial.1','dv.aareplay.r13.flow',
  ...['Aare','Dach','draft','template','slot0','slot1','slot2','slot3','slot4','slot5'].map(k=>'dv.aareplay.r5.art.'+k)]);
 function undo12(){
  const raw=rawSave(journal12);if(raw===null)return false;
@@ -245,7 +245,7 @@ function openPaint(){
 }
 
 function enterTown(j=0,intro=false){
- clearTrail();endRace();if(!town){town=banks(scene);townIndex(town.map);setupSupply();loadInk();readTour()}
+ clearTrail();endRace();if(!town){town=banks(scene);townIndex(town.map);setupSupply();loadInk();readTour();setupGold13()}
  if(P.mode==='ink')cancelPaint();
  townStart=j;free=true;demo=lessons=practice=false;waitFor='';let [,x,z,a]=j>=10?station(j-10):districts[j];
  if(intro){a+=.72;z-=2.8}
@@ -267,35 +267,21 @@ function townMap(){
  if(night){briefing10();return}
  if(P.mode==='ink'||writing){say('Erst die Sprühaktion beenden oder pausieren.');return}
  if(P.race){pauseTown8();return}
- dialog('map','Aare • Stadtkarte','<button id="tourStart9">Spraytour　'+bits(tour.mask)+' / 4　›</button><div id="gates" class="grid">'+sites.map(([id,n,name],i)=>'<button>'+((drafts[i]?Math.floor(drafts[i].progress*100)+'%':marks.some(a=>a.site===i)?'✓':'0'+(i+1)))+' · '+name+'</button>').join('')+'</div><canvas id="plan" width="720" height="680"></canvas><div class="grid" id="stations">'+districts.map(([n],i)=>'<button>'+(i+1)+'　'+n+'</button>').join('')+'</div>',[['Zurück',()=>change('game')],...races.map((n,i)=>[n+' ›'+(trialBest(i)?'  '+fmt(trialBest(i)*H):''),()=>startRace(i)])]);
- $('tourStart9').onclick=openTour;
+ dialog('map','Stadtkarte','<div id="chart13"><canvas id="plan" aria-label="Karte der Stadt" role="img"></canvas><div id="legend13" aria-hidden="true"><span class="p1">Ort</span><span class="p2">Tor</span><span class="p3">Goldene Dose '+count13()+' / 12</span></div></div><div id="places13"><button id="tourStart9">Spraytour　'+bits(tour.mask)+' / 4　›</button><h2>Rolltore</h2><div id="gates" class="grid">'+sites.map(([id,n,name],i)=>'<button>'+((drafts[i]?Math.floor(drafts[i].progress*100)+'%':marks.some(a=>a.site===i)?'✓':'0'+(i+1)))+' · '+name+'</button>').join('')+'</div><h2>Schnellreise</h2><div class="grid" id="stations">'+districts.map(([n],i)=>'<button>'+(i+1)+'　'+n+'</button>').join('')+'</div></div>',[['Zurück',()=>change('game')],...races.map((n,i)=>[n+' ›'+(trialBest(i)?'  '+fmt(trialBest(i)*H):''),()=>startRace(i)])]);
+ $('tourStart9').onclick=openTour;$('plan').onclick=tapMap13;
  Array.from($('gates').children).forEach((b,i)=>b.onclick=()=>enterTown(10+i));
  Array.from($('stations').children).forEach((b,i)=>b.onclick=()=>enterTown(i));
- let g=$('plan').getContext('2d'),m=town.map;g.translate(360,340);g.scale(.89,.89);
- function band(center,width,color,lo=-388,hi=388){
-  g.fillStyle=color;g.beginPath();for(let z=lo;z<=hi;z+=2)g.lineTo(center(z)-width(z),z);
-  for(let z=hi;z>=lo;z-=2)g.lineTo(center(z)+width(z),z);g.closePath();g.fill()
- }
- g.fillStyle='#181439';g.fillRect(-405,-384,810,768);
- for(let i=-380;i<380;i+=40){g.fillStyle='#967ddb22';g.fillRect(i,-384,1,768);g.fillRect(-404,i,809,1)}
- band(m.flow,m.half,'#156997');band(m.islandCenter,m.islandWidth,'#44876f',-195,195);
- for(let a of [-1,1])band(z=>m.flow(z)+a*(m.half(z)+35),()=>5,'#7e658e');
- g.fillStyle='#fbaf7a';for(let h of m.solids)g.fillRect(h.x-h.w/2,h.z-h.d/2,h.w,h.d);
- g.fillStyle='#fff2c2';for(let h of m.spans13)g.fillRect(h.a,h.z-3,h.b-h.a,6);
- for(let [i,[n,x,z]] of districts.entries()){
-  g.fillStyle='#ffe341';g.beginPath();g.arc(x,z,14,0,TAU);g.fill();g.fillStyle='#130b23';g.textAlign='center';g.font='24px Display';g.fillText(i+1,x,z+8)
- }
- for(let a of marks){g.fillStyle=a.color;g.fillRect(a.x-5,a.z-5,10,10)}
- g.lineWidth=4;g.strokeStyle='#fff37e';g.beginPath();g.moveTo(-69,54);g.lineTo(22,54);g.stroke();
- g.translate(P.x,-P.s);g.rotate(yaw);g.beginPath();g.moveTo(0,-16);g.lineTo(-10,12);g.lineTo(0,7);g.lineTo(10,12);g.closePath();g.fillStyle='#0ff';g.strokeStyle='#1b0b36';g.lineWidth=4;g.stroke();g.fill()
+ drawMap13()
 }
 function townHud(){
  let w=wallAt(P.x,-P.s,P.y,2.35),z=-P.s;
  let gate=nearSite(P.x,z,P.y);let name=gate?.name||districts.reduce((a,b)=>hypot(P.x-a[1],z-a[2])<hypot(P.x-b[1],z-b[2])?a:b)[0];
  let msg=P.mode==='ink'?(P.age<P.lead?'Zur Wand':Math.floor(coverage()*100)+' %  ·  Tief '+(P.mark.site!=null?'pausiert':'bricht ab')):P.mode==='hang'?'Seitwärts hangeln  ·  Vorwärts hoch':P.mode==='climb'?'Klettern  ·  Tief löst den Griff':P.wall?'Nochmals springen  ·  Wandkick':gate?(mobile?'Spray':'E')+'  ·  '+(drafts[gate.site]?'Weitersprühen':'Originalgraffiti'):writing?'Tag zeichnen':w?'Zur Wand + Sprung  ·  '+(mobile?'Spray':'E zum Sprayen'):P.surface==='Dach'?'Über den Dächern':P.time<8?(mobile?(mirror?'Rechts Tempo  ·  Links Blick':'Links Tempo  ·  Rechts Blick'):'WASD laufen  ·  Ziehen zum Umsehen  ·  M Karte'):'';
  const label=(id,s)=>{if($(id).textContent!==s)$(id).textContent=s};
- label('area',name);label('art','Farbe '+bag.paint+'/12');label('stars','');label('timer','');if(writing)msg=writing.approach?'Zur Fläche':'Tag-Stift  ·  '+Math.round(100*writing.t)+' %';if(tour.active&&!P.mode&&!w&&!gate)msg='';label('hint',msg);$('hint').hidden=!msg;
+ label('area',name);label('art','Farbe '+bag.paint+'/12');label('stars','');label('timer','');if(writing)msg=writing.approach?'Zur Fläche':'Tag-Stift  ·  '+Math.round(100*writing.t)+' %';if(tour.active&&!P.mode&&!w&&!gate)msg='';hint13(msg);$('hint').hidden=!msg;
+ $('use').classList.toggle('ready13',!!(gate||w)&&!P.mode);
  let near=supply.find(a=>!a.cool&&hypot(a.x-P.x,a.z-z)<1.36);
- label('state',(near&&!P.mode?{paint:'Spraydose',burger:'Burger',energy:'Energy'}[near.type]:clips[P.k][0])+'　♥ '+bag.hp+'　'+scoreWalls()+'/4 Tore'+(bag.boost?'　⚡ '+Math.ceil(bag.boost)+' s':'')+(townSaved&&tourSaved?'':'　Nur Sitzung'));$('flash').hidden=P.show<=0;label('flash',P.notice);$('alert').hidden=true;
+ const news=[near&&!P.mode?{paint:'Spraydose',burger:'Burger',energy:'Energy'}[near.type]:'',bag.boost?'⚡ '+Math.ceil(bag.boost)+' s':'',townSaved&&tourSaved&&deedsSaved?'':'Nur Sitzung'].filter(Boolean).join('　');
+ label('state',news);$('state').hidden=!news;vitals13();$('district').classList.toggle('busy13',P.mode==='ink');$('flash').hidden=P.show<=0;label('flash',P.notice);$('alert').hidden=true;
  $('bar').style.transform='scaleX('+(P.mode==='ink'?coverage():scoreWalls()/4)+')';
 }

@@ -171,7 +171,7 @@ function handleTownAction(i){
 function exploreStep(i={}){
  let p=P;p.after=max(0,(p.after||0)-H);p.t+=H;p.time=++p.ticks*H;
  for(let k of ['block','coy','show','dash','slide','hush','land','cool','buffer','lock','wall'])p[k]=max(0,p[k]-H);
- supplyStep(p);if(p.mode){handleTownAction(i);return}
+ supplyStep(p);if(typeof flowStep13==='function')flowStep13(p);if(p.mode){handleTownAction(i);return}
  let {x=0,z=0,sprint=false,low=false,jump=false,hold=false,act=false,dodge=false}=i;
  let mag=hypot(x,z);if(mag>1){x/=mag;z/=mag}
  let w=wallAt(p.x,-p.s,p.y),into=w?-x*w.nx+z*w.nz:0;
@@ -243,7 +243,7 @@ function exploreStep(i={}){
 function returnSafe(){
  if(P.race)endRace();
  let p=P;if(p.mode==='ink')cancelPaint();
- let [x,y,s]=p.safe;P={...blank(),x,s,y,wallT:0,safe:p.safe,ticks:p.ticks,time:p.time};yaw=0;pitch=.27;clear()
+ let [x,y,s]=p.safe;P={...blank(),x,s,y,wallT:0,safe:p.safe,ticks:p.ticks,time:p.time,face:p.face};pitch=.27;clear()
 }
 function visit(name){if(!visits.has(name)){visits.add(name);say('Entdeckt   ·   '+name);saveInk()}}
 function townCam(dt){

@@ -23,7 +23,7 @@ const stelle = seite => seite.evaluate(() => ({ mode, x: P.x, y: P.y, z: -P.s, t
 test('Start: Menue, Fassung und Bild ohne Fehler und ohne Netz', async () => {
   await mit({ takt: false }, async seite => {
     await seite.waitForFunction(() => clock > 0);
-    assert.match(await seite.textContent('#badge'), new RegExp(fassung(readFileSync(DATEI, 'utf8')).replace('.', '\\.') + '$'));
+    assert.match(await seite.textContent('#edition13'), new RegExp(fassung(readFileSync(DATEI, 'utf8')).replace('.', '\\.') + '$'));
     assert.equal(await seite.isVisible('#play'), true); assert.equal(await seite.isVisible('#fail'), false);
   });
 });
@@ -31,7 +31,7 @@ test('Start: Menue, Fassung und Bild ohne Fehler und ohne Netz', async () => {
 test('Menue nur mit der Tastatur: Pfeile, Eingabe, Escape, Fokus kehrt zurueck', async () => {
   await mit({}, async seite => {
     await seite.focus('#play');
-    for (let i = 0; i < 4; i++) await seite.keyboard.press('ArrowDown');
+    for (let i = 0; i < 6; i++) await seite.keyboard.press('ArrowDown');
     assert.equal(await fokus(seite), 'help');
     assert.equal(await seite.evaluate(() => getComputedStyle(document.activeElement).outlineStyle), 'solid', 'sichtbarer Fokus');
     await seite.keyboard.press('Enter');
@@ -55,7 +55,7 @@ test('Menue mit dem Gamepad', async () => {
     await seite.focus('#play');
     const druecke = n => seite.evaluate(n => { pad.buttons[n].pressed = true; bild(); pad.buttons[n].pressed = false; bild(); }, n);
     await seite.evaluate(() => bild(2));
-    await druecke(13); assert.equal(await fokus(seite), 'practice');
+    for (const n of ['badge', 'courier', 'watch', 'practice']) { await druecke(13); assert.equal(await fokus(seite), n); }
     await druecke(0); assert.equal(await seite.evaluate(() => mode), 'training');
     await druecke(1); assert.equal(await seite.evaluate(() => mode), 'home');
   });
@@ -191,7 +191,7 @@ test('Ton: Schritte so laut wie das Gehoer der Wachen, Stille in der Pause, Laut
     assert.ok((await stufen()).city > 0);
     await seite.keyboard.press('Escape'); assert.deepEqual(await stufen(), { river: 0, city: 0, air: 0, can: 0 });
     await seite.waitForFunction(() => audioCtx.state !== 'running');
-    await seite.evaluate(() => help(true)); await seite.selectOption('#loud', '0.5'); assert.equal(await seite.evaluate(() => volume), .5);
+    await seite.evaluate(() => help(true)); await seite.getByRole('button', { name: 'Ton & Spiel' }).click(); await seite.selectOption('#loud', '0.5'); assert.equal(await seite.evaluate(() => volume), .5);
     const neu = await oeffne(browser, { kontext }); assert.equal(await neu.seite.evaluate(() => volume), .5, 'nach dem Neuladen'); assert.deepEqual(neu.probleme, []);
   });
   // Unsinn im gemerkten Wert aendert nichts, ohne Ton laeuft alles gleich.
@@ -274,7 +274,7 @@ test('Barrierefreiheit: axe in allen Ansichten', async () => {
   await mit({ breite: 1280, hoehe: 720 }, async seite => {
     await seite.evaluate(axe);
     const ansichten = {
-      Menue: () => change('home'), Optionen: () => help(false), Steuerung: () => $('prefNav').children[1].click(), Spielhilfe: () => $('prefNav').children[2].click(),
+      Menue: () => change('home'), Optionen: () => help(false), Steuerung: () => $('prefNav').children[1].click(), Ton: () => $('prefNav').children[2].click(), Hilfe: () => $('prefNav').children[3].click(),
       Info: () => info(), Training: () => training(), Studio: () => change('studio'), Nachtpost: () => briefing10(),
       Stadt: () => { enterTown(3); bild(2); }, Touch: () => { mobile = true; change('game'); bild(2); }, Pause: () => pause(), Karte: () => { change('game'); townMap(); }, Tour: () => openTour(),
       Spielstand: () => backup9(), Skizze: () => { change('game'); openSketch('pen'); }, Projekte: () => projectShelf(),

@@ -765,14 +765,17 @@ function crossing13(b){
 
 function bridge(x0,x1,z,y=3.2){box((x0+x1)/2,y-1,z,x1-x0,1.2,7,'#b0aa99');box((x0+x1)/2,y,z,x1-x0,.32,8.5,'#d2cbb9');for(let x=x0+7;x<x1;x+=13){box(x,y+.3,z-3.8,.42,1.1,.4,'#e3d9c0');box(x,y+.3,z+3.8,.42,1.1,.4,'#e3d9c0')}box((x0+x1)/2,y+1.3,z-3.8,x1-x0,.19,.27,'#d2d3c6');box((x0+x1)/2,y+1.3,z+3.8,x1-x0,.19,.27,'#d2d3c6');}
 // The ground around the plant lies near -1, the river below. All walls reach down to -4.
-function plant(){const z=32;let x=-50;box(x,-4,z,119,9,17,'#aeb4aa');gable(x,z,116,18,5,2,'#e5d4bd','#c47f61');for(let k=0;k<9;k++){let xx=-105+12*k;box(xx,1,z+10,4.7,3,.5,'#668e99');box(xx,2,z-10,4.2,1.4,.4,'#739ba2')}
+// box() winds inwards. Material 23 tells the light to turn the normal, the triangles stay as they are.
+function plant(){const z=32;let x=-50;meshMaterial=23;box(x,-4,z,119,9,17,'#aeb4aa');meshMaterial=0;gable(x,z,116,18,5,2,'#e5d4bd','#c47f61');for(let k=0;k<9;k++){let xx=-105+12*k;
+  meshMaterial=11;box(xx,1,z+10,4.7,3,.5,k%3===1?'#ffc060':'#ffc0ff');box(xx,2,z-10,4.2,1.4,.4,'#ffc0ff');meshMaterial=23;
+  for(let j=-1;j<=1;j+=2)box(xx+j*.8,1,z+10,.1,3,.54,'#4d4a5c');box(xx,2.4,z+10,4.7,.1,.54,'#4d4a5c');box(xx,1,z+10,4.7,.14,.56,'#6d6a78')}
  for(let k=0;k<5;k++){box(-102+k*25,-4,z+15,4,7.35,7,'#b6b2a3');box(-102+k*25,-4,z-15,4,7.35,7,'#b6b2a3')}
- box(-101,5.0,z,16,.8,19,'#b6a38a');box(-78,13,z,6,11,7,'#d8bc9c');box(-78,24,z,9,2.5,9,'#af725c');
+ box(-101,5.0,z,16,.8,19,'#b6a38a');box(-78,13,z,6,11,7,'#d8bc9c');box(-78,24,z,9,2.5,9,'#af725c');meshMaterial=0;
  // bridge walkway at deck height (plant building remains solid, playable river crossing via side walkway)
  }
-function park(){const xc=256,zc=-262,base=terrain(xc,zc);box(xc,base,zc,110,.08,62,'#bd666a');box(xc,base+.08,zc,90,.09,49,'#719b68');for(let i=0;i<6;i++)box(xc-41+i*14,base+.20,zc,0.20,.02,46,'#d8e8d8');box(xc,base+.2,zc+27,90,.03,.2,'#e4ddd4');box(xc,base+.2,zc-27,90,.03,.2,'#e4ddd4');box(178,terrain(178,-250),-257,31,.2,18,'#5dbacc');box(178,terrain(178,-226),-225,27,.2,15,'#60b7c5');for(let k=0;k<5;k++){let z=-335+k*18,y=terrain(305,z);box(305,y-2,z,17,2.02,12,'#d0d4c9');gable(305,z,17,12,y,1,'#d0d4c9','#737e77')}}
-function gardens(){const x=-226,z=245;box(x,terrain(x,z),z,142,.12,98,'#96a66e');for(let i=0;i<9;i++)for(let j=0;j<6;j++){const xx=x-64+i*16,zz=z-42+j*17,yy=terrain(xx,zz);box(xx,yy+.02,zz,10,.06,12,(i+j)%3?'#6b8d5c':'#7b9055');for(let p=0;p<5;p++)box(xx-3+p*1.5,yy+.08,zz,0.35,.08,10,'#b1ba7c')}for(let i=0;i<7;i++)gable(-285+i*16,300,8,7,terrain(-285+i*16,300),1,'#c4ad88','#a67865')}
-function other(){for(const b of spans13)crossing13(b); // island to right bank
+function park(){meshMaterial=23;const xc=256,zc=-262,base=terrain(xc,zc);box(xc,base,zc,110,.08,62,'#bd666a');box(xc,base+.08,zc,90,.09,49,'#719b68');box(178,terrain(178,-250),-257,31,.2,18,'#5dbacc');box(178,terrain(178,-226),-225,27,.2,15,'#60b7c5');for(let k=0;k<5;k++){let z=-335+k*18,y=terrain(305,z);box(305,y-2,z,17,2.02,12,'#d0d4c9');gable(305,z,17,12,y,1,'#d0d4c9','#737e77')}}
+function gardens(){meshMaterial=23;const x=-226,z=245;box(x,terrain(x,z),z,142,.12,98,'#96a66e');for(let i=0;i<9;i++)for(let j=0;j<6;j++){const xx=x-64+i*16,zz=z-42+j*17,yy=terrain(xx,zz);box(xx,yy+.02,zz,10,.06,12,(i+j)%3?'#6b8d5c':'#7b9055');for(let p=0;p<5;p++)box(xx-3+p*1.5,yy+.08,zz,0.35,.08,10,'#b1ba7c')}meshMaterial=0;for(let i=0;i<7;i++)gable(-285+i*16,300,8,7,terrain(-285+i*16,300),1,'#c4ad88','#a67865')}
+function other(){meshMaterial=0;for(const b of spans13)crossing13(b); // island to right bank
  // accessible plant-side pedestrian crossing
 
 // A handful of island paths and lookout
