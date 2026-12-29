@@ -7,6 +7,7 @@ import { createRequire } from 'node:module';
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { WURZEL, fassung } from '../tools/pruefen.mjs';
+import { pathToFileURL } from 'node:url';
 import { BROWSER, DATEI, oeffne, starte } from './spiel.mjs';
 
 let browser;
@@ -163,8 +164,13 @@ test('Vollbildknopf nur, wenn der Browser es kann', async () => {
   });
 });
 
-test('Verlorener Grafikkontext: Pause, Hinweis und weiter mit CPU-Grafik', { skip: BROWSER !== 'chromium' && 'nur Chromium' }, async () => {
+// DVA_WEBGL=pflicht: fehlendes WebGL ist ein Fehler. Sonst prueft der Lauf unbemerkt nur die Prozessorgrafik.
+test('Verlorener Grafikkontext: Pause, Hinweis und weiter mit CPU-Grafik', async t => {
   await mit({}, async seite => {
+    if (!await seite.evaluate(() => !!document.createElement('canvas').getContext('webgl'))) {
+      assert.notEqual(process.env.DVA_WEBGL, 'pflicht', BROWSER + ' bietet kein WebGL an');
+      return t.skip(BROWSER + ' bietet kein WebGL an');
+    }
     await seite.evaluate(() => { graphics = 'gpu'; chooseRenderer(); enterTown(3); bild(2); });
     assert.equal(await seite.evaluate(() => !!renderer.isCPU), false, 'WebGL laeuft');
     await seite.evaluate(() => gpu.getContext().getExtension('WEBGL_lose_context').loseContext());
@@ -175,7 +181,7 @@ test('Verlorener Grafikkontext: Pause, Hinweis und weiter mit CPU-Grafik', { ski
 
 test('Ohne JavaScript erscheint ein Hinweis', async () => {
   const kontext = await browser.newContext({ javaScriptEnabled: false }), seite = await kontext.newPage();
-  await seite.goto(new URL('file:///' + DATEI.replaceAll('\\', '/')).href);
+  await seite.goto(pathToFileURL(DATEI).href);
   await seite.locator('#ohneskript').waitFor(); assert.match(await seite.innerText('#ohneskript'), /JavaScript/i);
   await kontext.close();
 });

@@ -92,7 +92,7 @@ def schreibe(ziel, roh):
 
 
 def summen():
-    dateien = {p.relative_to(WURZEL).as_posix(): p for o in (WURZEL, WURZEL / "archiv") for p in o.glob("DEJA_VU_*.html")}
+    dateien = {p.relative_to(WURZEL).as_posix(): p for p in WURZEL.glob("DEJA_VU_*.html")}
     zeilen = (f"{hashlib.sha256(dateien[n].read_bytes()).hexdigest()}  {n}\n" for n in sorted(dateien))
     return "".join(zeilen).encode("utf-8")
 

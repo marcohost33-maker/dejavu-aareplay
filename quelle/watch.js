@@ -20,7 +20,7 @@ function sense10(g,p,dt){
  let low=p.low&&d>2.5,eye=p.y+(p.low?1.05:1.53),r=hypot(d,eye-head);
  let range=(g.range+(g.seen?1.4:0))*(low?.525:1);
  let fov=r<range&&(abs(delta)<g.half||d<1.35)&&abs(eye-head)<1.6+.72*d;
- let loud=(typeof writing!=='undefined'&&writing)||p.mode==='ink'||p.k==='vault'||p.slide?6.8:p.land>.06?5.9:!p.ground?0:p.low?.65:speed>6?8.2:speed>1?2:0;
+ let loud=(typeof writing!=='undefined'&&writing)||p.mode==='ink'||p.k==='vault'||p.slide&&!p.hush?6.8:p.hush?p.land>.06?2:.65:p.land>.06?5.9:!p.ground?0:p.low?.65:speed>6?8.2:speed>1?2:0;
  let clear=(fov||r<loud)&&clearSight10(g.x,head,g.z,tx,eye,tz);
  g.seen=!!(fov&&clear);g.heard=!!(loud&&r<loud*(clear?1:.28));
  if(g.seen||g.heard){

@@ -563,7 +563,7 @@ function startWriting(){
   }
   if(ok&&len>.24)writing.approach={x:P.x,z:-P.s,tx,tz,dur:len/4.65,time:0}
  }
- P.v=P.vx=P.vy=P.slide=P.buffer=P.dash=0;P.low=false;
+ P.v=P.vx=P.vy=P.slide=P.hush=P.buffer=P.dash=0;P.low=false;
  P.face=Math.atan2(a.p[0]-P.x,a.p[2]+P.s);
  move(a.floor?'penLow':'pen');change('game');writeTick(0)
 }

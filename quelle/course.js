@@ -16,7 +16,7 @@ function floor(x,s,eps=.085){
   return best
 }
 const H=1/120,rad=.285;
-const blank=()=>({x:0,s:1,y:0,vx:0,v:0,vy:0,face:PI,k:'idle',phase:0,t:0,ground:true,coy:.10,buffer:0,cool:0,land:0,slide:0,lock:0,dash:0,low:false,wall:0,block:0,mode:'',age:0,cp:0,paint:0,coins:0,falls:0,time:0,ticks:0,marks:[],chainS:-10,chain:0,chainT:0,best:0,penalty:0,alert:0,done:false,moving:false,notice:'',show:0});
+const blank=()=>({x:0,s:1,y:0,vx:0,v:0,vy:0,face:PI,k:'idle',phase:0,t:0,ground:true,coy:.10,buffer:0,cool:0,land:0,slide:0,hush:0,lock:0,dash:0,low:false,wall:0,block:0,mode:'',age:0,cp:0,paint:0,coins:0,falls:0,time:0,ticks:0,marks:[],chainS:-10,chain:0,chainT:0,best:0,penalty:0,alert:0,done:false,moving:false,notice:'',show:0});
 let P=blank(),assist=true,practice=false,events=()=>{};
 const bits=v=>v.toString(2).split('1').length-1;
 function say(s,d=1.3){P.notice=s;P.show=d}
@@ -31,7 +31,7 @@ function respawn(fall=true){
  if(fall){say('Zurück am Checkpoint   +2 s');events('reset')}
 }
 function action(k,d,tx,ty,ts){
- Object.assign(P,{mode:k,age:0,dur:d,fx:P.x,fy:P.y,fs:P.s,tx,ty,ts,vx:0,vy:0,v:0,ground:false,buffer:0,coy:0,slide:0,dash:0,low:false,land:0});move(k)
+ Object.assign(P,{mode:k,age:0,dur:d,fx:P.x,fy:P.y,fs:P.s,tx,ty,ts,vx:0,vy:0,v:0,ground:false,buffer:0,coy:0,slide:0,hush:0,dash:0,low:false,land:0});move(k)
 }
 function tagNear(){return tags.findIndex(([s,y,a],i)=>!(P.paint>>i&1)&&hypot(P.s-s,P.x-3.22*a)<=3.78&&abs(P.y-y)<.14)}
 function step(i){

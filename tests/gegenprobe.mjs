@@ -22,6 +22,7 @@ const RECHNEN = [
   ['Spaetsprung ohne Frist', 'course.js', 'p.coy=max(0,p.coy-H)', 'p.coy=p.coy', M + 'test_physics.mjs', 'Physik: Kein Spaetsprung nach 14 Takten', 'Physik: Spaetsprung nach 8 Takten'],
   ['Umgekehrte Hysterese am Stick', 'pads.js', "(old==='quiet'?.36:.30)", "(old==='quiet'?.30:.36)", M + 'test_analog.mjs', 'Stick: 72 Richtungen, Totzone, stetiges Tempo, Hysterese', null],
   ['Wegstuecke ohne Hindernispruefung', 'trail.js', "if(!segment9(p,{x,z},p===from?.28:.41))return;", '', M + 'test_graph.mjs', 'Wegsuche: alle Torpaare, Dach und Rueckkehr, Nachschub', null],
+  ['Weiche Landung laut wie Rutsche', 'watch.js', 'p.slide&&!p.hush?6.8:p.hush?p.land>.06?2:.65:', 'p.slide?6.8:', M + 'test_landung.mjs', 'Weiche Landung ist fuer Wachen nie lauter und nie laenger hoerbar als eine normale'],
   ['Kamera uebersieht die Tafeln', 'roam.js', '}else if(h.box&&(cam||!h.view)&&dx<', '}else if(h.box&&!h.view&&dx<', M + 'test_camera.mjs', 'Kamera am Kraftwerk: keine Tafel zwischen Bild und Figur', 'Kamera bleibt in beiden Innenraumhaeusern ausserhalb der Waende'],
   ['Richtlinie erlaubt Netzverbindungen', 'index.html', "connect-src 'none'", 'connect-src https:', M + 'test_pruefen.mjs', 'Die ausgelieferte Datei besteht alle Pruefungen', 'Pruefwerkzeug erkennt: erlaubtes eval'],
   ['Netzadresse im Code', 'play.js', 'let repaint=true,', "const spur='https://example.org/z';let repaint=true,", M + 'test_pruefen.mjs', 'Die ausgelieferte Datei besteht alle Pruefungen', 'Pruefwerkzeug erkennt: fremde Adresse'],

@@ -168,7 +168,7 @@ function handleTownAction(i){
 }
 function exploreStep(i={}){
  let p=P;p.after=max(0,(p.after||0)-H);p.t+=H;p.time=++p.ticks*H;
- for(let k of ['block','coy','show','dash','slide','land','cool','buffer','lock','wall'])p[k]=max(0,p[k]-H);
+ for(let k of ['block','coy','show','dash','slide','hush','land','cool','buffer','lock','wall'])p[k]=max(0,p[k]-H);
  supplyStep(p);if(p.mode){handleTownAction(i);return}
  let {x=0,z=0,sprint=false,low=false,jump=false,hold=false,act=false,dodge=false}=i;
  let mag=hypot(x,z);if(mag>1){x/=mag;z/=mag}
@@ -215,12 +215,14 @@ function exploreStep(i={}){
  let s=townSurface(p.x,-p.s,p.y+.31);
  if(!s||s.y<p.y-.34)p.ground=false;
  if(!p.ground){
+  p.hush=0;
   if(!hold&&p.vy>4.35&&p.k!=='kick')p.vy=max(4.35,p.vy-58*H);
   p.vy-=(p.vy>0?20.2:23.5)*H;
   if(p.vy>0&&blockTown(p.x,-p.s,p.y+p.vy*H,high))p.vy=0;
   p.y+=p.vy*H;
   if(s&&p.y<=s.y+.005&&p.vy<=0&&oy>=s.y-.12){let impact=-p.vy;if(s.house&&p.launch!=null&&p.launch!==s.house.id)visit('Dachsprung');p.launch=null;p.ground=true;p.land=.145;p.wallT=p.wall=0;p.vy=0;events('land');if(p.cushion10&&impact>12&&impact<22.5){
-  p.slide=.31;p.low=true;p.cushion10=0;p.cool=.55;
+  // Soft landing: hush covers the roll and the moment in which its speed fades.
+  p.slide=.31;p.hush=.4;p.low=true;p.cushion10=0;p.cool=.55;
   if(typeof night!=='undefined'&&night)night.soft++;
   say('Abgefedert!',1)
  }else hardFall(impact);if(P!==p)return}
