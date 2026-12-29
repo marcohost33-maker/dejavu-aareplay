@@ -231,9 +231,9 @@ function laufe(datei, namen) {
   zeilen.forEach((z, i) => {
     const t = z.match(/^(not ok|ok) \d+ - (.*?)(\s+# SKIP.*)?\s*$/);
     if (!t) return;
-    const name = t[2].replaceAll('\\#', '#'), ende = zeilen.findIndex((x, k) => k > i && /^\s*\.\.\.\s*$/.test(x));
+    const name = t[2].replaceAll('\\#', '#'), ende = zeilen.findIndex((x, k) => k > i && /^ {2}\.\.\.\s*$/.test(x)); // tiefer eingerueckt steht dasselbe Zeichen mitten in langen Vergleichen
     const block = zeilen.slice(i, ende).join('\n');
-    meldung[name] = block; aus[name] = t[3] ? 'ungueltig' : t[1] === 'ok' ? 'gruen' : /code: 'ERR_ASSERTION'/.test(block) && !/testTimeoutFailure|cancelledByParent/.test(block) ? 'rot' : 'ungueltig';
+    meldung[name] = block; aus[name] = t[3] ? 'ungueltig' : t[1] === 'ok' ? 'gruen' : /^ {2}code: 'ERR_ASSERTION'/m.test(block) && !/testTimeoutFailure|cancelledByParent/.test(block) ? 'rot' : 'ungueltig';
   });
   return namen.map(n => aus[n] ?? 'ungueltig');
 }
