@@ -35,18 +35,23 @@ jobs:
           DVA_WEBGL: pflicht
         run: |
           npm ci --ignore-scripts
-          npx playwright install --with-deps --only-shell chromium
-          node --test tests/browser.test.mjs
+          npx playwright install --only-shell chromium
+          node --test --test-timeout=120000 tests/browser.test.mjs
       - name: Härtung (Spielstände, Speicher, Eingaben)
         run: node --test tests/haertung.test.mjs
   browser:
     name: Rauchtest ${{ matrix.browser }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 12
     strategy:
       fail-fast: false
       matrix:
         browser: [firefox, webkit]
+    # Fertiges Abbild mit Browsern und Systempaketen. Der erste Lauf brach ab, weil der Paketserver fuer WebKit
+    # 140 MB mit etwa 0,1 MB/s lieferte. Fassung immer zusammen mit playwright in package.json anheben.
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27
+      options: --user 1001 --init
     env:
       DVA_BROWSER: ${{ matrix.browser }}
       DVA_WEBGL: pflicht
@@ -61,8 +66,7 @@ jobs:
       - name: Spieldatei pruefen
         run: |
           npm ci --ignore-scripts
-          npx playwright install --with-deps "$DVA_BROWSER"
-          xvfb-run -a node --test tests/browser.test.mjs
+          xvfb-run -a node --test --test-timeout=120000 tests/browser.test.mjs
   # Prueft die Pruefungen: jeder eingebaute Fehler muss genau den Test rot machen, der ihn finden soll.
   gegenprobe:
     name: Gegenprobe ${{ matrix.teil }}
@@ -84,7 +88,7 @@ jobs:
       - name: Eingebaute Fehler finden
         run: |
           npm ci --ignore-scripts
-          npx playwright install --with-deps --only-shell chromium
+          npx playwright install --only-shell chromium
           node tests/gegenprobe.mjs
   # Ein einziger Name fuer den Schutz von main, auch wenn sich die Liste der Laeufe aendert. always() statt !cancelled():
   # ein uebersprungener Lauf gaelte beim Schutz als bestanden.
