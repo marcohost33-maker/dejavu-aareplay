@@ -8,12 +8,14 @@ function buzz13(k){
 function name13(v){const e=$('way9');if(e.getAttribute('aria-label')!==v)e.setAttribute('aria-label',v)}
 function set13(id,v){const e=$(id);if(e.textContent!==v)e.textContent=v}
 /** Text with key caps. Built from nodes, never from markup. */
-const caps13=new Set(['WASD','Shift','Leertaste',...'ECMFTR']);
+const caps13=new Set(['WASD','Shift','Leertaste',...'ECMFTR']),padCaps13=new Set(['RT','A','X']);
+/** The name of a control on whatever is in use: finger, keyboard or gamepad. */
+function key13(touch,key,pad){return padTalk13?pad:mobile?touch:key}
 function hint13(msg){
  const e=$('hint');if(e.dataset.msg===msg)return;e.dataset.msg=msg;
  // Whole words only. No lookbehind here: Safari before 16.4 would refuse the entire script.
  e.replaceChildren(...msg.split(/([A-Za-zÀ-ÿ]+)/).map(s=>{
-  if(mobile||!caps13.has(s))return document.createTextNode(s);const k=document.createElement('kbd');k.textContent=s;return k}))
+  if(!(padTalk13?padCaps13:caps13).has(s)||mobile&&!padTalk13)return document.createTextNode(s);const k=document.createElement('kbd');k.textContent=s;return k}))
 }
 
 // Menu. The state is only read here, the city does not have to exist yet.

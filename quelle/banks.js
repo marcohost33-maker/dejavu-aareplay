@@ -209,7 +209,12 @@ function banks(scene){
  for(let h of map.homes){
   if(h.edge&&!h.hero&&!h.yard){detail(h.x-6.52,h.z+h.d/2+2.17,.42,4.16,.82);detail(h.x+6.52,h.z+h.d/2+2.17,.42,4.16,.82)}
   const x=h.x,z=h.z;
-  let shadow=plane(root,shade,h.w*2.1,h.d*1.93,x+1.15,map.ground(x,z)+.082,z-.8,0,-PI/2);
+  // Soft shade around the house. It follows the slope, a level sheet would float in front of the walls further down.
+  const w=h.w*2.1,d=h.d*1.93,X=x+1.15,Z=z-.8,shadow=plane(root,shade,w,d,X,0,Z,0,-PI/2),fold=new T.PlaneGeometry(w,d,10,10),p=fold.attributes.position;
+  for(let i=0;i<p.count;i++)p.setZ(i,map.ground(X+p.getX(i),Z-p.getY(i))+.082);
+  // It lies on the ground and stays when the house is left out of the picture.
+  fold.setAttribute('foot',new T.Float32BufferAttribute(new Float32Array(p.count),1));fold.userData.own13=true;
+  shadow.geometry.dispose();shadow.geometry=fold;shadow.name='Fleck';
   shadow.material.depthWrite=false;tiles.push([shadow,x,z,55])
  }
  for(let {x,z} of map.trees){
@@ -251,7 +256,7 @@ function banks(scene){
    m.quaternion.premultiply(new T.Quaternion().setFromUnitVectors(V(0,1,0),normal))
   }
   if(later&&a.pic==null){m.visible=false;inkQueue.push({o:m,steps:tagSteps(tex.image.getContext('2d'),a)})}
-  reveal(m,u,a.dir);apply.set(a.key,m);return m
+  reveal(m,u,a.dir);apply.set(a.key,m);if(town?.near)own13(m);return m
  }
  let mist=group(root,'Mist'),dots=[];for(let i=0;i<34;i++)dots.push(mesh(mist,new T.SphereGeometry(.014+.005*(i%4),5,4),new T.MeshBasicMaterial({color:0xff319d})));
  let sk=scene.getObjectByName('City').children.find(o=>o.isMesh&&o.geometry.type==='SphereGeometry'&&o.material.isShaderMaterial);

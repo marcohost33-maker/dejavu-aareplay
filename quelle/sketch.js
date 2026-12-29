@@ -152,7 +152,7 @@ function textMesh(a,later=false){
  let c=document.createElement('canvas');c.width=512;c.height=320;let g=c.getContext('2d',{willReadFrequently:true});if(!later)paintLines(g,a.lines);
  let tex=new T.CanvasTexture(c);tex.encoding=T.sRGBEncoding;tex.anisotropy=4;
  let mat=house13(new T.MeshBasicMaterial({map:tex,alphaTest:.09,transparent:true,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
- let o=mesh(free?town.root:world.env,geo,mat);o.name='Tag';
+ let o=mesh(free?town.root:world.env,geo,mat);o.name='Tag';if(free&&town?.near)own13(o);
  if(later){o.visible=false;inkQueue.push({o,steps:layerSteps(g,a.lines,1,queueBuffer??=document.createElement('canvas'))})}
  return o
 }

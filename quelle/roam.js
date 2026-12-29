@@ -23,7 +23,7 @@ function townIndex(m){
  }
  for(let [i,g] of m.solids.slice(0,13).entries()){
   let y=i?m.terrain(g.x,g.z):5;
-  let h={...g,w:g.w-1.5,d:g.d-1.5,Y:y,edgeY:y+(i?3:6),rise:min(3.5,(g.w-1.5)*.23),id:i+145,solid:true,annex:true};
+  let h={...g,w:g.w-1.5,d:g.d-1.5,Y:y,edgeY:y+(i?3:6),rise:min(3.5,(g.w-1.5)*.23),id:i+145,solid:true,annex:true,base:!i};
   put(h,max(h.w,h.d)/2+5)
  }
  for(let o of m.obs)put({...o,box:true,lo:o.lo+o.Y,hi:o.hi+o.Y},max(o.w,o.d)/2+4);
@@ -222,7 +222,10 @@ function exploreStep(i={}){
   p.vy-=(p.vy>0?20.2:23.5)*H;
   if(p.vy>0&&blockTown(p.x,-p.s,p.y+p.vy*H,high))p.vy=0;
   p.y+=p.vy*H;
-  if(s&&p.y<=s.y+.005&&p.vy<=0&&oy>=s.y-.12){let impact=-p.vy;if(s.house&&p.launch!=null&&p.launch!==s.house.id)visit('Dachsprung');p.launch=null;p.ground=true;p.land=.145;p.wallT=p.wall=0;p.vy=0;events('land');if(p.cushion10&&impact>12&&impact<22.5){
+  // Running up a roof, the slope can rise faster than a short jump. Then the feet are down again although the jump still climbs.
+  // Without that they sink into the roof, and a hand's breadth deeper the wall no longer lets anybody out.
+  const steep=s?.type==='Dach'&&p.y<s.y-.02;
+  if(s&&p.y<=s.y+.005&&(p.vy<=0||steep)&&oy>=s.y-.12){let impact=max(0,-p.vy);if(s.house&&p.launch!=null&&p.launch!==s.house.id)visit('Dachsprung');p.launch=null;p.ground=true;p.land=.145;p.wallT=p.wall=0;p.vy=0;events('land');if(p.cushion10&&impact>12&&impact<22.5){
   // Soft landing: hush covers the roll and the moment in which its speed fades.
   p.slide=.31;p.hush=.4;p.low=true;p.cushion10=0;p.cool=.55;
   if(typeof night!=='undefined'&&night)night.soft++;
@@ -232,7 +235,7 @@ function exploreStep(i={}){
  if(p.ground&&s){p.y=s.y;p.surface=s.type;
   if(p.ticks%15===0){
    if(s.type==='Steg')visit('Steg');if(s.type==='Insel')visit('Insel');if(s.type==='Zimmer')visit('Einblick');
-   if(!s.house&&!w&&s.type!=='Geländer'&&s.type!=='Absatz'&&s.type!=='Mauer'&&s.type!=='Bank'&&townSurface(p.x+p.vx*.22,-p.s-p.v*.22,p.y+.4))p.safe=[p.x,p.y,p.s]
+   if(!s.house&&!w&&s.type!=='Geländer'&&s.type!=='Absatz'&&s.type!=='Mauer'&&s.type!=='Bank'&&!blockTown(p.x,-p.s,p.y,high)&&townSurface(p.x+p.vx*.22,-p.s-p.v*.22,p.y+.4))p.safe=[p.x,p.y,p.s]
   }
  }
  if(!s&&p.y<.72||p.y< -6){returnSafe();hardFall(14);return}
@@ -257,27 +260,30 @@ function reach13(f,angle,tilt,dist,without=null){
  }
  return dist
 }
-/** The house whose wall is right next to the figure. Inside a room the walls stay. */
-function wallHouse13(f){
- let best=null,near=9;
- for(const h of town.near(f.x,f.z)){
-  if(!h.solid||f.y>roofY(h,f.x)-.3)continue;
-  const d=hypot(max(0,abs(f.x-h.x)-h.w/2),max(0,abs(f.z-h.z)-h.d/2));
-  if(d>0&&d<(h===town.cut?1.6:1.15)&&d<near){near=d;best=h}
+const near13=(h,f)=>hypot(max(0,abs(f.x-h.x)-h.w/2),max(0,abs(f.z-h.z)-h.d/2));
+/**
+ * The house that cuts the view of a figure close by. Inside a room the walls stay, and further off the camera just comes a little closer.
+ * The power plant stays too, it stands on a concrete block that is far larger than itself.
+ */
+function wallHouse13(f,angle,tilt,raw,dist){
+ const from=(h,reach)=>{const d=near13(h,f);return h.solid&&!h.base&&d>0&&d<reach&&f.y<roofY(h,f.x)-.3};
+ if(raw<dist){
+  const c=cos(tilt),x=f.x-sin(angle)*c*(raw+.2),z=f.z+cos(angle)*c*(raw+.2);
+  for(const h of town.near(x,z))if(abs(x-h.x)<h.w/2+1&&abs(z-h.z)<h.d/2+1&&from(h,h===town.cut?3:2.6))return h
  }
- return best
+ return town.cut&&from(town.cut,3)?town.cut:null
 }
 /**
  * With the back to a wall there is no room for a camera behind the figure. Instead of pushing it into the head,
  * the camera stays where it is and the house in its way is left out of the picture until the view is free again.
  */
 function room13(f,angle,tilt,dist,dt,own){
- const t=town,raw=reach13(f,angle,tilt,dist),h=own?wallHouse13(f):null,grow=1-Math.exp(-dt*(h?5:9));
- if(h)t.cut=h;else if(!own)t.cut=null;
+ const t=town,raw=reach13(f,angle,tilt,dist),h=own?wallHouse13(f,angle,tilt,raw,dist):null;
+ if(h)t.cut=h;
  const far=t.cut&&raw<dist?reach13(f,angle,tilt,dist,t.cut):raw,had=t.len||far;
- // Away from the wall the camera comes back out of the house first, then the house returns.
+ // Away from the wall, or when a painting takes over the view, the camera comes back out of the house first, then the house returns.
  if(t.cut&&!h){t.len=min(far,mix(had,raw,1-Math.exp(-dt*5)));if(t.len<=raw+.02)t.cut=null}
- else t.len=far<had?far:mix(had,far,grow);
+ else t.len=far<had?far:mix(had,far,1-Math.exp(-dt*(h?5:9)));
  t.hide=t.cut&&raw<t.len-.01?t.cut:null;
  return t.len
 }
@@ -295,7 +301,7 @@ function townCam(dt){
  if(!p.mode&&p.mark?.floor&&p.after>0){
   let u=smooth(clamp(p.after/.54));angle+=1.23*u;tilt=mix(tilt,.94,u);f.lerp(V(p.mark.x,p.mark.y+.28,p.mark.z),.52*u);dist=mix(dist,3.15,u)
  }
- let dir=V(-sin(angle)*cos(tilt),sin(tilt),cos(angle)*cos(tilt)),l=room13(f,angle,tilt,dist,dt,!p.mode&&!(p.mark&&p.after>0));
+ let dir=V(-sin(angle)*cos(tilt),sin(tilt),cos(angle)*cos(tilt)),l=room13(f,angle,tilt,dist,dt,!p.mode);
  camera.position.copy(f).addScaledVector(dir,l);
  if(l<.74)actor.root.visible=false;
  f.y+=.11;camera.lookAt(f);

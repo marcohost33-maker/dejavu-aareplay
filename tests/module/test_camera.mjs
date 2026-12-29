@@ -79,6 +79,23 @@ test('Mit dem Ruecken zur Wand bleibt die Figur im Bild, das Haus im Weg macht P
  }, { vorspann })));
 });
 
+test('In jedem Abstand von der Wand bleibt die Kamera weit genug weg und springt nicht', t => {
+ t.diagnostic(JSON.stringify(rechne(STADT, () => {
+  let m=aareSource(()=>{});town={map:m,lampPosts:[]};townIndex(m);let nah=9,ruck=0,n=0;
+  for(let h of m.homes.filter(h=>!h.hero&&!h.yard&&h.id%12===0))for(let [nx,nz] of [[1,0],[-1,0]]){
+   let vor=null,frei=true;const stelle=d=>{let x=h.x+nx*(h.w/2+d),z=h.z,s=townSurface(x,z,h.Y+2.5);if(!s||s.type==='Dach'||blockTown(x,z,s.y,1.89))return false;P={...blank(),x,s:-z,y:s.y,wallT:0,surface:s.type};P.ground=true;return true};
+   for(let i=0;i<=20;i++)frei&&=stelle(.4+i*.23);if(!frei)continue;n++;
+   yaw=Math.atan2(nx,-nz);town.len=4.28;town.cut=town.hide=null;stelle(5);for(let i=0;i<90;i++)townCam(1/60);
+   // Rueckwaerts bis an die Wand, kurz warten, wieder weg. Tempo wie beim Laufen.
+   for(let i=0;i<250;i++){stelle(i<55?5-i*.084:i<130?.38:min(5,.38+(i-130)*.084));townCam(1/60);nah=min(nah,town.len);if(vor!==null)ruck=max(ruck,abs(town.len-vor));vor=town.len}
+  }
+  // Das Kraftwerk steht auf einem Betonklotz, der viel groesser ist. Ohne die Waende saehe man nur dessen Platte.
+  let k=null;for(let x=-120;x<20&&!k;x+=6)for(let h of town.near(x,32))if(h.base)k=h;assert(k,'Kraftwerk');
+  for(let d of [.5,1,2]){P={...blank(),x:k.x+k.w/2+d,s:-k.z,wallT:0};P.y=townSurface(P.x,k.z,k.Y+2.5).y;P.ground=true;yaw=Math.atan2(1,0);pitch=.5;town.len=4.28;town.cut=town.hide=null;for(let i=0;i<60;i++)townCam(1/60);assert.equal(town.hide,null,'Kraftwerk bleibt stehen')}
+  assert(n>8,'Orte '+n);assert(nah>2.2,'Kamera kommt bis '+nah.toFixed(2)+' heran');assert(ruck<.35,'Sprung '+ruck.toFixed(2));return {n,nah:+nah.toFixed(2),ruck:+ruck.toFixed(2)}
+ }, { vorspann })));
+});
+
 test('Kein Haus schwebt, am Kraftwerk sind die Betonbloecke fest', t => {
  t.diagnostic(JSON.stringify(rechne(STADT, () => {
   let ecken=[],m=aareSource((k,v)=>{if(k==='plant'||k==='parks')for(let i=0;i<v.length;i+=9)ecken.push([v[i],v[i+1],v[i+2]])});

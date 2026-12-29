@@ -7,7 +7,7 @@ const rungs13={
 };
 const paceKey='dv.aareplay.pace.13';
 let rate13='auto',showRate13=false,rung13=0,patience=4;
-const pace13={list:[],time:0,wait:.25,frames:0,good:0,raised:false,seen:[],jump:-1,sure:false,cap:0,hold:0,tries:0,top:0,now:0};
+const pace13={list:[],time:0,wait:.25,frames:0,good:0,raised:false,seen:[],jump:-1,sure:false,cap:0,hold:0,tries:0,again:0,floor:0,top:0,dark:0,losses:0,idle:0,now:0};
 /** Light, shadows and glow need WebGL 2 on the graphics card. */
 function canLight13(){return !!renderer&&!renderer.isCPU&&renderer.capabilities.isWebGL2}
 /** What the automatic may choose from. A fixed option leaves only the other half of the ladder. */
@@ -29,13 +29,30 @@ function setRung13(r){
  try{localStorage.setItem(paceKey,JSON.stringify([l.length,rung13]))}catch{}
 }
 /** New options or another renderer: start over from the full picture. */
-function fresh12(){Object.assign(pace13,{raised:false,seen:[],jump:-1,sure:false,cap:0,hold:0,tries:0,top:0});patience=4;setRung13(0)}
+function fresh12(){Object.assign(pace13,{raised:false,seen:[],jump:-1,sure:false,cap:0,hold:0,tries:0,again:0,floor:0,top:0,dark:0,losses:0,idle:0});patience=4;setRung13(0)}
 function recall13(){
  try{const v=JSON.parse(localStorage.getItem(paceKey)||'null'),n=ladder13().length;if(Array.isArray(v)&&v[0]===n&&Number.isInteger(v[1])&&v[1]>0&&v[1]<n)setRung13(v[1])}catch{}
 }
 /** Phones stop at about 60 pictures a second. More would only cost heat, and heat costs speed. */
 function due13(ms){const gap=rate13==='30'?29:rate13==='auto'&&mobile?10.4:0;return !last||ms<last||ms-last>=gap}
 function limit13(){const p=pace13;return max(p.cap*1.12,renderer?.isCPU||rate13==='30'?.045:.0217)}
+/** Behind a dialog nothing is drawn. There the display shows its own pace, and with it that saving power is over. */
+function rest13(dt){
+ const p=pace13;if(!p.cap||dt<=0||document.hidden)return;
+ p.idle=p.cap<.036&&dt<p.cap*.7?p.idle+1:0;
+ if(p.idle>20){p.cap=p.idle=p.tries=0;p.sure=false}
+}
+/**
+ * One rung or more down, but the smallest picture is tried before a light goes off. Shadows that come and go would be worse than none: whenever the light goes off, for whatever reason,
+ * it stays off for a while, 45 seconds at first, then ten minutes, then half an hour. After that it gets another chance.
+ */
+function lower13(n){
+ const l=ladder13(),p=pace13,from=l[rung13][0];let to=rung13+1;
+ while(--n>0&&to+1<l.length&&l[to+1][0]===from)to++;
+ const light=l[to][0];
+ if(light<from){p.top=l.findIndex(r=>r[0]===light);p.dark=[45,600,1800][min(2,p.losses++)]}
+ setRung13(to)
+}
 /**
  * Looks at three quarters of a second at a time. The slowest quarter of the pictures may drop out, more than that counts as slow.
  * No rung helps against a display that saves power at 30 pictures a second, or against a busy processor. Then the picture goes
@@ -50,27 +67,34 @@ function adapt(dt){
  const s=p.list.sort((a,b)=>a-b),at=f=>s[min(s.length-1,s.length*f|0)],pace=at(.75),even=at(.9)-at(.1)<.003,spent=p.time;
  p.list=[];p.time=0;p.now=pace;
  const l=ladder13(),end=l.length-1;if(!end)return;
+ if(p.top&&(p.dark-=spent)<=0)p.top=0;
  if(pace>limit13()){
   p.good=0;
   if(p.raised){
-   // That rung does not hold. Wait longer before the next try. Shadows that come and go would be worse than none: that door stays shut.
-   p.raised=false;patience=min(90,patience*2);
-   if(l[rung13][0]!==l[rung13+1][0])p.top=rung13+1;
-   setRung13(rung13+1);return
+   // That rung does not hold. Wait longer before the next try.
+   p.raised=false;patience=min(90,patience*2);lower13(1);return
   }
-  if(rung13<end){
+  if(rung13<(p.floor||end)){
    p.seen[rung13]=pace;
    // Even steps of 33 ms are either the display itself or a card that just misses every second picture. One look at the lowest rung tells.
    if(even&&pace>.030&&pace<.036&&!p.sure){p.jump=rung13;p.sure=true;setRung13(end)}
-   else setRung13(rung13+clamp(Math.round(pace/limit13()),1,3));
+   // 33 ms on a display with 60 pictures may mean 17 as well as 33 ms of work. So one rung at a time there.
+   else lower13(pace<.036?1:clamp(Math.round(pace/limit13()),1,3));
    return
   }
-  p.cap=pace;p.hold=20*2**min(4,p.tries++);p.jump=-1;const r=p.seen.findIndex(t=>t*.85<pace);p.seen=[];if(r>=0)setRung13(r);
+  // Nothing helped, so the light was not to blame either.
+  p.cap=pace;p.hold=20*2**min(4,p.tries);p.again=60*2**min(3,p.tries++);p.floor=0;p.jump=-1;if(p.top){p.top=p.dark=0;p.losses--}const r=p.seen.findIndex(t=>t*.85<pace);p.seen=[];if(r>=0)setRung13(r);
   return
  }
  // Clearly faster than the accepted pace: whatever held it back is gone. Look again, less often each time.
  if(p.cap&&(p.hold-=spent)<=0&&pace<p.cap*.85)p.cap=0;
- if(p.jump>=0){const r=p.jump+1;p.jump=-1;if(r<end){setRung13(r);return}}
+ if(p.cap&&pace>limit13()/1.12*.85&&pace>.0217&&(p.again-=spent)<=0){
+  // Or it is gone and does not show, because this rung is too slow by itself. A smaller picture tells, the light stays on meanwhile.
+  let r=rung13;while(r<end&&l[r+1][0]===l[rung13][0])r++;
+  if(r>rung13){p.cap=0;p.floor=r;p.seen=[];p.seen[rung13]=pace;p.jump=rung13;setRung13(r);return}
+  p.again=60
+ }
+ if(p.jump>=0){const r=p.jump+1;p.jump=-1;p.floor=0;rung13=r-1;lower13(1);return}
  p.seen=[];p.good+=spent;
  if(rung13>p.top&&p.good>=patience){if(p.raised)patience=4;setRung13(rung13-1);p.raised=true}
 }
@@ -88,10 +112,10 @@ function cardName13(){
 /** The highest level that leaves a quarter of the 16.7 ms for the game itself. -1: none, the resolution has to give way. */
 function advice13(ms){let best=-1;ms.forEach((t,i)=>{if(t<=12)best=i});return best}
 async function measure13(tell=()=>{}){
- const q=probe13,tick=()=>new Promise(r=>requestAnimationFrame(r)),alive=()=>mode==='probe'&&!document.hidden,gaps=[],ms=[];
- const kept=rung13,cpuDraw=renderer.isCPU,gl=cpuDraw?null:gpu.getContext(),px=new Uint8Array(4);
+ const q=probe13,tick=()=>new Promise(r=>requestAnimationFrame(r)),alive=()=>mode==='probe'&&!document.hidden&&q.run===run,gaps=[],ms=[];
+ const kept=rung13,run=q.run=(q.run||0)+1,cpuDraw=renderer.isCPU,gl=cpuDraw?null:gpu.getContext(),px=new Uint8Array(4);
  tell('Schirm …');
- for(let i=0,t=await tick();i<24;i++){const n=await tick();gaps.push(n-t);t=n}
+ for(let i=0,t=await tick();i<24;i++){const n=await tick();gaps.push(n-t);t=n;if(!alive())return null}
  q.busy=true;const keptSize=dyn;dyn=1;fitBuffer();
  try{
   for(let level=0;level<(canLight13()?3:1);level++){
@@ -104,7 +128,10 @@ async function measure13(tell=()=>{}){
    ms.push(mid13(t))
   }
   return {ms,hz:Math.round(1000/mid13(gaps)),w:renderer.domElement.width,h:renderer.domElement.height,card:cardName13()}
- }finally{q.busy=false;dyn=keptSize;rung13=kept;fitBuffer();repaint=true}
+ }finally{
+  // Pressed twice: the second run waits for its display times and has not touched anything yet.
+  q.busy=false;dyn=keptSize;rung13=kept;fitBuffer();repaint=true
+ }
 }
 function report13(r){
  const n=advice13(r.ms),c=x=>x.toFixed(1).replace('.',',');

@@ -245,7 +245,7 @@ function openPaint(){
 }
 
 function enterTown(j=0,intro=false){
- clearTrail();endRace();if(!town){town=banks(scene);townIndex(town.map);setupSupply();loadInk();readTour();setupGold13();upload13(town.root)}
+ clearTrail();endRace();if(!town){town=banks(scene);townIndex(town.map);setupSupply();loadInk();readTour();setupGold13();own13(town.root);upload13(town.root)}
  if(P.mode==='ink')cancelPaint();endFlow13();
  townStart=j;free=true;demo=lessons=practice=false;waitFor='';let [,x,z,a]=j>=10?station(j-10):districts[j];
  if(intro){a+=.72;z-=2.8}
@@ -276,9 +276,9 @@ function townMap(){
 function townHud(){
  let w=wallAt(P.x,-P.s,P.y,2.35),z=-P.s;
  let gate=nearSite(P.x,z,P.y);let name=gate?.name||districts.reduce((a,b)=>hypot(P.x-a[1],z-a[2])<hypot(P.x-b[1],z-b[2])?a:b)[0];
- let msg=P.mode==='ink'?(P.age<P.lead?'Zur Wand':Math.floor(coverage()*100)+' %  ·  Tief '+(P.mark.site!=null?'pausiert':'bricht ab')):P.mode==='hang'?'Seitwärts hangeln  ·  Vorwärts hoch':P.mode==='climb'?'Klettern  ·  Tief löst den Griff':P.wall?'Nochmals springen  ·  Wandkick':gate?(mobile?'Spray':'E')+'  ·  '+(drafts[gate.site]?'Weitersprühen':'Originalgraffiti'):writing?'Tag zeichnen':w?'Zur Wand + Sprung  ·  '+(mobile?'Spray':'E zum Sprayen'):'';
+ let msg=P.mode==='ink'?(P.age<P.lead?'Zur Wand':Math.floor(coverage()*100)+' %  ·  Tief '+(P.mark.site!=null?'pausiert':'bricht ab')):P.mode==='hang'?'Seitwärts hangeln  ·  Vorwärts hoch':P.mode==='climb'?'Klettern  ·  Tief löst den Griff':P.wall?'Nochmals springen  ·  Wandkick':gate?key13('Spray','E','X')+'  ·  '+(drafts[gate.site]?'Weitersprühen':'Originalgraffiti'):writing?'Tag zeichnen':w?'Zur Wand + Sprung  ·  '+key13('Spray','E zum Sprayen','X zum Sprayen'):'';
  // Walking and looking around come before everything. Then the place speaks, then the other steps, then small talk.
- const step=!msg||early13()?learnLine13():'';if(step)msg=step;else if(!msg&&P.surface==='Dach')msg='Über den Dächern';else if(!msg&&P.time<8)msg=mobile?(mirror?'Rechts Tempo  ·  Links Blick':'Links Tempo  ·  Rechts Blick'):'WASD laufen  ·  Ziehen zum Umsehen  ·  M Karte';
+ const step=!msg||early13()?learnLine13():'';if(step)msg=step;else if(!msg&&P.surface==='Dach')msg='Über den Dächern';else if(!msg&&P.time<8)msg=padTalk13?'Linker Stick laufen  ·  Rechter Stick Blick':mobile?(mirror?'Rechts Tempo  ·  Links Blick':'Links Tempo  ·  Rechts Blick'):'WASD laufen  ·  Ziehen zum Umsehen  ·  M Karte';
  $('hint').dataset.step=step?'1':'';const lit=step&&learn13.ok<=0?steps13[step13()][0]:'';if($('hud').dataset.learn!==lit)$('hud').dataset.learn=lit;
  const label=(id,s)=>{if($(id).textContent!==s)$(id).textContent=s};
  label('area',name);label('art','Farbe '+bag.paint+'/12');label('stars','');label('timer','');if(writing)msg=writing.approach?'Zur Fläche':'Tag-Stift  ·  '+Math.round(100*writing.t)+' %';if(tour.active&&!P.mode&&!w&&!gate)msg='';hint13(msg);$('hint').hidden=!msg;

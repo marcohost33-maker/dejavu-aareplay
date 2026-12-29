@@ -93,6 +93,51 @@ const HAUSWEG = `(() => {
   const weg = town.hide === h, frei = lies(); town.hide = null; const zu = lies(); town.hide = h; const wieder = lies(), mitte = (a, b) => { let n = 0; for (let y = 14; y < 44; y++) for (let x = 38; x < 58; x++) { const i = 4 * (y * 96 + x); if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 30) n++; } return n / 600; };
   return { weg, laenge: town.len, figur: actor.root.visible, anders: mitte(frei, zu), gleich: mitte(frei, wieder) };
 })()`;
+// Wie viel der Figur zu sehen ist, wenn das Haus hinter ihr wegfaellt. Weg, Terrasse und Sportplatz ragen in die Haeuser hinein und duerfen sie nicht verdecken.
+const DECKUNG = `(() => {
+  const w = document.createElement('canvas'); w.width = 320; w.height = 180; const g = w.getContext('2d', { willReadFrequently: true }), erg = [], alle = new Set(town.map.homes); for (let x = -390; x < 390; x += 8) for (let z = -370; z < 370; z += 8) for (const h of town.near(x, z)) if (h.solid) alle.add(h);
+  const nimm = () => { hide13(); renderer.render(scene, camera); g.drawImage(renderer.domElement, 0, 0, 320, 180); return g.getImageData(0, 0, 320, 180).data; };
+  const diff = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 24) n++; return n; };
+  for (const h of alle) if ([125, 136, 144, 148, 149].includes(h.id)) for (const neigung of [.22, .45]) {
+    P = { ...blank(), x: h.x, s: -(h.z + h.d / 2 + .5), wallT: 0 }; const s = townSurface(P.x, -P.s, h.Y + 2.5); if (!s || s.type === 'Dach') continue; P.y = s.y; P.ground = true; P.surface = s.type;
+    yaw = Math.atan2(0, -1); pitch = neigung; P.face = 0; town.len = 4.28; town.cut = town.hide = null; draw(1 / 60); const weg = !!town.hide;
+    const mit = nimm(); actor.root.visible = false; const ohne = nimm(); town.root.visible = false; const leer = nimm(); actor.root.visible = true; const nur = nimm(); town.root.visible = true;
+    erg.push([h.id, neigung, weg, +(diff(mit, ohne) / Math.max(1, diff(nur, leer))).toFixed(2)]);
+  }
+  return erg;
+})()`;
+for (const art of ['gpu', 'cpu']) test('Faellt ein Haus aus dem Bild, verdeckt auch der Boden davor die Figur nicht: ' + art, async t => {
+  await mit({ breite: 320, hoehe: 180 }, async seite => {
+    if (await seite.evaluate(a => { graphics = a; effects = '0'; prefQuality = '1'; calm = true; chooseRenderer(); enterTown(10); return a === 'gpu' && !!renderer.isCPU; }, art)) return t.skip(BROWSER + ' bietet kein WebGL an');
+    const r = await seite.evaluate(DECKUNG); t.diagnostic(JSON.stringify(r)); assert.ok(r.filter(v => v[2]).length >= 8, 'das Haus ist weg, ausser wo die Kamera durch die offene Tuer schaut'); assert.deepEqual(r.filter(v => v[3] < .85), [], 'Figur verdeckt');
+  });
+});
+
+test('Die weichen Schatten der Haeuser liegen auf dem Boden, auch am Hang', async t => {
+  await mit({ breite: 320, hoehe: 180 }, async seite => {
+    const r = await seite.evaluate(() => {
+      paint13 = () => {}; enterTown(3); const v = new THREE.Vector3(), m = new THREE.Vector3(); let n = 0, hoch = 0, tief = 9;
+      town.root.updateMatrixWorld(true); town.root.traverse(o => { if (o.name !== 'Fleck') return; n++; const p = o.geometry.attributes.position, k = o.geometry.index;
+        for (let i = 0; i < k.count; i += 3) { m.set(0, 0, 0); for (let j = 0; j < 3; j++) m.add(v.fromBufferAttribute(p, k.getX(i + j)).applyMatrix4(o.matrixWorld)); m.multiplyScalar(1 / 3); const h = town.map.homes.find(h => Math.hypot(h.x + 1.15 - o.position.x, h.z - .8 - o.position.z) < .1); if (Math.abs(m.x - h.x) < h.w / 2 && Math.abs(m.z - h.z) < h.d / 2) continue; const d = m.y - town.map.ground(m.x, m.z); hoch = Math.max(hoch, d); tief = Math.min(tief, d); } });
+      return { n, haeuser: town.map.homes.length, hoch, tief };
+    });
+    t.diagnostic(JSON.stringify(r)); assert.equal(r.n, r.haeuser); assert.ok(r.hoch < .3, 'schwebt ' + r.hoch); assert.ok(r.tief > -.1, 'steckt ' + r.tief);
+  });
+});
+
+test('Sprayen mit dem Ruecken zum Tor: die Kamera schwenkt ohne Sprung', async t => {
+  await mit({ breite: 320, hoehe: 180 }, async seite => {
+    const r = await seite.evaluate(() => {
+      paint13 = () => {}; enterTown(10); const a = sitePos(0); P = { ...blank(), x: a.x + a.n * .9, s: -a.z, wallT: 0, face: a.angle }; P.y = townSurface(P.x, a.z, 200).y; P.ground = true; yaw = turn13(-a.angle + PI); pitch = .2; bild(90);
+      const vorher = !!town.hide; openPaint(); document.querySelector('#sheet .major').click(); let alt = camera.position.clone(), sprung = 0, nah = 9, danach = 0, fertig = false;
+      for (let i = 0; i < 1500 && danach < 200; i++) { bild(); sprung = Math.max(sprung, camera.position.distanceTo(alt)); alt = camera.position.clone(); nah = Math.min(nah, town.len); if (P.mode === 'ink') fertig = true; else if (fertig) danach++; // erst zweieinhalb Sekunden Blick auf das Bild, dann der Schwenk zurueck
+      }
+      return { vorher, fertig, danach, sprung, nah };
+    });
+    t.diagnostic(JSON.stringify(r)); assert.ok(r.vorher && r.fertig && r.danach === 200, JSON.stringify(r)); assert.ok(r.sprung < 1, 'Sprung ' + r.sprung); assert.ok(r.nah > 2, 'Kamera kommt bis ' + r.nah);
+  });
+});
+
 for (const art of ['gpu', 'cpu']) test('Mit dem Ruecken zur Wand gibt das Haus den Blick frei: ' + art, async t => {
   await mit({ breite: 480, hoehe: 270 }, async seite => {
     if (await seite.evaluate(a => { graphics = a; effects = '1'; prefQuality = '1'; chooseRenderer(); enterTown(3); return a === 'gpu' && !!renderer.isCPU; }, art)) return t.skip(BROWSER + ' bietet kein WebGL an');
@@ -123,6 +168,22 @@ test('Erste Schritte: eins nach dem andern, weg sobald gekonnt, gemerkt, abschal
   });
 });
 
+test('Erste Schritte: Haken auch nach dem Sprayen und Klettern, Taste leuchtet, Gamepad heisst Gamepad, im Nachtlauf Ruhe', async () => {
+  await mit({}, async seite => {
+    const tu = f => seite.evaluate(f), zeile = () => tu(() => $('hint').hidden ? '' : $('hint').textContent);
+    await tu(() => { paint13 = () => {}; enterTown(8); learn13.mask = 3; P.show = 0; bild(100); }); assert.equal(await tu(() => $('hud').dataset.learn), 'sprung');
+    assert.match(await tu(() => { mobile = true; visualSetup(); const a = getComputedStyle($('leap')).boxShadow; $('hud').dataset.learn = 'spray'; $('use').classList.add('ready13'); const b = getComputedStyle($('use')).boxShadow; $('hud').dataset.learn = 'sprung'; return a + b; }), /255, 225, 77.*255, 225, 77.*255, 225, 77/, 'Sprungtaste und Spraytaste leuchten'); await tu(() => { mobile = false; visualSetup(); });
+    // Klettern und Sprayen haben eigene Zeilen. Der Haken wartet, bis sie weg sind.
+    await tu(() => { learn13.mask = 31; P.mode = 'climb'; learnTick13(.02); for (let i = 0; i < 200; i++) learnTick13(.02); }); assert.equal(await tu(() => [learnLine13(), P.mode = '', learnLine13()].filter(Boolean).join()), '✓  Klettern');
+    // Mit dem Gamepad.
+    await tu(() => { learn13.mask = 0; learn13.ok = 0; learn13.x = P.x; learn13.s = P.s; window.pad = { connected: true, mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false })) }; navigator.getGamepads = () => [window.pad]; document.hasFocus = () => true; padInput(.02); padInput(.02); window.pad.axes[2] = .9; padInput(.02); window.pad.axes[2] = 0; padInput(.02); bild(2); });
+    assert.equal(await zeile(), 'Linker Stick: laufen'); assert.equal(await tu(() => { learn13.mask = 3 | 4; P.time = 20; bild(2); return $('hint').innerHTML; }), '<kbd>A</kbd>: halten für mehr Höhe');
+    await seite.keyboard.press('ArrowUp'); await tu(() => bild(2)); assert.match(await zeile(), /^Leertaste/, 'zurueck an der Tastatur');
+    // Der Stick pulsiert nur in der Stadt.
+    await tu(() => { learn13.mask = 0; bild(2); }); assert.equal(await tu(() => $('hud').dataset.learn), 'lauf'); await tu(() => { change('home'); begin(); }); assert.equal(await tu(() => $('hud').dataset.learn), '');
+  });
+});
+
 test('Wer schon gespielt hat, bekommt die Ersten Schritte nicht', async () => {
   await mit({}, async (seite, { kontext }) => {
     await seite.evaluate(() => { enterTown(3); visits.add('Insel'); saveInk(); localStorage.removeItem(prefsKey); }); const zweite = await oeffne(browser, { kontext });
@@ -139,6 +200,10 @@ test('Geraetetest: misst, empfiehlt, laesst sich kopieren und hinterlaesst nicht
     const text = await seite.textContent('#probeText13'); t.diagnostic(text.replace(/\n/g, ' | '));
     assert.match(text, /Gerätetest/); assert.match(text, /ms je Bild/); assert.doesNotMatch(text, /undefined|NaN|Infinity/);
     assert.deepEqual(await seite.evaluate(() => [rung13, dyn, gpu?.domElement?.width ?? renderer.domElement.width]), vorher, 'Stufe und Groesse wie zuvor');
+    // Messen, abbrechen, gleich nochmals: der erste Lauf darf nichts verstellen.
+    await seite.evaluate(async () => { const b = $('sheet').querySelectorAll('.choices button')[1]; b.click(); await new Promise(f => setTimeout(f, 60)); back(); help(true); $('probeGo13').click(); });
+    await seite.waitForFunction(() => mode === 'probe' && !probe13.busy && /Empfehlung/.test($('probeText13')?.textContent ?? ''), null, { timeout: 60000 }); await seite.waitForTimeout(500);
+    assert.deepEqual(await seite.evaluate(() => [rung13, dyn, gpu?.domElement?.width ?? renderer.domElement.width]), vorher, 'auch nach zwei Laeufen kurz nacheinander');
     assert.equal(await seite.evaluate(() => probe13.busy), false); await seite.keyboard.press('Escape'); await seite.waitForFunction(() => mode === 'help');
   });
 });

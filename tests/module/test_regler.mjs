@@ -42,8 +42,10 @@ test('Regler: ein Schirm mit 30 Bildern oder ein bremsender Prozessor kostet kei
  const aus={};
  // Stromsparen auf dem iPhone: der Schirm selbst zeigt nur 30 Bilder. Ein Versuch ganz unten zeigt es, danach bleibt das volle Bild.
  for(const [name,g] of [['Schirm 30',geraet({schirm:1/30})],['Prozessor',geraet({fest:38,stufen:[.2,.5,.7],schirm:1/240})]]){
-  neu();let voll=0;spiele(g,200,z=>{if(rung13)voll=z});
-  assert(rung13===0,name+': bleibt auf Stufe '+rung13);assert(voll<9,name+': volles Bild erst nach '+voll.toFixed(1)+' s');aus[name]=+voll.toFixed(1)
+  neu();let voll=0;spiele(g,20,z=>{if(rung13)voll=z});
+  assert(rung13===0,name+': bleibt auf Stufe '+rung13);assert(voll<9,name+': volles Bild erst nach '+voll.toFixed(1)+' s');aus[name]=+voll.toFixed(1);
+  // Danach nur seltene kurze Blicke auf ein kleineres Bild, nie ohne Licht.
+  licht=0;let klein=0;spiele(g,600,(z,dt)=>{if(rung13)klein+=dt});assert(licht===0,name+': '+licht+' Lichtwechsel');assert(klein<9,name+': '+klein.toFixed(1)+' s kleiner in zehn Minuten');aus[name+' klein']=+klein.toFixed(1)
  }
  assert(aus['Schirm 30']<3,'der Schirm verraet sich an gleichmaessigen 33 ms');
  // Ein Haenger beim Laden kommt dazu.
@@ -65,6 +67,29 @@ test('Regler: kein Flackern, Schatten gehen hoechstens einmal probeweise an, fre
  // Last faellt weg.
  spiele(geraet({fest:2,stufen:[2,5,6]}),200);assert(rung13===0,'zurueck auf voll: '+rung13);
  return {licht:l,wechsel:w}
+}));
+
+test('Regler: nach dem Stromsparen kommt das fluessige Bild von selbst zurueck, nach einer Pause sofort', lauf(() => {
+ const aus={},spar=geraet({fest:4,stufen:[4,14,18],schirm:1/30}),frei=geraet({fest:4,stufen:[4,14,18]});
+ neu();spiele(spar,30);assert(rung13===0&&pace13.cap>.03,'30 Bilder angenommen');licht=0;let ab=0;spiele(frei,300,(z,dt)=>{if(dt>.0217)ab=z});
+ assert(1/pace13.now>55,'bleibt bei '+(1/pace13.now).toFixed(0)+' Bildern');assert(licht===0,'Licht bleibt an');aus.rung=rung13;aus.ab=+ab.toFixed(0);
+ neu();spiele(spar,30);for(let i=0;i<30;i++)rest13(1/30);assert(pace13.cap>0,'der Schirm spart noch');for(let i=0;i<30;i++)rest13(1/60);assert(pace13.cap===0,'die Pause zeigt den schnellen Schirm');
+ ab=0;spiele(frei,20,(z,dt)=>{if(dt>.0217)ab+=dt});assert(ab<6&&1/pace13.now>55,'nach der Pause: '+ab.toFixed(1));aus.pause=+ab.toFixed(1);
+ return aus
+}));
+
+test('Regler: wechselnde Last laesst das Licht nicht flackern, eine kurze Stoerung kostet es nicht fuer immer', lauf(() => {
+ let schlimm=0,summe=0,n=0;
+ for(const m of [true,false])for(const stufen of [[4,9,11],[4,12,16],[6,16,22]])for(const alle of [10,20,45])for(const f of [1.2,1.4,1.6]){
+  neu(m);const ruhig=geraet({fest:3,stufen}),voll=geraet({fest:3,stufen:stufen.map(v=>v*f)});
+  for(let t=0;t<600;t+=2*alle){spiele(ruhig,alle);spiele(voll,alle)}
+  schlimm=max(schlimm,licht);summe+=licht;n++
+ }
+ assert(schlimm<=5,schlimm+' Lichtwechsel in zehn Minuten');
+ // Starkes Telefon, gemerkt ist die unterste Stufe, dazu eine Stoerung kurz nach dem Start.
+ const stark=geraet({fest:3,stufen:[2,5,8]}),spaet={};
+ for(const t of [4,8,10,11,12,16]){neu();ablage[paceKey]='[6,5]';recall13();spiele(stark,t);spiele(()=>.05,1.6);let ohne=0;spiele(stark,600,(z,dt)=>{if(!level13())ohne+=dt});assert(rung13===0,'Stoerung bei '+t+': Stufe '+rung13);assert(ohne<60,'Stoerung bei '+t+': '+ohne.toFixed(0)+' s ohne Licht');spaet[t]=+ohne.toFixed(0)}
+ return {schlimm,mittel:+(summe/n).toFixed(1),spaet}
 }));
 
 test('Regler: feste Wahl bleibt fest, gemerkter Stand kommt wieder, CPU regelt nur die Aufloesung', lauf(() => {

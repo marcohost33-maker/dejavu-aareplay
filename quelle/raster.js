@@ -124,7 +124,7 @@ function inkRenderer(canvas){
    else{red=sRGB(mat.color.r);green=sRGB(mat.color.g);blue=sRGB(mat.color.b)}
   }
   info.render.calls++;
-  const groups=o.userData.cityGroups,out=mat.userData.house13&&light13.uCut.value.z>0?light13.uCut.value:null;
+  const groups=o.userData.cityGroups,own=attr.foot?.array,out=own&&mat.userData.house13&&light13.uCut.value.z>0?light13.uCut.value:null;
   for(let i=0;i<(groups?groups.length:1);i++){
    let range=groups?.[i];if(range&&!frustum.intersectsBox(range.box))continue;
    let first=range?range.start:0,limit=range?range.end:pts.length/3;
@@ -135,7 +135,7 @@ function inkRenderer(canvas){
    let f=D<near?1:0;
    if(D>134)f|=2;
    if(a*fx<-.5*W*D)f|=4;if(a*fx>.5*W*D)f|=8;if(b*fy<-.5*Ht*D)f|=16;if(b*fy>.5*Ht*D)f|=32;
-   if(out&&abs(x*N[0]+y*N[4]+z*N[8]+N[12]-out.x)<out.z&&abs(x*N[2]+y*N[6]+z*N[10]+N[14]-out.y)<out.w)f|=64;
+   if(out&&own[j]>500&&abs(x*N[0]+y*N[4]+z*N[8]+N[12]-out.x)<out.z&&abs(x*N[2]+y*N[6]+z*N[10]+N[14]-out.y)<out.w)f|=64;
    flags[j]=f;
    if(tex){dst[k+3]=uv[2*j]*sr;dst[k+4]=uv[2*j+1]*st;dst[k+5]=0}
    else if(lit){

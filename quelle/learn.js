@@ -1,11 +1,11 @@
 // First steps in the city. One thing at a time, said where it is needed and gone as soon as it is done once.
 // Whoever already does it never reads the line. After walking and looking around, hints of the place such as a gate or a wall come first.
 const steps13=[
- ['lauf','Laufen',()=>mobile?(mirror?'Rechter':'Linker')+' Daumen: laufen':'WASD laufen'],
- ['blick','Umsehen',()=>mobile?(mirror?'Links':'Rechts')+' ziehen: umsehen':'Maus ziehen: umsehen'],
- ['spray','Sprayen',()=>'Zum Rolltor, dann '+(mobile?'Spray':'E')],
- ['sprung','Springen',()=>(mobile?'Sprung':'Leertaste')+': halten für mehr Höhe'],
- ['sprint','Sprinten',()=>mobile?'Stick ganz nach aussen: Sprint':'Shift halten: Sprint'],
+ ['lauf','Laufen',()=>key13((mirror?'Rechter':'Linker')+' Daumen: laufen','WASD laufen','Linker Stick: laufen')],
+ ['blick','Umsehen',()=>key13((mirror?'Links':'Rechts')+' ziehen: umsehen','Maus ziehen: umsehen','Rechter Stick: umsehen')],
+ ['spray','Sprayen',()=>'Zum Rolltor, dann '+key13('Spray','E','X')],
+ ['sprung','Springen',()=>key13('Sprung','Leertaste','A')+': halten für mehr Höhe'],
+ ['sprint','Sprinten',()=>key13('Stick ganz nach aussen: Sprint','Shift halten: Sprint','RT halten: Sprint')],
  ['kletter','Klettern',()=>'Zu einer Hauswand laufen und springen'],
  ['dose','Goldene Dose',()=>'Dem Pfeil oben zur goldenen Dose folgen']
 ];
@@ -37,7 +37,8 @@ function learnTick13(dt){
  l.run=P.ground&&!P.mode&&hypot(P.vx,P.v)>7.2?l.run+dt:0;if(l.run>.7)did13('sprint');
  if(P.mode==='climb'||P.mode==='hang')did13('kletter');
  if(count13())did13('dose');
- l.ok=max(0,l.ok-dt);
+ // The tick mark waits until the line is free again, climbing and painting have their own.
+ if(!P.mode)l.ok=max(0,l.ok-dt);
  // Nobody has to obey. After a while the line rests, after three rounds it stays away.
  if(l.rest>0){l.rest-=dt;return}
  if(!$('hint').hidden&&$('hint').dataset.step)l.seen+=dt;

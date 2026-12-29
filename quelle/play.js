@@ -43,7 +43,7 @@ events=k=>{buzz13(k);if(k==='flow')ping(420+70*min(9,P.flow?.n||1),.12,640+90*mi
 function unlock(){try{if(sound){
  if(!audioCtx){if(navigator.audioSession)navigator.audioSession.type='ambient';audioCtx=new AudioContext()}
  audioCtx.resume().catch(()=>{})}}catch{}}
-const keys=new Set(),pressed=new Set(),fingers=new Map(),stick={x:0,z:0};let usingPad=false,drag=null,owner=null,padPrev=[],neutral=true;
+const keys=new Set(),pressed=new Set(),fingers=new Map(),stick={x:0,z:0};let usingPad=false,padTalk13=false,drag=null,owner=null,padPrev=[],neutral=true;
 const mapped={Space:'jump',KeyE:'act',KeyQ:'dodge',ShiftLeft:'sprint',ShiftRight:'sprint',KeyC:'low',KeyW:'w',KeyS:'s',KeyA:'a',KeyD:'d',ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d'};
 function clear(){
  usingPad=false;
@@ -63,7 +63,7 @@ function change(m){
  $('target').hidden=m!=='place';
  if(m==='home'){leave10();clearTrail();if(free&&P.mode==='ink')cancelPaint();if(free){endFlow13();keepSpot13();saveInk()}free=false}
  if(mode==='home'&&m!=='home')opener=document.activeElement;
- mode=m;if(!free){$('vitals13').hidden=$('flow13').hidden=true;$('state').hidden=false;$('hud').classList.remove('gold13','tour9');$('use').classList.remove('ready13')}visualSetup();if(m==='game')wake12();else quiet12();if(m==='game'&&world)openLayer();clear();$('hud').classList.toggle('roam',free);$('use').textContent=free?'Spray':'Aktion';$('hint').hidden=false;for(let [k,id] of [['home','home'],['game','hud'],['studio','studio']])$(id).hidden=k!==m;
+ mode=m;if(!free){$('hud').dataset.learn='';$('vitals13').hidden=$('flow13').hidden=true;$('state').hidden=false;$('hud').classList.remove('gold13','tour9');$('use').classList.remove('ready13')}visualSetup();if(m==='game')wake12();else quiet12();if(m==='game'&&world)openLayer();clear();$('hud').classList.toggle('roam',free);$('use').textContent=free?'Spray':'Aktion';$('hint').hidden=false;for(let [k,id] of [['home','home'],['game','hud'],['studio','studio']])$(id).hidden=k!==m;
  $('overlay').hidden=!['pause','help','training','finish','paint','map','sketch','tour','backup','mission','info','probe'].includes(m);
  $('take').hidden=!demo;$('touch').hidden=!mobile||demo;$('hud').classList.toggle('mobile',mobile);
  if(m==='game'||m==='studio')canvas3.focus({preventScroll:true});
@@ -103,7 +103,7 @@ function help(from){
   pick('quality','Auflösung','Adaptiv hält das Bild flüssig',[['auto','Adaptiv'],['0.75','Sparsam'],['1','Normal'],['1.35','Hoch'],['2','Sehr hoch']])+
   pick('effects13','Licht und Effekte','Schatten, Laternenlicht, Wasser, Leuchten',[['auto','Automatisch'],['0','Aus'],['1','Licht und Schatten'],['2','Alles mit Leuchten']])+
   pick('backend','Darstellung','CPU nur, wenn WebGL Probleme macht',[['auto','Automatisch'],['gpu','WebGL'],['cpu','CPU · 3D']])+
-  pick('rate13','Bildrate','Auf Telefonen höchstens 60, das schont den Akku',[['auto','Automatisch'],['max','Wie der Schirm'],['30','Höchstens 30']])+
+  pick('rate13','Bildrate','Automatisch schont auf schnellen Telefonen den Akku',[['auto','Automatisch'],['max','Wie der Schirm'],['30','Höchstens 30']])+
   toggle('rateBox13','Bildrate anzeigen','In der Stadt oben links',showRate13)+
   toggle('big13','Grosse Anzeige','Schrift und Balken im Spiel grösser',bigUi)+
   '<div class="row"><span>Gerätetest<small>'+(from&&free?'Misst, was dein Gerät schafft':'Startet in der Stadt: Pause, Optionen')+'</small></span><button id="probeGo13" '+(from&&free?'':'disabled')+'>Messen</button></div><div id="activeRenderer"></div></div><div hidden>'+
@@ -191,6 +191,7 @@ window.addEventListener('storage',e=>{
 });
 function unfocus(){artBoard?.finishStroke?.();if(artBoard)storeDraft();if(free){if(P.mode==='ink')recordDraft();keepSpot13();saveInk()}clear();if(mode==='game')pause()}
 for(let e of ['pointerup','keydown'])window.addEventListener(e,rouse12,true);
+for(let e of ['pointerdown','keydown'])window.addEventListener(e,()=>{padTalk13=false},true);
 window.addEventListener('pagehide',unfocus);window.addEventListener('blur',unfocus);document.addEventListener('visibilitychange',()=>{if(document.hidden)unfocus();last=0});
 function pointer(el,down,update,up){
  el.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch{return}down(e)});
@@ -212,7 +213,7 @@ function padInput(dt){
  if(neutral){neutral=b.some(Boolean)||ax.some(Boolean);return {}}
  let edge=n=>b[n]&&!padPrev[n];if(edge(9)){back();return {}}
  if(mode==='game'){
-  if(b.some(Boolean)||ax.some(Boolean))usingPad=true;
+  if(b.some(Boolean)||ax.some(Boolean))usingPad=padTalk13=true;
   if(lessons){for(let [n,a] of [[0,'jump'],[2,'act'],[1,'low']])if(edge(n))answerLesson(a);padPrev=b;return {}}
   if(demo&&(ax.some(Boolean)||edge(0)||edge(2)||edge(4)||edge(1)))takeOver();
   for(let [n,a] of [[0,'jump'],[2,'act'],[4,'dodge']])if(edge(n))pressed.add(a);
@@ -323,7 +324,7 @@ function draw(dt=0){
 function frame(ms){
  requestAnimationFrame(frame);if(!due13(ms))return;let dt=last?clamp((ms-last)/1000,0,.125):0;last=ms;
  if(inkQueue.length&&!document.hidden)drawQueue(8);
- let pad=padInput(dt);if(mode==='game'&&!writing){aimStick(dt);followStep13(dt)}if(!['studio','game','home'].includes(mode)||document.hidden)return;
+ let pad=padInput(dt);if(mode==='game'&&!writing){aimStick(dt);followStep13(dt)}if(!['studio','game','home'].includes(mode)||document.hidden){rest13(dt);return}
  if(mode==='game'){
   if(!free&&(waitFor||checkGate())){
    if(repaint){draw(0);repaint=false}

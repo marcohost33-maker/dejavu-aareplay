@@ -62,10 +62,36 @@ float sun13(vec3 w,vec3 N){
  }
  return lit;
 }`;
-// Moves every corner inside that house in front of the near plane. No discard, so tiled phone chips keep their early depth test.
+/** Room a house takes with its eaves, .7 on every side. The balcony of some houses reaches 1.5 to the front. */
+function room4of13(h){return [h.x,h.z+(h.edge?.4:0),h.w/2+.78,h.d/2+(h.edge?1.2:.78)]}
+/**
+ * Marks what goes away together with a house: 1000 on top of the attribute foot. Only whole triangles count.
+ * A path or a terrace that merely reaches into the room of a house stays, all of it, or it would hang half drawn before the figure.
+ */
+function own13(root){
+ const c=V(),inside=(h,x,z)=>{const [X,Z,a,b]=room4of13(h);return abs(x-X)<a&&abs(z-Z)<b};
+ const house=(x,z)=>town.near(x,z).find(h=>h.solid&&inside(h,x,z));
+ root.updateWorldMatrix(true,true);
+ root.traverse(o=>{
+  if(!o.isMesh||!o.material.userData?.house13)return;
+  const g=o.geometry,p=g.attributes.position.array,n=p.length/3,f=g.attributes.foot?.array;
+  if(g.userData.own13)return;g.userData.own13=true;
+  if(!f){
+   // A sign, a lamp, a gate or a painting goes as a whole.
+   g.computeBoundingBox();g.boundingBox.getCenter(c).applyMatrix4(o.matrixWorld);
+   g.setAttribute('foot',new T.Float32BufferAttribute(new Float32Array(n).fill(house(c.x,c.z)?1000:0),1));return
+  }
+  for(let i=0;i<n;i+=3){
+   const k=3*i,h=f[i]<500&&house(p[k],p[k+2]);
+   if(h&&inside(h,p[k+3],p[k+5])&&inside(h,p[k+6],p[k+8]))f[i]=f[i+1]=f[i+2]=f[i]+1000
+  }
+  g.attributes.foot.needsUpdate=true
+ })
+}
+// Moves every corner of that house in front of the near plane. No discard, so tiled phone chips keep their early depth test.
 function leave13(s){
  s.uniforms.uCut=light13.uCut;
- s.vertexShader='uniform vec4 uCut;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec2 q=abs((modelMatrix*vec4(transformed,1.)).xz-uCut.xy);if(q.x<uCut.z&&q.y<uCut.w)gl_Position.z=-2.*gl_Position.w;}')
+ s.vertexShader='attribute float foot;uniform vec4 uCut;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nif(foot>500.){vec2 q=abs((modelMatrix*vec4(transformed,1.)).xz-uCut.xy);if(q.x<uCut.z&&q.y<uCut.w)gl_Position.z=-2.*gl_Position.w;}')
 }
 /** For pictures and lamps on a wall that keep their own colours. */
 function house13(mat){mat.userData.house13=true;mat.onBeforeCompile=leave13;mat.customProgramCacheKey=()=>'h13';return mat}
@@ -77,7 +103,7 @@ function relight13(mat,kind){
   // WebGL 1 lacks what this needs. There the plain colours stay.
   if(!r.capabilities.isWebGL2)return;
   Object.assign(s.uniforms,light13);
-  s.vertexShader='attribute float foot;varying vec3 w13;varying float f13;\n'+s.vertexShader.replace('#include <fog_vertex>','#include <fog_vertex>\nw13=(modelMatrix*vec4(transformed,1.)).xyz;f13=foot;');
+  s.vertexShader=(house?'':'attribute float foot;')+'varying vec3 w13;varying float f13;\n'+s.vertexShader.replace('#include <fog_vertex>','#include <fog_vertex>\nw13=(modelMatrix*vec4(transformed,1.)).xyz;f13=foot>500.?foot-1000.:foot;');
   s.fragmentShader=surfaceGlsl13+s.fragmentShader.replace('#include <fog_fragment>',`
   if(uOn<.5){
    #include <fog_fragment>
@@ -222,8 +248,7 @@ function glowPass13(){
 /** Leave out the house in front of the camera. Its shadow stays, the sun does not care where the camera is. */
 function hide13(){
  const h=free&&town?town.hide:null,c=light13.uCut.value;
- // Eaves reach out .7, the balcony of some houses 1.5 to the front.
- if(h)c.set(h.x,h.z+(h.edge?.4:0),h.w/2+.78,h.d/2+(h.edge?1.2:.78));else c.set(0,0,0,0)
+ if(h)c.set(...room4of13(h));else c.set(0,0,0,0)
 }
 /** One picture of the world. The only place that calls the renderer for the game view. */
 function paint13(){
