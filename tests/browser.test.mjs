@@ -40,7 +40,7 @@ test('Menue nur mit der Tastatur: Pfeile, Eingabe, Escape, Fokus kehrt zurueck',
     assert.equal(await fokus(seite), 'help');
     await seite.focus('#info'); await seite.keyboard.press('Enter');
     const text = await seite.textContent('#sheet');
-    for (const t of ['Alle Rechte vorbehalten', 'Copyright © 2010-2023 three.js authors', 'The Barlow Project Authors', 'SIL OPEN FONT LICENSE Version 1.1']) assert.ok(text.includes(t), t);
+    for (const t of ['© 2026 Coworker Research / Coworkerz. Alle Rechte vorbehalten.', 'https://github.com/marcohost33-maker/dejavu-aareplay', 'Copyright © 2010-2023 three.js authors', 'The Barlow Project Authors', 'SIL OPEN FONT LICENSE Version 1.1']) assert.ok(text.includes(t), t);
     await seite.keyboard.press('Escape'); assert.equal(await fokus(seite), 'info');
   });
 });

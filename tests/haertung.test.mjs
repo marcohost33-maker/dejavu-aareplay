@@ -51,7 +51,7 @@ test('Vorlage ohne Namen verhindert die Sicherung nicht', async () => {
   await mit({ speicher: { [ATELIER + 'template']: JSON.stringify(skizze()) } }, async seite => {
     await inDieStadt(seite);
     const { text, stand } = await sichere(seite);
-    assert.match(text, /Download angefordert/); assert.equal(stand.art.template.lines.length, 1);
+    assert.match(text, /Download angefordert/); assert.equal(stand.art.template?.lines.length, 1);
   });
 });
 

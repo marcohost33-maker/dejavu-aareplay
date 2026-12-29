@@ -7,8 +7,8 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 export const WURZEL = fileURLToPath(new URL('..', import.meta.url));
-// Adressen, die nur als Text vorkommen: zwei aus den Lizenzen, eine als XML-Namensraum in three.js.
-const TEXTADRESSEN = ['http://scripts.sil.org/OFL', 'https://github.com/jpt/barlow', 'http://www.w3.org/1999/xhtml'];
+// Adressen, die nur als Text vorkommen: Projektseite, zwei aus den Lizenzen, XML-Namensraum in three.js.
+const TEXTADRESSEN = ['https://github.com/marcohost33-maker/dejavu-aareplay', 'http://scripts.sil.org/OFL', 'https://github.com/jpt/barlow', 'http://www.w3.org/1999/xhtml'];
 const hash = (roh, form) => createHash('sha256').update(roh).digest(form);
 const spiele = ordner => (existsSync(ordner) ? readdirSync(ordner) : []).filter(n => /^DEJA_VU_.*\.html$/.test(n)).sort();
 
@@ -49,7 +49,7 @@ export function cspFehler(html) {
 
 export function adressFehler(html) {
   const funde = html.match(/\b(?:https?|wss?|ftp):\/\/[^\s"'<>)`]*/g) ?? [];
-  return [...new Set(funde)].filter(a => !TEXTADRESSEN.includes(a)).map(a => 'Netzadresse ' + a);
+  return [...new Set(funde.map(a => a.replace(/[.,;]+$/, '')))].filter(a => !TEXTADRESSEN.includes(a)).map(a => 'Netzadresse ' + a);
 }
 
 export function fassungsFehler(html, datei) {

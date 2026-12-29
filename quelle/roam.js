@@ -27,6 +27,8 @@ function townIndex(m){
   put(h,max(h.w,h.d)/2+5)
  }
  for(let o of m.obs)put({...o,box:true,lo:o.lo+o.Y,hi:o.hi+o.Y},max(o.w,o.d)/2+4);
+ // Boards in front of the power plant: seen by the camera only, the figure passes below as before.
+ for(let k=0;k<9;k++)for(let [z,w,d,lo,hi] of [[42,4.7,.5,1,4],[22,4.2,.4,2,3.4]])put({x:-105+12*k,z,w,d,lo,hi,box:true,view:true},5);
  for(let [x,z] of town.lampPosts)put({x,z,r:.15},4);
  for(let o of m.trees)put({x:o.x,z:o.z,r:.25},4);
  for(let o of m.tops)if(o.kind!=='ast')put({...o,prop:true},max(o.a,o.b)+4);
@@ -78,7 +80,7 @@ function blockTown(x,z,y,height,r=.28,cam=false,ignoreBench=false){
    if(h.edge&&dx<h.w*.41+r&&abs(z-h.z-h.d/2-.74)<.74+r&&y<h.Y+3.02&&y+height>h.Y+3)return true;
    if(dx<h.w/2+.7&&dz<h.d/2+.78&&y<roof-.32&&y+height>roof-.24)return true;
    if(!h.annex&&abs(x-h.x-h.w*.24)<.48+r&&abs(z-h.z+h.d*.205)<.47+r&&y<h.edgeY+h.rise+.6&&y>h.edgeY-.7)return true
-  }else if(h.box&&dx<h.w/2+r&&dz<h.d/2+r&&y<h.hi-.16&&y+height>h.lo+.04)return true;
+  }else if(h.box&&(cam||!h.view)&&dx<h.w/2+r&&dz<h.d/2+r&&y<h.hi-.16&&y+height>h.lo+.04)return true;
   else if(h.r&&dx*dx+dz*dz<(r+h.r)**2&&y<town.map.ground(x,z)+4.4)return true;
   else if(h.prop&&y<h.y-.26&&y+height>(h.lo??h.y-1)&&inProp(h,x-h.x,z-h.z,r*.6))return true
  }

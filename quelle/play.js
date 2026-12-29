@@ -85,7 +85,7 @@ function toggleFullscreen(){(document.fullscreenElement?document.exitFullscreen(
 $('voll').hidden=!canFullscreen;$('voll').onclick=toggleFullscreen;
 document.addEventListener('fullscreenchange',()=>{$('voll').textContent=document.fullscreenElement?'Vollbild beenden':'Vollbild'});
 function info(){
- dialog('info','Info & Lizenzen','<p><b>'+document.title.split(' · ')[0]+'</b></p><p>Alle Rechte vorbehalten. Spielen erlaubt, alles Weitere nur mit schriftlicher Zustimmung, siehe LICENSE.md. Graffiti und Figur mit Erlaubnis der Urheber nur für dieses Projekt.</p><p>Verwendet werden three.js (MIT-Lizenz) und die Schrift Barlow Condensed (SIL Open Font License 1.1). Das Spiel sendet nichts. Spielstände bleiben in diesem Browser.</p><pre id="lizenztext" tabindex="0" role="region" aria-label="Lizenztexte"></pre>',[['Zurück',()=>change('home')]]);
+ dialog('info','Info & Lizenzen','<p><b>'+document.title.split(' · ')[0]+'</b></p><p>© 2026 Coworker Research / Coworkerz. Alle Rechte vorbehalten. Spielen erlaubt, alles Weitere nur mit schriftlicher Zustimmung, siehe LICENSE.md unter https://github.com/marcohost33-maker/dejavu-aareplay. Graffiti und Figur mit Erlaubnis der Urheber nur für dieses Projekt.</p><p>Verwendet werden three.js (MIT-Lizenz) und die Schrift Barlow Condensed (SIL Open Font License 1.1). Das Spiel sendet nichts. Spielstände bleiben in diesem Browser.</p><pre id="lizenztext" tabindex="0" role="region" aria-label="Lizenztexte"></pre>',[['Zurück',()=>change('home')]]);
  $('lizenztext').textContent=$('lizenzen').textContent
 }
 $('info').onclick=info;
