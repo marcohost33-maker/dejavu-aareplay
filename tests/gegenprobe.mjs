@@ -2,7 +2,7 @@
 // verletzten Zusicherung rot werden, der Nachbartest muss gruen bleiben. Absturz, Zeitueberschreitung
 // und nicht gelaufene Tests zaehlen als ungueltig. Eine unveraenderte Kontrolle muss ganz gruen sein.
 //   node tests/gegenprobe.mjs                 alles
-//   DVA_TEIL=1/3 node tests/gegenprobe.mjs    erster von drei gleich grossen Teilen (beliebig teilbar)
+//   DVA_TEIL=1/3 node tests/gegenprobe.mjs    erster von drei etwa gleich langen Teilen (beliebig teilbar)
 //   DVA_NUR='text|text'                       nur Faelle, deren Name einen der Texte enthaelt
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
@@ -286,9 +286,10 @@ function laufe(datei, namen) {
 const teil = process.env.DVA_TEIL, nur = process.env.DVA_NUR;
 let faelle = [...RECHNEN, ...BROWSER];
 if (teil) {
-  const [n, von] = teil.split('/').map(Number), stelle = i => Math.round(faelle.length * i / von);
+  const [n, von] = teil.split('/').map(Number);
   if (!(n >= 1 && n <= von)) throw Error('DVA_TEIL erwartet etwa 1/3, nicht ' + teil);
-  faelle = faelle.slice(stelle(n - 1), stelle(n));
+  // Reihum verteilt: Browserfaelle dauern viel laenger als Rechenfaelle und stehen in der Liste beisammen.
+  faelle = faelle.filter((_, i) => i % von === n - 1);
 }
 if (nur) faelle = faelle.filter(f => nur.split('|').some(n => f[0].includes(n)));
 const zahl = { gefangen: 0, blind: 0, ungueltig: 0 };
