@@ -202,14 +202,16 @@ test('Ton: Schritte so laut wie das Gehoer der Wachen, Stille in der Pause, Laut
 });
 
 test('Ton kommt nach einem Anruf mit der naechsten Eingabe wieder, ein haengender Kanal wird ersetzt', async () => {
-  // Nachgestellt: Safari meldet dann "interrupted", die Seite bleibt sichtbar und bekommt kein blur.
+  // Nachgestellt: Safari meldet dann "interrupted", die Seite bleibt sichtbar und bekommt kein blur. Der Zustand kommt ganz
+  // aus dem Test, weil Firefox auf einem Rechner ohne Tonausgabe nie "running" erreicht.
   const vorher = () => {
     const Echt = window.AudioContext; window.kanaele = []; window.sitzung = {};
     Object.defineProperty(navigator, 'audioSession', { value: window.sitzung, configurable: true });
     window.AudioContext = class extends Echt {
-      constructor() { super(); this.stumm = false; this.haengt = false; kanaele.push(this); }
-      get state() { return this.stumm ? 'interrupted' : super.state; }
-      resume() { if (!this.haengt) this.stumm = false; return super.resume(); }
+      constructor() { super(); this.lage = 'suspended'; this.stumm = this.haengt = false; kanaele.push(this); }
+      get state() { return this.stumm ? 'interrupted' : this.lage; }
+      async resume() { if (!this.haengt) { this.stumm = false; this.lage = 'running'; } }
+      async suspend() { this.lage = 'suspended'; }
     };
   };
   await mit({ vorher }, async seite => {

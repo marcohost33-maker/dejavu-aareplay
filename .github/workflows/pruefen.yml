@@ -68,6 +68,7 @@ jobs:
           npm ci --ignore-scripts
           xvfb-run -a node --test --test-timeout=120000 tests/browser.test.mjs
       - name: Spielstände sichern und laden
+        if: ${{ !cancelled() }}
         run: xvfb-run -a node --test --test-timeout=120000 tests/sicherung.test.mjs
   # Prueft die Pruefungen: jeder eingebaute Fehler muss genau den Test rot machen, der ihn finden soll.
   gegenprobe:
