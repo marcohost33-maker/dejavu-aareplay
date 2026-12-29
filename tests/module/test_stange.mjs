@@ -74,7 +74,7 @@ test('Markisen: werfen immer gleich hoch zurueck, mit Sprung hoeher, Tief bleibt
    const u=townSurface(c.x,c.z,c.h.Y+1.3);assert(u&&clothY17(c,c.x)-u.y>2.3,'zu tief ueber dem Boden');assert(!blockTown(c.x,c.z,u.y,1.89),'darunter kein Platz');
    const a=fall(c,3,()=>({})),b=fall(c,9,()=>({}));assert(a[1]===100&&b[1]===100,'tut weh');assert(abs(a[0]-b[0])<.02,'haengt von der Fallhoehe ab');hoehen.add(a[0].toFixed(1));
    const s=fall(c,6,()=>({hold:true}));assert(s[0]>a[0]+1,'Sprung bringt nichts');
-   const l=fall(c,6,()=>({low:true}));assert(l[0]===0&&l[2]==='Markise'&&l[1]===100,'Tief '+l);
+   const l=fall(c,6,()=>({low:true}));assert(l[0]===0&&l[2]==='Markise'&&l[1]===100,'Tief '+l);assert(loud10(P)<=2,'Tuch klingt wie Pflaster '+loud10(P));
    // Unter dem Tuch kommt niemand durch: weder im Sprung noch kletternd.
    yaw=-c.n*PI/2;P={...blank(),x:c.wall+c.n*.9,s:-c.z,wallT:0,ground:true,surface:'Weg'};P.y=townSurface(P.x,c.z,c.h.Y+1.3).y;P.safe=[P.x,P.y,P.s];let hoch=0;for(let k=0;k<240;k++){exploreStep({x:-c.n,jump:k%40===5,hold:true});hoch=max(hoch,P.y-c.h.Y);assert.notEqual(P.mode,'climb')}assert(hoch<1.6,'durch das Tuch '+hoch)
   }
@@ -89,4 +89,14 @@ test('Markisen: ein Sprung im letzten Moment reicht, vom hohen Sprung geht es au
  assert(drueck(.1)>cloth17.high-.3);assert(drueck(.6)<cloth17.low+.1,'jeder fruehe Tipp zaehlt');
  // Nach dem Wurf zur Wand halten: die Haende finden die Traufe.
  P={...blank(),x:c.x,s:-c.z,y:y+5,wallT:0,ground:false,safe:[c.x,0,-c.z]};bag.hp=100;let oben=false;for(let k=0;k<600&&!oben;k++){exploreStep({x:P.bounced17?-c.n:0,hold:true});oben=P.ground&&P.surface==='Dach'}assert(oben,'nicht aufs Dach: '+[P.mode,P.surface,P.y-y])
+}, VOR));
+
+test('Stangen: wer in der Luft Tief haelt, will landen und haengt nicht an der Stange, Leise laufen zaehlt nicht dazu', () => rechne([...MIT, BUEHNE], () => {
+ const m=buehne(),b=bars17[3],[mx,mz]=[(b.x0+b.x1)/2,(b.z0+b.z1)/2],faellt=i=>{P={...blank(),x:mx,s:-mz,y:b.y-swing17.arm+.6,vy:-2,wallT:0,ground:false,safe:[mx,b.y,-mz],face:Math.atan2(b.az,-b.ax)};for(let k=0;k<30&&!P.mode;k++)exploreStep(i);return P.mode};
+ assert.equal(faellt({}),'bar');assert.equal(faellt({low:true}),'');assert.equal(faellt({low:true,softLow:true}),'bar')
+}, VOR));
+
+test('Stangen: ein Neuanfang mitten im Schwung laesst die Kamera nicht daneben stehen', () => rechne([...MIT, BUEHNE], () => {
+ const m=buehne();haeng(bars17[3],1,.9,0);for(let k=0;k<60;k++)barView17(V(P.x,P.y,-P.s),1/60);const f=V(P.x,P.y,-P.s);barView17(f,1/60);assert(f.distanceTo(V(P.x,P.y,-P.s))>.3,'folgt nicht der Stange');
+ steh(-120,95,0,1,0);const g=V(P.x,P.y,-P.s);barView17(g,1/60);assert(g.distanceTo(V(P.x,P.y,-P.s))<1e-9,'steht daneben')
 }, VOR));

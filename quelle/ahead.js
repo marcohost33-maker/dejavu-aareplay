@@ -4,12 +4,13 @@ let ahead14=null;
 // How long that took, for the device test: all of it, and the longest single step, which is what somebody feels.
 const built15={ms:0,long:0};
 // How many steps there are, for the progress only. A test counts along.
-const steps14=396;
+const steps14=422;
 function* works14(){
  const t=yield* banksSteps14(scene);
  // Index, houses in the way and textures need the city under its usual name, for the length of one step.
  const under=fn=>{const old=town;town=t;try{return fn()}finally{town=old}};
  under(()=>townIndex(t.map));yield;
+ for(const it=setupPipes17();!under(()=>it.next().done);)yield;
  t.root.updateWorldMatrix(true,true);
  for(const list of parts14(t.root.children,60)){under(()=>{for(const o of list)own13(o)});yield}
  const done=new Set();

@@ -63,3 +63,18 @@ test('Suche: jede Wache nimmt eine eigene Hausecke, kommt an, schaut nach und ge
   return {laeufe,ecken,an,abstand:+abstand[abstand.length>>1].toFixed(1),dauer:+dauer[dauer.length>>1].toFixed(1)}
  }, VOR)));
 });
+
+test('Schatten: mit Energy im Bauch ist Joggen immer noch kein Rennen', () => rechne([...MIT, BUEHNE], () => {
+ const m=buehne();stell(m,-120,95);P.dark17=true;P.vx=5.35*1.24;bag.boost=0;assert(!cover17(P));bag.boost=5;assert(cover17(P),'Joggen mit Energy');P.vx=8.9;assert(!cover17(P),'Rennen')
+}, VOR));
+
+test('Suche: am Wasser und am Stadtrand, wo es keine Hausecke gibt, gehen sie trotzdem an verschiedene Orte, und nur dann heisst es getrennt', t => {
+ t.diagnostic(JSON.stringify(rechne([...MIT, BUEHNE], () => {
+  const m=buehne();let n=0,eins=0,ohne=0;
+  for(let x=-194;x<-84;x+=5)for(let z=-118;z<184;z+=7){
+   if(!walk9(x,z)||corners17(x,z).length)continue;ohne++;stell(m,x,z);const [g,h]=nacht().guards;Object.assign(g,{x:x+4,z,hunt:true,level:.5,lastX:x,lastZ:z,path:[],gap17:4.5,run17:[0,1]});Object.assign(h,{x:x-14,z,hunt:true,level:.5,lastX:x,lastZ:z,path:[],gap17:5});night.hunt={t:9,gap:4.6};
+   const orte=split17(night),d=hypot(g.order.x-h.order.x,g.order.z-h.order.z);n++;assert.equal(orte>1,d>.1,'der Satz stimmt nicht');if(d<6)eins++;else for(const q of [g,h])assert(walk9(q.order.x,q.order.z),'Ort nicht begehbar')
+  }
+  assert(n>40,'zu wenige Orte '+n);assert(eins/n<.05,'am selben Ort: '+eins+' von '+n);return {ohne,eins}
+ }, VOR)));
+});

@@ -123,6 +123,7 @@ function waypoint11(){
 function guidance11(){
  let g=night.guards.reduce((a,b)=>b.level>a.level?b:a);
  if(P.mode==='hang')return 'Seitwärts hangeln · Vorwärts hoch';
+ if(P.over17)return 'Über die Traufe ans Rohr';
  if(P.mode==='climb'||P.mode==='pull')return 'Vorwärts halten · Hochziehen';
  if(P.mode==='vault')return 'Schwung mitnehmen';
  if(P.mode==='pipe'||P.mode==='bar')return ways17(P);
@@ -344,6 +345,8 @@ function radar10(){
  c.translate(128,128);c.scale(4,4);c.rotate(-yaw);c.translate(-p.x,-p.z);
  // Dark ground is the shade of the houses at the height of the street. There they see less far.
  c.fillStyle='#0b0820';for(const s of shadows17(p.x,p.z,town.map.ground(p.x,p.z)+shade17.high,46)){c.beginPath();for(const q of s)c.lineTo(...q);c.fill()}
+ // Around a lamp nobody hides.
+ c.fillStyle='#2d2757';for(const [x,z] of town.lampPosts)if(hypot(x-p.x,z-p.z)<46+shade17.lamp){c.beginPath();c.arc(x,z,shade17.lamp,0,TAU);c.fill()}
  for(let h of town.map.homes)if(dist9(h,p)<56){c.fillStyle='#6a5a96';c.fillRect(h.x-h.w/2,h.z-h.d/2,h.w,h.d);c.strokeStyle='#948cbe';c.lineWidth=.32;c.strokeRect(h.x-h.w/2,h.z-h.d/2,h.w,h.d)}
  c.fillStyle='#ffc973';c.fillRect(bench10.x-2.15,bench10.z-.4,4.3,.8);
  function dot(q,r,color){c.beginPath();c.arc(q.x,q.z,r,0,TAU);c.fillStyle=color;c.fill()}

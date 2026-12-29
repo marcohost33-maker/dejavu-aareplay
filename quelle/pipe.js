@@ -1,7 +1,7 @@
 // Downpipes. Every house has one: up faster than along the wall, down in one slide without a hard landing, and off to every side.
 // The figure decides at every moment. Yellow clamps mark what can be held, like on the cables.
 // off: axis of the pipe to the wall. body: the figure to the wall. neck: length of the bend below the gutter. near: how far beside it a hand still finds it.
-const pipe17={off:.17,body:.50,near:.75,neck:1.15,out:[.7,.55],up:6.2,down:3.1,slide:9,edge:.62,over:.72};
+const pipe17={off:.17,body:.50,near:.75,neck:1.15,out:[.7,.55],up:6.2,down:3.1,slide:9,brake:20,end:2.6,edge:.62,over:.72};
 let pipes17=[];
 /** Where the figure hangs from the gutter: the same place as after an ordinary climb. */
 const headY17=q=>q.eave-1.58;
@@ -30,7 +30,7 @@ const reachPipe17=(w,p)=>w&&w.nx&&w.h.pipes17?.find(q=>q.w.nx===w.nx&&abs(q.w.u-
 function takePipe17(p,q,from=0){
  const w={...q.w},[x,z]=placeWall(w,w.u,bodyD17(q,p.y));
  action('pipe',1,p.x,p.y,p.s);
- Object.assign(p,{ledge:w,pipe:{q,v:from,dx:p.x-x,dz:-p.s-z,way:0,wait:0,free:false},phase:0,wall:0,launch:null});
+ Object.assign(p,{ledge:w,pipe:{q,v:from,dx:p.x-x,dz:-p.s-z,way:0,wait:0},phase:0,wall:0,launch:null});
  events('grab');visit('Regenrohr')
 }
 /** From the wall: with a jump towards it. In the air pushing towards it is enough. */
@@ -55,10 +55,15 @@ function overStep17(p){
  if(u===1){p.over17=null;takePipe17(p,o.q,-2)}
 }
 const angle17=a=>Math.atan2(sin(a),cos(a));
+/** At a wall the picture looks straight at it, whatever a drag or the right stick does. So those must not turn the left stick unseen:
+ * held, it keeps the meaning it had at the grab, and once it was let go, forward means towards the wall. */
+function face17(w,i){
+ if(!w.free&&hypot(i.x||0,i.z||0)<.2){w.free=true;w.yaw=-w.ang}
+ yaw=w.yaw??=yaw
+}
 function pipeStep17(p,i){
  const c=p.pipe,{q}=c,w=p.ledge,o=pipe17;
- // The picture turns to the wall at once. A stick that is held keeps its meaning, only after it was let go forward means up.
- if(!c.free&&hypot(i.x||0,i.z||0)<.2){c.free=true;yaw=-w.ang}
+ face17(w,i);
  const away=(i.x||0)*w.nx;
  // A second tap right after the grab is meant for the grab.
  if(i.jump&&p.age>.14){
@@ -67,12 +72,13 @@ function pipeStep17(p,i){
  }
  const want=i.low&&!i.softLow?-o.slide:away<-.2?o.up*min(1,-away*1.2):away>.35?-o.down:0,fast=want<-o.down?17:want?46:60;
  c.v+=clamp(want-c.v,-fast*H,fast*H);
- const top=headY17(q),old=p.y;let y=min(top,p.y+c.v*H);
- const at=y=>{const k=Math.exp(-p.age*13),[x,z]=placeWall(w,w.u,bodyD17(q,y));return [x+c.dx*k,z+c.dz*k]};
- let [x,z]=at(y);const g=townSurface(x,z,y+.5);
- if(g&&!g.house&&y<=g.y+.01&&c.v<=0){
-  const hard=c.v< -4;Object.assign(p,{mode:'',pipe:null,ground:true,x,s:-z,y:g.y,surface:g.type,vy:0,vx:0,v:0,block:.3,coy:.1,land:hard?.12:.05,wallT:0});
-  move(hard?'land':'idle');if(hard)events('land');p.pipe17=c.way;return
+ const top=headY17(q),old=p.y,at=y=>{const k=Math.exp(-p.age*13),[x,z]=placeWall(w,w.u,bodyD17(q,y));return [x+c.dx*k,z+c.dz*k]};
+ // A slide brakes on the last two metres and ends as quietly as a step.
+ let [x,z]=at(p.y);const g=townSurface(x,z,p.y+.5),open=g&&!g.house;if(open)c.v=max(c.v,-Math.sqrt(o.end*o.end+2*o.brake*max(0,p.y-g.y)));
+ let y=min(top,p.y+c.v*H);[x,z]=at(y);
+ if(open&&y<=g.y+.01&&c.v<=0){
+  Object.assign(p,{mode:'',pipe:null,ground:true,x,s:-z,y:g.y,surface:g.type,vy:0,vx:0,v:0,block:.3,coy:.1,land:.05,wallT:0});
+  move(c.v< -2?'land':'idle');p.pipe17=c.way;return
  }
  if(blockTown(x,z,y,1.86,.15,false,q.h)){c.v=0;y=old;[x,z]=at(y)}
  c.way+=abs(y-old);p.x=x;p.s=-z;p.y=y;p.face=w.ang+PI;p.phase+=(y-old)/.96;
@@ -101,8 +107,8 @@ function pipePose17(a,p){
  }
 }
 let pipeArt17=null;
-/** All pipes in one mesh per part of the city. */
-function setupPipes17(){
+/** All pipes in one mesh per part of the city. They belong to the city that is built ahead, one part per step. */
+function* setupPipes17(){
  const root=group(town.root,'Rohre'),mat=relight13(new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}),'wall'),cells=new Map(),ink=0x17112f,copper=0x63c7b4,warm=0xffc23a,o=pipe17,tube=(a,b,h)=>new T.CylinderGeometry(a,b,h,6,1,true);pipeArt17=[];
  for(const q of pipes17){
   const k=Math.floor(q.h.x/110)+','+Math.floor(q.h.z/110);if(!cells.has(k))cells.set(k,[]);cells.get(k).push(q)
@@ -123,7 +129,7 @@ function setupPipes17(){
    for(let y=y0+.75;y<y1-.1;y+=1.25){m.part(tube(.088,.088,.085),warm,x,y,z);m.box(x-w.nx*o.off*.5,y,z,o.off,.05,.05,ink)}
    m.part(tube(.085,.085,.16),ink,x,y0+.08,z)
   }
-  m.finish();pipeArt17.push({g,X,Z})
+  m.finish();pipeArt17.push({g,X,Z});yield
  }
 }
 function drawPipes17(){for(const {g,X,Z} of pipeArt17||[])g.visible=hypot(X-camera.position.x,Z-camera.position.z)<170}

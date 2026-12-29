@@ -171,7 +171,7 @@ function handleTownAction(i){
  if(p.over17){overStep17(p);return}
  if(p.mode==='swim'){swimStep16(p,i);return}
  if(p.mode==='shore'){shoreStep16(p);return}
- let w=p.ledge,away=(i.x||0)*w.nx-(i.z||0)*w.nz;
+ let w=p.ledge,away=(i.x||0)*w.nx-(i.z||0)*w.nz;if(typeof face17==='function'&&p.mode!=='pull')face17(w,i);
  if(p.mode!=='pull'&&(i.low||i.jump&&away>.24)){stopGrip(!i.low);return}
  let t=clamp(p.age/p.dur),u=smooth(t);
  if(p.mode==='climb'){
@@ -266,7 +266,7 @@ function exploreStep(i={}){
   // Running up a roof or a steep bank, the slope can rise faster than a short jump. Then the feet are down again although the jump still climbs.
   // Without that they sink into the roof, and a hand's breadth deeper the wall no longer lets anybody out.
   const steep=s&&(s.type==='Dach'||lip16(s)<.2)&&p.y<s.y-.02;
-  if(s&&p.y<=s.y+.005&&(p.vy<=0||steep)&&oy>=s.y-lip16(s)){let impact=max(0,-p.vy);if(s.type==='Markise'&&!p.race){p.y=s.y;if(bounce17(p,impact,low&&!i.softLow,hold))return;impact=min(impact,3)}if(p.soft17){impact=max(0,impact-p.soft17);p.soft17=0}if(s.house&&p.launch!=null&&p.launch!==s.house.id)visit('Dachsprung');p.launch=null;p.ground=true;p.land=.145;p.wallT=p.wall=0;p.vy=0;events('land');if(p.cushion10&&impact>12&&impact<22.5){
+  if(s&&p.y<=s.y+.005&&(p.vy<=0||steep)&&oy>=s.y-lip16(s)){let impact=max(0,-p.vy);if(s.type==='Markise'&&!p.race){p.y=s.y;if(bounce17(p,impact,low&&!i.softLow,hold))return;impact=min(impact,3)}if(p.soft17){impact=max(0,impact-p.soft17);p.soft17=0}if(s.house&&p.launch!=null&&p.launch!==s.house.id)visit('Dachsprung');p.launch=null;const cloth=s.type==='Markise'&&!p.race;p.ground=true;p.land=cloth?.05:.145;p.wallT=p.wall=0;p.vy=0;if(!cloth)events('land');if(p.cushion10&&impact>12&&impact<22.5){
   // Soft landing: hush covers the roll and the moment in which its speed fades.
   p.slide=.31;p.hush=.4;p.low=true;p.cushion10=0;p.cool=.55;
   if(typeof night!=='undefined'&&night)night.soft++;
@@ -280,7 +280,7 @@ function exploreStep(i={}){
   }
  }
  if(typeof grabWire16==='function'&&grabWire16(p))return;
- if(typeof grabBar17==='function'&&grabBar17(p))return;
+ if(typeof grabBar17==='function'&&grabBar17(p,low&&!i.softLow))return;
  // Into the water. A time trial has no time for a swim.
  if(!s&&p.y<.4&&!p.race&&typeof dive16==='function'&&wet16(p.x,-p.s)){dive16(p);return}
  if(!s&&p.y<.4||p.y< -6){returnSafe();hardFall(14);return}

@@ -175,6 +175,8 @@ test('Erste Schritte: Haken auch nach dem Sprayen und Klettern, Taste leuchtet, 
     assert.match(await tu(() => { mobile = true; visualSetup(); const a = getComputedStyle($('leap')).boxShadow; $('hud').dataset.learn = 'spray'; $('use').classList.add('ready13'); const b = getComputedStyle($('use')).boxShadow; $('hud').dataset.learn = 'sprung'; return a + b; }), /255, 225, 77.*255, 225, 77.*255, 225, 77/, 'Sprungtaste und Spraytaste leuchten'); await tu(() => { mobile = false; visualSetup(); });
     // Klettern und Sprayen haben eigene Zeilen. Der Haken wartet, bis sie weg sind.
     await tu(() => { learn13.mask = 31; P.mode = 'climb'; learnTick13(.02); for (let i = 0; i < 200; i++) learnTick13(.02); }); assert.equal(await tu(() => [learnLine13(), P.mode = '', learnLine13()].filter(Boolean).join()), '✓  Klettern');
+    // Ein Regenrohr hinauf ist auch Klettern, hinunter nicht.
+    assert.deepEqual(await tu(() => [-2, 5].map(v => { learn13.mask = 31; P.mode = 'pipe'; P.pipe = { v }; learnTick13(.02); const m = learn13.mask; P.mode = ''; P.pipe = null; return m; })), [31, await tu(() => { learn13.mask = 31; P.mode = 'climb'; learnTick13(.02); P.mode = ''; return learn13.mask; })]);
     // Mit dem Gamepad.
     await tu(() => { learn13.mask = 0; learn13.ok = 0; learn13.x = P.x; learn13.s = P.s; window.pad = { connected: true, mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false })) }; navigator.getGamepads = () => [window.pad]; document.hasFocus = () => true; padInput(.02); padInput(.02); window.pad.axes[2] = .9; padInput(.02); window.pad.axes[2] = 0; padInput(.02); bild(2); });
     assert.equal(await zeile(), 'Linker Stick: laufen'); assert.equal(await tu(() => { learn13.mask = 3 | 4; P.time = 20; bild(2); return $('hint').innerHTML; }), '<kbd>A</kbd>: halten für mehr Höhe');
@@ -462,11 +464,13 @@ test('Schatten: Radar, Pfeil und Zeile zeigen ihn, der Auftrag erklaert ihn, wer
       start10('farben'); briefing10(); const brief = $('sheet').textContent; change('game');
       const hin = (x, z, v = 0) => { const g = townSurface(x, z, town.map.ground(x, z) + 1); P = { ...blank(), x, s: -z, y: g.y, wallT: 0, ground: true, safe: [x, g.y, -z], surface: g.type }; for (const q of night.guards) Object.assign(q, { x: -60, z: -60, level: 0, seen: false }); for (let k = 0; k < 4; k++) dusk17(P); P.vx = v; hud10(); radar10(); return [$('notice10').textContent, $('job10').dataset.dark, getComputedStyle($('scope10')).borderTopColor]; };
       const farbe = (x, z) => { const c = $('scope10'), k = c.width / 256, d = c.getContext('2d').getImageData(Math.round(x * k), Math.round(z * k), 1, 1).data; return d[0] + d[1] + d[2]; };
-      const dunkel = hin(-120.5, 95), innen = farbe(150, 128), hell = hin(-131, 96), aussen = farbe(128, 150), rennt = hin(-120.5, 95, 8.9); return { brief, dunkel, hell, rennt, innen, aussen };
+      const dunkel = hin(-120.5, 95), innen = farbe(150, 128), hell = hin(-131, 96), aussen = farbe(128, 150), rennt = hin(-120.5, 95, 8.9);
+      // Auf dem Weg ueber die Traufe steht nicht, was hinauffuehrt. Um eine Laterne ist das Radar hell, auch im Schatten.
+      P.mode = 'pull'; P.over17 = {}; const traufe = guidance11(); P.mode = ''; P.over17 = null; hin(-120.5, 95); const lampen = town.lampPosts; yaw = 0; town.lampPosts = [[-120.5 + 22 / 4, 95]]; radar10(); const lampe = farbe(150, 128); town.lampPosts = lampen; return { traufe, lampe, brief, dunkel, hell, rennt, innen, aussen };
     });
     t.diagnostic(JSON.stringify({ ...r, brief: r.brief.length })); assert.match(r.brief, /Schatten der H\u00e4user/);
     assert.match(r.dunkel[0], /^Im Schatten/); assert.equal(r.dunkel[1], '1'); assert.doesNotMatch(r.hell[0], /Schatten/); assert.equal(r.hell[1], ''); assert.notEqual(r.dunkel[2], r.hell[2]); assert.doesNotMatch(r.rennt[0], /Schatten/);
-    assert.ok(r.innen < 80 && r.aussen > 140, 'Radar zeigt den Schatten nicht dunkler: ' + r.innen + ' / ' + r.aussen);
+    assert.equal(r.traufe, 'Über die Traufe ans Rohr'); assert.ok(r.lampe > 140, 'Radar dunkel an der Laterne ' + r.lampe); assert.ok(r.innen < 80 && r.aussen > 140, 'Radar zeigt den Schatten nicht dunkler: ' + r.innen + ' / ' + r.aussen);
   });
 });
 

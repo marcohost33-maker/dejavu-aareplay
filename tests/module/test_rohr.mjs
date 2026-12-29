@@ -61,3 +61,26 @@ test('Regenrohre: Haende liegen am Rohr, Fuesse stemmen dagegen, nichts steckt i
   return {n,hand:+hand.toFixed(3),fuss:+fuss.toFixed(3),wand:+wand.toFixed(3)}
  }, VOR)));
 });
+
+test('Regenrohre: ziehen am Blick verdreht den Stick nicht, am Rohr so wenig wie beim Klettern und Hangeln', () => rechne([...MIT, BUEHNE], () => {
+ // Stick nach vorn oder zur Seite, gelesen wie im Spiel: gedreht um den Blick.
+ const m=buehne(),stick=(x,z)=>({x:x*cos(yaw)+z*sin(yaw),z:z*cos(yaw)-x*sin(yaw)}),q=pipes17.find(q=>q.h.id===143);
+ for(const zug of [-.05,.05]){
+  const w=greif(q);exploreStep({});let y=P.y;for(let k=0;k<50;k++){yaw+=zug;const alt=P.y;exploreStep(stick(0,1));assert(P.y>=alt-1e-9,'faehrt hinunter')}assert(P.y>y+1.5,'steht still '+(P.y-y));
+  // Wer den Stick seit dem Griff haelt, behaelt seine Richtung, auch wenn der andere Daumen zieht.
+  vor(q);yaw=-w.ang+.6;let k=0;for(;k<90&&P.mode!=='pipe';k++)exploreStep({...stick(0,1),jump:k===6,hold:true});assert.equal(P.mode,'pipe');y=P.y;for(k=0;k<50;k++){yaw+=zug;exploreStep(stick(0,1))}assert(P.y>y+1,'gehaltener Stick '+(P.y-y))
+ }
+ // Hangeln: rechts bleibt rechts.
+ let haus=0;for(const h of m.homes.filter(h=>!h.edge).slice(0,40)){
+  const w={h,nx:1,nz:0,u:0,l:h.d/2,ang:PI/2},[x,z]=placeWall(w,0,1.35),g=townSurface(x,z,h.Y+1.3);if(!g||g.house||blockTown(x,z,g.y,1.89))continue;P={...blank(),x,s:-z,y:g.y,wallT:0,ground:true,safe:[x,g.y,-z],surface:g.type,face:w.ang+PI};yaw=-w.ang;
+  for(let k=0;k<400&&P.mode!=='hang';k++)exploreStep({...stick(0,1),jump:k===6,hold:true});if(P.mode!=='hang')continue;exploreStep({});
+  const r=[cos(yaw),sin(yaw)];let von=[P.x,-P.s];for(let k=0;k<60;k++){yaw+=.05;exploreStep(stick(1,0))}assert.equal(P.mode,'hang');assert((P.x-von[0])*r[0]+(-P.s-von[1])*r[1]>1,'hangelt nicht nach rechts');haus++
+ }
+ assert(haus>5,'zu wenige Haeuser '+haus)
+}, VOR));
+
+test('Regenrohre: wer rutscht, bremst auf den letzten zwei Metern und kommt so leise an wie nach einem Schritt', () => rechne([...MIT, BUEHNE], () => {
+ const m=buehne();for(const id of [143,17,30]){
+  const q=pipes17.find(q=>q.h.id===id);oben(q);laut=[];let v=0,top=0,k=0;for(;k<900&&!(P.ground&&P.y<q.low+1);k++){if(P.mode==='pipe'){v=P.pipe.v;top=min(top,v)}exploreStep({low:true})}
+  assert(top< -6,'rutscht nicht '+top);assert(v> -3,'kommt mit '+v+' an');assert(!laut.includes('land'),'klingt wie ein Sprung');exploreStep({});assert(loud10(P)<=2,'Wachen hoeren die Ankunft '+loud10(P))}
+}, VOR));

@@ -34,9 +34,10 @@ function reachBar17(p){
  }
  return null
 }
-function grabBar17(p){
+/** Whoever holds low wants to land, not to swing. */
+function grabBar17(p,low){
  p.free17=max(0,(p.free17||0)-H);
- if(p.ground||p.race||p.mode||p.low||p.vy>7.4||!bars17.length)return false;
+ if(p.ground||p.race||p.mode||low||p.vy>7.4||!bars17.length)return false;
  const r=reachBar17(p);if(!r)return false;
  const {b,u,side}=r,o=swing17,a=clamp(Math.atan2(r.d,o.arm),-.7,.7),q={b,u,side,a,w:min(o.fast,r.v*cos(a)+max(0,-p.vy)*.25*(a<0?1:0))/o.middle,wait:0,x:0,z:0,y:0,turns:0};
  const at=barAt17(q);q.x=p.x-at[0];q.y=p.y-at[1];q.z=-p.s-at[2];
@@ -82,9 +83,10 @@ function barPose17(a,p){
  }
 }
 /** The camera follows the point below the bar, not every swing of the body. After letting go it catches up. */
-const sway17={x:0,y:0,z:0};
+const sway17={p:null,x:0,y:0,z:0};
 function barView17(f,dt){
  const s=sway17,q=P.mode==='bar'&&P.bar,k=1-Math.exp(-dt*(q?7:4.5));let X=0,Y=0,Z=0;
+ if(s.p!==P){s.p=P;s.x=s.y=s.z=0}
  if(q){const {b}=q;X=b.x0+b.ax*q.u-P.x;Z=b.z0+b.az*q.u+P.s;Y=b.y-swing17.arm+.15-P.y;X*=.8;Y*=.8;Z*=.8}
  s.x=mix(s.x,X,k);s.y=mix(s.y,Y,k);s.z=mix(s.z,Z,k);if(hypot(s.x,s.y,s.z)<.002)return;
  f.x+=s.x;f.y+=s.y;f.z+=s.z

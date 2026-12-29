@@ -9,19 +9,20 @@ Neue Wege nach oben, quer und hinunter: Regenrohre, Schwungstangen und Markisen.
 ### Neu
 
 - Regenrohre: An jedem Haus läuft mindestens eines mit gelben Schellen zum Dach. Hinauf brauchst du im Median 1,3 statt 2,0 Sekunden an der Wand daneben. Loslassen hält dich, *Tief* rutscht hinunter und bremst vor dem Boden, *Sprung* stösst dich ab, auch zur Seite. Vom Dach steigst du mit *Tief* über das Rohr. Wachen hören Klettern kaum, Rutschen weiter.
-- Schwungstangen: zwei über den Gassen zwischen Gelato, Kiosk und Wohnhaus, vier hintereinander auf dem Sportplatz. Hineinspringen, Richtung halten, vorn mit *Sprung* loslassen. Es ist ein richtiges Pendel, dein Tempo beim Loslassen zählt. Drückst du zu früh, warten die Hände, bis der Schwung trägt.
-- Fünfzehn Markisen an Seitenwänden fangen jeden Sturz auf und werfen dich immer gleich hoch zurück. Mit gehaltenem oder rechtzeitigem *Sprung* geht es höher, bis an die Traufe, mit *Tief* bleibst du liegen.
+- Schwungstangen: zwei über den Gassen zwischen Gelato, Kiosk und Wohnhaus, vier hintereinander auf dem Sportplatz. Hineinspringen, Richtung halten, vorn mit *Sprung* loslassen. Es ist ein richtiges Pendel, dein Tempo beim Loslassen zählt. Drückst du zu früh, warten die Hände, bis der Schwung trägt. Wer im Fallen *Tief* hält, landet, statt zu greifen.
+- Fünfzehn Markisen an Seitenwänden fangen jeden Sturz auf und werfen dich immer gleich hoch zurück. Mit gehaltenem oder rechtzeitigem *Sprung* geht es höher, bis an die Traufe, mit *Tief* bleibst du leise liegen.
 - Hausschatten: Im Schatten der Häuser sehen dich die Wachen erst ab gut der halben Weite, solange du nicht rennst. Neben einer Laterne gilt er nicht. Das Radar zeigt ihn dunkel, und die Zeile daneben sagt *Im Schatten*. Es ist derselbe Schatten wie im Bild und gilt auch, wenn die Schatten in den Optionen aus sind.
 - Die Karte zeigt Stangen und Markisen. Rohr, Stange und Markise zählen für Flow und Entdeckungen.
 
 ### Geändert
 
-- Nach einer Verfolgung suchen die Wachen getrennt: Jede nimmt eine andere Hausecke in der Nähe der letzten Spur, die erste in deiner Laufrichtung. Vorher liefen beide an denselben Ort. Sie wissen weiterhin nur, was sie gesehen und gehört haben, und kehren danach auf ihre Runde zurück.
+- Nach einer Verfolgung suchen die Wachen getrennt: Jede nimmt eine andere Hausecke in der Nähe der letzten Spur, die erste wenn möglich in deiner Laufrichtung. Am Wasser und am Stadtrand, wo keine Ecke steht, nehmen sie verschiedene Orte rund um die Spur. Vorher liefen beide an denselben Ort. Sie wissen weiterhin nur, was sie gesehen und gehört haben, und kehren danach auf ihre Runde zurück.
 - Die Kamera schwenkt zur Wand, aufs Seil und zum Dach hinüber, statt in einem einzigen Bild umzuspringen.
 
 ### Behoben
 
-- Wer an der Balkonseite eines Hauses mitten an der Wand zu klettern begann, sprang im ersten Bild um bis zu 80 Zentimeter zur Seite.
+- Wer an der Balkonseite eines Hauses mitten an der Wand zu klettern begann, sprang im ersten Bild um bis zu 86 Zentimeter zur Seite.
+- Beim Klettern und Hangeln schaut die Kamera fest zur Wand. Wer dabei am Bild zog oder den rechten Stick bewegte, verdrehte trotzdem unbemerkt die Richtung des linken Sticks. Jetzt bleibt vorwärts vorwärts.
 
 ## R16 · 2026-12-29
 

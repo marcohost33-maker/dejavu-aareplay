@@ -47,7 +47,7 @@ function dusk17(p){
  const now=dark17(p.x,-p.s,p.y);p.dusk17=now===!!p.dark17?0:(p.dusk17||0)+1;if(p.dusk17>2){p.dark17=now;p.dusk17=0}
 }
 /** In the shade and not running. Only that hides. */
-const cover17=p=>!!p.dark17&&hypot(p.vx,p.v)<=shade17.fast;
+const cover17=p=>!!p.dark17&&hypot(p.vx,p.v)<=shade17.fast*(!p.race&&bag.boost?1.24:1);
 /** How far a patrol sees the figure, in metres. The radar draws exactly this. */
 const sight17=(g,low,dark)=>(g.range+(g.seen?1.4:0))*(g.hunt?chase16.view:1)*(low?.525:1)*(dark?shade17.near:1);
 
@@ -62,18 +62,25 @@ function corners17(x,z){
  }
  return out
 }
-/** Sends everybody who took part to a corner of their own. Returns how many. */
+/** Open ground around the trace, for places without corners: by the river, at the edge of the quarter. */
+function ring17(x,z){
+ const out=[];
+ for(const d of [8,5])for(let k=0;k<12;k++){const dx=sin(k*PI/6),dz=cos(k*PI/6),X=x+d*dx,Z=z+d*dz;if(walk9(X,Z))out.push({x:X,z:Z,d,dx,dz})}
+ return out
+}
+/** Sends everybody who took part to a corner of their own. Returns to how many different places. */
 function split17(n){
  const team=n.guards.filter(g=>g.hunt),lead=team.reduce((a,b)=>(b.gap17??0)<(a.gap17??0)?b:a),x=lead.lastX,z=lead.lastZ;
  const crew=[lead,...n.guards.filter(g=>g!==lead&&(g.hunt||g.order))],list=corners17(x,z),taken=[];
  crew.forEach((g,i)=>{
   const [hx,hz]=lead.run17||[0,0],apart=c=>min(18,...taken.map(t=>hypot(t.x-c.x,t.z-c.z))),way=c=>hypot(c.x-g.x,c.z-g.z);
-  const worth=c=>i?apart(c)-.35*way(c):6*(c.dx*hx+c.dz*hz)-.6*way(c),free=list.filter(c=>way(c)<seek17.walk&&(!i||apart(c)>6));
+  const worth=c=>i?apart(c)-.35*way(c):6*(c.dx*hx+c.dz*hz)-.6*way(c),other=c=>!i||apart(c)>6;
+  let free=list.filter(c=>way(c)<seek17.walk&&other(c));if(!free.length)free=ring17(x,z).filter(other);
   const to=free.length?free.reduce((a,b)=>worth(b)>worth(a)?b:a):{x,z,dx:hx,dz:hz};
   taken.push(to);const far=min(seek17.walk,way(to)*1.3),wait=.3+.35*i;
   // Arrived, they look on in the direction in which they came from the trace: that is the ground nobody has seen yet.
   Object.assign(g,{level:g.hunt?.5:g.level,hunt:false,order:{x:to.x,z:to.z,wait,seek:true,side:Math.atan2(to.dx,to.dz)},lastX:to.x,lastZ:to.z,path:g.path||[],far:g.far===900?900:true,
    budget:seek17.walk,watch:wait+far/seek17.speed+seek17.look,way:null,look:null,for12:null})
  });
- return crew.length
+ return new Set(taken.map(t=>t.x+','+t.z)).size
 }

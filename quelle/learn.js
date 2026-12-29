@@ -35,7 +35,7 @@ function learnTick13(dt){
  if(P.mode==='ink')did13('spray');
  if(l.ground&&!P.ground&&P.vy>3)did13('sprung');l.ground=P.ground;
  l.run=P.ground&&!P.mode&&hypot(P.vx,P.v)>7.2?l.run+dt:0;if(l.run>.7)did13('sprint');
- if(P.mode==='climb'||P.mode==='hang')did13('kletter');
+ if(P.mode==='climb'||P.mode==='hang'||P.mode==='pipe'&&P.pipe.v>1)did13('kletter');
  if(count13())did13('dose');
  // The tick mark waits until the line is free again, climbing and painting have their own.
  if(!P.mode)l.ok=max(0,l.ok-dt);
