@@ -151,8 +151,8 @@ function textMesh(a,later=false){
  let geo=stampGeo(a);if(!geo)return null;
  let c=document.createElement('canvas');c.width=512;c.height=320;let g=c.getContext('2d',{willReadFrequently:true});if(!later)paintLines(g,a.lines);
  let tex=new T.CanvasTexture(c);tex.encoding=T.sRGBEncoding;tex.anisotropy=4;
- let mat=new T.MeshBasicMaterial({map:tex,alphaTest:.09,transparent:true,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
- let o=mesh(free?town.root:world.env,geo,mat);o.name='Tag';
+ let mat=house13(new T.MeshBasicMaterial({map:tex,alphaTest:.09,transparent:true,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
+ let o=mesh(free?town.root:world.env,geo,mat);o.name='Tag';if(free&&town?.near)own13(o);
  if(later){o.visible=false;inkQueue.push({o,steps:layerSteps(g,a.lines,1,queueBuffer??=document.createElement('canvas'))})}
  return o
 }
@@ -230,6 +230,30 @@ function openSketch(tool='pen'){
  if(held&&!load7(artBoard,held.version===2?held:{format:'DV-Skizze',version:1,name:artBoard.name,lines:held.lines})){artBoard.name='';rescue(book5+'draft',rawSave(book5+'draft'))}
  showSketch()
 }
+// How a stroke becomes thick and thin. A pen has a pressure, a finger or a mouse only a speed.
+// Values lie between 28 and 145 per cent of the chosen width, as before: older versions read every sheet.
+const feel14={pen:1,hand:0,last:'hand',tilt:true,told:false},penWords14=['weich','normal','fest'],handWords14=['gleich','lebendig'];
+const penPress14=p=>Math.round(30+110*clamp(p)**[.55,1,1.7][feel14.pen]);
+/** Angle between pen and sheet in radians, upright is a quarter turn. null when the pen tells nothing a hand could do. */
+function lean15(e){
+ let a=e.altitudeAngle;
+ // Browsers without it know two tilts in degrees. The conversion is the one of the Pointer Events standard.
+ if(!Number.isFinite(a)){const t=v=>Math.tan(clamp(v,-89,89)*PI/180);a=Math.atan(1/hypot(t(e.tiltX||0),t(e.tiltY||0)))}
+ return a>.1?a:null
+}
+/** 0 for a pen held like for writing, 1 for one that lies on its side: between 42 and 20 degrees. */
+const flat15=e=>{const a=feel14.tilt?lean15(e):null;return a===null?0:smooth(clamp((.733-a)/.384))};
+/** Pressure and tilt together. Lying flat paints broad even with a light hand, and pressing still counts a little. */
+function pen15(e){const p=penPress14(e.pressure);return Math.round(mix(p,max(p,min(145,100+.4*p)),flat15(e)))}
+/** Percentage for the next point; before = the one before it, or undefined at the start. */
+function press14(e,gap,before,since,even){
+ if(e.pointerType==='pen'){if(!(e.pressure>0))return before??100;let v=pen15(e);return before===undefined?v:Math.round(mix(before,v,.6))}
+ if(!feel14.hand||even||e.pointerType==='keys')return 100;
+ // Slow is thick, quick is thin; the change is spread over a few points, so no steps are seen.
+ let v=mix(134,56,clamp((gap/max(1,since)-.1)/1.2)**.7);return before===undefined?78:Math.round(mix(before,v,.22))
+}
+/** The last points of a lively line get thinner, like a brush that is lifted. */
+function lift14(v){const n=min(7,Math.floor(v.length/9));for(let i=0;i<n;i++){const k=v.length-1-3*i;v[k]=max(28,Math.round(v[k]*mix(.42,1,i/n)))}}
 function hintArt(s){let e=$('artNote');if(e)e.textContent=s}
 function storeDraft(){
  let a=artBoard;
@@ -239,10 +263,10 @@ function showSketch(){
  const a=artBoard;
  let sw=inks.map((k,i)=>'<button type="button" aria-label="'+['Pink','Orange','Gelb','Grün','Cyan','Violett','Weiss','Schwarz'][i]+'"></button>').join('');
  dialog('sketch','Skizzenbuch',
- '<div class="design"><div class="artCanvas"><canvas width="768" height="480" id="sketch" aria-label="Zeichenfläche"></canvas><canvas id="guide7" width="768" height="480" aria-hidden="true"></canvas></div><div id="artBar"><button id="undo">↶ Zurück</button><button id="redo">↷ Vor</button><button id="wipe">Neu</button><button id="slot">Merken</button><button id="reuse">Laden</button></div></div>'+
+ '<div class="design"><div class="artCanvas"><canvas width="768" height="480" id="sketch" tabindex="0" role="application" aria-label="Zeichenfläche" aria-describedby="artNote"></canvas><canvas id="guide7" width="768" height="480" aria-hidden="true"></canvas></div><div id="artBar"><button id="undo">↶ Zurück</button><button id="redo">↷ Vor</button><button id="wipe">Neu</button><button id="slot">Merken</button><button id="reuse">Laden</button></div></div>'+
  '<div class="settings">'+options7()+'<div id="tools7"><div id="nibs">'+Object.values(toolNames).map(k=>'<button>'+k+'</button>').join('')+'</div><div id="tones">'+sw+'</div>'+
- '<label id="widthRow">Strich <input aria-label="Strichbreite" id="nibsize" type="range" min="3" max="44" value="'+a.width+'"><b id="mm"></b></label></div>'+
- '<div id="artNote" role="status">Zeichne mit Finger, Stift oder Maus.</div></div>',
+ '<label id="widthRow">Strich <input aria-label="Strichbreite" id="nibsize" type="range" min="3" max="44" value="'+a.width+'"><b id="mm"></b><button type="button" id="feel14"></button></label></div>'+
+ '<div id="artNote" role="status">'+(a.lines.length?'Zeichne mit Finger, Stift, Maus oder Tastatur.':'Zeichne los. Oder nimm unter Projekte eine Vorlage.')+'</div></div>',
  [['In der Stadt platzieren',()=>{if(hasInk())showPreview()}],['Schliessen',closeSketch]]);
  inks.forEach((k,i)=>$('tones').children[i].style.setProperty('--c',k));
  $('heading').innerHTML='<span>Skizze</span><button id="projects">Projekte</button><button id="unplace" aria-label="Letzten eigenen Tag entfernen">Tag −</button><button id="png">PNG</button>';
@@ -265,8 +289,7 @@ function showSketch(){
   let c=document.createElement('canvas');c.width=1536;c.height=960;let g=c.getContext('2d',{willReadFrequently:true});g.scale(3,3);paintLines(g,visibleLines(a));
   c.toBlob(blob=>{
    if(!blob){hintArt('Bild konnte nicht erzeugt werden.');return}
-   let url=URL.createObjectURL(blob),l=document.createElement('a');l.href=url;l.download='DejaVu_Tag.png';l.click();
-   setTimeout(()=>URL.revokeObjectURL(url),30000);hintArt('PNG · 1536 × 960 · transparenter Hintergrund')
+   download9(blob,'DejaVu_Tag.png');hintArt('PNG · 1536 × 960 · transparenter Hintergrund')
   })
  };
  let c=$('sketch'),g=c.getContext('2d',{willReadFrequently:true}),active=null,total=0;
@@ -292,7 +315,7 @@ function showSketch(){
  function put8(ids,lines){ids.forEach((i,j)=>a.lines[i]=lines[j])}
  function selected(){return tab==='sel'&&movable()&&a.lines[a.picked]?.layer===a.current?a.lines[a.picked]:null}
  function outline(){
-  guide.clearRect(0,0,768,480);let l=selected();if(!l)return;
+  guide.clearRect(0,0,768,480);cross12();let l=selected();if(!l)return;
   let group=ids8().map(i=>a.lines[i]);
   let b=bounds7({v:group.flatMap(l=>l.v)}),gap=max(...group.map(l=>l.w))*.5+4;
   let x=(b.x-gap)*1.5,y=(b.y-gap)*1.5,w=(b.r-b.x+gap*2)*1.5,h=(b.b-b.y+gap*2)*1.5;
@@ -444,12 +467,22 @@ function showSketch(){
     b.onclick=()=>{let l=selected();if(l)fn(l)};bank.append(b)
    }
   }
-  hintArt(tab==='draw'?'Mit Finger, Stift oder Maus zeichnen.':tab==='sel'?'Antippen · Alle wählt die Ebene · Umschalt für mehrere.':'Oben liegt vorn · Zahl = Striche');
+  hintArt(tab==='draw'?'Mit Finger, Stift, Maus oder Tastatur zeichnen.':tab==='sel'?'Antippen · Alle wählt die Ebene · Umschalt für mehrere.':'Oben liegt vorn · Zahl = Striche');
   view();refresh()
  }
  for(let key of ['draw','sel','stack'])$(key+'7').onclick=()=>chooseTab(key);
  $('nibsize').oninput=e=>{if(!active){$('mm').textContent=e.target.value;if(tab==='draw')a.width=+e.target.value}};
  $('nibsize').onchange=e=>{let l=selected();if(l&&ids8().some(i=>a.lines[i].w!==+e.target.value))modify(()=>{for(let i of ids8())a.lines[i]={...a.lines[i],w:+e.target.value}})};
+ const feelKey=$('feel14');
+ function feelText14(){const pen=feel14.last==='pen';feelKey.textContent=pen?'Druck: '+penWords14[feel14.pen]:'Linie: '+handWords14[feel14.hand];feelKey.setAttribute('aria-label',pen?'Stiftdruck '+penWords14[feel14.pen]+', ändern':'Linie '+handWords14[feel14.hand]+', ändern')}
+ function feelWith14(type){const last=type==='pen'?'pen':'hand';if(type!=='keys'&&last!==feel14.last){feel14.last=last;feelText14()}}
+ feelKey.onclick=()=>{
+  if(active)return;
+  if(feel14.last==='pen'){feel14.pen=(feel14.pen+1)%3;hintArt(['Weich: schon leichter Druck macht den Strich breit.','Normal: Druck und Breite wachsen gleich.','Fest: erst kräftiger Druck macht den Strich breit.'][feel14.pen])}
+  else{feel14.hand^=1;hintArt(feel14.hand?'Lebendig: langsam wird dick, schnell wird dünn.':'Gleichmässig: überall gleich dick.')}
+  savePrefs();feelText14()
+ };
+ feelText14();
  Array.from($('tones').children).forEach((b,i)=>b.onclick=()=>{
   if(active)return;let l=selected();
   if(l){if(ids8().some(j=>a.lines[j].tool!=='rub'&&a.lines[j].color!==inks[i]))modify(()=>{for(let j of ids8())if(a.lines[j].tool!=='rub')a.lines[j]={...a.lines[j],color:inks[i]}});return}
@@ -473,13 +506,15 @@ function showSketch(){
    if((dx||dy)&&!active.changed){prepare7(a);active.changed=true}
    if(active.changed)put8(active.ids,transformGroup8(active.original,dx,dy))
   }else{
-   let v=active.line.v,pts=e.getCoalescedEvents?.()||[];
+   let v=active.line.v,even=active.line.tool==='rub',pts=e.getCoalescedEvents?.()||[];
    for(let p of pts.length?pts:[e]){
     if(v.length>=2304||total>=12288){hintArt(total>=12288?'Blatt voll · Merken oder platzieren.':'Strich voll · neu ansetzen.');break}
     let [x,y]=pos(p,b);
-    if(v.length&&hypot(x-v.at(-3),y-v.at(-2))<1.65/zoom)continue;
-    let pressure=p.pointerType==='pen'&&p.pressure>0?Math.round(30+110*clamp(p.pressure)):100;
-    v.push(x,y,pressure);total+=3
+    let gap=v.length?hypot(x-v.at(-3),y-v.at(-2)):0;
+    // A pen touches lightly and presses then: while it rests, the point grows with the pressure.
+    if(v.length&&gap<1.65/zoom){if(p.pointerType==='pen'&&p.pressure>0)v[v.length-1]=max(v.at(-1),pen15(p));continue}
+    if(!feel14.told&&p.pointerType==='pen'&&flat15(p)>.5){feel14.told=true;hintArt('Flacher Stift, breiter Strich. Ausschalten: Optionen, Steuerung.')}
+    v.push(x,y,press14(p,gap,v.length?v.at(-1):undefined,p.timeStamp-active.time,even));active.time=p.timeStamp;total+=3
    }
   }
   if(!pending){pending=true;requestAnimationFrame(flush)}
@@ -487,10 +522,43 @@ function showSketch(){
  function end(e){
   if(!active||active.id!==e.pointerId)return;
   if(e.type==='pointerup')trace(e);
+  if(active.kind==='ink'&&feel14.hand&&active.line.tool!=='rub'&&!['pen','keys'].includes(active.by))lift14(active.line.v);
   active=null;a.busy=false;refresh();storeDraft()
  }
  a.finishStroke=()=>{if(active)end({pointerId:active.id,type:'blur'})};
- pointer(c,e=>{
+ // Keyboard: a cross takes the place of the pointer. Arrows move it, two at once diagonally. Space puts the pen down and lifts it again.
+ const hand12={x:256,y:160,shown:false},held12=new Set(),ways12={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+ function cross12(){
+  if(!hand12.shown)return;
+  let {x,y}=hand12,r=9/zoom,down=active?.id==='keys';x*=1.5;y*=1.5;
+  for(let [color,w] of [['#18112f',5],[down?'#ff62ae':'#ffffff',2]]){
+   guide.setLineDash([]);guide.lineWidth=w/zoom;guide.strokeStyle=color;guide.beginPath();
+   guide.moveTo(x-r*1.7,y);guide.lineTo(x+r*1.7,y);guide.moveTo(x,y-r*1.7);guide.lineTo(x,y+r*1.7);guide.moveTo(x+r,y);guide.arc(x,y,r,0,TAU);guide.stroke()
+  }
+ }
+ const keyPoint=(type,e)=>{let b=c.getBoundingClientRect();return {type,pointerId:'keys',pointerType:'keys',shiftKey:!!e?.shiftKey,clientX:b.left+hand12.x/512*b.width,clientY:b.top+hand12.y/320*b.height}};
+ c.onfocus=()=>{hand12.shown=c.matches(':focus-visible');if(hand12.shown)hintArt('Pfeile bewegen das Kreuz, zwei zugleich schräg, Umschalt genauer · Leertaste setzt an und ab');outline()};
+ c.onkeyup=e=>e.key==='Meta'?held12.clear():held12.delete(e.code);
+ c.onblur=()=>{held12.clear();if(active?.id==='keys')end(keyPoint('blur'));hand12.shown=false;outline()};
+ c.onkeydown=e=>{
+  let arrow=ways12[e.code],d=[0,0];
+  if(e.ctrlKey||e.metaKey||e.altKey||!arrow&&e.code!=='Space')return;
+  e.preventDefault();e.stopPropagation();hand12.shown=true;
+  if(arrow){
+   if(active&&active.id!=='keys')return;
+   held12.add(e.code);for(let k of held12){d[0]+=ways12[k][0];d[1]+=ways12[k][1]}
+   let n=(e.shiftKey?2:8)/zoom;hand12.x=clamp(hand12.x+d[0]*n,0,512);hand12.y=clamp(hand12.y+d[1]*n,0,320);
+   // Enlarged sheet: the section follows the cross.
+   let X=hand12.x/512*zoom,Y=hand12.y/320*zoom;px=clamp(clamp(px,.08-X,.92-X),1-zoom,0);py=clamp(clamp(py,.08-Y,.92-Y),1-zoom,0);view();
+   if(active)trace(keyPoint('move'));outline()
+  }else if(!e.repeat){
+   if(active?.id==='keys')end(keyPoint('pointerup'));else if(!hand)press(keyPoint('down',e));
+   outline()
+  }
+ };
+ function press(e){
+  // Mouse, finger and pen take over from the keyboard, its line stays.
+  if(active?.id==='keys'&&e.pointerId!=='keys')end(keyPoint('blur'));
   if(active||artBoard!==a||mode!=='sketch')return;
   let id=e.pointerId;
   if(hand){active={kind:'pan',x:e.clientX,y:e.clientY,px,py,id};a.busy=true;return}
@@ -509,8 +577,9 @@ function showSketch(){
   }
   if(a.lines.length>=72||total>=12288){hintArt('Blatt voll · Merken oder platzieren.');return}
   cacheInk();prepare7(a);let line={tool:a.tool,color:a.color,w:a.width,v:[],layer:a.current};
-  a.lines.push(line);active={id,kind:'ink',line};a.busy=true;trace(e)
- },trace,end);
+  a.lines.push(line);active={id,kind:'ink',line,time:e.timeStamp,by:e.pointerType};a.busy=true;feelWith14(e.pointerType);trace(e)
+ }
+ pointer(c,press,trace,end);
  view();refresh()
 }
 function closeSketch(){artBoard?.finishStroke?.();storeDraft();dropArt(ghost);ghost=null;artBoard=null;change('game')}
@@ -642,6 +711,7 @@ function focusArt(finished=null){
   let q=f.clone().addScaledVector(dir,j);
   if(blockTown(q.x,q.z,q.y-.06,.12,.07,true)){d=max(.45,j-.1);break}
  }
+ if(free)town.hide=null;
  camera.position.copy(f).addScaledVector(dir,d);
  camera.up.copy(a.floor?v:V(0,1,0));camera.lookAt(f);camera.up.set(0,1,0);camera.fov=57;
  if(finished||mode==='place'||d<.92)actor.root.visible=false
@@ -655,7 +725,7 @@ function projectShelf(){
  dialog('sketch','Projekte',
  '<div id="shelf"><div id="projectInfo" role="status">Sechs lokale Plätze · Datei für den Gerätewechsel</div>'+
  '<input id="titleArt" aria-label="Projektname" maxlength="32" placeholder="Name deiner Skizze">'+
- '<div id="libraryArt"></div><div class="ioArt"><button id="saveFile">Datei sichern</button><button id="loadFile">Datei öffnen</button><button id="example7">Beispiel</button></div>'+
+ '<div id="libraryArt"></div><div class="ioArt"><button id="saveFile">Datei sichern</button><button id="loadFile">Datei öffnen</button><button id="more14">Vorlagen</button></div>'+
  '<input id="fileArt" type="file" accept=".json,application/json" hidden></div>',[['‹ Zum Blatt',showSketch]]);
  const nearby=a.existing||nearDrawing();
  if(nearby){
@@ -704,18 +774,29 @@ function projectShelf(){
  $('saveFile').onclick=()=>{
   let q=pack();if(!q)return;
   a.name=q.name;storeDraft();
-  let url=URL.createObjectURL(new Blob([JSON.stringify(q)],{type:'application/json'})),l=document.createElement('a');
-  l.href=url;l.download='DejaVu_'+q.name.replace(/[^a-z0-9äöü_-]/gi,'_')+'.json';l.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+  download9(new Blob([JSON.stringify(q)],{type:'application/json'}),'DejaVu_'+q.name.replace(/[^a-z0-9äöü_-]/gi,'_')+'.json');
   note('Projektdatei · Striche bleiben bearbeitbar.')
  };
- $('example7').onclick=()=>use(example7());
- const pick=$('fileArt');$('loadFile').onclick=()=>pick.click();
+ $('more14').onclick=()=>{
+  if(!folder.isConnected)return;
+  note('Antippen legt sie auf dein Blatt. Jeder Strich bleibt bearbeitbar.');$('heading').textContent='Vorlagen';$('retouch8')?.remove();
+  title.hidden=true;$('shelf').querySelector('.ioArt').hidden=true;folder.id='stencils14';
+  folder.replaceChildren(...stencils14.map(({name,make})=>{
+   const b=document.createElement('button'),k=document.createElement('canvas'),s=document.createElement('span');k.width=256;k.height=160;s.textContent=name;b.append(k,s);b.onclick=()=>use(make());
+   // One picture at a time, so the list is there at once.
+   setTimeout(()=>{if(!k.isConnected)return;const g=k.getContext('2d',{willReadFrequently:true});g.scale(.5,.5);paintLines(g,make().lines)});return b
+  }));
+  folder.firstChild.focus({preventScroll:true})
+ };
+ const pick=$('fileArt');let selection=0;
+ $('loadFile').onclick=()=>{selection++;pick.click()};
+ pick.oncancel=()=>{selection++;note('Auswahl abgebrochen. Dein Blatt bleibt erhalten.')};
  pick.onchange=async()=>{
-  let file=pick.files?.[0];if(!file)return;pick.value='';
+  const token=++selection;let file=pick.files?.[0];if(!file)return;pick.value='';
   try{
    if(file.size>100000)throw Error();
    let q=parseProject(JSON.parse(await file.text()));if(!q)throw Error();
-   use(q)
-  }catch{note('Ungültige Projektdatei · Blatt bleibt erhalten.')}
+   if(token===selection&&pick.isConnected)use(q)
+  }catch{if(token===selection&&pick.isConnected)note('Ungültige Projektdatei · Blatt bleibt erhalten.')}
  }
 }

@@ -8,10 +8,7 @@ function city(scene){
  function label(str,color='#19fafa',bg='#160d32',ratio=3){
   return canvas(512,Math.round(512/ratio),(g,w,h)=>{g.fillStyle=bg;g.fillRect(0,0,w,h);g.strokeStyle=color;g.lineWidth=7;g.strokeRect(9,9,w-18,h-18);g.save();g.translate(w/2,h/2);g.transform(1,0,-.17,1,0,0);g.textAlign='center';g.textBaseline='middle';g.font='900 '+h*.75+'px Display, sans-serif';g.fillStyle=color;g.shadowBlur=13;g.shadowColor=color;g.fillText(str,0,-.05*h,w*.86);g.restore()})
  }
- let sky=mesh(env,new T.SphereGeometry(270,36,18),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,vertexShader:`varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,fragmentShader:`varying vec3 d;
- void main(){vec3 n=normalize(d);float y=n.y;float m=distance(n,normalize(vec3(.236,.253,-1.)));vec3 col=mix(vec3(1.,.29,.53),vec3(.59,.075,.69),smoothstep(-.05,.22,y));col=mix(col,vec3(.075,.042,.235),smoothstep(.13,.58,y));col+=vec3(.38,.17,.19)*exp(-m*5.);
- if(m<.107 && (y>.241||fract(y*95.)>.19))col=mix(vec3(1.,.41,.37),vec3(1.,.996,.74),smoothstep(.12,.33,y));
- vec2 uv=vec2(atan(n.x,n.z)*90.,y*100.);float r=fract(sin(dot(floor(uv),vec2(12.84,79.1)))*3394.75);if(r>.965&&distance(fract(uv),vec2(.5))<.065&&m>.108)col+=.55;gl_FragColor=vec4(col,1.);}`}));
+ let sky=mesh(env,new T.SphereGeometry(270,36,18),dome13());
  sky.renderOrder=5;scene.fog=new T.FogExp2(0xa544be,.0094);
  // Aareplay R24 longitudinal profile: compress the banks and retain the island and bridge stations.
  function bank(s,a){let z=176-s*2.35;return .386*(15*sin((z+90)/130)+9*sin(z/68)-9+a*(71+4*sin(z/95)))}

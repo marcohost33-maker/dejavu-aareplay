@@ -182,9 +182,10 @@ function align9(){
  yaw=Math.atan2(p.x-P.x,-P.s-p.z);pitch=nav9.here?.18:.485;return true
 }
 function trailHud9(){
- if(night||!tour.active||P.race||writing||mode!=='game'){if(!$('way9').hidden)clearTrail();return}
+ if(night||!tour.active||P.race||writing||mode!=='game'){if(!compass13()&&!$('way9').hidden)clearTrail();else if(decals9)decals9.visible=false;$('hud').classList.remove('tour9');return}
+ $('hud').classList.remove('gold13');
  const p={x:P.x,z:-P.s},i=tour.target,finished=tour.mask===15;
- $('hud').classList.add('tour9');$('way9').hidden=false;
+ $('hud').classList.add('tour9');$('way9').hidden=false;name13('Spraytour, Kamera zum Ziel drehen');
  let n=noteRoute9(p),q=n.path[0]||n.goal,d=0,a=p;
  if(finished){n.path=[];n.here=true}
  if(n.path.length){for(let b of n.path){d+=dist9(a,b);a=b}}else d=dist9(n.goal,p);
@@ -200,6 +201,7 @@ function trailHud9(){
 }
 function tapTour9(){
  if(P.mode||writing)return;
+ if(!tour.active){lookGold13();return}
  if(tour.mask===15)openTour();else if(nav9?.here&&!nav9.refill&&P.ground)openPaint();else align9()
 }
 function openTour(){

@@ -11,6 +11,18 @@ function original(i){
  }
  return a.tex
 }
+/** Unpack the big paintings while the menu is up. Otherwise the first look at each one would hold up a picture. */
+async function warm13(){
+ for(let i=0;i<pieces.length;i++)try{
+  const t=original(i);while(!t.image?.complete)await new Promise(r=>setTimeout(r,60));
+  await t.image.decode();if(!renderer.isCPU)renderer.initTexture(t)
+ }catch{}
+}
+/** Send every picture of the city to the graphics chip while it is being built, not when a street is seen for the first time. */
+function upload13(root,done=new Set()){
+ if(renderer.isCPU)return;
+ root.traverse(o=>{const t=o.material?.map;if(t?.image&&!done.has(t)&&t.image.complete!==false){done.add(t);renderer.initTexture(t)}})
+}
 // The moving edge changes both world position and UV. No texture upload per frame.
 function reveal(m,t,dir=1){
  let geo=m.geometry,{position:p,uv}=geo.attributes,{width:w,heightSegments:n}=geo.parameters;
@@ -83,6 +95,8 @@ function setupSupply(){
   }
  }
 }
+/** What the pause menu lists as discoveries. */
+const found16=['Farbe','Dächer','Einblick','Steg','Insel','Dachsprung','Aareschwumm','Drahtseil'];
 function supplyStep(p){
  if(p.race||!supply.length)return;
  bag.boost=max(0,bag.boost-H);

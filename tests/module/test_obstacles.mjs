@@ -2,7 +2,7 @@ import test from 'node:test';
 import { rechne, STADT, BLICK } from './laden.mjs';
 
 test('Hindernis am Griff: abgewiesen, seitlich umgangen, dann aufs Dach', t => {
- t.diagnostic(JSON.stringify(rechne([...STADT, 'trail', 'watch'], () => {
+ t.diagnostic(JSON.stringify(rechne([...STADT, 'trail', 'watch', 'vault', 'jobs', 'chase'], () => {
   const map=aareSource(()=>{});town={map,lampPosts:[]};townIndex(map);
   let h=map.homes[143],w={h,nx:-1,nz:0,u:0,l:h.d*.5,ang:-PI/2},[x,z]=placeWall(w,0,1.09);
   P={...blank(),x,s:-z,y:map.ground(x,z),wallT:0};
@@ -30,7 +30,7 @@ test('Hindernis am Griff: abgewiesen, seitlich umgangen, dann aufs Dach', t => {
 });
 
 test('Weiche Landung nur mit bewusstem Tief', () => {
- rechne([...STADT, 'trail', 'watch'], () => {
+ rechne([...STADT, 'trail', 'watch', 'vault', 'jobs', 'chase'], () => {
   const map=aareSource(()=>{});town={map,lampPosts:[]};townIndex(map);
   function lande(bewusst){
    let x=-118,z=71.8,y=townSurface(x,z,2).y;

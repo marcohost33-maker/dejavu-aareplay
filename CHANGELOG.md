@@ -2,6 +2,168 @@
 
 Die Form folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Die neuste Version steht zuoberst.
 
+## R16 · 2026-12-29
+
+Mehr Schwung: zwei Sticks auf dem Telefon, Flanken ohne Tempoverlust, Drahtseile, Schwimmen in der Aare und Wachen, denen du davonlaufen kannst. Spielstände, Sicherungsdateien, Sterne und Zeichnungen aus R15 und früher passen unverändert.
+
+### Neu
+
+- Zwei Sticks auf dem Telefon sind jetzt der Normalfall: links laufen, rechts umsehen, beide gleich gross und gleich hoch, die Tasten im Bogen um den rechten Daumen. Ziehen im Bild geht weiterhin, und wer mit dem Daumen von einer Taste wegrutscht, dreht damit den Blick. Abschalten lässt sich der rechte Stick unter *Optionen → Steuerung*.
+- Vier Drahtseile, vom Dach auf die Insel, über die Aare und ins Wasser. Unter dem gelben Rahmen springen, um zu greifen, nochmals Sprung springt ab, Tief lässt los. Auf der Insel führt ein Turm aus Kisten zu einem davon. Die Karte zeigt alle vier.
+- In der Aare schwimmst du. Bisher kostete jeder Sturz ins Wasser Leben und setzte dich zurück. Die Strömung trägt flussab, mit vollem Stick kraulst du, am Ufer steigst du aus. Im Zeitlauf gilt weiterhin die alte Regel.
+- Nachtpost: Entdeckt werden beendet den Lauf nicht mehr. Die Wache rennt dir nach, und du kannst sie abhängen. Gefasst bist du erst auf Armlänge. Der Stern für *nie entdeckt* geht schon mit der Verfolgung verloren.
+- Unter *Pause → Spielstand* steht, ob der Browser deinen Stand dauerhaft aufbewahrt, und du kannst ihn darum bitten.
+- Der Gerätetest zeichnet zusätzlich mit halber Auflösung und nennt den Engpass: Bildpunkte oder Stadt.
+
+### Geändert
+
+- Überwinden: Im Sprint geht es mit vollem Tempo über Mauern, Stämme, Strohballen und Kisten, je nach Anlauf als Flanke, Katzensprung oder Seitflanke. Vorher bremste jedes Hindernis dich auf 4 bis 7 Meter je Sekunde. Jetzt gehen 78 von 79 gemessenen Fällen bis Brusthöhe, und der Verlust liegt im Median bei 3 Zentimetern.
+- Die Stadt braucht auf der Grafikkarte im Mittel gut ein Viertel weniger Zeichenaufrufe, weil Bodenstücke zusammengefasst sind.
+
+### Behoben
+
+- Wer von der Seite unter eine Brückenrampe sprang oder im Sprung an die Kante der Insel oder eines Vorplatzes geriet, fiel durch den Boden. Jetzt ist die Kante im Flug eine Wand, und unter den Rampen kannst du durchgehen, statt aufs Deck gehoben zu werden. Die Brückenpfeiler sind fest.
+- Am steilen Hang im Westen sank die Figur beim Springen in den Boden und fiel bis zu 32 Meter tief hindurch. Jetzt steht sie wieder auf, sobald die Füsse den Hang berühren.
+- Wer nach einem kurzen Sprung am Rand eines Strohballens, Stamms oder einer Bank landete, konnte für immer festsitzen. Jetzt kommt man von dort immer wieder weg.
+- Auf Telefonen unter 320 Punkten Breite lagen Tasten und Anzeigen übereinander.
+- Konnte eine neue Bestzeit nicht gespeichert werden, galt gleich wieder die alte, im Menü und in der Sicherungsdatei. Jetzt gilt die neue, bis du die Seite schliesst, und sie wird gespeichert, sobald nach einem Lauf wieder Platz ist.
+- Quer auf dem Telefon sassen die beiden Sticks ungleich hoch.
+- Die Prozessorgrafik konnte Formen ohne Eckenliste nicht zeichnen und wäre am ersten Wassertropfen stehen geblieben.
+
+## R15 · 2026-12-29
+
+Eine Geschichte über fünf Nächte, eine Figur mit Gewicht und Blick, Stiftneigung im Atelier und ein Gerätetest für alles, was wir ohne Geräte nicht prüfen können. Spielstände, Sicherungsdateien und Zeichnungen aus R14 und früher passen unverändert, auch die Sterne.
+
+### Neu
+
+- Geschichte: Nia und Leo gestalten eine freie Wand am Wasser. Zu den drei bisherigen Aufträgen kommen zwei Nächte dazu. In der *Lichterkette* zündest du vier Laternen an, und jede lockt eine Streife an. Im *Morgenbild* sprühst du drei Felder, und das hört man. Die vierte Nacht öffnet nach den ersten drei, die fünfte nach der vierten.
+- Die Wand steht in der Stadt und wächst mit: Skizze, Farbe, Fluss, Lichter, Morgen. Vor und nach jeder Nacht sagen Nia und Leo ein paar Worte. Zum Schluss fährt die Kamera vom Dach hinunter vor das fertige Bild.
+- Die Figur schaut zu Wachen, die sie bemerken, zu Zielen in der Nähe und in die Richtung, in die sie läuft.
+- Stiftneigung im Atelier: Ein flach gehaltener Stift malt breiter. Abschalten lässt sie sich unter *Optionen → Steuerung*.
+- Der Gerätetest prüft neben dem Bild auch Finger, Stift, Controller und Ton, jeden Teil für sich und auch ohne Stadt. Zum Bild nennt er neu den höchsten Wert, Dreiecke, Zeichenaufrufe und die Aufbauzeit der Stadt, dazu die Bildrate aus dem Spielen selbst.
+
+### Geändert
+
+- Bewegung: Die Figur lehnt sich beim Anlaufen und Bremsen, legt sich in die Kurve und tritt beim Anhalten nach, statt in den Stand zu rutschen. Bei einer Wende aus dem Sprint dreht der Rumpf nicht einmal halb so schnell wie vorher, der Ruck ist weg. Wege und Tempo sind gleich geblieben.
+- Aus der *Nachtpost* mit der Mappe ist die *Skizzenpost* geworden, die erste der fünf Nächte. Ihre Sterne und Bestzeiten bleiben.
+- Nach dem Stromsparen kommt das flüssige Bild schneller zurück: im Mittel nach 26 statt 184 Sekunden, im schlimmsten Fall nach 36 statt 466. Gemessen an nachgestellten Geräten.
+
+### Behoben
+
+- Beim Klettern an Hausecken und beim Sprung an die Wand tauchten die Hände ein, im schlimmsten gemessenen Fall 28 cm tief. Jetzt bleiben sie davor.
+- Die Bauprüfung lehnt Funktionsnamen ab, die in zwei Modulen vorkommen. Der zweite hätte den ersten still ersetzt.
+
+## R14 · 2026-12-29
+
+Neue Aufträge, Wachen, die sich absprechen, Klettern mit festen Griffen, ein Atelier mit Vorlagen und zuschaltbare Musik. Spielstände, Sicherungsdateien und Zeichnungen aus R13.1 und früher passen unverändert. Sicherungsdateien aus R14 enthalten zusätzlich die Sterne der Aufträge, Zeichnungen liest auch R13.1.
+
+### Neu
+
+- Zwei neue Nachtaufträge neben der Nachtpost: In der *Farbrunde* sammelst du drei Dosen ein, bei der *Dachpost* trägst du Post über die Dächer in vier Briefkästen. Jeder Auftrag gibt bis zu drei Sterne: zugestellt, nie entdeckt, in der Zielzeit. Sterne und Bestzeiten bleiben.
+- Wachen rufen sich. Eine Wache, die dich sicher gesehen hat, greift zum Funk. Das siehst du als Wellen über ihr, du hörst es, und du kannst den Ruf abwenden, indem du aus ihrem Blick verschwindest. Es kommt höchstens eine zweite Wache, nur aus der Nähe und nur bis zur Stelle, an der du zuletzt gesehen wurdest. Danach ist eine Weile Ruhe.
+- Acht Vorlagen im Atelier unter *Projekte → Vorlagen*: Aareblitz, Aare, Aarewelle, Krone, Dose, Dachkatze, Reiher und Dächer. Jede besteht aus gewöhnlichen Strichen auf vier Ebenen.
+- Stiftdruck in drei Kennlinien: weich, normal, fest. *Normal* entspricht genau der bisherigen. Für Finger und Maus gibt es die Linie *lebendig*: Langsam wird dick, schnell wird dünn, am Ende läuft der Strich aus.
+- Musik unter *Optionen → Ton & Spiel*, anfangs aus. Sie wird im Browser gerechnet, ohne Dateien. Im Stehen spielen nur Fläche und Glocken, beim Gehen kommt der Bass dazu, beim Laufen die Trommeln, im Flow eine Melodie. Nachts bleibt sie dunkel und leise und tritt zurück, wenn dich eine Wache bemerkt.
+
+### Geändert
+
+- Klettern: Hände und Füsse greifen feste Punkte an Wand, Balkon und Dachkante und bleiben dort, bis sie nachfassen. Vorher glitten sie über die Wand. Das gilt auch beim Hangeln und beim Hochziehen. Wege und Tempo sind gleich geblieben.
+- Die Stadt entsteht schon im Menü, in Schritten von wenigen Millisekunden. *Stadt erkunden* dauert auf dem Prüfrechner danach rund 25 ms statt knapp einer Sekunde. Wer sofort klickt, sieht einen echten Fortschritt statt eines eingefrorenen Bildes. Die Geometrie ist bis auf die letzte Zahl dieselbe wie in R13.1.
+- Klang neu abgestimmt, nach Messung: Alles ist rund 10 dB lauter. Sprung, Ausweichen und Zurücksetzen lagen so tief, dass kleine Lautsprecher sie kaum wiedergeben, jetzt haben sie Obertöne. Die Sprühdose übertönt die Schritte nicht mehr, der Warnton der Wachen geht am Ufer nicht mehr im Fluss unter.
+- Lädst du eine ältere Sicherungsdatei, die noch keine goldenen Dosen oder Sterne kennt, steht vor dem Ersetzen *0 / 12* und *0 / 9* da. Vorher fehlte die Angabe einfach.
+
+### Behoben
+
+- Atelier: Wer den Stift leicht aufsetzte und dann zudrückte, bekam trotzdem nur einen dünnen Punkt. Beim Abheben konnte am Ende ein Klecks in voller Breite entstehen.
+- Spielstand, drei Lücken aus einer Fremdprüfung: Ist der Speicher voll, ersetzt das Spiel erst, nachdem du die eben gesicherte Datei zurückgelesen hast. Ändert sich dein Stand, während eine Datei gelesen wird, bricht es ab. Eine unvollständige Sicherung gilt nicht mehr als Absicherung.
+- Mit der Einstellung *Laut* konnten viele gleichzeitige Geräusche übersteuern.
+
+## R13.1 · 2026-12-29
+
+Flüssiger auf schwächeren Geräten, freie Sicht an der Wand und ein sanfter Einstieg. Spielstände und Sicherungsdateien aus R13 und früher passen unverändert.
+
+### Neu
+
+- Erste Schritte in der Stadt: laufen, umsehen, sprayen, springen, sprinten, klettern, goldene Dose. Eine Zeile nach der andern, jede verschwindet, sobald du den Griff kannst. Wer schon gespielt hat, sieht sie nicht. Unter *Optionen → Ton & Spiel* schaltest du sie aus oder beginnst von vorn.
+- Gerätetest unter *Optionen → Grafik*: misst in der Stadt, wie lange ein Bild auf deinem Gerät in jeder Stufe dauert, und empfiehlt eine. Das Ergebnis lässt sich kopieren.
+- Bildrate wählbar: automatisch (Telefone mit 120 Bildern zeichnen 60, das schont den Akku), wie der Schirm oder höchstens 30. Auf Wunsch steht sie oben links.
+
+### Geändert
+
+- Die Automatik zielt auf 60 Bilder je Sekunde statt auf 22. Sie nimmt nacheinander Leuchten, Auflösung und Schatten zurück, prüft jeden Schritt und macht ihn rückgängig, wenn er nichts bringt. Geht das Licht aus, bleibt es eine Weile aus, statt zu flackern, und bekommt später wieder eine Gelegenheit. Endet der Stromsparmodus, merkt sie es. Was hält, gilt auch beim nächsten Start.
+- Mit einem Gamepad nennen die Hinweise dessen Tasten.
+- Alle Texturen der Stadt gehen beim Aufbau an die Grafikkarte, nicht erst beim ersten Hinsehen.
+
+### Behoben
+
+- Mit dem Rücken zur Wand fuhr die Kamera in die Figur, in fast jeder zweiten Blickrichtung war sie nicht zu sehen. Jetzt bleibt die Kamera stehen und das Haus im Weg wird ausgeblendet.
+- Ein kurzer Sprung beim Hinaufsprinten liess die Figur durchs Dach ins Haus fallen, aus dem sie nicht mehr herauskam. Jetzt landet sie auf dem Dach.
+- Der weiche Schatten um die Häuser folgt dem Gelände. Am Hang schwebte er bis zu zwei Meter über dem Boden und legte dunkle Flecken auf die Fassaden.
+
+## R13 · 2026-12-29
+
+Neue Oberfläche, Licht und Schatten, eine Kamera, die mitgeht, und zwei neue Anreize in der Stadt. Spielstände aus R11.1, R12.1 und R12.3 passen unverändert. Eine Sicherungsdatei aus R13 enthält zusätzlich die goldenen Dosen.
+
+### Neu
+
+- Licht: Häuser, Bäume und die Figur werfen Schatten, Laternen erhellen ihre Umgebung, das Wasser bewegt sich und spiegelt den Himmel, Wolken und Sterne stehen darüber, Neon und Fenster leuchten. Unter *Optionen → Grafik* wählst du die Stufe. Der Prozessor und Geräte, die nur WebGL 1 können, zeichnen wie bisher ohne diese Effekte.
+- Flow: Verschiedene Manöver in Folge ergeben eine Kette mit Farbe, Leben und Energy als Lohn. Ein Manöver zählt erst wieder, wenn drei andere dazwischen lagen. In Zeitläufen gibt es keinen Flow, in der Nachtpost keinen Lohn.
+- Zwölf goldene Dosen auf Dächern, Stapeln und Inseln. Der Kompass zeigt zur nächsten.
+- *Weiterspielen* setzt dich dort ab, wo du aufgehört hast. Das Menü zeigt deinen Stand.
+- Die Kamera schwenkt hinter die Figur, wenn du dich eine gute Sekunde lang nicht umsiehst. Läufst du auf sie zu, bleibt sie stehen, ebenso in Zeitläufen, in der Luft und auf Dächern. Abschaltbar.
+- Touch: Der Laufstick kommt zum Daumen, Ziehen auf der anderen Seite dreht den Blick. Die Tasten liegen im Bogen um einen grossen Sprungknopf. Den zweiten Stick gibt es auf Wunsch.
+- Stadtkarte in voller Bildschirmschärfe. Orte und Tore lassen sich antippen.
+- Optionen in vier Bereichen, dazu *Grosse Anzeige* und *Vibration*.
+- Sportplatz mit Rasen, Linien und Laufbahn, Gärten mit Beeten, Fenster am Kraftwerk.
+
+### Geändert
+
+- Menü, Spielanzeige, Pause und Fenster sind neu gestaltet. Leben und Farbe stehen als Balken da, Tasten als Tastenkappen.
+- Die Taste F richtet die Kamera hinter die Figur. *Sicherer Ort* behält die Blickrichtung.
+
+### Behoben
+
+- Die Nachtpost öffnete sich aus dem Hauptmenü vor schwarzem Grund.
+- Auf Telefonen im Querformat waren Pause und Training teils abgeschnitten.
+
+## R12.3 · 2026-12-29
+
+Berichtigt Fehler aus R12.1 und schliesst bekannte Lücken. Spielstände aus R11.1 und R12.1 passen unverändert. R12.2 war eine Prüffassung ohne Veröffentlichung. Ihr dreispaltiges Protokoll und ihre Prüfung der gesicherten Datei sind hier übernommen und ergänzt.
+
+### Behoben
+
+- Spielstand laden: Nach einem Abbruch konnte der nächste Start in R12.1 eine spätere Änderung aus einem anderen Tab überschreiben. Jetzt merkt sich das Spiel alten und neuen Wert. Passt der Stand zu keinem von beiden, ändert es nichts und lässt dich entscheiden.
+- Bleibt ein Abbruch unklar, sicherst du die Rohdaten, prüfst die Datei und behältst den jetzigen Stand oder lädst einen gesicherten. So kommst du aus jeder Sperre wieder heraus.
+- Passen alter und neuer Stand nicht zugleich in den Speicher, lädt das Spiel erst ohne Absicherung, nachdem du den alten als Datei gesichert hast.
+- Eine schnellere Bestzeit aus einem anderen Tab wird nicht mehr durch eine langsamere ersetzt.
+- Beim Rutschen über Dachschrägen legt sich die Figur in die Schräge. Vorher schwebten die Füsse bis zu 42 cm darüber oder steckten im Dach.
+- Nach dem Setzen eines Tags sprang die Figur in R12.1 für zwei Bilder bis zu einem halben Meter zurück, und die Kamera zeigte das fertige Bild nicht mehr.
+- Neben niedrigen Kanten stand ein Fuss auf ebenem Boden um bis zu 40 Grad schief. Am Dachrand liegen die Sohlen jetzt auch an.
+- Unterbricht ein Anruf den Ton, während das Spiel sichtbar bleibt, kommt er mit der nächsten Eingabe wieder.
+- Schaltest du den Ton nach einer Landung ein, hörst du keinen verspäteten Aufprall mehr.
+- Zeigt der Bildschirm nur 30 Bilder je Sekunde, etwa beim Stromsparen, bleibt das Bild nach einem Hänger nicht mehr unscharf. Nach einem Wechsel der Grafikart fängt die Auflösung wieder voll an.
+- Im Atelier übernimmt die Maus, auch wenn der Stift der Tastatur noch unten ist.
+- Das Kraftwerk und zwei Sporthallen schwebten bis zu 1,5 m über dem Boden. Jetzt stehen sie auf Fundamenten, und durch die Betonblöcke am Kraftwerk läuft niemand mehr hindurch.
+
+## R12.1 · 2026-12-29
+
+Ruhigeres Bild, sicherer Stand, Ton und besser geschützte Spielstände. Spielstände aus R11.1 passen unverändert. R12 war eine Prüffassung ohne Veröffentlichung, ihre Härtung des Spielstands ist hier enthalten.
+
+### Neu
+
+- Ton: Schritte je nach Untergrund, Landung, Sprühdose, Fluss, Wind und Stadt. Deine Schritte klingen so laut, wie die Wachen sie hören, und du hörst die Schritte der Wachen aus ihrer Richtung. In den Optionen stellst du die Lautstärke ein. Ohne Ton spielt sich alles gleich.
+- Das Blatt im Atelier lässt sich ganz mit der Tastatur bedienen: Pfeile, Leertaste, Umschalt für kleine Schritte.
+- Nachtpost: Ist der direkte Weg zur letzten Spur versperrt, geht eine Wache um das Hindernis herum. Sie sucht dabei weder länger noch weiter als vorher.
+
+### Behoben
+
+- Auf Bildschirmen mit 75, 90, 144 oder 165 Hz ruckelte die Bewegung, weil manche Bilder zwei Schritte zeigten und andere keinen. Jetzt ist jeder Schritt gleich gross. Auch die Wachen gehen flüssig statt in 20 Sprüngen je Sekunde.
+- Auf sehr langsamen Geräten blieb die adaptive Auflösung auf dem höchsten Wert stehen, also genau dort, wo sie am meisten hilft. Sie springt ausserdem nicht mehr dauernd zwischen zwei Grössen.
+- Spielstand laden: Hat inzwischen ein anderer Tab gespeichert, ersetzt das Spiel nichts mehr. Brichst du eine neue Dateiauswahl ab, verschwindet auch die alte Vorschau.
+- Bricht der Browser mitten im Laden einer Datei ab, stellt der nächste Start den alten Stand her. Vorher blieb eine Mischung aus beiden zurück.
+- Ein zweiter unlesbarer Stand verdrängt die Sicherung des ersten nicht mehr. Auch eine beschädigte Liste der Entdeckungen oder Vorräte wird jetzt als Rohtext gesichert.
+- Auf Dachschrägen steckten die Füsse im Dach. Jetzt stehen beide Sohlen auf den Ziegeln.
+
 ## R11.1 · 2026-12-29
 
 Erste öffentliche Fassung. Sie härtet R11.

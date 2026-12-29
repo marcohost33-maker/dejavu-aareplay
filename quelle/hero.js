@@ -26,12 +26,14 @@ function loft(rows,N=16){
  for(let i=1;i<N-1;i++){let f=(rows.length-1)*N;ix.push(0,i+1,i,f,f+i,f+i+1)}
  let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();return g
 }
-const clips={idle:['Atmen',2.4],walk:['Gehen',.70],run:['Sprint',.46],takeoff:['Absprung',.13],air:['Flug',.38],land:['Landung',.16],wall:['Wandlauf',.48],kick:['Wandsprung',.32],climb:['Klettern',.70],hang:['Kantengriff',.63],rail:['Stangenhang',.64],pull:['Hochziehen',.55],vault:['Überwinden',.36],slide:['Rutschen',.46],sneak:['Schleichen',.94],hide:['Ducken',1.6],balance:['Balance',.86],dodge:['Ausweichen',.19],spray:['Sprayen',.8],subway:['Einstieg',.8],pose:['Writer',2.4],wink:['Augenzwinkern',1.65],tag:['Bodentag',1.1],pen:['Tag-Stift',1.18],penLow:['Tag am Boden',1.18]};
+const clips={idle:['Atmen',2.4],walk:['Gehen',.70],run:['Sprint',.46],takeoff:['Absprung',.13],air:['Flug',.38],land:['Landung',.16],wall:['Wandlauf',.48],kick:['Wandsprung',.32],climb:['Klettern',.70],hang:['Kantengriff',.63],rail:['Stangenhang',.64],pull:['Hochziehen',.55],vault:['Überwinden',.36],wire:['Drahtseil',1.4],swim:['Schwimmen',1.3],shore:['Aussteigen',.62],slide:['Rutschen',.46],sneak:['Schleichen',.94],hide:['Ducken',1.6],balance:['Balance',.86],dodge:['Ausweichen',.19],spray:['Sprayen',.8],subway:['Einstieg',.8],pose:['Writer',2.4],wink:['Augenzwinkern',1.65],tag:['Bodentag',1.1],pen:['Tag-Stift',1.18],penLow:['Tag am Boden',1.18]};
 function writer(){
  const root=group(null,'DejaVu'),joints=[],mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.74});
- mat.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <output_fragment>',`
+ mat.onBeforeCompile=s=>{s.uniforms.uBody=light13.uBody;s.fragmentShader='uniform vec4 uBody;\n'+s.fragmentShader.replace('#include <output_fragment>',`
  float rim = pow(1.0-max(0.0,dot(normal,normalize(vViewPosition))),3.2);
  outgoingLight += mix(vec3(.12,.6,1.),vec3(1.,.055,.58),smoothstep(-.35,.35,normal.x))*rim*step(.012,max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b)))*.76;
+ // In the city the figure keeps below the glow and takes the tint of sun or shade.
+ outgoingLight = mix(outgoingLight, outgoingLight*uBody.rgb/(1.+.92*max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b)))*1.16, uBody.w);
  #include <output_fragment>`)};
  let b;
  function joint(h,n,x,y,z){b?.finish();let g=group(h,n,x,y,z);joints.push(g);b=batch(g,mat);return g}
@@ -140,7 +142,13 @@ function writer(){
  form([[.085,.034,.034],[.113,.034,.034]],ice,.003,10);
  b.box(0,.145,0,.031,.033,.018,0x26f4ff,-.3);b.finish();
  group(marker,'S_TIP',0,.163,0);
+ let planted=null,under15=null;
+ const stands=new Set(['idle','hide','walk','run','sneak','land','balance','tag','pen','penLow','spray','dodge']);
  function pose(k,t,u=0,dt=0,sideStep=0){
+  // footing12() works on top of a pose. Take it back first, otherwise the smoothing below would add it up.
+  if(planted){hip.position.copy(planted.hip[0]);hip.quaternion.copy(planted.hip[1]);sides.forEach((s,i)=>['thigh','shin','foot'].forEach((n,j)=>s[n].quaternion.copy(planted.legs[i][j])));planted=null}
+  // The same for the weight that gait.js puts on top.
+  if(under15){under15.forEach(([j,p,q])=>{j.position.copy(p);j.quaternion.copy(q)});under15=null}
   let pen=k==='pen'||k==='penLow',highPen=k==='pen';
   if(pen){k=highPen?'spray':'tag';t*=2}
   let prev=dt?joints.map(j=>[j.position.clone(),j.quaternion.clone()]):null;
@@ -217,32 +225,106 @@ function writer(){
    }
    hip.position.y-=lowest-(k==='run'?.114*sw*sw:0)
   }
-  if(dt&&k!=='rail'){let f=Math.exp(-dt*28);joints.forEach((j,i)=>{j.position.lerp(prev[i][0],f);j.quaternion.slerp(prev[i][1],f)})}
- }
- // Hand centres on the visible roof trim. The forearm includes 32 mm from wrist to palm.
- function grip11(p){
-  if(!p.ledge||!['climb','hang','pull'].includes(p.mode))return;
-  let w=p.ledge,H=w.h,side=!!w.nx,over=side?.70:.78;
-  let t=p.mode==='hang'?1:p.mode==='climb'?smooth(clamp(1-(p.dur-p.age)/.16)):1-smooth(clamp(p.age/.142));
-  if(!t)return;
-  let px=p.mode==='pull'?p.fx:p.mode==='climb'?p.tx:p.x;
-  const height=x=>H.edgeY+H.rise*(1-abs(x-H.x)/(H.w/2));
-  let Y=height(px)-1.58,yEdge=height(side?H.x+w.nx*(H.w/2+over):px);
-  let h=yEdge-Y-.055-.398-.128+.009*cos(4*PI*p.phase);
-  hip.position.y=mix(hip.position.y,h,t);
-  function orient(j,x){
-   if(t===1)j.rotation.set(x,0,0);
-   else j.quaternion.slerp(new T.Quaternion().setFromAxisAngle(V(1,0,0),x),t)
-  }
-  orient(hip,0);orient(chest,0);
-  for(let {a,arm,elbow,hand} of sides){
-   let x=side?H.x+w.nx*(H.w/2+over):px-.211*a*w.nz;
-   let lift=(p.mode==='hang'&&p.shimmy11)?max(0,a*sin(p.phase*TAU))*.029:0;
-   let z=1.09-over-.031-lift,y=height(x)-.055-Y-h-.398+lift;
-   let l=.21,m=.252,b=-Math.acos(clamp((y*y+z*z-l*l-m*m)/(2*l*m),-1,1));
-   orient(arm,Math.atan2(-z,-y)-Math.atan2(m*sin(b),l+m*cos(b)));
-   orient(elbow,b);orient(hand,0)
+  // Every pose is reached smoothly. No joint turns quicker than 36 radians a second, not even an arm that lets go of a roof.
+  if(dt&&k!=='rail'){
+   let f=Math.exp(-dt*28);
+   joints.forEach((j,i)=>{const way=j.quaternion.angleTo(prev[i][1]);j.position.lerp(prev[i][0],f);j.quaternion.slerp(prev[i][1],max(f,way>0?1-36*dt/way:0))})
   }
  }
- pose('idle',0);return {root,pose,grip11,joints,nozzle,mat}
+ // Stand on sloping ground: every foot keeps the height over the ground that pose() gave it over a level floor.
+ // height(x,z) is the ground at a point beside the figure, relative to its root, or null. The hip gives way until both legs reach.
+ const up12=V(0,1,0),bed12=new T.Quaternion();let lying=0;
+ // Rise from side a over the middle to side b. A kerb or a ridge lies on one side only and is no slope. A side without ground does not count.
+ function rise12(a,y,b){
+  let p=a==null||abs(a)>.36?null:y-a,q=b==null||abs(b)>.36?null:b-y;
+  return p==null?q:q==null?p:p*q>0?abs(p)<abs(q)?p:q:0
+ }
+ function footing12(p,dt,height){
+  if(!height)return;
+  let able=p.ground&&!p.mode&&stands.has(p.k),fade=dt?1-Math.exp(-dt*16):1,any=false,slide=p.k==='slide'&&p.ground&&!p.mode;
+  // Sliding is one rigid pose: the whole figure turns into the slope.
+  if(slide){
+   let side=rise12(height(-.2,0),0,height(.2,0))||0,front=rise12(height(0,-.4),0,height(0,.4))||0;
+   let goal=new T.Quaternion().setFromUnitVectors(up12,V(-side/.2,1,-front/.4).normalize());bed12.slerp(goal,lying?fade:1)
+  }
+  lying=mix(lying,Number(slide),fade);if(lying<.004)lying=0;
+  hip.updateMatrix();
+  const goals=sides.map(s=>{
+   let {thigh,shin,foot}=s;thigh.updateMatrix();shin.updateMatrix();foot.updateMatrix();
+   let m=hip.matrix.clone().multiply(thigh.matrix).multiply(shin.matrix).multiply(foot.matrix);
+   // The knee keeps the direction it has in the pose.
+   let knee=V(0,shin.position.y,0).applyQuaternion(thigh.quaternion).multiplyScalar(.5).add(V(0,-foot.position.y*.5,0).applyQuaternion(thigh.quaternion.clone().multiply(shin.quaternion)));
+   let at=V().setFromMatrixPosition(m),turn=new T.Quaternion().setFromRotationMatrix(m),{x,z}=at;
+   let y=able?height(x,z):null,half=able?height(x*.5,z*.5):null,a=able?height(x+.1,z):null,b=able?height(x-.1,z):null,c=able?height(x,z+.1):null,d=able?height(x,z-.1):null;
+   // Over an edge the foot stays level.
+   let ok=[y,half].every(v=>v!=null&&abs(v)<.36)&&abs(y-2*half)<.1,side=ok?rise12(b,y,a):null,front=ok?rise12(d,y,c):null;
+   ok=side!=null&&front!=null;
+   if(ok)s.ground12={y,tilt:V(-side*10,1,-front*10)};
+   s.hold12=mix(s.hold12||0,Number(ok),fade);
+   if(!s.ground12||s.hold12<.004){s.hold12=ok?s.hold12:0;return {at,turn,knee}}
+   let g=s.ground12,n=g.tilt.clone(),steep=n.length();n.multiplyScalar(1/steep);
+   at.y+=s.hold12*(g.y+.143*(steep-1));
+   turn.premultiply(new T.Quaternion().slerp(new T.Quaternion().setFromUnitVectors(up12,n),s.hold12));
+   if(abs(g.y)>.002||steep>1.0005)any=true;
+   return {at,turn,knee}
+  });
+  if(!any&&!lying)return;
+  planted={hip:[hip.position.clone(),hip.quaternion.clone()],legs:sides.map(s=>[s.thigh,s.shin,s.foot].map(j=>j.quaternion.clone()))};
+  if(lying){let q=new T.Quaternion().slerp(bed12,lying);hip.position.applyQuaternion(q);hip.quaternion.premultiply(q);hip.updateMatrix();if(!any)return}
+  let back=hip.matrix.clone().invert(),drop=0;
+  sides.forEach((s,i)=>{
+   let t=goals[i].leg=goals[i].at.clone().applyMatrix4(back).sub(s.thigh.position),L=.9985*(abs(s.shin.position.y)+abs(s.foot.position.y));
+   drop=max(drop,-t.y-sqrt(max(0,L*L-t.x*t.x-t.z*t.z)))
+  });
+  drop*=1-lying;hip.position.y-=drop;hip.updateMatrix();
+  sides.forEach((s,i)=>{
+   let t=goals[i].leg;t.y+=drop;bend14(s.thigh,s.shin,abs(s.shin.position.y),abs(s.foot.position.y),-1,t.add(s.thigh.position),goals[i].knee,1);
+   s.foot.quaternion.copy(hip.quaternion).multiply(s.thigh.quaternion).multiply(s.shin.quaternion).invert().multiply(goals[i].turn);
+   if(lying)[s.thigh,s.shin,s.foot].forEach((j,n)=>j.quaternion.slerp(planted.legs[i][n],lying))
+  })
+ }
+ /**
+  * Two bones to a target in the space of the parent: upper joint, lower joint, their lengths, bend (1 arm, -1 leg),
+  * pole: where elbow or knee points. Out of reach, the limb stretches towards the target. Returns how far it falls short.
+  */
+ const axes14=new T.Matrix4();
+ function bend14(upper,lower,l,m,bend,target,pole,w){
+  let d=target.clone().sub(upper.position),full=d.length(),L=clamp(full,abs(l-m)+.03,(l+m)*.998),n=d.divideScalar(full||1);
+  let c=clamp((l*l+L*L-m*m)/(2*l*L),-1,1),k=pole.clone().addScaledVector(n,-n.dot(pole)).normalize();
+  let u=n.clone().multiplyScalar(c).addScaledVector(k,sqrt(1-c*c)),f=n.clone().multiplyScalar(L).addScaledVector(u,-l).divideScalar(m);
+  let cosb=clamp(u.dot(f),-1,1),z=f.addScaledVector(u,-cosb);
+  if(z.lengthSq()<1e-6)z.copy(k).multiplyScalar(-1).addScaledVector(u,k.dot(u));
+  z.normalize().multiplyScalar(bend);u.multiplyScalar(-1);
+  let q=new T.Quaternion().setFromRotationMatrix(axes14.makeBasis(u.clone().cross(z),u,z)),h=new T.Quaternion().setFromAxisAngle(V(1,0,0),-bend*Math.acos(cosb));
+  if(w===1){upper.quaternion.copy(q);lower.quaternion.copy(h)}else{upper.quaternion.slerp(q,w);lower.quaternion.slerp(h,w)}
+  return max(0,full-L)
+ }
+ // Palm to a point, both in the space of the figure's root. 32 mm lie between wrist and palm.
+ function reach14(s,target,pole,w){
+  if(!w)return 0;
+  hip.updateMatrix();chest.updateMatrix();
+  let back=hip.matrix.clone().multiply(chest.matrix).invert();
+  return bend14(s.arm,s.elbow,.21,.252,1,target.clone().applyMatrix4(back),pole.clone().transformDirection(back),w)
+ }
+ /** Where the palm is and where its elbow points, in the space of the root. */
+ function palm15(s){
+  for(const j of [hip,chest,s.arm,s.elbow,s.hand])j.updateMatrix();
+  const body=hip.matrix.clone().multiply(chest.matrix),upper=body.clone().multiply(s.arm.matrix),lower=upper.clone().multiply(s.elbow.matrix);
+  const from=V().setFromMatrixPosition(upper),elbow=V().setFromMatrixPosition(lower);
+  return {at:V(0,-.032,0).applyMatrix4(s.hand.matrix).applyMatrix4(lower),pole:elbow.sub(from)}
+ }
+ // Ankle to a point. sole: how far the toes point down, in the space of the root.
+ function tread14(s,target,pole,sole,w,turn=0){
+  if(!w)return 0;
+  hip.updateMatrix();let back=hip.matrix.clone().invert();
+  let short=bend14(s.thigh,s.shin,.292,.285,-1,target.clone().applyMatrix4(back),pole.clone().transformDirection(back),w);
+  let flat=hip.quaternion.clone().multiply(s.thigh.quaternion).multiply(s.shin.quaternion).invert().multiply(new T.Quaternion().setFromEuler(new T.Euler(sole,s.a*.12+turn,0,'YXZ')));
+  if(w===1)s.foot.quaternion.copy(flat);else s.foot.quaternion.slerp(flat,w);
+  return short
+ }
+ pose('idle',0);
+ const all14=[hip,chest,head,...sides.flatMap(s=>[s.arm,s.elbow,s.hand,s.thigh,s.shin,s.foot])];
+ const lift15=()=>{under15=all14.map(j=>[j,j.position.clone(),j.quaternion.clone()])};
+ const figure={root,pose,footing12,joints,nozzle,mat,reach14,tread14,palm15,body14:{hip,chest,head,sides},joints14:all14,lift15,irises15:irises,sway14:{on:0},grip11:(p,dt)=>climb14(figure,p,dt)};
+ return figure
 }

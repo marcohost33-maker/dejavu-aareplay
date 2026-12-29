@@ -4,7 +4,14 @@ const districts=[
  ['Gärten',-226,247,0],['Sportplatz',256,-262,0],['Uferweg',-74,141,0],['Doppelgiebel',-116.03253425774,157,0]
 ];
 let marks=[],visits=new Set(),townStart=0,townSaved=true;
+// The open wall on the square: centre, direction it faces, half its length, half its depth, height. dawn.js draws it.
+const wall15={x:-141,z:85.5,turn:1.107,half:5.4,deep:.17,tall:3.5};
+/** A point of that wall: u along it, d in front of it. */
+const beside15=(u,d)=>[wall15.x+u*cos(wall15.turn)+d*sin(wall15.turn),wall15.z-u*sin(wall15.turn)+d*cos(wall15.turn)];
 function townIndex(m){
+ if(!m.hasWall15){
+  const w=wall15,y=m.ground(w.x,w.z);w.y=y;m.tops.push({x:w.x,z:w.z,a:w.half,b:w.deep,c:cos(w.turn),s:-sin(w.turn),lo:y-.4,y:y+w.tall,kind:'mauer'});m.hasWall15=true
+ }
  if(!m.hasCaps10){
   for(let h of m.homes)if(h.edge&&!h.hero&&!h.yard)for(let sign of [-1,1]){
    let x=h.x+sign*6.52,z=h.z+h.d/2+2.17,y=m.ground(x,z);
@@ -23,24 +30,29 @@ function townIndex(m){
  }
  for(let [i,g] of m.solids.slice(0,13).entries()){
   let y=i?m.terrain(g.x,g.z):5;
-  let h={...g,w:g.w-1.5,d:g.d-1.5,Y:y,edgeY:y+(i?3:6),rise:min(3.5,(g.w-1.5)*.23),id:i+145,solid:true,annex:true};
+  let h={...g,w:g.w-1.5,d:g.d-1.5,Y:y,edgeY:y+(i?3:6),rise:min(3.5,(g.w-1.5)*.23),id:i+145,solid:true,annex:true,base:!i};
   put(h,max(h.w,h.d)/2+5)
  }
  for(let o of m.obs)put({...o,box:true,lo:o.lo+o.Y,hi:o.hi+o.Y},max(o.w,o.d)/2+4);
  // Boards in front of the power plant: seen by the camera only, the figure passes below as before.
  for(let k=0;k<9;k++)for(let [z,w,d,lo,hi] of [[42,4.7,.5,1,4],[22,4.2,.4,2,3.4]])put({x:-105+12*k,z,w,d,lo,hi,box:true,view:true},5);
+ // Its ten concrete blocks are solid, one can stand on top.
+ for(let k=0;k<5;k++)for(let z of [17,47])put({x:-102+25*k,z,a:2,b:3.5,c:1,s:0,lo:-4,y:3.35,kind:'mauer',prop:true},8);
  for(let [x,z] of town.lampPosts)put({x,z,r:.15},4);
  for(let o of m.trees)put({x:o.x,z:o.z,r:.25},4);
  for(let o of m.tops)if(o.kind!=='ast')put({...o,prop:true},max(o.a,o.b)+4);
  for(let o of m.apLogs)put({...o,a:1.66,b:.27,c:1,s:0,prop:true},5);
  for(let o of m.apTrees)put({...o,z:o.z+.87,a:1.27,b:1.13,c:1,s:0,prop:true},5);
  const empty=[];town.near=(x,z)=>grid.get(cell(x,z))||empty;
+ if(typeof wires16==='function')wires16(m,put)
 }
 function roofY(h,x){return h.edgeY+h.rise*(1-abs(x-h.x)/(h.w/2))}
 function inProp(o,dx,dz,margin=0){return abs(dx*o.c+dz*o.s)<o.a+margin&&abs(dz*o.c-dx*o.s)<o.b+margin}
 function townSurface(x,z,limit){
  let m=town.map,bridge=m.spanAt13(x,z),river=abs(x-m.flow(z))<m.half(z)&&!m.inIsland(x,z);
  let y=river?-99:m.ground(x,z),type='Weg',house=null,slope=0;
+ // Whoever swims or walks under a bridge is not on it.
+ if(bridge&&limit<m.deck13(bridge,x,z)-.9)bridge=null;
  if(bridge){y=m.deck13(bridge,x,z);type='Steg';if(abs(abs(z-bridge.z)-2.62)<.18&&limit>y+.98){y++;type='Geländer'}}
  else if(m.inIsland(x,z)){y=2.1;type='Insel'}
  else if(abs(x+226)<71&&abs(z-245)<49)y+=.12;
@@ -85,8 +97,13 @@ function blockTown(x,z,y,height,r=.28,cam=false,ignoreBench=false){
   else if(h.prop&&y<h.y-.26&&y+height>(h.lo??h.y-1)&&inProp(h,x-h.x,z-h.z,r*.6))return true
  }
  let q=town.map.spanAt13(x,z);
- if(q&&abs(abs(z-q.z)-2.62)<.1+r&&y<town.map.deck13(q,x,z)+.81)return true;
- if(cam){let g=townSurface(x,z,y+.6);if(g&&y<g.y+.1)return true}
+ if(q){
+  const top=town.map.deck13(q,x,z),side=abs(z-q.z);
+  if(abs(side-2.62)<.1+r&&y<top+.81&&y+height>top-.3)return true;
+  // Below: headroom, and every twelve metres a pair of posts.
+  if(y<top-.9&&(y+height>top-.3||x<q.b-3&&abs(side-1.94)<.27+r&&abs(abs(x-q.a)%12-6)<.27+r))return true
+ }
+ if(cam){let g=townSurface(x,z,y+.6);if(g?y<g.y+.1:y<1.02)return true}
  return false
 }
 function wallAt(x,z,y,range=1.65){
@@ -140,7 +157,10 @@ function handleTownAction(i){
   if(i.low||i.jump){cancelPaint();return}
   brushStep(p);if(p.age>=p.dur){commitPaint();move('idle')}return
  }
- if(p.mode==='vault'){leap10(p);return}
+ if(p.mode==='vault'){hopStep16(p);return}
+ if(p.mode==='wire'){wireStep16(p,i);return}
+ if(p.mode==='swim'){swimStep16(p,i);return}
+ if(p.mode==='shore'){shoreStep16(p);return}
  let w=p.ledge,away=(i.x||0)*w.nx-(i.z||0)*w.nz;
  if(p.mode!=='pull'&&(i.low||i.jump&&away>.24)){stopGrip(!i.low);return}
  let t=clamp(p.age/p.dur),u=smooth(t);
@@ -166,18 +186,25 @@ function handleTownAction(i){
   if(t===1){p.mode='';p.ground=true;p.coy=.1;p.land=.14;p.roof=true;move('land');visit('Dächer')}
  }
 }
+/** So far below an edge the feet still get onto it: a hand's breadth, on crates, walls and benches as much as blockTown() leaves open. */
+const lip16=s=>['Absatz','Mauer','Bank'].includes(s.type)?.26:.12;
+/** In the air an edge higher than that is a wall, or the figure would fall on inside the ground. Slopes are no edges. */
+function edge16(p,X,Z){
+ const g=townSurface(X,Z,p.y+.31);if(!g||g.y<=p.y+lip16(g))return false;
+ const h=townSurface(p.x,-p.s,p.y+.31);return !h||g.y-h.y>.12
+}
 function exploreStep(i={}){
  let p=P;p.after=max(0,(p.after||0)-H);p.t+=H;p.time=++p.ticks*H;
  for(let k of ['block','coy','show','dash','slide','hush','land','cool','buffer','lock','wall'])p[k]=max(0,p[k]-H);
- supplyStep(p);if(p.mode){handleTownAction(i);return}
+ supplyStep(p);if(typeof flowStep13==='function')flowStep13(p);if(p.mode){handleTownAction(i);return}
  let {x=0,z=0,sprint=false,low=false,jump=false,hold=false,act=false,dodge=false}=i;
  let mag=hypot(x,z);if(mag>1){x/=mag;z/=mag}
  let w=wallAt(p.x,-p.s,p.y),into=w?-x*w.nx+z*w.nz:0;
  if(act&&p.ground&&!p.race){openPaint();return}
- if(jump)p.buffer=.13;
+ p.wish16=jump?.5:max(0,(p.wish16||0)-H);if(jump)p.buffer=.13;
  if(!p.ground&&p.vy< -2&&low&&!i.softLow&&!p.wasLow10)p.cushion10=.38;
  p.wasLow10=!!low&&!i.softLow;p.cushion10=max(0,(p.cushion10||0)-H);
- if(p.ground&&p.buffer&&sprint&&!low&&!p.race&&typeof vault10==='function'&&vault10(p,x,z))return;
+ if(p.ground&&p.buffer&&sprint&&!low&&!p.race&&typeof vault16==='function'&&vault16(p,x,z))return;
  if(w&&!p.block&&w.dist<1.57&&p.y<roofY(w.h,p.x)-1.37&&!low&&
     (p.buffer&&into>.25||!p.ground&&into>.63&&hold&&w.dist<.66&&!p.wall)){
    if(roofGrip(w))return
@@ -203,10 +230,12 @@ function exploreStep(i={}){
   let d=Math.atan2(p.vx,-p.v)-p.face;p.face+=Math.atan2(sin(d),cos(d))*.23
  }
  const high=p.low?1.4:1.89;
- let ox=p.x,os=p.s,oy=p.y;
+ let ox=p.x,os=p.s,oy=p.y,shut=null;
+ // Obstacles keep a margin around them. Whoever came down into that margin may walk or jump out of it, but not further in.
+ const hit=(X,Z,y)=>blockTown(X,Z,y,high)&&!((shut??=blockTown(ox,-os,oy,high))&&!blockTown(X,Z,y,high,0));
  for(let [dx,ds] of [[p.vx*H,0],[0,p.v*H]]){
   let X=p.x+dx,Z=-p.s-ds;
-  if(!blockTown(X,Z,p.y,high)){p.x=X;p.s=-Z}
+  if(!hit(X,Z,p.y)&&!(p.ground?0:edge16(p,X,Z))){p.x=X;p.s=-Z}
   else if(dx)p.vx=0;else if(ds)p.v=0
  }
  if(!p.ground&&sprint&&w&&w.dist<.76&&abs(into)<.48&&mag>.68&&!p.block&&p.wallT<.9&&p.y>w.h.Y+.3){
@@ -218,9 +247,12 @@ function exploreStep(i={}){
   p.hush=0;
   if(!hold&&p.vy>4.35&&p.k!=='kick')p.vy=max(4.35,p.vy-58*H);
   p.vy-=(p.vy>0?20.2:23.5)*H;
-  if(p.vy>0&&blockTown(p.x,-p.s,p.y+p.vy*H,high))p.vy=0;
+  if(p.vy>0&&hit(p.x,-p.s,p.y+p.vy*H))p.vy=0;
   p.y+=p.vy*H;
-  if(s&&p.y<=s.y+.005&&p.vy<=0&&oy>=s.y-.12){let impact=-p.vy;if(s.house&&p.launch!=null&&p.launch!==s.house.id)visit('Dachsprung');p.launch=null;p.ground=true;p.land=.145;p.wallT=p.wall=0;p.vy=0;events('land');if(p.cushion10&&impact>12&&impact<22.5){
+  // Running up a roof or a steep bank, the slope can rise faster than a short jump. Then the feet are down again although the jump still climbs.
+  // Without that they sink into the roof, and a hand's breadth deeper the wall no longer lets anybody out.
+  const steep=s&&(s.type==='Dach'||lip16(s)<.2)&&p.y<s.y-.02;
+  if(s&&p.y<=s.y+.005&&(p.vy<=0||steep)&&oy>=s.y-lip16(s)){let impact=max(0,-p.vy);if(s.house&&p.launch!=null&&p.launch!==s.house.id)visit('Dachsprung');p.launch=null;p.ground=true;p.land=.145;p.wallT=p.wall=0;p.vy=0;events('land');if(p.cushion10&&impact>12&&impact<22.5){
   // Soft landing: hush covers the roll and the moment in which its speed fades.
   p.slide=.31;p.hush=.4;p.low=true;p.cushion10=0;p.cool=.55;
   if(typeof night!=='undefined'&&night)night.soft++;
@@ -230,23 +262,64 @@ function exploreStep(i={}){
  if(p.ground&&s){p.y=s.y;p.surface=s.type;
   if(p.ticks%15===0){
    if(s.type==='Steg')visit('Steg');if(s.type==='Insel')visit('Insel');if(s.type==='Zimmer')visit('Einblick');
-   if(!s.house&&!w&&s.type!=='Geländer'&&s.type!=='Absatz'&&s.type!=='Mauer'&&s.type!=='Bank'&&townSurface(p.x+p.vx*.22,-p.s-p.v*.22,p.y+.4))p.safe=[p.x,p.y,p.s]
+   if(!s.house&&!w&&s.type!=='Geländer'&&s.type!=='Absatz'&&s.type!=='Mauer'&&s.type!=='Bank'&&!blockTown(p.x,-p.s,p.y,high)&&townSurface(p.x+p.vx*.22,-p.s-p.v*.22,p.y+.4))p.safe=[p.x,p.y,p.s]
   }
  }
- if(!s&&p.y<.72||p.y< -6){returnSafe();hardFall(14);return}
+ if(typeof grabWire16==='function'&&grabWire16(p))return;
+ // Into the water. A time trial has no time for a swim.
+ if(!s&&p.y<.4&&!p.race&&typeof dive16==='function'&&wet16(p.x,-p.s)){dive16(p);return}
+ if(!s&&p.y<.4||p.y< -6){returnSafe();hardFall(14);return}
  let v=hypot(p.x-ox,p.s-os)/H;
  move(!p.ground?p.wall?'wall':p.k==='kick'&&p.t<.32?'kick':p.vy>5.9?'takeoff':'air':p.slide?'slide':p.dash?'dodge':p.low?v>.23?'sneak':'hide':p.land?'land':beam?'balance':v>6?'run':v>.22?'walk':'idle');
  p.phase+=v*H/(p.k==='run'||p.k==='wall'?4.04:p.low?1.98:3.49)
 }
 function returnSafe(){
  if(P.race)endRace();
- let p=P;if(p.mode==='ink')cancelPaint();
- let [x,y,s]=p.safe;P={...blank(),x,s,y,wallT:0,safe:p.safe,ticks:p.ticks,time:p.time};yaw=0;pitch=.27;clear()
+ let p=P;if(p.mode==='ink')cancelPaint();if(typeof endFlow13==='function')endFlow13();
+ let [x,y,s]=p.safe;P={...blank(),x,s,y,wallT:0,safe:p.safe,ticks:p.ticks,time:p.time,face:p.face};pitch=.27;clear()
 }
 function visit(name){if(!visits.has(name)){visits.add(name);say('Entdeckt   ·   '+name);saveInk()}}
+/** Free way for the camera from the pivot, straight back. One house can be left out, together with everything in it. */
+function reach13(f,angle,tilt,dist,without=null){
+ const c=cos(tilt),dx=-sin(angle)*c,dy=sin(tilt),dz=cos(angle)*c;
+ // Fine enough for the thin eaves above a slope.
+ for(let j=.12;j<dist+.1;j+=.065){
+  const x=f.x+dx*j,y=f.y+dy*j,z=f.z+dz*j,h=without;
+  if(h&&y>h.Y+.3&&abs(x-h.x)<h.w/2+.35&&abs(z-h.z)<h.d/2+.35)continue;
+  if(blockTown(x,z,y-.09,.18,.14,true,h||false))return clamp(j-.15,.19,dist)
+ }
+ return dist
+}
+const near13=(h,f)=>hypot(max(0,abs(f.x-h.x)-h.w/2),max(0,abs(f.z-h.z)-h.d/2));
+/**
+ * The house that cuts the view of a figure close by. Inside a room the walls stay, and further off the camera just comes a little closer.
+ * The power plant stays too, it stands on a concrete block that is far larger than itself.
+ */
+function wallHouse13(f,angle,tilt,raw,dist){
+ const from=(h,reach)=>{const d=near13(h,f);return h.solid&&!h.base&&d>0&&d<reach&&f.y<roofY(h,f.x)-.3};
+ if(raw<dist){
+  const c=cos(tilt),x=f.x-sin(angle)*c*(raw+.2),z=f.z+cos(angle)*c*(raw+.2);
+  for(const h of town.near(x,z))if(abs(x-h.x)<h.w/2+1&&abs(z-h.z)<h.d/2+1&&from(h,h===town.cut?3:2.6))return h
+ }
+ return town.cut&&from(town.cut,3)?town.cut:null
+}
+/**
+ * With the back to a wall there is no room for a camera behind the figure. Instead of pushing it into the head,
+ * the camera stays where it is and the house in its way is left out of the picture until the view is free again.
+ */
+function room13(f,angle,tilt,dist,dt,own){
+ const t=town,raw=reach13(f,angle,tilt,dist),h=own?wallHouse13(f,angle,tilt,raw,dist):null;
+ if(h)t.cut=h;
+ const far=t.cut&&raw<dist?reach13(f,angle,tilt,dist,t.cut):raw,had=t.len||far;
+ // Away from the wall, or when a painting takes over the view, the camera comes back out of the house first, then the house returns.
+ if(t.cut&&!h){t.len=min(far,mix(had,raw,1-Math.exp(-dt*5)));if(t.len<=raw+.02)t.cut=null}
+ else t.len=far<had?far:mix(had,far,1-Math.exp(-dt*(h?5:9)));
+ t.hide=t.cut&&raw<t.len-.01?t.cut:null;
+ return t.len
+}
 function townCam(dt){
  let p=P,tilt=pitch,angle=yaw,dist=camera.aspect<.86?5:4.28;
- let f=V(p.x,p.y+(p.low?.82:1.12),-p.s);
+ let f=V(p.x,p.y+(p.low?.82:1.12)+(typeof sway16==='function'?sway16(p):0),-p.s);
  if(p.mark?.site!=null&&(p.mode==='ink'||!p.mode&&p.after>0)){
   let a=p.mark,t=p.mode==='ink'?smooth(clamp(p.age/.39)):smooth(clamp(p.after/.6));
   let d=-a.angle-angle;angle+=Math.atan2(sin(d),cos(d))*t;
@@ -254,16 +327,15 @@ function townCam(dt){
   f.lerp(V(a.x+a.n*.45,a.y-.06,a.z),t)
  }else if(p.mode==='ink'){let d=(-p.mark.angle)-yaw;angle+=Math.atan2(sin(d),cos(d))*smooth(clamp(p.age/.25));if(p.mark.floor){tilt=.94;angle+=1.23;f.lerp(V(p.mark.x,p.mark.y+.28,p.mark.z),.52)}else{angle+=.51;tilt=.14}dist=3.15}
  if(p.mode==='climb'||p.mode==='hang'||p.mode==='pull'){let a=-p.ledge.ang-angle;angle+=Math.atan2(sin(a),cos(a));tilt=.07;dist=4.68}
+ if(p.mode==='swim'||p.mode==='shore'){f.y=max(f.y+.62,river16.top+.45);dist+=.35;tilt=max(tilt,.12)}else if(p.mode==='wire'){
+  // Beside the cable, not behind it: otherwise the cable covers the way.
+  const u=smooth(clamp(p.age/.5));f.y+=.25*u;dist+=1.1*u;tilt=mix(tilt,max(tilt,.16),u);angle+=.27*u
+ }
  if(p.surface==='Dach'&&p.ground)tilt+=.14;
  if(!p.mode&&p.mark?.floor&&p.after>0){
   let u=smooth(clamp(p.after/.54));angle+=1.23*u;tilt=mix(tilt,.94,u);f.lerp(V(p.mark.x,p.mark.y+.28,p.mark.z),.52*u);dist=mix(dist,3.15,u)
  }
- let dir=V(-sin(angle)*cos(tilt),sin(tilt),cos(angle)*cos(tilt)),len=dist;
- for(let j=.12;j<dist;j+=.095){
-  let q=f.clone().addScaledVector(dir,j);
-  if(blockTown(q.x,q.z,q.y-.09,.18,.14,true)){len=max(.19,j-.15);break}
- }
- town.len=len<town.len?len:mix(town.len,len,1-Math.exp(-dt*9));let l=town.len||len;
+ let dir=V(-sin(angle)*cos(tilt),sin(tilt),cos(angle)*cos(tilt)),l=room13(f,angle,tilt,dist,dt,!p.mode);
  camera.position.copy(f).addScaledVector(dir,l);
  if(l<.74)actor.root.visible=false;
  f.y+=.11;camera.lookAt(f);

@@ -1,7 +1,10 @@
 // Aareplay districts. Preserve all generated triangles and their local coordinates.
 let town=null,free=false;
-function banks(scene){
- const root=group(scene,'Aare'),tiles=[],basic=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
+const banks=scene=>rush14(banksSteps14(scene));
+function* banksSteps14(scene){
+ const root=group(scene,'Aare'),tiles=[],basic=relight13(new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}),'wall');
+ // Out of the picture until somebody enters. draw() shows it.
+ root.visible=false;
  const rgb=Array.from({length:256},(_,i)=>i<11?i/3294.6:((i/255+.055)/1.055)**2.4);
  const channel=x=>rgb[clamp(Math.round(x),0,255)];
  const patternMat=[];
@@ -28,8 +31,8 @@ function banks(scene){
      g.fillStyle='#9787b338';g.fillRect(u,y+2,128,1)
     }
    }
-  });tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=4;
-  patternMat.push(new T.MeshBasicMaterial({map:tex,side:T.DoubleSide}))
+  });tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=8;
+  patternMat.push(relight13(new T.MeshBasicMaterial({map:tex,side:T.DoubleSide}),['land','water','road'][j]));yield
  }
 
  // Surface detail only. UVs on pitched roofs follow the ridge. Two masonry projections use facade normals.
@@ -55,14 +58,14 @@ function banks(scene){
     }
    }
    for(let j=0;j<5400;j++)bar(j%2?'#22102416':'#fff0bd21',R()*w,R()*h,1+4*R(),2)
-  });tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=4;
-  patternMat.push(new T.MeshBasicMaterial({map:tex,side:T.DoubleSide}))
+  });tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=8;
+  patternMat.push(relight13(new T.MeshBasicMaterial({map:tex,side:T.DoubleSide}),'wall'));yield
  }
  const chunks=new Map();let count=0;
  function flush(t){
   if(!t.v.length)return;
-  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(t.v,3));geo.setAttribute('color',new T.Float32BufferAttribute(t.c,3));
-  geo.setIndex(Array.from({length:t.v.length/3},(_,i)=>i));geo.computeBoundingSphere();
+  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(t.v,3));geo.setAttribute('color',new T.Float32BufferAttribute(t.c,3));geo.setAttribute('foot',new T.Float32BufferAttribute(t.f,1));
+  const n=t.v.length/3;geo.setIndex(new T.BufferAttribute((n>65535?Uint32Array:Uint16Array).from({length:n},(_,i)=>i),1));geo.computeBoundingSphere();
   if(t.mat){
    let uv=[],size=t.mat===2?14:8;
    for(let j=0;j<t.v.length;j+=3){
@@ -73,7 +76,7 @@ function banks(scene){
    }
    geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
   }
-  let o=mesh(root,geo,t.mat?patternMat[t.mat-1]:basic),b=geo.boundingSphere;o.userData.receiver=true;
+  let o=mesh(root,geo,t.mat?patternMat[t.mat-1]:basic),b=geo.boundingSphere;o.userData.receiver=true;if(t.mat!==1&&t.mat!==2)o.layers.enable(3);
   // These stationary city batches live in world coordinates and have one vertex per corner.
   o.updateMatrix();o.matrixAutoUpdate=false;
   const groups=[],points=geo.attributes.position.array;
@@ -88,19 +91,21 @@ function banks(scene){
   o.userData.cityGroups=groups;
   if(!t.mat)o.userData.rgb8=Uint8Array.from(t.bytes);
   tiles.push([o,b.center.x,b.center.z,b.radius+t.far]);
-  t.v=[];t.c=[];t.bytes=[]
+  t.v=[];t.c=[];t.bytes=[];t.f=[]
  }
  function emit(k,a,h){
   let prev=null,t;
   for(let j=0;j<a.length;j+=27){
    let x=a[j],y=a[j+1],z=a[j+2],nx=a[j+3],ny=a[j+4],nz=a[j+5],m=Math.round(ny*.25);ny-=4*m;
+   if(m===23){nx=-nx;ny=-ny;nz=-nz;m=0}
    let far=k==='wood'||k==='places'?44:k==='trees'||k==='decor'?80:k==='home'&&(h.hero||h.yard)&&[17,18,19,21].includes(m)?35:137;
    if(m===22)continue;
    let mat=k==='land'&&m===5?1:m===1?2:k==='land'&&(m===7||!m)&&a[j+6]<.76?3:0;
    if(k==='home'&&m===15)mat=4+(a[j+6]<.36?2:h.id%5===0?1:0);
    if(k==='home'&&m===13&&abs(ny)<.1&&!h.hero&&!h.yard&&h.id%3===0)mat=abs(nz)>.65?7:8;
-   let key=mat*10000000+(Math.floor(x/28)+30)*100+Math.floor(z/28)+far*10000;
-   if(key!==prev){t=chunks.get(key);if(!t)chunks.set(key,t={v:[],c:[],bytes:[],far,mat});prev=key}
+   // Ground and roof patterns are a handful of triangles per 28 metres. Larger pieces look the same and save draw calls.
+   let cell=mat&&mat<4?112:mat?56:28,key=mat*10000000+(Math.floor(x/cell)+30)*100+Math.floor(z/cell)+far*10000;
+   if(key!==prev){t=chunks.get(key);if(!t)chunks.set(key,t={v:[],c:[],bytes:[],f:[],far,mat});prev=key}
    if(t.v.length>=110000)flush(t);
    let r=a[j+6]*255,g=a[j+7]*255,b=a[j+8]*255;
    let l=clamp(.64+.33*ny-.25*nx+.21*nz,.38,1.12);
@@ -119,17 +124,20 @@ function banks(scene){
    }
    let R=channel(r),G=channel(g),B=channel(b);
    if(!mat){r=clamp(Math.round(r),0,255);g=clamp(Math.round(g),0,255);b=clamp(Math.round(b),0,255);t.bytes.push(r,g,b,r,g,b,r,g,b)}
-   for(let p=j;p<j+27;p+=9){t.v.push(a[p],a[p+1],a[p+2]);t.c.push(R,G,B)}
+   // Height of the ground at the wall, 100 added so that 0 stays free. Lit panes and lamps glow by themselves.
+   let foot=m===16||m===11&&a[j+8]>.29?-1:k==='home'&&m!==11?h.Y+100:0;
+   for(let p=j;p<j+27;p+=9){t.v.push(a[p],a[p+1],a[p+2]);t.c.push(R,G,B);t.f.push(foot)}
    count++
   }
  }
- let map=aareSource(emit);
- for(let t of chunks.values())flush(t);chunks.clear();
+ /** Everything collected so far becomes meshes, a few at a time. */
+ function* pour(){let n=0;for(let t of chunks.values()){n+=t.v.length;flush(t);if(n>40000){n=0;yield}}chunks.clear();yield}
+ let map=yield* aareSteps14(emit);yield* pour();
  function texture(w,h,f){
   let c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d',{willReadFrequently:true}),w,h);let t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;return t
  }
  function plane(p,tex,w,h,x,y,z,ang=0,rx=0){
-  let m=mesh(p,new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:tex,transparent:true,alphaTest:.04,side:T.DoubleSide}),x,y,z);
+  let m=mesh(p,new T.PlaneGeometry(w,h),(tex===halo?house13:relight13)(new T.MeshBasicMaterial({map:tex,transparent:true,alphaTest:.04,side:T.DoubleSide}),'mark'),x,y,z);
   m.rotation.set(rx,ang,0,'YXZ');return m
  }
  function glow(color){return texture(128,128,g=>{let l=g.createRadialGradient(64,64,0,64,64,64);l.addColorStop(0,color);l.addColorStop(1,'#00000000');g.fillStyle=l;g.fillRect(0,0,128,128)})}
@@ -167,7 +175,7 @@ function banks(scene){
     b(0,2.72,D+1.21,3.0,.11,.05,trim)
    }
   }
-  B.finish()
+  B.finish();if(id%6===0)yield
  }
  // Forecourt paving follows the same two triangles as the original terrain grid.
  let paving=[],street=[];
@@ -182,7 +190,7 @@ function banks(scene){
    pad(paving,put(X,Z),put(X+.778,Z),put(X+.778,Z+.67),put(X,Z+.67),[.43+F,.405+F,.59+F])
   }
  }
- emit('plaza',paving);
+ emit('plaza',paving);yield;
  // Continue the existing cross street to the river road with a paved connection.
  const strips=[];
  for(let j=0;j<80;j++){
@@ -192,6 +200,7 @@ function banks(scene){
   }
  }
  emit('lane',strips);
+ places13(emit,map,pad);yield;
  // Terraces, canopies and modest retaining walls. The jumpable caps follow the local grade.
  const detail=(x,z,w,d,h)=>{
   let y=map.ground(x,z);
@@ -205,12 +214,18 @@ function banks(scene){
  for(let h of map.homes){
   if(h.edge&&!h.hero&&!h.yard){detail(h.x-6.52,h.z+h.d/2+2.17,.42,4.16,.82);detail(h.x+6.52,h.z+h.d/2+2.17,.42,4.16,.82)}
   const x=h.x,z=h.z;
-  let shadow=plane(root,shade,h.w*2.1,h.d*1.93,x+1.15,map.ground(x,z)+.082,z-.8,0,-PI/2);
-  shadow.material.depthWrite=false;tiles.push([shadow,x,z,55])
+  // Soft shade around the house. It follows the slope, a level sheet would float in front of the walls further down.
+  const w=h.w*2.1,d=h.d*1.93,X=x+1.15,Z=z-.8,shadow=plane(root,shade,w,d,X,0,Z,0,-PI/2),fold=new T.PlaneGeometry(w,d,10,10),p=fold.attributes.position;
+  for(let i=0;i<p.count;i++)p.setZ(i,map.ground(X+p.getX(i),Z-p.getY(i))+.082);
+  // It lies on the ground and stays when the house is left out of the picture.
+  fold.setAttribute('foot',new T.Float32BufferAttribute(new Float32Array(p.count),1));fold.userData.own13=true;
+  shadow.geometry.dispose();shadow.geometry=fold;shadow.name='Fleck';
+  shadow.material.depthWrite=false;tiles.push([shadow,x,z,55]);if(h.id%12===0)yield
  }
  for(let {x,z} of map.trees){
   let s=plane(root,shade,6.4,4.8,x+.6,map.ground(x,z)+.04,z+.3,0,-PI/2);s.material.depthWrite=false;tiles.push([s,x,z,43])
  }
+ yield;
  let plants=[];
  for(let h of map.homes.filter(h=>h.edge)){
   for(let i=0;i<288;i++){
@@ -222,7 +237,7 @@ function banks(scene){
  }
  emit('grass',plants);
 
- for(let t of chunks.values())flush(t);chunks.clear();
+ yield* pour();
  const lampPosts=[];
  for(let side of [-1,1])for(let z=-319;z<354;z+=23){
   let x=map.flow(z)+side*(map.half(z)+(side<0?39:40)),y=map.ground(x,z);
@@ -233,7 +248,7 @@ function banks(scene){
   let l=plane(g,halo,3,3,0,3.83,0);l.material.depthWrite=false;
   tiles.push([g,x,z,94]);lampPosts.push([x,z,l])
  }
- buildShutters(root,map,plane,texture);
+ yield;buildShutters(root,map,plane,texture);yield;
  let apply=new Map();
  function addMark(a,u=1,later=false){
   removeTag(a.key);
@@ -247,7 +262,7 @@ function banks(scene){
    m.quaternion.premultiply(new T.Quaternion().setFromUnitVectors(V(0,1,0),normal))
   }
   if(later&&a.pic==null){m.visible=false;inkQueue.push({o:m,steps:tagSteps(tex.image.getContext('2d'),a)})}
-  reveal(m,u,a.dir);apply.set(a.key,m);return m
+  reveal(m,u,a.dir);apply.set(a.key,m);if(town?.near)own13(m);return m
  }
  let mist=group(root,'Mist'),dots=[];for(let i=0;i<34;i++)dots.push(mesh(mist,new T.SphereGeometry(.014+.005*(i%4),5,4),new T.MeshBasicMaterial({color:0xff319d})));
  let sk=scene.getObjectByName('City').children.find(o=>o.isMesh&&o.geometry.type==='SphereGeometry'&&o.material.isShaderMaterial);
@@ -273,5 +288,10 @@ function banks(scene){
    for(let [j,m] of dots.entries()){let t=(clock*3+j/34)%1;m.position.copy(q).lerp(target,t).add(V(.12*t*cos(j*9),.12*t*sin(j*11),.084*t*cos(j*7)))}
   }
  }
- return {root,map,update,count,addMark,apply,lampPosts}
+ /** Everything near enough to throw a shadow, also what the camera does not see. Returns what has to be hidden again. */
+ function reveal13(X,Z,r){
+  let shown=[];for(let [o,x,z,far] of tiles)if(!o.visible&&hypot(X-x,Z-z)<r+min(far,12)){o.visible=true;shown.push(o)}
+  return shown
+ }
+ return {root,map,update,count,addMark,apply,lampPosts,reveal13}
 }

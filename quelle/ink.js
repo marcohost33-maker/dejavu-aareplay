@@ -6,24 +6,73 @@ const rescueMark='.sicherung',locked=new Set(),kept=new Set();
 let outdated=false,rescueNote='';
 function rescue(key,raw){
  if(kept.has(key)||locked.has(key)||typeof raw!=='string')return;
- try{localStorage.setItem(key+rescueMark,raw);if(localStorage.getItem(key+rescueMark)!==raw)throw Error();kept.add(key)}catch{locked.add(key)}
+ try{
+  // Never evict a previous rescue. Bound the number of copies per key.
+  const dest=[key+rescueMark,key+'.2'+rescueMark];
+  if(!dest.some(k=>localStorage.getItem(k)===raw)){
+   const k=dest.find(k=>localStorage.getItem(k)===null);
+   if(!k)throw Error('Sicherungsplätze belegt');
+   localStorage.setItem(k,raw);
+   if(localStorage.getItem(k)!==raw)throw Error('Sicherung fehlgeschlagen')
+  }
+  kept.add(key)
+ }catch{locked.add(key)}
  rescueNote=locked.has(key)?'Alter Stand unlesbar · Er bleibt unverändert, gespeichert wird nicht':'Alter Stand teils unlesbar · Rohtext gesichert unter Pause › Spielstand'
 }
+// Loading a file changes several keys. The journal holds [key, old, new] for each until all are written. If the browser
+// stops in between, the next start puts the old state back, last change first. A value that is neither old nor new came
+// from elsewhere: then nothing is touched, and the player decides under Spielstand. R12.1 wrote [key, old] only. There a
+// newer best time looks like a half written file, so a pair that differs counts as unclear too.
+const journal12='dv.aareplay.wechsel';
+const targets12=new Set([book,'dv.aareplay.tour9','dv.aareplay.r3.time','dv.aareplay.r8.trial.0','dv.aareplay.r8.trial.1','dv.aareplay.r13.flow','dv.aareplay.r14.night',
+ ...['Aare','Dach','draft','template','slot0','slot1','slot2','slot3','slot4','slot5'].map(k=>'dv.aareplay.r5.art.'+k)]);
+function undo12(){
+ const raw=rawSave(journal12);if(raw===null)return false;
+ if(raw==='[]'){try{localStorage.removeItem(journal12)}catch{}return false}
+ let old=[];
+ try{
+  const s=localStorage,l=JSON.parse(raw),size=l?.[0]?.length;
+  if(!Array.isArray(l)||!l.length||l.length>targets12.size||![2,3].includes(size)||
+     !l.every(a=>Array.isArray(a)&&a.length===size&&targets12.has(a[0])&&a.slice(1).every(v=>v===null||typeof v==='string'))||
+     new Set(l.map(a=>a[0])).size!==l.length)throw Error('Format');
+  old=l;
+  const check=([k,v,w])=>{
+   const now=s.getItem(k);
+   if(s.getItem(journal12)!==raw||now!==v&&(size===2||now!==w))throw Error('Stand geändert');
+   return now!==v
+  };
+  old.forEach(check);
+  for(const a of old.slice().reverse())if(check(a)){
+   const [k,v]=a;v===null?s.removeItem(k):s.setItem(k,v)
+  }
+  if(old.some(check))throw Error('Speicher');
+  s.removeItem(journal12);
+  rescueNote='Das Laden der Datei brach ab · Dein alter Stand ist zurück';
+  return true
+ }catch{
+  for(let [k] of old)locked.add(k);
+  rescueNote='Laden einer Datei blieb unklar · Gespeichert wird erst, wenn du es unter Pause › Spielstand klärst';
+  return false
+ }
+}
+undo12();
 function rawSave(key){try{return localStorage.getItem(key)}catch{return null}}
-function mayWrite(key){return !outdated&&!locked.has(key)}
-function tellRescue(){if(rescueNote){say(rescueNote,5);rescueNote=''}}
+function mayWrite(key){try{return !outdated&&!locked.has(key)&&localStorage.getItem(journal12)===null}catch{return false}}
+function tellRescue(){if(!rescueNote)return false;say(rescueNote,5);rescueNote='';return true}
 function saveInk(){
  if(!mayWrite(book)){townSaved=false;return}
  try{localStorage.setItem(book,JSON.stringify({marks,visits:[...visits],bag,drafts,cool:supply.map(a=>a.cool)}));townSaved=true}catch{townSaved=false}
 }
 function loadInk(){
  const raw=rawSave(book);
- if(!raw)return;
+ if(raw===null)return;
  try{
   if(raw.length>5000000)throw Error('Datenmenge');
   let data=JSON.parse(raw);
   const v=decode9(data);
-  if(v.marks.length<data.marks.length||data.bag&&!v.bag||Object.keys(v.drafts).length<Object.keys(data.drafts||{}).length)rescue(book,raw);
+  const badVisits='visits' in data&&(!Array.isArray(data.visits)||data.visits.length!==v.visits.length);
+  const badCool='cool' in data&&(!Array.isArray(data.cool)||data.cool.length!==v.cool.length||data.cool.some((x,i)=>x!==v.cool[i]));
+  if(badVisits||badCool||v.marks.length<data.marks.length||data.bag&&!v.bag||Object.keys(v.drafts).length<Object.keys(data.drafts||{}).length)rescue(book,raw);
   if(v.bag)bag=v.bag;
   marks=v.marks;drafts=v.drafts;visits=new Set(v.visits);
   supply.forEach((a,i)=>a.cool=v.cool[i]);
@@ -68,7 +117,7 @@ function decode9(data){
    }
    marks.push(a)
   }
-  if(Array.isArray(data.visits))for(let k of data.visits)if(['Dächer','Steg','Insel','Einblick','Farbe','Dachsprung'].includes(k))visits.add(k)
+  if(Array.isArray(data.visits))for(let k of data.visits)if(found16.includes(k))visits.add(k)
   return {marks,bag,drafts,cool,visits:[...visits]}
 }
 function fit(a,i){
@@ -197,8 +246,8 @@ function openPaint(){
 }
 
 function enterTown(j=0,intro=false){
- clearTrail();endRace();if(!town){town=banks(scene);townIndex(town.map);setupSupply();loadInk();readTour()}
- if(P.mode==='ink')cancelPaint();
+ clearTrail();endRace();if(!town){town=take14();setupSupply();loadInk();readTour();setupGold13();setupWires16();setupWater16();readNights14();setupWall15();own13(town.root);upload13(town.root)}
+ if(P.mode==='ink')cancelPaint();endFlow13();
  townStart=j;free=true;demo=lessons=practice=false;waitFor='';let [,x,z,a]=j>=10?station(j-10):districts[j];
  if(intro){a+=.72;z-=2.8}
  let s=townSurface(x,z,2e3);
@@ -208,46 +257,35 @@ function enterTown(j=0,intro=false){
    if(g&&!g.house&&!blockTown(X,Z,g.y,1.9)){x=X;z=Z;s=g;break outer}
   }
  }
- P={...blank(),x,s:-z,y:s.y,wallT:0,face:PI-a,safe:[x,s.y,-z],surface:s.type};town.len=4.38;
+ P={...blank(),x,s:-z,y:s.y,wallT:0,face:PI-a,safe:[x,s.y,-z],surface:s.type};town.len=4.38;town.cut=town.hide=null;
  yaw=a;pitch=.223;rush=0;runLatch=false;change('game');
- if(j>=10){pitch=intro?.16:.116;say('Vier Tore  ·  Zwei Originale  ·  '+(mobile?'Spray':'E')+' für Motive',2.15)}
+ if(j>=10){pitch=intro?.16:.116;if(intro&&learn13.mask===0)say('Willkommen in A-Town',1.5);else say('Vier Tore  ·  Zwei Originale  ·  '+(mobile?'Spray':'E')+' für Motive',2.15)}
  if(j===9)say('Auf den First, dann links übers Gässchen!',3);if(!j)say('Mal sehen, was die Stadt so draufhat.',1.9)
- tellRescue()
+ return tellRescue()
 }
 function townPause(){if(night)briefing10();else pauseTown8()}
 function townMap(){
  if(night){briefing10();return}
  if(P.mode==='ink'||writing){say('Erst die Sprühaktion beenden oder pausieren.');return}
  if(P.race){pauseTown8();return}
- dialog('map','Aare • Stadtkarte','<button id="tourStart9">Spraytour　'+bits(tour.mask)+' / 4　›</button><div id="gates" class="grid">'+sites.map(([id,n,name],i)=>'<button>'+((drafts[i]?Math.floor(drafts[i].progress*100)+'%':marks.some(a=>a.site===i)?'✓':'0'+(i+1)))+' · '+name+'</button>').join('')+'</div><canvas id="plan" width="720" height="680"></canvas><div class="grid" id="stations">'+districts.map(([n],i)=>'<button>'+(i+1)+'　'+n+'</button>').join('')+'</div>',[['Zurück',()=>change('game')],...races.map((n,i)=>[n+' ›'+(trialBest(i)?'  '+fmt(trialBest(i)*H):''),()=>startRace(i)])]);
- $('tourStart9').onclick=openTour;
+ dialog('map','Stadtkarte','<div id="chart13"><canvas id="plan" aria-label="Karte der Stadt" role="img"></canvas><div id="legend13" aria-hidden="true"><span class="p1">Ort</span><span class="p2">Tor</span><span class="p3">Goldene Dose '+count13()+' / 12</span><span class="p4">Drahtseil</span></div></div><div id="places13"><button id="tourStart9">Spraytour　'+bits(tour.mask)+' / 4　›</button><h2>Rolltore</h2><div id="gates" class="grid">'+sites.map(([id,n,name],i)=>'<button>'+((drafts[i]?Math.floor(drafts[i].progress*100)+'%':marks.some(a=>a.site===i)?'✓':'0'+(i+1)))+' · '+name+'</button>').join('')+'</div><h2>Schnellreise</h2><div class="grid" id="stations">'+districts.map(([n],i)=>'<button>'+(i+1)+'　'+n+'</button>').join('')+'</div></div>',[['Zurück',()=>change('game')],...races.map((n,i)=>[n+' ›'+(trialBest(i)?'  '+fmt(trialBest(i)*H):''),()=>startRace(i)])]);
+ $('tourStart9').onclick=openTour;$('plan').onclick=tapMap13;
  Array.from($('gates').children).forEach((b,i)=>b.onclick=()=>enterTown(10+i));
  Array.from($('stations').children).forEach((b,i)=>b.onclick=()=>enterTown(i));
- let g=$('plan').getContext('2d'),m=town.map;g.translate(360,340);g.scale(.89,.89);
- function band(center,width,color,lo=-388,hi=388){
-  g.fillStyle=color;g.beginPath();for(let z=lo;z<=hi;z+=2)g.lineTo(center(z)-width(z),z);
-  for(let z=hi;z>=lo;z-=2)g.lineTo(center(z)+width(z),z);g.closePath();g.fill()
- }
- g.fillStyle='#181439';g.fillRect(-405,-384,810,768);
- for(let i=-380;i<380;i+=40){g.fillStyle='#967ddb22';g.fillRect(i,-384,1,768);g.fillRect(-404,i,809,1)}
- band(m.flow,m.half,'#156997');band(m.islandCenter,m.islandWidth,'#44876f',-195,195);
- for(let a of [-1,1])band(z=>m.flow(z)+a*(m.half(z)+35),()=>5,'#7e658e');
- g.fillStyle='#fbaf7a';for(let h of m.solids)g.fillRect(h.x-h.w/2,h.z-h.d/2,h.w,h.d);
- g.fillStyle='#fff2c2';for(let h of m.spans13)g.fillRect(h.a,h.z-3,h.b-h.a,6);
- for(let [i,[n,x,z]] of districts.entries()){
-  g.fillStyle='#ffe341';g.beginPath();g.arc(x,z,14,0,TAU);g.fill();g.fillStyle='#130b23';g.textAlign='center';g.font='24px Display';g.fillText(i+1,x,z+8)
- }
- for(let a of marks){g.fillStyle=a.color;g.fillRect(a.x-5,a.z-5,10,10)}
- g.lineWidth=4;g.strokeStyle='#fff37e';g.beginPath();g.moveTo(-69,54);g.lineTo(22,54);g.stroke();
- g.translate(P.x,-P.s);g.rotate(yaw);g.beginPath();g.moveTo(0,-16);g.lineTo(-10,12);g.lineTo(0,7);g.lineTo(10,12);g.closePath();g.fillStyle='#0ff';g.strokeStyle='#1b0b36';g.lineWidth=4;g.stroke();g.fill()
+ drawMap13()
 }
 function townHud(){
  let w=wallAt(P.x,-P.s,P.y,2.35),z=-P.s;
  let gate=nearSite(P.x,z,P.y);let name=gate?.name||districts.reduce((a,b)=>hypot(P.x-a[1],z-a[2])<hypot(P.x-b[1],z-b[2])?a:b)[0];
- let msg=P.mode==='ink'?(P.age<P.lead?'Zur Wand':Math.floor(coverage()*100)+' %  ·  Tief '+(P.mark.site!=null?'pausiert':'bricht ab')):P.mode==='hang'?'Seitwärts hangeln  ·  Vorwärts hoch':P.mode==='climb'?'Klettern  ·  Tief löst den Griff':P.wall?'Nochmals springen  ·  Wandkick':gate?(mobile?'Spray':'E')+'  ·  '+(drafts[gate.site]?'Weitersprühen':'Originalgraffiti'):writing?'Tag zeichnen':w?'Zur Wand + Sprung  ·  '+(mobile?'Spray':'E zum Sprayen'):P.surface==='Dach'?'Über den Dächern':P.time<8?(mobile?(mirror?'Rechts Tempo  ·  Links Blick':'Links Tempo  ·  Rechts Blick'):'WASD laufen  ·  Ziehen zum Umsehen  ·  M Karte'):'';
+ let msg=P.mode==='ink'?(P.age<P.lead?'Zur Wand':Math.floor(coverage()*100)+' %  ·  Tief '+(P.mark.site!=null?'pausiert':'bricht ab')):P.mode==='hang'?'Seitwärts hangeln  ·  Vorwärts hoch':P.mode==='climb'?'Klettern  ·  Tief löst den Griff':P.mode==='wire'?key13('Sprung','Leertaste','A')+': abspringen  ·  '+key13('Tief','C','B')+': loslassen':P.mode==='swim'?'Ans Ufer schwimmen  ·  '+(mobile&&!padTalk13?'Stick ganz':key13('Stick ganz','Shift','RT'))+': kraulen':P.wall?'Nochmals springen  ·  Wandkick':startWire16(P)?underWire16(P)?key13('Sprung','Leertaste','A')+': Drahtseil greifen':'Drahtseil: unter dem gelben Rahmen springen':gate?key13('Spray','E','X')+'  ·  '+(drafts[gate.site]?'Weitersprühen':'Originalgraffiti'):writing?'Tag zeichnen':w?'Zur Wand + Sprung  ·  '+key13('Spray','E zum Sprayen','X zum Sprayen'):'';
+ // Walking and looking around come before everything. Then the place speaks, then the other steps, then small talk.
+ const step=!msg||early13()?learnLine13():'';if(step)msg=step;else if(!msg&&P.surface==='Dach')msg='Über den Dächern';else if(!msg&&P.time<8)msg=padTalk13?'Linker Stick laufen  ·  Rechter Stick Blick':mobile?(mirror?'Rechts Tempo  ·  Links Blick':'Links Tempo  ·  Rechts Blick'):'WASD laufen  ·  Ziehen zum Umsehen  ·  M Karte';
+ $('hint').dataset.step=step?'1':'';const lit=step&&learn13.ok<=0?steps13[step13()][0]:'';if($('hud').dataset.learn!==lit)$('hud').dataset.learn=lit;
  const label=(id,s)=>{if($(id).textContent!==s)$(id).textContent=s};
- label('area',name);label('art','Farbe '+bag.paint+'/12');label('stars','');label('timer','');if(writing)msg=writing.approach?'Zur Fläche':'Tag-Stift  ·  '+Math.round(100*writing.t)+' %';if(tour.active&&!P.mode&&!w&&!gate)msg='';label('hint',msg);$('hint').hidden=!msg;
+ label('area',name);label('art','Farbe '+bag.paint+'/12');label('stars','');label('timer','');if(writing)msg=writing.approach?'Zur Fläche':'Tag-Stift  ·  '+Math.round(100*writing.t)+' %';if(tour.active&&!P.mode&&!w&&!gate)msg='';hint13(msg);$('hint').hidden=!msg;
+ $('use').classList.toggle('ready13',!!(gate||w)&&!P.mode);
  let near=supply.find(a=>!a.cool&&hypot(a.x-P.x,a.z-z)<1.36);
- label('state',(near&&!P.mode?{paint:'Spraydose',burger:'Burger',energy:'Energy'}[near.type]:clips[P.k][0])+'　♥ '+bag.hp+'　'+scoreWalls()+'/4 Tore'+(bag.boost?'　⚡ '+Math.ceil(bag.boost)+' s':'')+(townSaved&&tourSaved?'':'　Nur Sitzung'));$('flash').hidden=P.show<=0;label('flash',P.notice);$('alert').hidden=true;
+ const news=[near&&!P.mode?{paint:'Spraydose',burger:'Burger',energy:'Energy'}[near.type]:'',bag.boost?'⚡ '+Math.ceil(bag.boost)+' s':'',showRate13&&pace13.now?Math.round(1/pace13.now)+' B/s · Licht '+level13()+' · '+Math.round(dyn*100)+' %':'',townSaved&&tourSaved&&deedsSaved?'':'Nur Sitzung'].filter(Boolean).join('　');
+ label('state',news);$('state').hidden=!news;vitals13();$('district').classList.toggle('busy13',P.mode==='ink');$('flash').hidden=P.show<=0;label('flash',P.notice);$('alert').hidden=true;
  $('bar').style.transform='scaleX('+(P.mode==='ink'?coverage():scoreWalls()/4)+')';
 }

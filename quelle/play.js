@@ -27,22 +27,30 @@ function checkGate(){
  return false
 }
 let visualSpeed=0,predict=true,heldInput={};
-let demo=false,frameNo=0,slowFrames=0;
+let demo=false,frameNo=0;
 let renderer,world,clock=0,last=0,acc=0,mode='home',yaw=0,pitch=.315,look=0,rush=0,at=0,spin=false,half=false,
  mobile=matchMedia('(pointer:coarse)').matches,calm=matchMedia('(prefers-reduced-motion: reduce)').matches,quality=mobile?1:1.35,sound=true,runLatch=false,audioCtx,record=0;
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(49,1,.045,320),actor=writer();
 scene.add(actor.root,new T.HemisphereLight(0xffeeff,0xff78ca,.59));for(let [x,y,z,col,k] of [[-3,4,4,0xffeed4,1.13],[4,1,-2,0xff36df,2.2],[-2,2,-3,0x32ffff,1.55]]){let l=new T.DirectionalLight(col,k);l.position.set(x,y,z);scene.add(l)}
-try{let v=Number(localStorage.getItem('dv.aareplay.r3.time'));record=Number.isFinite(v)&&v>0&&v<86400?v:0}catch{}
-function ping(f,d=.1,end=f,amp=.043){
- if(!sound||!audioCtx)return;let a=audioCtx,t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(end,t+d);g.gain.setValueAtTime(amp,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start();o.stop(t+d+.01)
+const timeKey='dv.aareplay.r3.time';
+// Read again before every comparison, another tab may have been faster.
+// A best time that could not be saved counts until the page closes, unless a faster one is stored by now.
+const loose16={},best16=(key,v)=>loose16[key]&&(!v||loose16[key]<v)?loose16[key]:v;
+function storeBest16(key,v){loose16[key]=v;try{if(!mayWrite(key))throw Error();localStorage.setItem(key,String(v));delete loose16[key];return true}catch{return false}}
+function readRecord(){try{let v=Number(localStorage.getItem(timeKey));if(Number.isFinite(v)&&v>0&&v<86400)record=v}catch{}record=best16(timeKey,record)}
+readRecord();
+function ping(f,d=.1,end=f,amp=.043,wait=0){
+ if(deaf12())return;let a=audioCtx,t=a.currentTime+wait,o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(end,t+d);g.gain.setValueAtTime(amp,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(rigNow().out);o.start(t);o.stop(t+d+.01)
 }
-events=k=>{if(k==='star')ping(740,.15,1360);if(k==='land')ping(130,.13,38,.08);if(k==='jump'||k==='kick')ping(185,.11,400);if(k==='reset')ping(210,.31,56);if(k==='cp'||k==='spray')ping(495,.19,880);if(k==='slide'||k==='dodge')ping(99,.16,45)};
-function unlock(){try{if(sound){audioCtx??=new AudioContext();audioCtx.resume()}}catch{}}
-const keys=new Set(),pressed=new Set(),fingers=new Map(),stick={x:0,z:0};let usingPad=false,drag=null,owner=null,padPrev=[],neutral=true;
+events=k=>{buzz13(k);if(k==='land')landed=true;else cue14(k)};
+function unlock(){try{if(sound){
+ if(!audioCtx){if(navigator.audioSession)navigator.audioSession.type='ambient';audioCtx=new AudioContext()}
+ audioCtx.resume().catch(()=>{})}}catch{}}
+const keys=new Set(),pressed=new Set(),fingers=new Map(),stick={x:0,z:0};let usingPad=false,padTalk13=false,drag=null,owner=null,padPrev=[],neutral=true;
 const mapped={Space:'jump',KeyE:'act',KeyQ:'dodge',ShiftLeft:'sprint',ShiftRight:'sprint',KeyC:'low',KeyW:'w',KeyS:'s',KeyA:'a',KeyD:'d',ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d'};
 function clear(){
  usingPad=false;
- keys.clear();pressed.clear();drag=null;sneakLock=false;releasePad(true);releasePad(false);fingers.clear();$('stick').firstChild.style.transform='';for(let id of ['leap','use','dash','down'])$(id).classList.remove('on');padPrev=[];neutral=true;acc=0;last=0
+ keys.clear();pressed.clear();drag=null;sneakLock=false;releasePad(true);releasePad(false);fingers.clear();$('stick').firstChild.style.transform='';for(let id of ['leap','use','dash','down'])$(id).classList.remove('on');padPrev=[];neutral=true;acc=0;last=0;glide.at=null
 }
 let repaint=true,opener=null;
 function focusables(){return [...document.querySelectorAll(mode==='place'?'#target button':mode==='home'?'#home button':'#sheet button,#sheet input,#sheet select,#sheet [tabindex]')].filter(e=>!e.disabled&&e.getClientRects().length)}
@@ -56,23 +64,25 @@ function change(m){
  if(m==='home'&&writing)endWriting(false);
  if(!['sketch','place'].includes(m)&&artBoard){if(artBoard.existing)artBoard.existing.o.visible=true;storeDraft();dropArt(ghost);ghost=null;artBoard=null}
  $('target').hidden=m!=='place';
- if(m==='home'){leave10();clearTrail();if(free&&P.mode==='ink')cancelPaint();if(free)saveInk();free=false}
+ if(m==='home'){leave10();clearTrail();if(free&&P.mode==='ink')cancelPaint();if(free){endFlow13();keepSpot13();saveInk()}free=false}
  if(mode==='home'&&m!=='home')opener=document.activeElement;
- mode=m;visualSetup();if(m==='game'&&world)openLayer();clear();$('hud').classList.toggle('roam',free);$('use').textContent=free?'Spray':'Aktion';$('hint').hidden=false;for(let [k,id] of [['home','home'],['game','hud'],['studio','studio']])$(id).hidden=k!==m;
- $('overlay').hidden=!['pause','help','training','finish','paint','map','sketch','tour','backup','mission','info'].includes(m);
+ mode=m;if(!free){$('hud').dataset.learn='';$('vitals13').hidden=$('flow13').hidden=true;$('state').hidden=false;$('hud').classList.remove('gold13','tour9');$('use').classList.remove('ready13')}visualSetup();if(m==='game')wake12();else quiet12();if(m==='game'&&world)openLayer();clear();$('hud').classList.toggle('roam',free);$('use').textContent=free?'Spray':'Aktion';$('hint').hidden=false;for(let [k,id] of [['home','home'],['game','hud'],['studio','studio']])$(id).hidden=k!==m;
+ $('overlay').hidden=!['pause','help','training','finish','paint','map','sketch','tour','backup','mission','info','probe'].includes(m);
  $('take').hidden=!demo;$('touch').hidden=!mobile||demo;$('hud').classList.toggle('mobile',mobile);
  if(m==='game'||m==='studio')canvas3.focus({preventScroll:true});
- lessonUi();if(m==='home'){endRace();demo=lessons=false;waitFor='';(opener?.matches('#home button:enabled')?opener:$('play')).focus({preventScroll:true});startAt();practice=false}
+ lessonUi();if(m==='home'){endRace();demo=lessons=false;waitFor='';(opener?.matches('#home button:enabled')?opener:$('play')).focus({preventScroll:true});startAt();practice=false;menu13()}
 }
 function takeOver(){waitFor="";lessons=false;demo=false;lessonUi();heldInput={};practice=true;$('take').hidden=true;$('touch').hidden=!mobile;clear();say('Jetzt bist du dran!')}
 $('take').onclick=takeOver;$('watch').onclick=()=>begin();
 function begin(j=-1,watch=false,index=0,teach=false){
  free=false;waitFor='';lessonIndex=0;pathIndex=index;guide=index?roofPath:demoPath;lessons=watch&&teach;
  heldInput={};unlock();demo=watch;frameNo=0;practice=j>=0;startAt(max(0,j));yaw=rush=0;pitch=.315;runLatch=false;change('game');tellRescue();ping(310,.16,690)}
+/** Of a group of choices only the chosen one is a stop for the keyboard, as the browser does it. */
+const stop14=a=>!a.disabled&&a.getClientRects().length>0&&!(a.type==='radio'&&!a.checked);
 function dialog(m,title,html,buttons){
  change(m);$('sheet').innerHTML='<h1 id="heading">'+title+'</h1>'+html+'<div class="choices"></div>';
  for(let [str,fn] of buttons){let a=document.createElement('button');a.textContent=str;if(!$('sheet').lastChild.children.length)a.className='major';a.onclick=fn;$('sheet').lastChild.appendChild(a)}
- $('sheet').scrollTop=0;[...$('sheet').querySelectorAll('button,input,select')].find(a=>!a.disabled&&a.getClientRects().length)?.focus({preventScroll:true})
+ $('sheet').scrollTop=0;[...$('sheet').querySelectorAll('button,input,select')].find(stop14)?.focus({preventScroll:true})
 }
 function pause(){if(mode!=='game'&&mode!=='help')return;
  if(writing){endWriting(false)}
@@ -83,7 +93,7 @@ let helpFromGame=false;
 const canFullscreen=!!(document.fullscreenEnabled&&document.documentElement.requestFullscreen);
 function toggleFullscreen(){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{})}
 $('voll').hidden=!canFullscreen;$('voll').onclick=toggleFullscreen;
-document.addEventListener('fullscreenchange',()=>{$('voll').textContent=document.fullscreenElement?'Vollbild beenden':'Vollbild'});
+document.addEventListener('fullscreenchange',()=>{$('voll').lastElementChild.textContent=document.fullscreenElement?'Vollbild beenden':'Vollbild'});
 function info(){
  dialog('info','Info & Lizenzen','<p><b>'+document.title.split(' · ')[0]+'</b></p><p>© 2026 Coworker Research / Coworkerz. Alle Rechte vorbehalten. Spielen erlaubt, alles Weitere nur mit schriftlicher Zustimmung, siehe LICENSE.md unter https://github.com/marcohost33-maker/dejavu-aareplay. Graffiti und Figur mit Erlaubnis der Urheber nur für dieses Projekt.</p><p>Verwendet werden three.js (MIT-Lizenz) und die Schrift Barlow Condensed (SIL Open Font License 1.1). Das Spiel sendet nichts. Spielstände bleiben in diesem Browser.</p><pre id="lizenztext" tabindex="0" role="region" aria-label="Lizenztexte"></pre>',[['Zurück',()=>change('home')]]);
  $('lizenztext').textContent=$('lizenzen').textContent
@@ -91,25 +101,45 @@ function info(){
 $('info').onclick=info;
 function help(from){
  helpFromGame=from;
- let options=[['Landepunkt im Sprung',predict,v=>predict=v],['Balancierhilfe',assist,v=>assist=v],['Touchsteuerung',mobile,v=>mobile=v],['Ziehen im Bild erlauben',allowDrag,v=>allowDrag=v],['Ruhige Kamera',calm,v=>calm=v],['Sticks und Tasten spiegeln',mirror,v=>mirror=v],['Klangeffekte',sound,v=>{sound=v;if(v)unlock()}]];
- dialog('help','Optionen','<div id="prefNav">'+['Grafik','Steuerung','Spielhilfe'].map((s,i)=>'<button aria-pressed="'+(i===0)+'">'+s+'</button>').join('')+'</div><div id="prefBody" tabindex="0" role="region" aria-label="Einstellungen"><div>'+
- '<label class="row">Grafik<select id="backend"><option value="auto">Automatisch</option><option value="cpu">CPU · 3D</option><option value="gpu">WebGL</option></select></label><label class="row">Auflösung<select id="quality"><option value="auto">Adaptiv</option><option value="0.75">Sparsam</option><option value="1">Normal</option><option value="1.35">Hoch</option><option value="2">Sehr hoch</option></select></label><div id="activeRenderer"></div><p>Adaptiv passt die 3D-Auflösung an die Bildzeit an. Sehr hoch glättet Kanten durch zusätzliche Pixel und kann das Spiel verlangsamen.</p>'+
-  options.map(([a,v],i)=>[0,1,4,6].includes(i)?'<label class="row">'+a+'<input type="checkbox" id="op'+i+'" '+(v?'checked':'')+'></label>':'').join('')+
- '</div><div hidden>'+
-  options.map(([a,v],i)=>[2,3,5].includes(i)?'<label class="row">'+a+'<input type="checkbox" id="op'+i+'" '+(v?'checked':'')+'></label>':'').join('')+
- '<label class="row">Stick-Deckkraft<select id="opacity"><option value="1">100 %</option><option value="0.8">80 %</option><option value="0.6">60 %</option></select></label><label class="row">Blicktempo<select id="camRate"><option value="0.65">Sanft</option><option value="1">Normal</option><option value="1.45">Schnell</option></select></label>'+
-  [['Laufen','WASD / Pfeile · linker Stick'],['Blick','Rechter Stick oder im Bild ziehen'],['Kamera zentrieren','F · rechter Stick drücken'],['Sprint','Aussenring · Shift · RT'],['Tag-Stift','Stift · T · RB'],['Sprung / Wandkick','Leertaste · A'],['Spray / Leiter / Zug','E · X'],['Schleichen / Rutschen','C halten · B'],['Seitenschritt','Q · LB'],['Zurücksetzen','R · Y'],['Pause','Esc / P · Start']].map(([a,b])=>'<div class="row">'+a+'<b>'+b+'</b></div>').join('')+
- '</div><div hidden><h2>Unterwegs</h2><p>Bewegungsstick innen zum Schleichen, mittig zum Gehen, aussen zum Sprinten. Leise hält dich geduckt. Tief lässt dich beim Sprint rutschen.</p><p>Halte den Sprung für mehr Höhe. Spring vorwärts zur Fassade, um zu klettern. Seitlich hangeln, vorwärts hochziehen oder mit Tief loslassen. Für einen Wandkick parallel zur Wand sprinten, abspringen und nochmals springen.</p><p>Karte oder M öffnet die Schnellreise. In der Spraytour zeigt der Pfeil den nächsten Abzweig. F oder ein Tipp auf die Anzeige richtet die Kamera aus. Spielstände lassen sich in der Freilaufpause als Datei sichern. Dort startest du auch zwei Zeitläufe. Im Lauf zählen Spielsekunden ab der ersten Bewegung. Die Uhr stoppt in der Pause. Energy ist dabei aus.</p><h2>Farbe &amp; Atelier</h2><p>Spray oder E öffnet die Motive. Tief unterbricht am Rolltor. Pink füllt Farbe, Burger heilen, Energy verstärkt Lauf und Sprung für 10 Sekunden. Nachschub kommt nach 22 Spielsekunden.</p><p>Stift oder T öffnet das Skizzenbuch. Projekte enthält ein Beispiel mit vier Ebenen. Bei einem erreichbaren eigenen Tag erscheint dort „Tag bearbeiten“. Mit „Als Kopie“ bleibt das Original stehen. In Auswahl greift „Alle“ die ganze aktive Ebene. Umschalt + Klick wählt mehrere Striche. Plus vergrössert das Blatt, Hand verschiebt den Ausschnitt.</p><h2>Nachtlauf</h2><p>Drei Bilder bis zur Metro. Gelbe Kanten weisen den Weg, der Ring zeigt die erwartete Landung. Ein Sturz kostet zwei Sekunden.</p></div></div>',
+ const toggle=(id,name,note,on)=>'<label class="row sw13"><span>'+name+(note?'<small>'+note+'</small>':'')+'</span><input type="checkbox" role="switch" id="'+id+'" '+(on?'checked':'')+'></label>';
+ const pick=(id,name,note,list)=>'<label class="row"><span>'+name+(note?'<small>'+note+'</small>':'')+'</span><select id="'+id+'">'+list.map(([v,n])=>'<option value="'+v+'">'+n+'</option>').join('')+'</select></label>';
+ const line=([a,b])=>'<div class="row"><span>'+a+'</span><b>'+b+'</b></div>';
+ dialog('help','Optionen','<div id="prefNav">'+[['Grafik','M3 5h18v11H3zM8 21h8M12 16v5'],['Steuerung','M7 8h10a5 5 0 0 1 5 5v2a3 3 0 0 1-5.5 1.5L15 15H9l-1.5 1.5A3 3 0 0 1 2 15v-2a5 5 0 0 1 5-5zM7 10v4M5 12h4M16 11h.1M18 13h.1'],['Ton &amp; Spiel','M4 9v6h4l6 5V4L8 9zM18 8a6 6 0 0 1 0 8'],['Hilfe','M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2M12 18h.01M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20']].map(([n,d],i)=>'<button aria-pressed="'+(i===0)+'">'+glyph(d)+'<span>'+n+'</span></button>').join('')+'</div><div id="prefBody" tabindex="0" role="region" aria-label="Einstellungen"><div>'+
+  pick('quality','Auflösung','Adaptiv hält das Bild flüssig',[['auto','Adaptiv'],['0.75','Sparsam'],['1','Normal'],['1.35','Hoch'],['2','Sehr hoch']])+
+  pick('effects13','Licht und Effekte','Schatten, Laternenlicht, Wasser, Leuchten',[['auto','Automatisch'],['0','Aus'],['1','Licht und Schatten'],['2','Alles mit Leuchten']])+
+  pick('backend','Darstellung','CPU nur, wenn WebGL Probleme macht',[['auto','Automatisch'],['gpu','WebGL'],['cpu','CPU · 3D']])+
+  pick('rate13','Bildrate','Automatisch schont auf schnellen Telefonen den Akku',[['auto','Automatisch'],['max','Wie der Schirm'],['30','Höchstens 30']])+
+  toggle('rateBox13','Bildrate anzeigen','In der Stadt oben links',showRate13)+
+  toggle('big13','Grosse Anzeige','Schrift und Balken im Spiel grösser',bigUi)+
+  '<div class="row"><span>Gerätetest<small>Bild, Finger, Stift, Controller und Ton</small></span><button id="probeGo13">Prüfen</button></div><div id="activeRenderer"></div></div><div hidden>'+
+  toggle('follow13box','Kamera folgt','Schwenkt nach, wenn du dich nicht umsiehst',followCam)+
+  toggle('op4','Ruhige Kamera','Weniger Schwung und Bewegung',calm)+
+  pick('camRate','Blicktempo','',[['0.65','Sanft'],['1','Normal'],['1.45','Schnell']])+
+  toggle('op3','Ziehen im Bild dreht den Blick','',allowDrag)+
+  toggle('op2','Touchsteuerung','',mobile)+toggle('viewPad13','Zwei Sticks','Links laufen, rechts umsehen. Ziehen im Bild geht zusätzlich',viewPad)+
+  toggle('op5','Links und rechts tauschen','',mirror)+pick('opacity','Deckkraft der Tasten','',[['1','100 %'],['0.8','80 %'],['0.6','60 %']])+
+  toggle('tilt15','Stift neigen','Flach gehaltener Stift malt im Atelier breiter',feel14.tilt)+(canBuzz?toggle('buzz13box','Vibration','',buzz):'')+'</div><div hidden>'+
+  toggle('op6','Ton','',sound)+pick('loud','Lautstärke','',Object.entries(volumes12).sort((a,b)=>a[0]-b[0]))+toggle('tune14','Musik','Ruhig im Stehen, voller beim Laufen und im Flow',music)+
+  toggle('learnBox13','Erste Schritte','Zeigt die Grundgriffe, bis du sie einmal gemacht hast',learn13.mask!==allSteps13)+
+  toggle('op0','Landepunkt im Sprung','Ring zeigt die erwartete Landung im Nachtlauf',predict)+toggle('op1','Balancierhilfe','Hält dich auf schmalen Stegen',assist)+
+  '</div><div hidden><h2>Tasten</h2>'+
+  [['Laufen','WASD / Pfeile · linker Stick'],['Blick','Maus ziehen · rechter Stick'],['Kamera ausrichten','F · rechter Stick drücken'],['Sprint','Shift · RT · Aussenring'],['Sprung, Wandkick','Leertaste · A'],['Sprühen, Leiter, Zug','E · X'],['Schleichen, Rutschen','C · B'],['Seitenschritt','Q · LB'],['Tag-Stift','T · RB'],['Karte','M'],['Sicherer Ort','R · Y'],['Pause','Esc / P · Start']].map(line).join('')+
+  '<h2>Touch</h2><p>Zwei Sticks: links laufen, rechts umsehen. Leg den Daumen irgendwo auf die Laufseite, der Stick kommt zu dir. Wenig Weg schleicht, mehr Weg geht, ganz aussen sprintet. Den Blick drehst du auch, indem du im Bild ziehst oder von einer Taste wegrutschst.</p>'+
+  '<h2>Flow</h2><p>Reihe verschiedene Manöver aneinander, zum Beispiel Rutschen, Weitsprung, Hochzug und Dachsprung. Ein Manöver zählt erst wieder, wenn drei andere dazwischen lagen. Am Boden bleiben dir 4,5 Sekunden bis zum nächsten. Drei in Folge bringen Farbe, fünf Leben, sieben Energy.</p>'+
+  '<h2>Goldene Dosen</h2><p>Zwölf goldene Dosen liegen auf Dächern, Stapeln und Inseln. Ohne Tour zeigt der Kompass zur nächsten. Mit allen zwölf füllt sich deine Farbe von selbst.</p>'+
+  '<h2>Unterwegs</h2><p>Leise hält dich geduckt. Tief lässt dich beim Sprint rutschen. Ein Sprung im Sprint trägt dich mit vollem Tempo über Mauern, Stämme und Kisten.</p><p>Halte den Sprung für mehr Höhe. Spring vorwärts zur Fassade, um zu klettern. Seitlich hangeln, vorwärts hochziehen oder mit Tief loslassen. Für einen Wandkick parallel zur Wand sprinten, abspringen und nochmals springen.</p><p>Von den gelben Rahmen führen vier Drahtseile über Gassen und Aare. Spring darunter hoch, um zu greifen. Nochmals Sprung springt ab, Tief lässt los.</p><p>In der Aare schwimmst du. Die Strömung nimmt dich mit, mit ganz ausgelenktem Stick kraulst du. Schwimm gegen das Ufer, um auszusteigen. Im Zeitlauf gilt das Wasser weiterhin als Sturz.</p><p>Karte oder M öffnet die Schnellreise. In der Spraytour zeigt der Pfeil den nächsten Abzweig. F oder ein Tipp auf die Anzeige richtet die Kamera aus. Spielstände lassen sich in der Freilaufpause als Datei sichern. Dort startest du auch zwei Zeitläufe. Im Lauf zählen Spielsekunden ab der ersten Bewegung. Die Uhr stoppt in der Pause. Energy ist dabei aus.</p><h2>Farbe &amp; Atelier</h2><p>Spray oder E öffnet die Motive. Tief unterbricht am Rolltor. Pink füllt Farbe, Burger heilen, Energy verstärkt Lauf und Sprung für 10 Sekunden. Nachschub kommt nach 22 Spielsekunden.</p><p>Stift oder T öffnet das Skizzenbuch. Projekte enthält ein Beispiel mit vier Ebenen. Bei einem erreichbaren eigenen Tag erscheint dort „Tag bearbeiten“. Mit „Als Kopie“ bleibt das Original stehen. Auf dem Blatt zeichnen auch Pfeile und Leertaste. In Auswahl greift „Alle“ die ganze aktive Ebene. Umschalt + Klick wählt mehrere Striche. Plus vergrössert das Blatt, Hand verschiebt den Ausschnitt.</p><h2>Nachtpost</h2><p>Sieht dich eine Streife zu lange, rennt sie dir nach. Sie ist schneller als dein Laufen und langsamer als dein Sprint, und sie klettert, springt und schwimmt nicht. Bleib ein paar Sekunden ausser Sicht, dann gibt sie auf. Erst wer gefasst wird, fängt am Kontrollpunkt neu an.</p><h2>Nachtlauf</h2><p>Drei Bilder bis zur Metro. Gelbe Kanten weisen den Weg, der Ring zeigt die erwartete Landung. Ein Sturz kostet zwei Sekunden.</p></div></div>',
  [['Zurück',()=>from?pause():change('home')],...(canFullscreen?[['Vollbild wechseln',toggleFullscreen]]:[])]);
  const panes=[...$('prefBody').children],buttons=[...$('prefNav').children];
  buttons.forEach((el,i)=>el.onclick=()=>{panes.forEach((p,j)=>{p.hidden=i!==j;buttons[j].setAttribute('aria-pressed',i===j)});$('prefBody').scrollTop=0});
  let backendUI=()=>{$('activeRenderer').textContent=(renderer.isCPU?'CPU':'WebGL')+'　'+renderer.domElement.width+' × '+renderer.domElement.height+(from?'  ·  Spiel':'  ·  Menü')+(remembered?'':'  ·  Nur Sitzung')};
- for(let [id,val,fn] of [['camRate',lookSpeed,v=>lookSpeed=+v],['opacity',padOpacity,v=>padOpacity=+v],['backend',graphics,v=>{graphics=v;chooseRenderer()}],['quality',prefQuality,v=>{prefQuality=v;dyn=1;slowFrames=fastFrames=0}]]){
-  $(id).value=String(val);$(id).onchange=e=>{fn(e.target.value);visualSetup();savePrefs();backendUI()}
+ const apply=()=>{visualSetup();savePrefs();backendUI()};
+ for(let [id,val,fn] of [['camRate',lookSpeed,v=>lookSpeed=+v],['opacity',padOpacity,v=>padOpacity=+v],['loud',volume,v=>setVolume12(+v)],['backend',graphics,v=>{graphics=v;fresh12();chooseRenderer()}],['quality',prefQuality,v=>{prefQuality=v;fresh12()}],['effects13',effects,v=>{effects=v;fresh12()}],['rate13',rate13,v=>{rate13=v;fresh12()}]]){
+  $(id).value=String(val);$(id).onchange=e=>{fn(e.target.value);apply()}
  }
- options.forEach(([,v,f],i)=>$('op'+i).onchange=e=>{f(e.target.checked);savePrefs();visualSetup();backendUI()});
+ for(let [id,fn] of [['op0',v=>predict=v],['op1',v=>assist=v],['op2',v=>{mobile=v;fresh12()}],['op3',v=>allowDrag=v],['op4',v=>calm=v],['op5',v=>mirror=v],['op6',v=>{sound=v;if(v)unlock();else quiet12()}],
+  ['tune14',v=>{music=v;if(v)unlock()}],['big13',v=>bigUi=v],['rateBox13',v=>showRate13=v],['learnBox13',learnAgain13],['follow13box',v=>followCam=v],['viewPad13',v=>viewPad=v],['tilt15',v=>feel14.tilt=v],['buzz13box',v=>buzz=v]])if($(id))$(id).onchange=e=>{fn(e.target.checked);apply()};
+ $('probeGo13').onclick=deviceTest13;
  backendUI()
-
 }
 function training(){
  let path=0;
@@ -123,25 +153,30 @@ function training(){
 function splits(){let a=P.marks.map((t,i)=>t?'<div class="row">'+(i===8?'Zug':stops[i][2])+'<b>'+fmt(t)+'</b></div>':'').join('');return a?'<details id="split"><summary>Zwischenzeiten</summary>'+a+'</details>':''}
 function fmt(t){let cs=Math.round(t*100);return Math.floor(cs/6000)+':'+(cs%6000/100).toFixed(2).padStart(5,'0')}
 function finish(){
- let t=P.time+P.penalty,best=!practice&&(!record||t<record),stored=true;if(best){record=t;try{localStorage.setItem('dv.aareplay.r3.time',String(t))}catch{stored=false}}
+ readRecord();let t=P.time+P.penalty,best=!practice&&(!record||t<record),stored=true;if(best)record=t;if(best||loose16[timeKey]===record)stored=storeBest16(timeKey,record);
  dialog('finish',demo?'Demolauf geschafft':practice?'Übung geschafft':best?'Neue Bestzeit!':'Zug erwischt!','<p>Alle drei Bilder leuchten in A-Town.</p>'+[['Gesamtzeit',fmt(t)],['Davon Strafzeit',P.penalty+' s'],['Spraydosen',bits(P.coins)+' / '+stars.length],['Längste Kombo',P.best],['Bestzeit',record?fmt(record)+(stored?'':' · Nur Sitzung'):'–']].map(([a,b])=>'<div class="row">'+a+'<b>'+b+'</b></div>').join('')+splits(),[['Nachtlauf starten',()=>begin()],['Strecke üben',training],['Hauptmenü',()=>change('home')]])
 }
 function turnClip(d){let n=$('anim');n.selectedIndex=(n.selectedIndex+d+n.length)%n.length;at=0}
 for(let [k,[v]] of Object.entries(clips))$('anim').add(new Option(v,k));$('anim').value='run';$('anim').onchange=()=>at=0;
-$('play').onclick=()=>{unlock();if(town){enterTown(10,true);return}
- $('play').textContent='Stadt wird aufgebaut …';$('play').disabled=true;setTimeout(()=>{try{if(mode==='home')enterTown(10,true)}finally{$('play').disabled=false;$('play').innerHTML='Stadt erkunden <i>❯❯</i>'}},40)};
+function enterCity13(){
+ const warned=enterTown(10,true);
+ if(resume13()&&!warned)say(mobile?'Weiter geht’s':'Weiter geht’s  ·  M Karte',1.8)
+}
+$('play').onclick=()=>{unlock();if(town){enterCity13();return}
+ const show=n=>set13('playName13','Stadt wird aufgebaut … '+n+' %'),open=()=>{$('play').disabled=false;menu13()};
+ show(0);$('play').disabled=true;setTimeout(()=>hurry14(show,()=>{try{enterCity13()}finally{open()}},open),20)};
 $('atlas').onclick=()=>{if(!writing)townMap()};
  $('way9').onclick=tapTour9;$('job10').onclick=align10;$('courier').onclick=()=>{unlock();briefing10()};
  $('badge').onclick=()=>{unlock();$('badge').disabled=true;setTimeout(()=>{try{if(mode==='home'){enterTown(10,true);draw(0);openTour()}}finally{$('badge').disabled=false}},32)};
  $('show').onclick=()=>{at=0;look=-.72;change('studio')};$('homeBtn').onclick=()=>change('home');$('prev').onclick=()=>turnClip(-1);$('next').onclick=()=>turnClip(1);
 $('turn').onclick=()=>{$('turn').classList.toggle('major',spin=!spin)};$('slow').onclick=()=>{$('slow').classList.toggle('major',half=!half)};
 $('pause').onclick=pause;$('practice').onclick=training;$('help').onclick=()=>help(false);
-function back(){if(mode==='mission')change(night?'game':'home');else if(mode==='tour')change('game');else if(mode==='backup')townPause();else if(mode==='finish'&&free)change('game');else if(mode==='place')$('backArt').click();else if(mode==='sketch'){if(artBoard.inShelf)showSketch();else closeSketch()}else if(mode==='paint'||mode==='map')change('game');else if(mode==='game')pause();else if(mode==='pause')change('game');else if(mode==='help'&&helpFromGame)pause();else if(mode!=='home')change('home')}
+function back(){if(mode==='probe')help(helpFromGame);else if(mode==='mission')change(night?'game':'home');else if(mode==='tour')change('game');else if(mode==='backup')townPause();else if(mode==='finish'&&free)change('game');else if(mode==='place')$('backArt').click();else if(mode==='sketch'){if(artBoard.inShelf)showSketch();else closeSketch()}else if(mode==='paint'||mode==='map')change('game');else if(mode==='game')pause();else if(mode==='pause')change('game');else if(mode==='help'&&helpFromGame)pause();else if(mode!=='home')change('home')}
 window.addEventListener('keydown',e=>{
  if(mode==='sketch'&&artBoard.inShelf&&e.code!=='Escape'&&e.code!=='Tab')return;
  if(((e.metaKey||e.ctrlKey)&&mode!=='sketch')||e.altKey)return;let c=e.code;
  if(mode==='sketch'&&(e.metaKey||e.ctrlKey)&&['KeyY','KeyZ'].includes(c)){e.preventDefault();$(c==='KeyY'||e.shiftKey?'redo':'undo').click();return}
- if(c==='Tab'&&!$('overlay').hidden){let items=[...$('sheet').querySelectorAll('button,input,select,summary,[tabindex]')].filter(b=>!b.disabled&&b.getClientRects().length);let idx=items.indexOf(document.activeElement);if(idx<0||idx===0&&e.shiftKey||idx===items.length-1&&!e.shiftKey){e.preventDefault();items[e.shiftKey?items.length-1:0]?.focus()}return}
+ if(c==='Tab'&&!$('overlay').hidden){let items=[...$('sheet').querySelectorAll('button,input,select,summary,[tabindex]')].filter(stop14);let idx=items.indexOf(document.activeElement);if(idx<0||idx===0&&e.shiftKey||idx===items.length-1&&!e.shiftKey){e.preventDefault();items[e.shiftKey?items.length-1:0]?.focus()}return}
  if((c==='ArrowUp'||c==='ArrowDown')&&!['game','studio','sketch','place'].includes(mode)&&!e.target.matches?.('select,input:not([type=checkbox]),[tabindex]')){e.preventDefault();moveFocus(c==='ArrowUp'?-1:1);return}
  if(c==='Space'&&e.target.tagName==='BUTTON'&&mode==='game'&&e.target.matches('#pause,#take'))return;
  if(c==='Escape'||c==='KeyP'){if(!e.repeat)back();e.preventDefault();return}
@@ -151,42 +186,57 @@ window.addEventListener('keydown',e=>{
  if(writing&&['KeyM','KeyR'].includes(c))return;
  if(free&&c==='KeyM'&&!e.repeat){townMap();return}
  if(lessons&&mapped[c]){e.preventDefault();if(!e.repeat)answerLesson(mapped[c]);return}
- if(demo&&mapped[c]&&!e.repeat)takeOver();if(c==='KeyR'&&!demo&&!e.repeat&&!night){if(free)returnSafe();else respawn();yaw=0}if(c==='KeyF'&&!e.repeat&&!writing&&!P.mode&&!align9()){yaw=0;pitch=.315}
+ if(demo&&mapped[c]&&!e.repeat)takeOver();if(c==='KeyR'&&!demo&&!e.repeat&&!night){if(free)returnSafe();else{respawn();yaw=0}}if(c==='KeyF'&&!e.repeat&&!writing&&!P.mode&&!align9()){yaw=free?turn13(PI-P.face):0;pitch=free?.223:.315}
  if(mapped[c]){e.preventDefault();if(!e.repeat){pressed.add(mapped[c]);keys.add(c)}}
 });// macOS sends no keyup for keys released while Meta is held.
 window.addEventListener('keyup',e=>{if(e.key==='Meta')keys.clear();else keys.delete(e.code)});
 window.addEventListener('storage',e=>{
- if(outdated||!town&&!readyWorlds.size||e.key!==null&&e.key!==book&&e.key!==missionKey&&!e.key.startsWith(book5))return;
+ // A tab that has not opened a world yet has nothing old to write, it reads the new state later.
+ if(outdated||!town&&!readyWorlds.size||e.key!==null&&e.key!==journal12&&e.key!==book&&e.key!==missionKey&&e.key!==flowKey&&!e.key.startsWith(book5))return;
  outdated=true;townSaved=tourSaved=styleSaved=false;say('Anderer Tab spielt weiter · Dieser Tab speichert nicht mehr',6)
 });
-function unfocus(){artBoard?.finishStroke?.();if(artBoard)storeDraft();if(free){if(P.mode==='ink')recordDraft();saveInk()}clear();if(mode==='game')pause()}
+function unfocus(){artBoard?.finishStroke?.();if(artBoard)storeDraft();if(free){if(P.mode==='ink')recordDraft();keepSpot13();saveInk()}clear();if(mode==='game')pause()}
+for(let e of ['pointerup','keydown'])window.addEventListener(e,rouse12,true);
+for(let e of ['pointerdown','keydown'])window.addEventListener(e,()=>{padTalk13=false},true);
 window.addEventListener('pagehide',unfocus);window.addEventListener('blur',unfocus);document.addEventListener('visibilitychange',()=>{if(document.hidden)unfocus();last=0});
 function pointer(el,down,update,up){
  el.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch{return}down(e)});
  el.addEventListener('pointermove',update);for(let a of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(a,up);
 }
-setupPads();
-for(let [id,a] of Object.entries({leap:'jump',dash:'dodge',use:'act',down:'low'})){
- let el=$(id);pointer(el,e=>{fingers.set(e.pointerId,a);pressed.add(a);el.classList.add('on')},()=>{},e=>{if(!fingers.has(e.pointerId))return;fingers.delete(e.pointerId);
- if(![...fingers.values()].includes(a)){if(e.type!=='pointerup'&&![...keys].some(c=>mapped[c]===a))pressed.delete(a);el.classList.remove('on')}})
-}
-pointer(canvas3,e=>{if(!drag&&viewOwner===null&&(allowDrag||e.pointerType==='mouse'||mode==='studio'))drag={id:e.pointerId,x:e.clientX,y:e.clientY}},e=>{
+function turnView16(e){
  if(drag?.id!==e.pointerId||viewOwner!==null)return;let dx=(e.clientX-drag.x)*.007,dy=(e.clientY-drag.y)*.005;drag.x=e.clientX;drag.y=e.clientY;
  if(mode==='game'&&!demo&&!writing){yaw=Math.atan2(sin(yaw-dx*lookSpeed),cos(yaw-dx*lookSpeed));pitch=clamp(pitch+dy*lookSpeed,.085,.93)}else if(mode==='studio')look+=dx
-},e=>{if(drag?.id===e.pointerId)drag=null});
+}
+// One thumb serves the right stick and the buttons around it. A thumb that slides off a button therefore turns the view,
+// so a jump does not cost the look. The first 16 pixels are free, a plain press never moves the camera.
+const slip16=new Map();let padLook16=false;
+function hold16(e){if(slip16.size>9)slip16.clear();slip16.delete(e.pointerId);if(allowDrag&&e.pointerType!=='mouse')slip16.set(e.pointerId,[e.clientX,e.clientY])}
+function pull16(e){
+ const from=slip16.get(e.pointerId);
+ if(from&&!drag&&viewOwner===null&&hypot(e.clientX-from[0],e.clientY-from[1])>16){slip16.delete(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY}}
+ turnView16(e)
+}
+setupPads();
+for(let [id,a] of Object.entries({leap:'jump',dash:'dodge',use:'act',down:'low'})){
+ let el=$(id);pointer(el,e=>{fingers.set(e.pointerId,a);pressed.add(a);el.classList.add('on');hold16(e)},e=>pull16(e),e=>{slip16.delete(e.pointerId);if(drag?.id===e.pointerId)drag=null;if(!fingers.has(e.pointerId))return;fingers.delete(e.pointerId);
+ if(![...fingers.values()].includes(a)){if(e.type!=='pointerup'&&![...keys].some(c=>mapped[c]===a))pressed.delete(a);el.classList.remove('on')}})
+}
+pointer(canvas3,e=>{if(floatPad13(e))return;if(!drag&&viewOwner===null&&(allowDrag||e.pointerType==='mouse'||mode==='studio'))drag={id:e.pointerId,x:e.clientX,y:e.clientY}},turnView16,e=>{if(drag?.id===e.pointerId)drag=null});
 function padInput(dt){
- let g;try{if(document.hasFocus())g=Array.from(navigator.getGamepads?.()||[]).find(v=>v?.connected&&v.mapping==='standard')}catch{}
+ let g;padLook16=false;try{if(document.hasFocus())g=Array.from(navigator.getGamepads?.()||[]).find(v=>v?.connected&&v.mapping==='standard')}catch{}
  if(!g){if(padPrev.length&&mode==='game'&&usingPad){usingPad=false;pause()}padPrev=[];neutral=true;return {}}
  let b=g.buttons.map(v=>v.pressed),[x,y,u,v]=g.axes,L=steer(x||0,y||0,.17),R=steer(u||0,v||0,.17),ax=[L.x,-L.z,R.x,-R.z];
  if(neutral){neutral=b.some(Boolean)||ax.some(Boolean);return {}}
  let edge=n=>b[n]&&!padPrev[n];if(edge(9)){back();return {}}
  if(mode==='game'){
-  if(b.some(Boolean)||ax.some(Boolean))usingPad=true;
+  if(b.some(Boolean)||ax.some(Boolean))usingPad=padTalk13=true;
   if(lessons){for(let [n,a] of [[0,'jump'],[2,'act'],[1,'low']])if(edge(n))answerLesson(a);padPrev=b;return {}}
   if(demo&&(ax.some(Boolean)||edge(0)||edge(2)||edge(4)||edge(1)))takeOver();
   for(let [n,a] of [[0,'jump'],[2,'act'],[4,'dodge']])if(edge(n))pressed.add(a);
-  if(edge(5)&&!demo){openSketch('pen');return {}}if(edge(3)&&!demo&&!writing&&!night){if(free)returnSafe();else respawn();yaw=0}if(edge(11)&&!align9())yaw=0;
-  if(viewOwner===null&&!writing){yaw+=dt*(ax[2]||0)*2.57*lookSpeed;yaw=Math.atan2(sin(yaw),cos(yaw));pitch=clamp(pitch+dt*(ax[3]||0)*1.8*lookSpeed,.085,.93)}
+  if(edge(5)&&!demo){openSketch('pen');return {}}if(edge(3)&&!demo&&!writing&&!night){if(free)returnSafe();else{respawn();yaw=0}}if(edge(11)&&!align9())yaw=free?turn13(PI-P.face):0;
+  padLook16=!!(ax[2]||ax[3]);if(viewOwner===null&&!writing){yaw+=dt*(ax[2]||0)*2.57*lookSpeed;yaw=Math.atan2(sin(yaw),cos(yaw));pitch=clamp(pitch+dt*(ax[3]||0)*1.8*lookSpeed,.085,.93)}
+ }else if(mode==='probe'&&check15.part===2){
+  // The controller itself is being tested. Only the menu button keeps its meaning.
  }else if(mode==='studio'){if(edge(1))back();if(edge(4))turnClip(-1);if(edge(5))turnClip(1);look+=dt*(ax[0]||0)*2}
  else {
   let focus=focusables(),j=focus.indexOf(document.activeElement);
@@ -235,7 +285,7 @@ function hud(){
  $('alert').hidden=P.alert<=.001;$('alert').firstChild.style.transform='scaleX('+P.alert+')';
  let p=P;
  function txt(id,v){if($(id).textContent!==v)$(id).textContent=v}
- txt('area',(demo?'DEMO　':practice?'ÜBUNG　':'0'+(p.cp+1)+' / 08　')+stops[p.cp][2]);txt('art','✦ '+bits(p.paint)+'/3');txt('stars','Dosen '+bits(p.coins));txt('timer',fmt(p.time+p.penalty));txt('hint',cue(p));txt('state',clips[p.k][0]+'　'+(p.mode?visualSpeed:hypot(p.vx,p.v)).toFixed(1)+' m/s'+(p.chain>1?'　×'+p.chain:''));
+ txt('area',(demo?'DEMO　':practice?'ÜBUNG　':'0'+(p.cp+1)+' / 08　')+stops[p.cp][2]);txt('art','✦ '+bits(p.paint)+'/3');txt('stars','Dosen '+bits(p.coins));txt('timer',fmt(p.time+p.penalty));hint13(cue(p));txt('state',clips[p.k][0]+'　'+(p.mode?visualSpeed:hypot(p.vx,p.v)).toFixed(1)+' m/s'+(p.chain>1?'　×'+p.chain:''));
  $('bar').style.transform='scaleX('+clamp(p.s/140)+')';$('flash').hidden=p.show<=0;txt('flash',p.notice)
 }
 function camFollow(dt){
@@ -267,27 +317,41 @@ function camFollow(dt){
  focus.z-=cos(ang)*(p.mode==='spray'?0:1.53);focus.x+=sin(ang)*(p.mode==='spray'?0:1.53);
  camera.lookAt(focus);camera.fov=(camera.aspect<.88?69:56)+(calm?0:rush*5.2)
 }
+// Ground beside the figure, in its own directions.
+function ground12(x,z){
+ let c=cos(actor.root.rotation.y),s=sin(actor.root.rotation.y),g=townSurface(P.x+c*x+s*z,-P.s-s*x+c*z,P.y+.36);
+ return g?g.y-P.y:null
+}
 function draw(dt=0){
  let play=mode==='game'||mode==='place',studio=mode==='studio',k=play?P.k:studio?$('anim').value:'pose',portrait=camera.aspect<=1;
  actor.root.visible=true;world.env.visible=play&&!free;if(town)town.root.visible=free;
  if(free&&play){
-  let phase=writing?writing.t:['idle','hide'].includes(k)?P.t/clips[k][1]:P.mode==='ink'&&k!=='run'?sprayPhase():P.phase;
-  actor.pose(k,phase,clamp(P.t/clips[k][1]),dt,k==='spray'&&P.mark?.site!=null?P.mark.dir:0);actor.root.position.set(P.x,P.y,-P.s);actor.root.rotation.y=P.face;actor.grip11(P);
-  townCam(dt);if(writing||mode==='place')focusArt();else showFinal7(dt);raceHud();townHud();trailHud9();hud10();camera.updateProjectionMatrix();town.update(dt);renderer.render(scene,camera);return
+  // Spraying a field of the open wall: the simulation only knows that the figure stands there.
+  const work=night&&working15(P);if(work)k='spray';
+  let phase=work?night.ticks*H/1.5:writing?writing.t:['idle','hide'].includes(k)?P.t/clips[k][1]:P.mode==='ink'&&k!=='run'?sprayPhase():P.phase;
+  actor.pose(k,phase,clamp(P.t/clips[k][1]),dt,k==='spray'&&P.mark?.site!=null?P.mark.dir:0);actor.root.position.set(P.x,P.y,-P.s);actor.root.rotation.y=heading15(actor,P,dt);carry15(actor,P,dt,writing||mode==='place'?null:sight15(P,dt));actor.footing12(P,dt,ground12);actor.grip11(P,dt);hopPose16(actor,P);swimPose16(actor,P);wirePose16(actor,P);wireView16(dt);
+  townCam(dt);view15(camera);animateGold13();if(writing||mode==='place')focusArt();else showFinal7(dt);raceHud();townHud();trailHud9();hud10();camera.updateProjectionMatrix();town.update(dt);drawWires16();drawWater16(dt);paint13();return
  }
  let u=studio?(at/clips[k][1])%1:play?clamp(P.t/clips[k][1]):clock/2.4;
  let phase=writing?writing.t:play?(['idle','hide','spray'].includes(k)?P.t/clips[k][1]:P.phase):u;
- actor.pose(k,phase,u,dt);actor.root.position.set(play?P.x:0,play?P.y:0,play?-P.s:-3);actor.root.rotation.y=play?P.face:studio?look:-.79;
+ actor.pose(k,phase,u,dt);actor.root.position.set(play?P.x:0,play?P.y:0,play?-P.s:-3);actor.root.rotation.y=play?heading15(actor,P,dt):studio?look:-.79;if(play){carry15(actor,P,dt);actor.grip11(P,dt)}else if(studio)show16(actor,k,u);
  if(play){camFollow(dt);if(writing||mode==='place')focusArt();hud()}else{
   let f=studio?3.25:portrait?4.37:2.88,shift=studio?0:portrait?.056*camera.aspect*f:.205*camera.aspect*f*.96;
   camera.fov=50;camera.position.set(-shift,studio?1.07:portrait?1.52:1.08,-3+f);camera.lookAt(-shift,studio?1.04:portrait?.07:1.03,-3);
  }
- world.showLanding(play&&predict?forecast(heldInput):null);camera.updateProjectionMatrix();world.update(clock,actor,play,k);renderer.render(scene,camera)
+ world.showLanding(play&&predict?exact12(()=>forecast(heldInput)):null);camera.updateProjectionMatrix();world.update(clock,actor,play,k);paint13()
+}
+// Nothing on the screen changes for a moment: the figure stands, nobody touches anything, no patrol walks by.
+const calm15={yaw:0,pitch:0,time:0};
+function still15(){return calm15.time>.6}
+function settle15(dt){
+ const s=calm15,i=heldInput||{};
+ s.time=yaw===s.yaw&&pitch===s.pitch&&P.k==='idle'&&!P.mode&&!i.x&&!i.z&&!i.jump&&!night&&!writing&&P.show<=0?s.time+dt:0;s.yaw=yaw;s.pitch=pitch
 }
 function frame(ms){
- requestAnimationFrame(frame);let dt=last?clamp((ms-last)/1000,0,.125):0;last=ms;
+ requestAnimationFrame(frame);if(!due13(ms))return;const gap=last?(ms-last)/1000:0;let dt=clamp(gap,0,.125);last=ms;
  if(inkQueue.length&&!document.hidden)drawQueue(8);
- let pad=padInput(dt);if(mode==='game'&&!writing)aimStick(dt);if(!['studio','game','home'].includes(mode)||document.hidden)return;
+ let pad=padInput(dt);if(mode==='game'&&!writing){aimStick(dt);followStep13(dt)}if(!['studio','game','home'].includes(mode)||document.hidden){rest13(dt);return}
  if(mode==='game'){
   if(!free&&(waitFor||checkGate())){
    if(repaint){draw(0);repaint=false}
@@ -297,16 +361,19 @@ function frame(ms){
   while(acc+1e-10>=H){
    if(checkGate())break;
    if(demo&&frameNo>=guide.length){takeOver();say('Lauf beendet · Training aktiv');break}
-   heldInput=demo?guide[frameNo++]:sample(pad);
-   if(writing){if(!free&&P.moving)P.time=++P.ticks*H;acc-=H;if(heldInput.low&&!heldInput.softLow||heldInput.jump){endWriting(false);break}if(night)tick10();if(!writing)break;writeTick(H);if(!writing)break;continue}
-   let ox=P.x,oy=P.y,os=P.s;if(free){let from=P.launch;exploreStep(heldInput);raceStep(heldInput,from);tick10()}else step(heldInput);if(mode!=='game'){acc=0;return}visualSpeed=hypot(P.x-ox,P.y-oy,P.s-os)/H;acc-=H;
+   heldInput=demo?guide[frameNo++]:night?.view?{}:sample(pad);
+   if(writing){glide.at=null;if(!free&&P.moving)P.time=++P.ticks*H;acc-=H;if(heldInput.low&&!heldInput.softLow||heldInput.jump){endWriting(false);break}if(night)tick10();if(!writing)break;writeTick(H);if(!writing)break;continue}
+   mark12();let ox=P.x,oy=P.y,os=P.s;if(free){let from=P.launch;exploreStep(heldInput);raceStep(heldInput,from);tick10()}else step(heldInput);if(mode!=='game'){acc=0;return}visualSpeed=hypot(P.x-ox,P.y-oy,P.s-os)/H;acc-=H;
    if(P.done){draw(dt);finish();return}
    if(checkGate())break
   }
  }
  if(mode==='studio'){at+=dt*(half?.5:1);if(spin)look+=dt*.73}
- adapt(dt);
- clock+=dt;draw(dt)
+ if(mode==='game'){settle15(dt);if(gap>0&&gap<1)tally15(gap)}const skip=adapt(dt);if(mode==='game'&&free&&!night&&!P.race&&!writing)learnTick13(dt);
+ clock+=dt;
+ if(mode!=='game'){draw(dt);return}
+ foley12();if(skip)return;
+ if(writing)draw(dt);else between12(acc,()=>draw(dt))
 }
 
 let gpu,cpu,soft=false,lost=false,graphics='auto';
@@ -326,11 +393,11 @@ async function init(){
   const vendor=probe?.getExtension('WEBGL_debug_renderer_info');
   soft=!probe||!!vendor&&/swiftshader|llvmpipe|software/i.test(probe.getParameter(vendor.UNMASKED_RENDERER_WEBGL));
   probe?.getExtension('WEBGL_lose_context')?.loseContext();probe=null;
-  getPrefs();menuIcons();
-  chooseRenderer();window.addEventListener('resize',resize);await document.fonts.load('24px Display');world=city(scene);
-  canvas3.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;unfocus();chooseRenderer();if(mode==='pause')say('CPU-Grafik aktiv')});
-  canvas3.addEventListener('webglcontextrestored',()=>{lost=false;chooseRenderer()});
-  draw();requestAnimationFrame(frame)
+  getPrefs();menuIcons();learnStart13(menu13());
+  chooseRenderer();recall13();window.addEventListener('resize',resize);await document.fonts.load('24px Display');world=city(scene);
+  canvas3.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;unfocus();chooseRenderer();fresh12();if(mode==='pause')say('CPU-Grafik aktiv')});
+  canvas3.addEventListener('webglcontextrestored',()=>{lost=false;shades13.at=null;fresh12();chooseRenderer()});
+  draw();requestAnimationFrame(frame);setTimeout(warm13,500);setTimeout(idle14,700)
  }catch(e){$('fail').hidden=false;console.error(e)}
 }
 init()

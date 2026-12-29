@@ -53,10 +53,10 @@ function panorama(studio){
  // Screen print detail and side ink.
  for(let x=0;x<w;x+=10)for(let y=0;y<190;y+=10)if(abs(x-c)>rad*.72)oval('#16093275',x+(y%20?5:0),y,3*(1-y/190));
 }
-let prefQuality='auto',dyn=1,fastFrames=0,mirror=false,padOpacity=1,remembered=true;
+let prefQuality='auto',dyn=1,mirror=false,padOpacity=1,remembered=true;
 const prefsKey='dv.aareplay.settings.8';
 function savePrefs(){
- try{localStorage.setItem(prefsKey,JSON.stringify({prefQuality,graphics,lookSpeed,mobile,calm,sound,predict,assist,allowDrag,mirror,padOpacity}));remembered=true}catch{remembered=false}
+ try{localStorage.setItem(prefsKey,JSON.stringify({prefQuality,graphics,effects,lookSpeed,mobile,calm,sound,volume,predict,assist,allowDrag,mirror,padOpacity,followCam,twoSticks16:viewPad,buzz,bigUi,rate13,showRate13,steps13:learn13.mask,penFeel14:feel14.pen,handFeel14:feel14.hand,penTilt15:feel14.tilt,music}));remembered=true}catch{remembered=false}
 }
 function getPrefs(){
  try{
@@ -64,14 +64,22 @@ function getPrefs(){
   let bool=(k,d)=>typeof a[k]==='boolean'?a[k]:d;
   if(['auto','0.75','1','1.35','2'].includes(a.prefQuality))prefQuality=a.prefQuality;
   if(['auto','gpu','cpu'].includes(a.graphics))graphics=a.graphics;
+  if(['auto','0','1','2'].includes(a.effects))effects=a.effects;
+  followCam=bool('followCam',true);viewPad=bool('twoSticks16',true);buzz=bool('buzz',true);bigUi=bool('bigUi',false);showRate13=bool('showRate13',false);
+  if(Number.isInteger(a.steps13)&&a.steps13>=0&&a.steps13<=allSteps13)learn13.mask=a.steps13;
+  if(['auto','max','30'].includes(a.rate13))rate13=a.rate13;
+  if([0,1,2].includes(a.penFeel14))feel14.pen=a.penFeel14;
+  if([0,1].includes(a.handFeel14))feel14.hand=a.handFeel14;
+  feel14.tilt=bool('penTilt15',true);
   if([.65,1,1.45].includes(a.lookSpeed))lookSpeed=a.lookSpeed;
   if([1,.8,.6].includes(a.padOpacity))padOpacity=a.padOpacity;
-  mobile=bool('mobile',mobile);calm=bool('calm',calm);sound=bool('sound',sound);mirror=bool('mirror',false);
+  if([.5,1,1.6].includes(a.volume))volume=a.volume;
+  mobile=bool('mobile',mobile);calm=bool('calm',calm);sound=bool('sound',sound);music=bool('music',false);mirror=bool('mirror',false);
   predict=bool('predict',predict);assist=bool('assist',assist);allowDrag=bool('allowDrag',allowDrag)
  }catch{remembered=false}
 }
 function fitBuffer(){
- let w=max(1,innerWidth),h=max(1,innerHeight),cpu=!!renderer.isCPU,auto=prefQuality==='auto',stage=mode==='home'||mode==='studio'||mode==='info'||mode==='help'&&!helpFromGame||mode==='training';
+ let w=max(1,innerWidth),h=max(1,innerHeight),cpu=!!renderer.isCPU,auto=prefQuality==='auto',stage=mode==='home'||mode==='studio'||mode==='info'||mode==='help'&&!helpFromGame||mode==='training'||mode==='mission'&&!night;
  let budget=auto?(cpu?(stage?2073600:940000):3686400):({'0.75':520000,'1':cpu?1250000:2400000,'1.35':cpu?2073600:4200000,'2':cpu?3686400:8200000})[prefQuality];
  let target=auto?min(stage?max(1.4,devicePixelRatio):devicePixelRatio,2):Number(prefQuality);
  quality=min(target,sqrt(budget/(w*h)),4096/max(w,h))*(auto&&!stage?dyn:1);
@@ -83,24 +91,14 @@ function fitBuffer(){
  $('panorama').hidden=!stage;
  if(stage)panorama(mode==='studio');
 }
-function adapt(dt){
- if(prefQuality!=='auto'||mode!=='game'||dt<=0||dt>.115||document.hidden)return;
- slowFrames=dt>.045?slowFrames+1:max(0,slowFrames-1);
- fastFrames=dt<.026?fastFrames+1:max(0,fastFrames-3);
- if(slowFrames>=18||fastFrames>=135){
-  let d=clamp(Math.round((dyn+(slowFrames>=18?-.125:.125))*8)/8,.625,1);
-  if(d!==dyn){dyn=d;fitBuffer()}
-  slowFrames=fastFrames=0
- }
-}
 function visualSetup(){
- $('touch').classList.toggle('mirror',mirror);$('touch').style.opacity=padOpacity;
+ $('touch').classList.toggle('mirror',mirror);$('touch').classList.toggle('pad13',viewPad||!allowDrag);document.documentElement.classList.toggle('gross13',bigUi);$('touch').style.opacity=padOpacity;
  if(!renderer)return;
  fitBuffer();canvas3.inert=!['game','studio','place'].includes(mode);
 }
 function glyph(d){return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="'+d+'"/></svg>'}
 function menuIcons(){
- for(let [id,d] of Object.entries({practice:'M2 20h6v-6h6V8h8M4 10l8-8m-6 0h6v6',show:'M2 7l10-5 10 5v10l-10 5-10-5zM2 7l10 5 10-5M12 12v10',watch:'M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11zM17 2v6m-3-3h6',help:'M3 6h4m4 0h10M3 18h9m4 0h5M3 12h12m4 0h2M7 4v4m8 2v4m-3 2v4'}))$(id).insertAdjacentHTML('afterbegin',glyph(d));
+ for(let [id,d] of Object.entries({practice:'M2 20h6v-6h6V8h8M4 10l8-8m-6 0h6v6',show:'M2 7l10-5 10 5v10l-10 5-10-5zM2 7l10 5 10-5M12 12v10',watch:'M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11zM17 2v6m-3-3h6',help:'M3 6h4m4 0h10M3 18h9m4 0h5M3 12h12m4 0h2M7 4v4m8 2v4m-3 2v4',badge:'M9 9h7v13H9zM11 5h3v4h-3zM4 4l3 1M3 9h3M5 14l2-1',courier:'M3 6h18v13H3zM3 7l9 7 9-7',voll:'M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6',info:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20M12 11v6M12 7h.01'}))$(id).insertAdjacentHTML('afterbegin',glyph(d));
  $('atlas').insertAdjacentHTML('afterbegin',glyph('M2 5l6-3 8 3 6-3v17l-6 3-8-3-6 3zM8 2v17m8-14v17'));
 }
 
@@ -113,9 +111,10 @@ function endRace(){
  $('hud').classList.remove('racing');$('trial').hidden=true;
  $('pen').disabled=$('use').disabled=false
 }
+const trialKey=id=>'dv.aareplay.r8.trial.'+id;
 function trialBest(id){
- try{let ticks=Number(localStorage.getItem('dv.aareplay.r8.trial.'+id));if(Number.isSafeInteger(ticks)&&ticks>0&&ticks<86400/H)return ticks}catch{}
- return 0
+ let best=0;try{let ticks=Number(localStorage.getItem(trialKey(id)));if(Number.isSafeInteger(ticks)&&ticks>0&&ticks<86400/H)best=ticks}catch{}
+ return best16(trialKey(id),best)
 }
 function startRace(id){
  enterTown(id?9:3);
@@ -155,13 +154,16 @@ function raceStep(input,launch){
  }
  r.splits.push(r.ticks);events('cp');
  if(r.splits.length<(r.id?2:3))return;
- let win=!r.best||r.ticks<r.best,recorded=true;
- if(win)try{localStorage.setItem('dv.aareplay.r8.trial.'+r.id,''+r.ticks)}catch{recorded=false}
+ r.best=trialBest(r.id)||r.best;let win=!r.best||r.ticks<r.best,recorded=true;
+ if(win||loose16[trialKey(r.id)]===r.best)recorded=storeBest16(trialKey(r.id),win?r.ticks:r.best);
  endRace();P.show=0;
  dialog('finish',races[r.id]+' · Ziel','<h2>'+fmt(r.ticks*H)+(win?'　Bestzeit':'')+'</h2>'+r.splits.map((t,j)=>'<div class="row">'+(r.id?['Erster First','Landung'][j]:['Westufer','Flussmitte','Insel'][j])+'<b>'+fmt(t*H)+'</b></div>').join('')+'<p>'+(r.best?'Bisherige Bestzeit '+fmt(r.best*H):'Erster Lauf')+(recorded?'':' · Nur Sitzung')+'</p>',[['Weiter in der Stadt',()=>change('game')],['Noch einmal',()=>startRace(r.id)],['Stadtkarte',townMap]])
 }
 function pauseTown8(){
  const r=P.race;
  if(r){dialog('pause',races[r.id],'<h2>'+fmt(r.ticks*H)+'</h2><p>'+(r.id?'Spring vorwärts an die Fassade. Klettere aufs Dach und spring mit Anlauf nach links zum nächsten Haus.':'Laufe über die Brücke durch die drei leuchtenden Ringe. Lande auf der Insel.')+'</p><p>'+(r.best?'Bestzeit '+fmt(r.best*H):'Noch keine Bestzeit')+'</p>',[['Weiter',()=>change('game')],['Neu starten',()=>startRace(r.id)],['Optionen',()=>help(true)],['Lauf beenden',()=>{endRace();change('game')}]]);return}
- dialog('pause','Freilauf',(outdated?'<p>Ein anderer Tab hat weitergespielt. Dieser Tab speichert nicht mehr. Seite neu laden, um dort anzuschliessen.</p>':'')+'<div class="row">Entdeckungen<b>'+visits.size+' / 6</b></div><div class="discover">'+['Farbe','Dächer','Einblick','Steg','Insel','Dachsprung'].map(s=>'<span>'+(visits.has(s)?'✓ ':'○ ')+s+'</span>').join('')+'</div><p>Stadtkarte · Spraytour, Schnellreise und Zeitläufe</p>',[['Weiter',()=>change('game')],['Stadtkarte',townMap],['Optionen',()=>help(true)],['Sicherer Ort',()=>{returnSafe();change('game')}],['Spielstand',backup9],['Hauptmenü',()=>change('home')]])
+ const trouble=rawSave(journal12)!==null?'<p class="warn13">Das Laden einer Datei blieb unklar. Gespeichert wird erst wieder, wenn du es unter Spielstand klärst.</p>':outdated?'<p class="warn13">Ein anderer Tab hat weitergespielt. Dieser Tab speichert nicht mehr. Seite neu laden, um dort anzuschliessen.</p>':'';
+ const tile=(name,now,all)=>'<div class="tile13"><b>'+now+(all?'<small> / '+all+'</small>':'')+'</b><span>'+name+'</span>'+(all?'<i class="bar13"><i data-part="'+now/all+'"></i></i>':'')+'</div>';
+ dialog('pause','Pause',trouble+'<div id="tiles13">'+tile('Tore',scoreWalls(),4)+tile('Goldene Dosen',count13(),12)+tile('Entdeckungen',visits.size,found16.length)+tile('Bester Flow',deeds.best,0)+'</div><div class="discover">'+found16.map(s=>'<span>'+(visits.has(s)?'✓ ':'○ ')+s+'</span>').join('')+'</div>',[['Weiter',()=>change('game')],['Stadtkarte',townMap],['Optionen',()=>help(true)],['Sicherer Ort',()=>{returnSafe();change('game')}],['Spielstand',backup9],['Hauptmenü',()=>change('home')]]);
+ for(const e of $('tiles13').querySelectorAll('[data-part]'))e.style.transform='scaleX('+e.dataset.part+')'
 }

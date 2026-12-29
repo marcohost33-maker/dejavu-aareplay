@@ -20,7 +20,7 @@ function setGait(){
 function releasePad(left){
  const pad=left?$('stick'):$('viewStick'),id=left?owner:viewOwner,v=left?stick:viewStick;
  if(left)owner=null;else viewOwner=null;
- v.x=v.z=0;pad.firstElementChild.style.transform='';pad.classList.remove('held');
+ v.x=v.z=0;pad.firstElementChild.style.transform='';pad.style.transform='';pad.classList.remove('held');
  if(left)setGait();
  if(id!=null&&pad.hasPointerCapture(id))pad.releasePointerCapture(id)
 }
@@ -36,12 +36,13 @@ function bindPad(left){
   let k=r*.85/max(1,hypot(x,y));
   pad.firstElementChild.style.transform='translate('+x*k+'px,'+y*k+'px)'
  }
- pad.onpointerdown=e=>{
-  if(own()!==null||e.button!==0||mode!=='game'||demo)return;
-  e.preventDefault();try{pad.setPointerCapture(e.pointerId)}catch{return}
+ pad.take13=e=>{
+  if(own()!==null||mode!=='game'||demo)return false;
+  try{pad.setPointerCapture(e.pointerId)}catch{return false}
   if(left)owner=e.pointerId;else {drag=null;viewOwner=e.pointerId;}
-  pad.classList.add('held');update(e)
+  pad.classList.add('held');update(e);return true
  };
+ pad.onpointerdown=e=>{if(e.button===0&&pad.take13(e))e.preventDefault()};
  pad.onpointermove=update;pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{if(own()===e.pointerId)releasePad(left)};
  pad.oncontextmenu=e=>e.preventDefault()
 }

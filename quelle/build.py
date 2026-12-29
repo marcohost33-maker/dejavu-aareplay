@@ -55,8 +55,19 @@ def fassung(vorlage):
     return treffer[1]
 
 
+def doppelte(module):
+    """Alle Module teilen einen Bereich. Dort ersetzt eine zweite Funktion gleichen Namens die erste ohne Meldung."""
+    orte = {}
+    for m in module:
+        for n in re.findall(r"^(?:async )?function\*? ?(\w+)", text(m + ".js"), re.M):
+            orte.setdefault(n, []).append(m)
+    return [f"{n} ({', '.join(o)})" for n, o in orte.items() if len(o) > 1]
+
+
 def baue():
     plan = json.loads(text("bau.json"))
+    if doppelt := doppelte(m for m in plan["module"] if m != "three.min"):
+        raise SystemExit("Funktion doppelt vergeben: " + "; ".join(doppelt))
     offen = {p.stem for p in QUELLE.glob("*.js")} ^ set(plan["module"])
     offen |= {p.name for p in QUELLE.glob("*.css")} ^ set(plan["stile"])
     if offen:

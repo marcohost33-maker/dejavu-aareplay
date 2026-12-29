@@ -1,4 +1,4 @@
-// Optional courier contract. No saved locations or patrol logs.
+// Night jobs: patrols, their senses, the scene and the display. The jobs themselves are in jobs.js. A run in progress is never saved.
 let night=null,nightSet=null;
 const jobs10=[{x:-128.6,z:83,name:'Nia'},{x:-118.04,z:83,name:'Kioskdach'},{x:-110.1,z:58,name:'Leo'}];
 const bench10={x:-118,z:70.5,w:4.3,d:.64};
@@ -14,16 +14,24 @@ function clearSight10(x,y,z,X,Y,Z){
  return true
 }
 function angle10(a){return Math.atan2(sin(a),cos(a))}
+/** How far the figure is heard, in metres. */
+function loud10(p){
+ let speed=hypot(p.vx,p.v);
+ if(p.mode==='swim')return loud16(p);
+ return (typeof writing!=='undefined'&&writing)||typeof working15==='function'&&working15(p)||p.mode==='ink'||p.k==='vault'||p.mode==='wire'||p.slide&&!p.hush?6.8:p.hush?p.land>.06?2:.65:p.land>.06?5.9:!p.ground?0:p.low?.65:speed>6?8.2:speed>1?2:0
+}
 function sense10(g,p,dt){
  let tx=p.x,tz=-p.s,dx=tx-g.x,dz=tz-g.z,d=hypot(dx,dz),head=town.map.ground(g.x,g.z)+1.64;
- let delta=angle10(Math.atan2(dx,dz)-g.angle),speed=hypot(p.vx,p.v);
+ let delta=angle10(Math.atan2(dx,dz)-g.angle);
  let low=p.low&&d>2.5,eye=p.y+(p.low?1.05:1.53),r=hypot(d,eye-head);
- let range=(g.range+(g.seen?1.4:0))*(low?.525:1);
- let fov=r<range&&(abs(delta)<g.half||d<1.35)&&abs(eye-head)<1.6+.72*d;
- let loud=(typeof writing!=='undefined'&&writing)||p.mode==='ink'||p.k==='vault'||p.slide&&!p.hush?6.8:p.hush?p.land>.06?2:.65:p.land>.06?5.9:!p.ground?0:p.low?.65:speed>6?8.2:speed>1?2:0;
+ let range=(g.range+(g.seen?1.4:0))*(g.hunt?chase16.view:1)*(low?.525:1);
+ let fov=r<range&&(abs(delta)<(g.hunt?chase16.half:g.half)||d<1.35)&&abs(eye-head)<1.6+.72*d;
+ let loud=loud10(p);
  let clear=(fov||r<loud)&&clearSight10(g.x,head,g.z,tx,eye,tz);
  g.seen=!!(fov&&clear);g.heard=!!(loud&&r<loud*(clear?1:.28));
  if(g.seen||g.heard){
+  // Own senses beat an order. The search then starts from here with the usual reach.
+  if(g.order){g.order=null;g.budget=4.2}
   g.watch=g.seen?1.9:1.12;
   let gain=g.seen?(low?.225:.82)*(1.38-.62*r/range):.46;
   g.level=g.seen?min(1,g.level+dt*gain):max(g.level,min(.40,g.level+dt*gain))
@@ -34,32 +42,63 @@ function sense10(g,p,dt){
  if(g.seen||g.heard){
   g.lastX=tx;g.lastZ=tz;
   if(g.level>=.19&&!g.path){g.path=[];g.budget=4.2;g.wait=0}
+  // Whoever runs keeps a way until the trace has moved on by some metres. A search in progress may finish.
+  if(g.hunt?g.for12&&!g.look?.search&&hypot(tx-g.for12.x,tz-g.for12.z)>1.8:g.seen||g.for12&&hypot(tx-g.for12.x,tz-g.for12.z)>.8)g.way=g.look=g.for12=null
  }
  g.walk=false;
- let X=g.side>0?g.bx:g.ax,Z=g.side>0?g.bz:g.az;
+ let {x:X,z:Z}=goal14(g);
  let investigate=g.watch>0&&g.path!=null,back=!g.watch&&g.path?.length;
- if(!g.watch&&g.path&&!back){g.path=null;g.wait=.28}
+ if(!g.watch){g.order=null;if(g.path&&!back){g.path=null;g.far=false;g.wait=.28}}
  if(g.watch){X=g.lastX;Z=g.lastZ}
  else if(back){let p=g.path.at(-1);X=p.x;Z=p.z}
+ if(investigate&&(g.hunt||!g.seen))detour10(g);
+ // On a detour the next corner leads, the last trace still decides when the search is over.
+ let there=hypot(X-g.x,Z-g.z);
+ if(investigate&&g.way){
+  while(g.way.length>1&&hypot(g.way[0].x-g.x,g.way[0].z-g.z)<.12)g.way.shift();
+  X=g.way[0].x;Z=g.way[0].z
+ }
  let D=hypot(X-g.x,Z-g.z),angle=Math.atan2(X-g.x,Z-g.z);
+ // Sent by a call and arrived: look around.
+ if(g.order&&there<1.25)angle+=1.1*sin(g.watch*2.6);
  let turn=angle10(angle-g.angle);
- g.angle+=clamp(turn,-3.22*dt,3.22*dt);
+ const quick=g.hunt?chase16.turn:3.22;g.angle+=clamp(turn,-quick*dt,quick*dt);
  g.state=g.watch?(investigate?(g.seen?'follow':'search'):'look'):back?'return':'patrol';
- if(g.watch&&!investigate||abs(turn)>.27)return;
- if(investigate&&(g.budget<=0||D<1.25||g.path.length>=64))return;
+ if(g.call&&!g.hunt||g.watch&&!investigate||abs(turn)>(g.hunt?1:.27))return;
+ if(g.order?.wait>0){g.order.wait-=dt;return}
+ if(investigate&&(g.budget<=0||there<(g.hunt?.6:1.25)||g.path.length>=(g.far===true?320:g.far||64)))return;
  if(!back&&!investigate){
   if(g.wait>0){g.wait=max(0,g.wait-dt);return}
-  if(D<.14){g.side*=-1;g.wait=.72;return}
+  if(D<.14){turn14g(g);g.wait=.72;return}
  }
- let travel=min(D,dt*(investigate?(g.seen?1.92:1.28):back?2.0:1.42),investigate?g.budget:Infinity);
+ let travel=min(D,dt*(investigate?pace16(g):back?g.far===900?2.6:2.0:1.42),investigate?g.budget:Infinity);
  let f=travel/max(.00001,D),x=mix(g.x,X,f),z=mix(g.z,Z,f);
  if(!walk9(x,z,.275)){
-  if(!investigate&&!back)g.side*=-1;
+  if(!investigate&&!back)turn14g(g,true);
   return
  }
  if(investigate){g.path.push({x:g.x,z:g.z});g.budget=max(0,g.budget-travel)}
  if(back&&D<=travel+.00001)g.path.pop();
  g.x=x;g.z=z;g.phase+=travel*4.94;g.walk=travel>.00001;
+}
+// Contact is lost and a house or wall stands between the patrol and the last trace: go around it. The search runs a little per
+// thought and knows only that trace. Time and distance of a search stay as they were. No way within twelve metres: straight on.
+// A patrol that was called has further to go and may look longer for its way.
+function detour10(g){
+ if(g.way||g.look===false)return;
+ if(!g.look){
+  if(segment9({x:g.x,z:g.z},{x:g.lastX,z:g.lastZ},.275)){g.for12={x:g.lastX,z:g.lastZ};g.look=false;return}
+  // The figure may have hugged a wall. A patrol needs more room, so it heads for free ground beside the trace.
+  let to=g.for12={x:g.lastX,z:g.lastZ},near=[to];
+  for(let r of [.45,.9])for(let j=0;j<8;j++)near.push({x:to.x+r*sin(j*PI/4),z:to.z+r*cos(j*PI/4)});
+  near=near.filter(q=>walk9(q.x,q.z,.44)&&segment9(q,to,.2)).sort((a,b)=>dist9(a,to)-dist9(b,to))[0];
+  if(!near){g.look=false;return}
+  g.look={search:street9({x:g.x,z:g.z},near),left:g.hunt?90:g.order?60:16}
+ }
+ let s=g.look.search.next(),way=s.value;
+ if(!s.done){if(!--g.look.left)g.look=false;return}
+ g.look=false;
+ if(way&&way.reduce((n,p,i)=>i?n+dist9(p,way[i-1]):0,0)<(g.hunt?chase16.reach:g.order?26:12))g.way=way.slice(1)
 }
 // Nia recommends a route. Mission validation always uses the real destination.
 let assist11=true;
@@ -71,7 +110,7 @@ const legs11=[
  {x:-110.2,z:58,name:'Leo',tip:'Nia · Leise zum grünen Ziel'}
 ];
 function waypoint11(){
- if(!assist11||night.step!==2)return jobs10[night.step];
+ if(!assist11||night.step!==2||post14()!==posts14[0])return next14();
  let z=-P.s;
  if(P.x>-111.85&&z<72)return legs11[4];
  if(P.surface==='Dach'&&abs(P.x+118)<7&&abs(z-83)<9&&P.y>town.map.ground(P.x,z)+3)return legs11[0];
@@ -84,90 +123,109 @@ function guidance11(){
  if(P.mode==='hang')return 'Seitwärts hangeln · Vorwärts hoch';
  if(P.mode==='climb'||P.mode==='pull')return 'Vorwärts halten · Hochziehen';
  if(P.mode==='vault')return 'Schwung mitnehmen';
- if(night.step===0)return 'Zur pinken Kurierin';
- if(night.step===1)return P.surface==='Dach'?'Mappe auf dem First':'Zur Kioskwand + Sprung';
+ if(night.hunt)return flee16(night);
+ const caller=night.guards.find(g=>g.call),q=waypoint11(),step=post14().steps[night.step],near=night.guards.reduce((n,g)=>min(n,hypot(g.x-P.x,g.z+P.s)),99);
+ if(caller)return 'Raus aus der Sicht · Funkspruch stören!';
+ if(working15(P))return near<8.5?'Streife hört dich · Geh in Deckung!':'Sprüht · Stehen bleiben';
+ if(step.thing==='mappe')return P.surface==='Dach'?'Mappe auf dem First':step.tip;
  if(!P.ground&&P.vy< -2)return P.vy< -11?'Jetzt Tief / C zum Abfedern':'Landung vorbereiten';
- if(assist11&&P.surface==='Dach'&&waypoint11()===legs11[0]&&-P.s<78){
+ if(q===legs11[0]&&-P.s<78){
   let a=night.guards[0];return a.x> -124?'Nia · Warte auf dem Dach':'Nia · Wache weiter weg · Landung mit Tief'
  }
  if(g.level>.56)return g.seen?'Sichtkontakt · Hinter die Ecke!':'Leise bleiben · Streife sucht';
- return waypoint11().tip||'Leise zu Leo bei Gelato'
+ if(q.roof&&P.surface==='Dach')return hypot(q.x-P.x,q.z+P.s)<14?q.name+' · Auf den First':q.tip;
+ return q.tip||step.tip
 }
-function start10(){
+function start10(key){
+ const p=posts14.find(p=>p.key===key&&open15(p))||posts14.find(p=>p.key===night?.post)||posts14[0],s=p.start;
  leave10();enterTown(10,true);clearTrail();
- night={step:0,ticks:0,caught:0,guards:officers10(),vaults:0,peak:0,soft:0,grace:0};
- if(!nightSet)nightSet=scene10();nightSet.root.visible=true;
- yaw=-2.996;pitch=.3;P.face=.63;P.show=0;draw(.05)
+ night={post:p.key,step:0,got:0,ticks:0,caught:0,guards:p.guards(),vaults:0,peak:0,soft:0,grace:0,check:null,calls:0,broken:0,hush14:0};
+ wallNow15();
+ // Whoever takes a job sets out rested. Otherwise an old fall would decide over a star.
+ bag.hp=100;if(!nightSet)nightSet=scene10();nightSet.root.visible=true;
+ if(s){const g=base14(s);P={...blank(),x:s.x,s:-s.z,y:g.y,wallT:0,surface:g.type,safe:[s.x,g.y,-s.z]}}
+ yaw=s?s.yaw:-2.996;pitch=s?s.pitch:.3;P.face=s?s.face:.63;P.show=0;draw(.05)
 }
 function leave10(){
  if(!night)return;
- night=null;nightSet.root.visible=false;
- $('job10').hidden=true;$('hud').classList.remove('on10');$('atlas').lastChild.textContent=' Karte'
+ night=null;wallNow15();nightSet.root.visible=false;
+ $('job10').hidden=true;$('hud').classList.remove('on10','view15');$('atlas').lastChild.textContent=' Karte'
 }
 function align10(){
  if(!night||P.mode||writing)return false;
  let o=waypoint11();yaw=Math.atan2(o.x-P.x,-P.s-o.z)+(night.step===0?-.27:0);
- pitch=night.step===1?.155:P.surface==='Dach'?.62:.26;return true
+ pitch=o.roof&&P.surface!=='Dach'?.155:P.surface==='Dach'?.62:.26;return true
 }
 function caught10(){
- let n=night;if(writing)endWriting(false);if(P.mode==='ink')cancelPaint();
- let q=n.step===2?jobs10[1]:{x:-126.415,z:80.2};
- let s=townSurface(q.x,q.z,100);
+ let n=night;if(writing)endWriting(false);if(P.mode==='ink')cancelPaint();if(typeof endFlow13==='function')endFlow13();
+ const q=n.check||post14(n).check,s=base14(q);
  P={...blank(),x:q.x,y:s.y,s:-q.z,surface:s.type,ticks:P.ticks,time:P.time,wallT:0,safe:P.safe};
- let who=n.guards.find(g=>g.level>=1)?.role||'Streife';n.caught++;n.guards=officers10();n.grace=1.5;clear();align10();say(who+' · Entdeckt! Zurück am Kontrollpunkt',1.8)
+ let who=n.guards.find(g=>g.hunt)?.role||'Streife';n.caught++;calm16(n);n.guards=post14(n).guards();n.grace=1.5;n.hush14=0;clear();align10();say(who+' · Erwischt! Zurück am Kontrollpunkt',1.8)
 }
 function tick10(){
  let n=night;if(!n||mode!=='game')return;
  n.ticks++;n.grace=max(0,n.grace-H);
+ if(n.ticks%6===0)for(let g of n.guards)g.was={x:g.x,z:g.z,angle:g.angle,phase:g.phase};
  if(n.ticks%6===0&&!n.grace){
-  for(let g of n.guards){sense10(g,P,6*H);n.peak=max(n.peak,g.level);if(g.heard)n.noise=true}
-  if(n.guards.some(g=>g.level>=1)){caught10();return}
+  const p=n.view?{x:P.x,y:P.y,s:-1e4,vx:0,v:0,ground:true}:P;// the last look is undisturbed
+  for(let g of n.guards){sense10(g,p,6*H);n.peak=max(n.peak,g.level);if(g.heard)n.noise=true}
+  radio14(n,6*H);
+  if(!n.view&&hunt16(n,6*H)){caught10();return}
  }
  if(!P.ground||P.mode||writing)return;
- let q=jobs10[n.step];
- if(hypot(P.x-q.x,-P.s-q.z)>(n.step===1?1.97:2.15))return;
- if(n.step===1?P.surface!=='Dach':abs(P.y-town.map.ground(q.x,q.z))>.7)return;
- if(n.step===0){n.step=1;say('Nia  ·  Hol die Mappe vom Kioskdach!',2.4)}
- else if(n.step===1){n.step=2;say(assist11?'Mappe dabei · Die Linie zeigt Nias Weg':'Mappe dabei · Bring sie zu Leo',1.25)}
- else finish10()
+ if(advance14(n))finish10()
 }
 function finish10(){
- let n=night,s=fmt(n.ticks*H);leave10();clearTrail();
- dialog('finish','Bei Leo angekommen','<p>Leo hängt die Skizzen bei Gelato aus.</p><div class="row">Laufzeit<b>'+s+'</b></div><div class="row">Entdeckt<b>'+n.caught+' ×</b></div><div class="row">Hürden genommen<b>'+n.vaults+' ×</b></div><div class="row">Abgefedert<b>'+n.soft+' ×</b></div><div class="row">Höchste Aufmerksamkeit<b>'+Math.round(n.peak*100)+' %</b></div><p class="rank10">'+(!n.caught?(!n.noise&&n.peak<.4?'Lautlos':'Unentdeckt'):'Zugestellt')+'</p>',[['Freilauf',()=>change('game')],['Nochmal',start10],['Hauptmenü',()=>change('home')]])
+ const n=night,p=post14(n),t=n.ticks*H,stars=stars14(p,n.ticks,n.caught+(n.spotted||0)),old=(readNights14(),nights14[p.key]),best=!old||n.ticks<old[0],kept=keep14(p,n.ticks,stars);
+ const after=posts14.find(q=>open15(q)&&!nights14[q.key])||posts14.slice(posts14.indexOf(p)+1).find(open15),count=count15(),row=(a,b)=>'<div class="row">'+a+'<b>'+b+'</b></div>';
+ leave10();clearTrail();dawn15();if(p.key==='morgen')yaw=Math.atan2(wall15.x-P.x,-P.s-wall15.z);
+ dialog('finish',p.end[0],wallView15(count)+'<p>'+p.end[1]+'</p>'+said15(word15(n,stars))+'<p class="stars14" role="img" aria-label="'+bits(stars)+' von 3 Sternen">'+row14(stars)+'</p>'+
+  row('Laufzeit',fmt(t)+(best&&old?' · Bestzeit':''))+row('Unter '+fmt(p.goal).slice(0,-3),stars&4?'✓':'–')+row('Entdeckt',(n.spotted||0)+' × · abgehängt '+(n.shaken||0)+' ×')+row('Funkrufe',n.calls+' · gestört '+n.broken)+row('Hürden und Landungen',n.vaults+' · '+n.soft)+row('Höchste Aufmerksamkeit',Math.round(n.peak*100)+' %')+
+  '<p class="rank10">'+(!n.caught&&!n.spotted?(!n.noise&&n.peak<.4?'Lautlos':'Unentdeckt'):n.caught?'Zugestellt':'Abgehängt')+(kept?'':' · Speicher blockiert, gilt nur jetzt')+'</p>',
+  [after?['Nacht '+(posts14.indexOf(after)+1)+': '+after.title,()=>briefing10(after.key)]:['Freilauf',()=>change('game')],['Nochmal',()=>start10(p.key)],['Alle Nächte',()=>briefing10(p.key)],['Hauptmenü',()=>change('home')]]);showWall15()
 }
-function briefing10(){
- dialog('mission',night?'Nachtpost · Pause':'Nachtpost','<div id="brief10"><strong>01　Nia</strong><span>Am Kiosk die Kurierin in Pink treffen.</span><strong>02　Dach</strong><span>Zur Fassade laufen, springen und vorwärts halten. Die Mappe liegt auf dem First.</span><strong>03　Leo</strong><span>Zum grünen Ziel bei Gelato. Vor der Landung Tief oder C drücken. Im Sprint mit Sprung über die Bank und die Gartenmauer.</span></div><p>Streifen folgen dir auf Sicht und prüfen den letzten Kontakt. Nutze Deckung. Volle Anzeige bringt dich zum Kontrollpunkt zurück.</p><label class="radio11"><input type="checkbox" id="guide11" '+(assist11?'checked':'')+'> Nias Funk · Etappenziele auf dem Radar</label><p>Radar antippen oder F zum Ausrichten. Auftrag nur für diese Sitzung.</p>',
- night?[['Weiter',()=>change('game')],['Neustart',start10],['Optionen',()=>help(true)],['Auftrag verlassen',()=>{leave10();enterTown(10,true)}]]:[['Auftrag starten',start10],['Zurück',()=>change('home')]]);
+let pick14='post';
+const said15=([who,text])=>'<p class="said15"><b class="'+who.toLowerCase()+'15">'+who+'</b>'+text+'</p>';
+/** One line that fits this run. */
+function word15(n,stars){
+ if(n.caught>1)return ['Nia','Halb so wild. Morgen erinnert sich keiner mehr an dich.'];
+ if(n.broken)return ['Leo','Du bist ihnen glatt in den Funk gelaufen. Gut so.'];
+ if(stars===7&&!n.noise)return ['Nia','Dich hat niemand gesehen und niemand gehört. Nicht einmal ich.'];
+ if(stars===7)return ['Leo','Schon da? Ich habe noch nicht einmal die Dosen geschüttelt.'];
+ if(n.spotted&&!n.caught)return ['Leo','Sie waren dir auf den Fersen, und du bist trotzdem da. Sauber abgehängt.'];
+ if(!n.caught)return ['Nia','Unentdeckt. Lass dir ruhig Zeit, das Bild läuft nicht weg.'];
+ return ['Leo','Einmal erwischt, trotzdem angekommen. Zählt.']
+}
+/** The open wall as it stands, above the text. */
+const wallView15=n=>'<figure id="wall15"><canvas width="900" height="300" role="img" aria-label="Die Freie Wand nach '+n+' von 5 Nächten"></canvas><figcaption>Freie Wand · '+(n===5?'Das Morgenbild ist fertig':n+' / 5 Nächte')+'</figcaption></figure>';
+function showWall15(){
+ const c=$('wall15')?.firstChild;if(!c)return;
+ drawMural15(c.getContext('2d'),done15(),c.width,c.height)
+}
+function brief14(){
+ const p=posts14.find(p=>p.key===pick14),b=nights14[p.key],shut=!open15(p),go=$('sheet').querySelector('.major'),nr=q=>'Nacht '+(posts14.indexOf(q)+1);
+ if(!night){go.disabled=shut;go.textContent=shut?'Noch zu':nr(p)+' starten'}
+ // Under way only the way matters. A closed night says what it waits for.
+ $('talk15').innerHTML=night?'':'<h2>'+nr(p)+' · '+p.title+'<small>'+p.note+'</small></h2>'+(shut?'<p>Öffnet nach '+posts14.filter(q=>p.needs.includes(q.key)&&!nights14[q.key]).map(q=>nr(q)+' · '+q.title).join(', ')+'.</p>':p.talk.map(said15).join(''));
+ $('brief10').hidden=$('aim14').hidden=shut;
+ $('brief10').innerHTML=p.brief.map(([a,b],i)=>'<strong>0'+(i+1)+'　'+a+'</strong><span>'+b+'</span>').join('');
+ $('aim14').textContent='★\xa0Zustellen　★\xa0Nie\xa0entdeckt　★\xa0Unter\xa0'+fmt(p.goal).slice(0,-3)+(b?'　·　Bestzeit '+fmt(b[0]*H):'')
+}
+function briefing10(key){
+ const now=night&&post14();readNights14();if(now)pick14=now.key;else if(typeof key==='string')pick14=key;
+ // Without a choice of one's own: the first night that is still open.
+ else pick14=(posts14.find(p=>open15(p)&&!nights14[p.key])||posts14.find(p=>p.key===pick14)).key;
+ const cards=now?'':'<div id="posts14" role="radiogroup" aria-label="Nacht wählen">'+posts14.map((p,i)=>{const n=nights14[p.key]?.[1]||0,shut=!open15(p);return '<label'+(shut?' class="shut15"':'')+'><input type="radio" name="post14" value="'+p.key+'"'+(p.key===pick14?' checked':'')+'><b><em>'+(i+1)+'</em><span>'+p.title+'</span></b>'+(shut?'<i>Noch zu</i>':'<i role="img" aria-label="'+bits(n)+' von 3 Sternen">'+row14(n)+'</i>')+'</label>'}).join('')+'</div>';
+ dialog('mission',now?now.title+' · Pause':'Nachtpost',(now?'':'<div id="nights15">'+wallView15(count15())+cards+'</div>')+'<div id="talk15"></div><div id="brief10"></div><p id="aim14"></p><p>Streifen folgen dir auf Sicht und prüfen den letzten Kontakt. Wer dich zu lange sieht, <b>ruft per Funk Hilfe</b>: Verschwinde vorher, dann bricht der Ruf ab. Volle Anzeige heisst: Sie <b>rennen dir nach</b>. Häng sie im Sprint ab, um die Ecke, über Mauern oder aufs Dach. Nur wer gegriffen wird, landet am Kontrollpunkt.</p><label class="radio11"><input type="checkbox" id="guide11" '+(assist11?'checked':'')+'> Nias Funk · Etappenziele auf dem Radar</label><p class="fine14">Radar antippen oder F zum Ausrichten. Sterne und Bestzeiten bleiben, ein angefangener Auftrag nicht.</p>',
+ now?[['Weiter',()=>change('game')],['Neustart',()=>start10(now.key)],['Optionen',()=>help(true)],['Auftrag verlassen',()=>{leave10();enterTown(10,true)}]]:[['Auftrag starten',()=>start10(pick14)],['Zurück',()=>change('home')]]);
+ brief14();showWall15();
+ for(const e of document.getElementsByName('post14'))e.onchange=()=>{pick14=e.value;brief14()};
  $('guide11').onchange=e=>{assist11=e.target.checked;if(night)night.radar=null}
 }
 function benchHit10(x,z,y,h,r){
  let a=bench10;
  return abs(x-a.x)<a.w/2+r&&abs(z-a.z)<a.d/2+r&&y<a.y+.74&&y+h>a.y
 }
-function vault10(p,x,z){
- if(p.surface==='Bank'||p.surface==='Mauer')return false;
- let bench=night&&abs(p.x-bench10.x)<bench10.w/2-.18&&abs(-p.s-bench10.z)<1.85;
- let b=bench?bench10:town.near(p.x,-p.s).find(o=>o.cap10&&abs(-p.s-o.z)<o.b-.18&&abs(p.x-o.x)<o.a+1.43);
- if(!b)return false;
- let s=bench?Math.sign(p.s+b.z):Math.sign(b.x-p.x);
- let near=bench?abs(p.s+b.z)-b.d/2:abs(p.x-b.x)-b.a;
- if(!s||near<.12||near>1.43||(bench?z*s>-.65||abs(x)>.55:x*s<.65||abs(z)>.55))return false;
- let Z=bench?b.z+s*1.36:-p.s-z*.32,X=bench?p.x+x*.32:b.x+s*1.32,g=townSurface(X,Z,p.y+.42);
- if(!g||abs(g.y-p.y)>.34||blockTown(X,Z,g.y,1.91))return false;
- let top=bench?b.y+.74:b.y,arc=max(1.16,top-min(p.y,g.y)+.38);
- if(arc>1.64||top-p.y>1.13)return false;
- for(let i=1;i<25;i++){
-  let u=i/24,Y=mix(p.y,g.y,u)+arc*sin(PI*u);
-  if(blockTown(mix(p.x,X,u),mix(-p.s,Z,u),Y,1.64,.22,false,bench?true:b))return false
- }
- action('vault',.41,X,g.y,-Z);p.face=bench?s>0?0:PI:PI/2*s;p.arc10=arc;p.phase=0;return true
-}
-function leap10(p){
- let u=clamp(p.age/p.dur);p.phase=u;p.x=mix(p.fx,p.tx,u);p.s=mix(p.fs,p.ts,u);
- p.y=mix(p.fy,p.ty,u)+p.arc10*sin(PI*u);
- if(u===1){p.mode='';p.ground=true;p.v=-cos(p.face)*6.1;p.vx=sin(p.face)*6.1;p.land=.15;p.coy=.10;move('land');if(night)night.vaults++}
-}
-
 function scene10(){
  const root=group(town.root,'Nachtpost'),mat=new T.MeshBasicMaterial({vertexColors:true});
  const ink=0x15132e,white=0xfff2ce;
@@ -202,12 +260,17 @@ function scene10(){
    m=batch(arm,mat);m.part(new T.CylinderGeometry(.087,.072,.434,9),guard?0x273453:color,0,-.18,0,0,.013);
    m.box(0,-.32,0,.17,.067,.166,guard?color:white);oval(skin,0,-.46,.037,.084,.096,.084);m.finish()
   }
-  let alert;
+  let alert,radio,waves;
   if(guard){
    alert=group(g,'Aufmerksamkeit',0,2.18);
    let sign=batch(alert,mat);sign.box(0,.15,0,.086,.29,.086,0xffd443);sign.box(0,-.093,0,.093,.093,.093,0xffd443);sign.finish();
+   // The call: three waves above a radio in the raised hand. They light up one after the other until it is through.
+   radio=group(g,'Funk',0,2.12);waves=[.16,.29,.42].map((r,i)=>{
+    const wave=group(radio,'Welle'+i),b=batch(wave,mat);for(const s of [0,PI])b.part(new T.TorusGeometry(r,.03,5,12,1.5).rotateZ(-.75+s),0xff5b7d,0,.1,0,0,.012);b.finish();return wave});
+   sign=batch(radio,mat);sign.part(new T.SphereGeometry(.07,8,6),white,0,.1,0,0,.012);sign.finish();
+   sign=batch(hands[1],mat);sign.box(0,-.52,.09,.09,.2,.07,ink);sign.box(.028,-.66,.09,.018,.13,.018,ink);sign.finish()
   }
-  return {g,body,legs,hands,alert}
+  return {g,body,legs,hands,alert,radio,waves}
  }
  const crew=[citizen(0,0xff4284,0xa96040,0x361945),citizen(1,0x45f7b6,0xffc285,0x432631),citizen(2,0xffac32,0xf8b480,0x30202a),citizen(3,0x438bff,0xb8774c,0x252441)];
  let a=bench10;a.y=town.map.ground(a.x,a.z);
@@ -215,30 +278,60 @@ function scene10(){
  for(let z of [-.245,0,.245]){m.box(0,.654,z,4.3,.113,.205,0xc26848);m.box(0,.713,z,4.3,.015,.203,0xffbb65)}
  for(let s of [-1,1]){m.box(1.68*s,.32,0,.16,.64,.61,ink);m.box(1.68*s,.518,0,.18,.06,.63,0x46fafa)}
  m.box(0,.57,0,4.26,.062,.63,ink);m.finish();
- const parcel=group(root,'Skizzenmappe');
- m=batch(parcel,mat);m.box(0,0,0,.61,.438,.094,ink);m.box(0,.015,0,.56,.378,.101,0xffcd3a);
- for(let z of [-.061,.061]){m.box(0,0,z,.19,.19,.026,ink,PI/4);m.box(0,0,z,.095,.095,.035,0x70ffff,PI/4)}m.finish();
- let q=jobs10[1];parcel.position.set(q.x,townSurface(q.x,q.z,100).y+.62,q.z);
+ const things=new Map(),shapes={
+  mappe(m){m.box(0,0,0,.61,.438,.094,ink);m.box(0,.015,0,.56,.378,.101,0xffcd3a);
+   for(let z of [-.061,.061]){m.box(0,0,z,.19,.19,.026,ink,PI/4);m.box(0,0,z,.095,.095,.035,0x70ffff,PI/4)}},
+  dose(m,i){const c=[0xff4f9a,0x47f0ff,0xe2ff52][i];
+   m.part(new T.CylinderGeometry(.15,.15,.44,12),c,0,0,0,0,.02);m.part(new T.CylinderGeometry(.152,.152,.13,12),white,0,-.02,0);
+   m.part(new T.CylinderGeometry(.09,.145,.08,12),0xdfe4ff,0,.26,0,0,.014);m.part(new T.CylinderGeometry(.055,.055,.09,8),ink,0,.34,0,0,.01)},
+  kasten(m){m.box(0,-.33,0,.09,.62,.09,ink);m.box(0,.12,0,.46,.42,.3,0xffd23a);m.box(0,.34,0,.5,.05,.34,ink);
+   for(const z of [-.155,.155]){m.box(0,.2,z,.3,.05,.012,ink);m.box(0,.06,z,.15,.1,.012,white)}m.box(.25,.2,0,.035,.24,.05,0xff4f6d)},
+  // An unlit lantern. Its light is a second object, see glow below.
+  laterne(m){m.box(0,-.33,0,.07,.62,.07,ink);for(const s of [-1,1])for(const t of [-1,1])m.box(s*.13,.14,t*.13,.035,.34,.035,ink);m.box(0,-.03,0,.34,.05,.34,ink);
+   m.part(new T.ConeGeometry(.27,.17,4),0x3a2a5e,0,.4,0,0,.012,0,PI/4);m.box(0,.51,0,.05,.07,.05,ink);m.box(0,.12,0,.2,.26,.2,0x5c4c80)},
+  // Where to stand: a ring on the ground and a can above it.
+  feld(m,i){const c=[0xff4f9a,0x47f0ff,0xe2ff52][i];m.part(new T.RingGeometry(.62,.8,28).rotateX(-PI/2),c,0,-.585,0);m.part(new T.RingGeometry(.8,.85,28).rotateX(-PI/2),ink,0,-.585,0);
+   m.part(new T.CylinderGeometry(.11,.11,.34,12),c,0,.86,0,0,.018);m.part(new T.CylinderGeometry(.06,.1,.07,12),0xdfe4ff,0,1.07,0,0,.012)},
+  blick(m){m.part(new T.TorusGeometry(.34,.05,6,24),0xffe95c,0,.1,0,0,.014);for(let k=0;k<8;k++){const a=k*PI/4;m.box(.52*cos(a),.1+.52*sin(a),0,.13,.045,.045,0xff8f3a,a)}}
+ };
+ for(const p of posts14)p.steps.forEach((step,s)=>step.thing&&step.spots.forEach((q,i)=>{
+  const g=group(root,step.thing+i);m=batch(g,mat);shapes[step.thing](m,i);m.finish();
+  if(step.thing==='laterne'){const lit=group(g,'Licht');m=batch(lit,mat);m.box(0,.12,0,.215,.27,.215,0xffe66a);m.finish();
+   mesh(lit,new T.SphereGeometry(.62,14,10),new T.MeshBasicMaterial({color:0xffb52e,transparent:true,opacity:.17,depthWrite:false,blending:T.AdditiveBlending}),0,.12,0);lit.visible=false;g.lit=lit}
+  g.position.set(q.x,base14(q).y+(step.thing==='kasten'||step.thing==='laterne'?.64:.62),q.z);things.set(p.key+s+i,g)
+ }));
  let arrow=group(root,'Auftrag');
  m=batch(arrow,mat);m.part(new T.CylinderGeometry(.23,0,.34,4),0xfaff56,0,0,0,0,.028);m.part(new T.CylinderGeometry(.139,.139,.16,6),white,0,.34,0);m.finish();
- return {root,crew,arrow,parcel}
+ return {root,crew,arrow,things}
 }
 function animate10(){
- let n=night,{crew,arrow,parcel}=nightSet,t=n.ticks*H;
+ let n=night,{crew,arrow,things}=nightSet,t=n.ticks*H,step=post14(n).steps[n.step];
  for(let i=0;i<4;i++){
-  let {g,body,hands,legs}=crew[i],guard=i>=2,a=guard?n.guards[i-2]:jobs10[i*2],phase=a.walk?sin(a.phase):0;
+  let {g,body,hands,legs}=crew[i],guard=i>=2,a=guard?guard12(n.guards[i-2],n.ticks):post14(n)[i?'leo':'nia'],phase=a.walk?sin(a.phase):0;
   g.position.set(a.x,town.map.ground(a.x,a.z),a.z);
-  if(guard)crew[i].alert.visible=!!(a.watch&&a.level>.19);
+  if(guard){
+   const c=a.call,{alert,radio,waves}=crew[i];alert.visible=!!(a.watch&&a.level>.19&&!c);radio.visible=!!(c||a.order);
+   waves.forEach((w,j)=>{w.visible=c?c.t>=call14.takes*j/3:j===(calm?1:Math.floor(t*3)%3)})
+  }
   g.rotation.y=guard?a.angle:Math.atan2(P.x-a.x,-P.s-a.z);
   body.position.y=.8+.037*abs(phase)+.011*sin(t*3+i);
+  // Whoever runs leans into it.
+  const fast=guard&&a.hunt&&a.walk;body.rotation.x=fast?.24:0;
   for(let j=0;j<2;j++){
-   let d=j?1:-1;legs[j].rotation.x=.47*phase*d;
-   hands[j].rotation.x=-.34*phase*d-.12;
-   hands[j].rotation.z=!guard&&n.step===i*2&&j===1?2.44+.31*sin(t*4):d*.11
+   let d=j?1:-1;legs[j].rotation.x=(fast?.92:.47)*phase*d;
+   hands[j].rotation.x=-(fast?1.05:.34)*phase*d-(fast?.35:.12);
+   hands[j].rotation.z=!guard&&step.who===['Nia','Leo'][i]&&j===1?2.44+.31*sin(t*4):d*.11;
+   if(guard&&a.call&&j===1){hands[j].rotation.x=-2.3;hands[j].rotation.z=-.62}
   }
  }
- parcel.visible=n.step===1;parcel.rotation.y=calm?0:t*1.65;
- let a=jobs10[n.step];arrow.position.set(a.x,n.step===1?parcel.position.y+.77:town.map.ground(a.x,a.z)+2.32,a.z);
+ // Boxes stay on their roofs once a letter is in. Everything else disappears with the find.
+ for(const [k,g] of things){
+  const s=k.slice(n.post?.length??4),mine=k.startsWith(n.post||'post'),kind=mine&&step?post14(n).steps[+s[0]].thing:'',box=kind==='kasten'||kind==='laterne',found=+s[0]<n.step||+s[0]===n.step&&!!((n.got||0)>>+s[1]&1);
+  g.visible=mine&&!n.view&&(box||+s[0]===n.step&&!found);g.rotation.y=box?.6:calm?0:t*1.65;if(g.lit)g.lit.visible=found
+ }
+ const a=next14(n),thing=things.get((n.post||'post')+n.step+step.spots.indexOf(a));
+ arrow.position.set(a.x,thing?thing.position.y+(step.hold?1.5:.86):town.map.ground(a.x,a.z)+2.32,a.z);
+ arrow.visible=!n.view;
  if(!calm)arrow.position.y+=.068*sin(t*3.7)
 }
 function radar10(){
@@ -250,18 +343,22 @@ function radar10(){
  function dot(q,r,color){c.beginPath();c.arc(q.x,q.z,r,0,TAU);c.fillStyle=color;c.fill()}
  for(let g of n.guards){
   let color=g.level>.6?'#ff385e':g.role==='Polizei'?'#509fff':'#ffc24f';
-  let r=(g.range+(g.seen?1.4:0))*(P.low?.525:1),y=town.map.ground(g.x,g.z)+1.64;
+  let half=g.hunt?chase16.half:g.half,r=(g.range+(g.seen?1.4:0))*(g.hunt?chase16.view:1)*(P.low?.525:1),y=town.map.ground(g.x,g.z)+1.64;
   c.beginPath();c.moveTo(g.x,g.z);
   for(let j=-9;j<=9;j++){
-   let ang=g.angle+g.half*j/9,dx=sin(ang),dz=cos(ang),d=.28;
+   let ang=g.angle+half*j/9,dx=sin(ang),dz=cos(ang),d=.28;
    while(d<r&&!blockTown(g.x+d*dx,g.z+d*dz,y,.04,.05,true))d+=.42;
    c.lineTo(g.x+d*dx,g.z+d*dz)
   }
-  c.closePath();c.fillStyle=color+'61';c.fill();dot(g,1.23,color)
+  c.closePath();c.fillStyle=color+'61';c.fill();dot(g,1.23,color);
+  if(g.call){c.strokeStyle='#ff5b7d';c.lineWidth=.7;c.beginPath();c.arc(g.x,g.z,2.1+4*(g.call.t/call14.takes),0,TAU);c.stroke()}
+  // Where a called patrol is going. It is the place of the last sight, so staying away from it is enough.
+  if(g.order){c.strokeStyle='#ff9bb0';c.lineWidth=.6;c.setLineDash([1,.8]);c.beginPath();c.moveTo(g.x,g.z);c.lineTo(g.order.x,g.order.z);c.stroke();c.setLineDash([]);c.beginPath();c.arc(g.order.x,g.order.z,1.5,0,TAU);c.stroke()}
  }
+ for(const o of open14(n))if(o!==a){const d=dist9(o,p),k=min(1,27/max(.01,d));dot({x:mix(p.x,o.x,k),z:mix(p.z,o.z,k)},1.05,'#b7cc55')}
  let d=dist9(a,p),k=min(1,27/max(.01,d)),q={x:mix(p.x,a.x,k),z:mix(p.z,a.z,k)};
  dot(q,2.15,'#0b0b18');dot(q,1.57,'#e3ff52');
- if(assist11&&n.step===2){
+ if(assist11&&n.step===2&&post14(n)===posts14[0]){
   let goal=jobs10[2];dot(goal,1.12,'#61ffbf');
   c.strokeStyle='#76fff1';c.lineWidth=.46;c.setLineDash([1.1,1]);c.beginPath();c.moveTo(p.x,p.z);
   let j=legs11.indexOf(a);
@@ -272,16 +369,17 @@ function radar10(){
 }
 function hud10(){
  if(!night)return;
- let n=night,q=waypoint11(),d=hypot(q.x-P.x,q.z+P.s),g=n.guards.reduce((a,b)=>b.level>a.level?b:a);
- animate10();$('hud').classList.add('on10');$('job10').hidden=false;$('atlas').lastChild.textContent=' Auftrag';
- $('goal10').textContent=(n.step+1)+'/3 · '+q.name+' '+Math.ceil(d)+' m';
+ let n=night,q=waypoint11(),d=hypot(q.x-P.x,q.z+P.s),fill15=post14(n).steps[n.step].hold&&n.fill?.[post14(n).steps[n.step].spots.indexOf(q)]||0,g=n.guards.reduce((a,b)=>b.level>a.level?b:a);
+ animate10();$('hud').classList.add('on10');$('hud').classList.toggle('view15',!!night.view);$('job10').hidden=false;$('atlas').lastChild.textContent=' Auftrag';
+ $('goal10').textContent=(n.step+1)+'/'+post14(n).steps.length+' · '+q.name+' '+(fill15?Math.floor(fill15*100)+' %':Math.ceil(d)+' m');
  $('heat10').style.transform='scaleX('+g.level+')';
- $('job10').dataset.kind=g.level>.64?'hot':g.level>.04?'warm':'ok';
+ const caller=n.guards.find(a=>a.call),sent=n.guards.find(a=>a.order);
+ $('job10').dataset.kind=n.hunt||caller?'call':g.level>.64?'hot':g.level>.04?'warm':'ok';
  let focus=n.guards.find(a=>a.seen&&a===g)||n.guards.find(a=>a.seen)||n.guards.find(a=>a.heard)||n.guards.find(a=>a.watch);
- $('notice10').textContent=focus?focus.role+' · '+(focus.seen?'Sicht':focus.heard?'Hört':'Sucht'):g.state==='return'?'Rückweg':P.low?'Leise':'Ausser Sicht';
+ $('notice10').textContent=(n.hunt?(n.guards.find(a=>a.hunt&&a.seen)||n.guards.find(a=>a.hunt)).role+(n.hunt.gap?' sucht dich':' jagt dich'):caller?caller.role+' ruft Hilfe':sent&&!focus?.seen?sent.role+' kommt nachsehen':focus?focus.role+' · '+(focus.seen?'Sicht':focus.heard?'Hört':'Sucht'):g.state==='return'?'Rückweg':P.low?'Leise':'Ausser Sicht')+' · '+fmt(n.ticks*H).slice(0,-3);
  if(P.mode!=='ink'&&!writing){
   let hint=guidance11();
-  $('hint').hidden=false;$('hint').textContent=hint
+  $('hint').hidden=false;hint13(hint)
  }
  if(n.radar==null||n.ticks-n.radar>=9||n.yaw!==yaw||n.last!==n.step||n.wp!==q){radar10();n.radar=n.ticks;n.yaw=yaw;n.last=n.step;n.wp=q}
 }

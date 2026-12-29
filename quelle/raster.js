@@ -110,9 +110,12 @@ function inkRenderer(canvas){
   }
   if(n>=3)raster(edge[0],edge[1],edge[2]);if(n===4)raster(edge[0],edge[2],edge[3])
  }
+ // Shapes without a list of corners simply take them in order.
+ let rows=new Uint16Array(0);
+ const row16=n=>{if(rows.length<n)rows=Uint16Array.from({length:n},(_,i)=>i);return rows.length===n?rows:rows.subarray(0,n)};
  function drawObject(o){
   let mat=o.material;writeDepth=mat.depthWrite;if(mat.isShaderMaterial||!frustum.intersectsObject(o))return;
-  let g=o.geometry,attr=g.attributes,pts=attr.position.array,norm=attr.normal?.array,uv=attr.uv?.array,clr=attr.color?.array,I=g.index.array;
+  let g=o.geometry,attr=g.attributes,pts=attr.position.array,norm=attr.normal?.array,uv=attr.uv?.array,clr=attr.color?.array,I=g.index?g.index.array:row16(pts.length/3);
   if(pts.length/3>=49990)throw Error('Mesh zu gross');
   lit=mat.isMeshStandardMaterial===true;both=mat.side===T.DoubleSide;blend=mat.blending===T.AdditiveBlending;
   tex=mat.map?atlas(mat.map):null;if(mat.map&&!tex)return;
@@ -124,7 +127,7 @@ function inkRenderer(canvas){
    else{red=sRGB(mat.color.r);green=sRGB(mat.color.g);blue=sRGB(mat.color.b)}
   }
   info.render.calls++;
-  const groups=o.userData.cityGroups;
+  const groups=o.userData.cityGroups,own=attr.foot?.array,out=own&&mat.userData.house13&&light13.uCut.value.z>0?light13.uCut.value:null;
   for(let i=0;i<(groups?groups.length:1);i++){
    let range=groups?.[i];if(range&&!frustum.intersectsBox(range.box))continue;
    let first=range?range.start:0,limit=range?range.end:pts.length/3;
@@ -135,6 +138,7 @@ function inkRenderer(canvas){
    let f=D<near?1:0;
    if(D>134)f|=2;
    if(a*fx<-.5*W*D)f|=4;if(a*fx>.5*W*D)f|=8;if(b*fy<-.5*Ht*D)f|=16;if(b*fy>.5*Ht*D)f|=32;
+   if(out&&own[j]>500&&abs(x*N[0]+y*N[4]+z*N[8]+N[12]-out.x)<out.z&&abs(x*N[2]+y*N[6]+z*N[10]+N[14]-out.y)<out.w)f|=64;
    flags[j]=f;
    if(tex){dst[k+3]=uv[2*j]*sr;dst[k+4]=uv[2*j+1]*st;dst[k+5]=0}
    else if(lit){
