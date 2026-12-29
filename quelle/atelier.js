@@ -31,17 +31,19 @@ function load7(a,item){
 // workspace bounded even when textures for multiple placed tags coexist.
 let layerBuffer;
 function paintLines(g,lines,progress=1){
- if(!lines.length||lines.every(l=>l.layer===lines[0].layer)){drawInk(g,lines,progress);return}
+ for(let _ of layerSteps(g,lines,progress,layerBuffer??=document.createElement('canvas')));
+}
+function* layerSteps(g,lines,progress,c){
+ if(!lines.length||lines.every(l=>l.layer===lines[0].layer)){yield* inkSteps(g,lines,progress);return}
  const {width,height}=g.canvas;
- if(!layerBuffer)layerBuffer=document.createElement('canvas');
- let c=layerBuffer;if(c.width!==width||c.height!==height){c.width=width;c.height=height}
+ if(c.width!==width||c.height!==height){c.width=width;c.height=height}
  let ctx=c.getContext('2d',{willReadFrequently:true});ctx.setTransform(width/512,0,0,height/320,0,0);
  g.clearRect(0,0,512,320);
  let left=Math.ceil(lines.reduce((n,l)=>n+l.v.length/3,0)*progress);
  for(let i of new Set(lines.map(l=>l.layer))){
   if(left<=0)break;
   let group=lines.filter(l=>l.layer===i),n=group.reduce((sum,l)=>sum+l.v.length/3,0);
-  drawInk(ctx,group,clamp(left/n));g.drawImage(c,0,0,512,320);left-=n
+  yield* inkSteps(ctx,group,clamp(left/n));g.drawImage(c,0,0,512,320);left-=n
  }
 }
 function bounds7(line){

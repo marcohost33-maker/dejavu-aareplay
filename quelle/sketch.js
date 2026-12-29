@@ -97,7 +97,9 @@ function stampGeo(a){
  return g
 }
 const inks=['#ff3885','#ff753d','#ffea49','#8fff63','#29edff','#a48bff','#fffbed','#101123'];
-function drawInk(g,lines,progress=1,overlay=false){
+// Drawn point by point, so that a heavy tag can spread over several frames.
+function drawInk(...a){for(let _ of inkSteps(...a));}
+function* inkSteps(g,lines,progress=1,overlay=false){
  if(!overlay)g.clearRect(0,0,512,320);
  g.lineCap='round';g.lineJoin='round';
  let remain=Math.ceil(lines.reduce((q,l)=>q+l.v.length/3,0)*progress);
@@ -128,17 +130,29 @@ function drawInk(g,lines,progress=1,overlay=false){
      g.globalAlpha=1
     }
    }
-   lx=x;ly=y;lw=b
+   lx=x;ly=y;lw=b;yield
   }
  }
  g.globalCompositeOperation='source-over'
 }
-function textMesh(a){
+const inkQueue=[];let queueBuffer;
+/** Continue tags that were loaded but not drawn yet; at least one point per call, about ms milliseconds. */
+function drawQueue(ms){
+ let end=performance.now()+ms;
+ while(inkQueue.length){
+  let {o,steps}=inkQueue[0];
+  if(!o.parent||steps.next().done){inkQueue.shift();if(o.parent){o.material.map.needsUpdate=true;o.visible=true}}
+  if(performance.now()>=end)return
+ }
+}
+function textMesh(a,later=false){
  let geo=stampGeo(a);if(!geo)return null;
- let c=document.createElement('canvas');c.width=512;c.height=320;paintLines(c.getContext('2d',{willReadFrequently:true}),a.lines);
+ let c=document.createElement('canvas');c.width=512;c.height=320;let g=c.getContext('2d',{willReadFrequently:true});if(!later)paintLines(g,a.lines);
  let tex=new T.CanvasTexture(c);tex.encoding=T.sRGBEncoding;tex.anisotropy=4;
  let mat=new T.MeshBasicMaterial({map:tex,alphaTest:.09,transparent:true,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
- let o=mesh(free?town.root:world.env,geo,mat);o.name='Tag';return o
+ let o=mesh(free?town.root:world.env,geo,mat);o.name='Tag';
+ if(later){o.visible=false;inkQueue.push({o,steps:layerSteps(g,a.lines,1,queueBuffer??=document.createElement('canvas'))})}
+ return o
 }
 // Estimate the part of the actual drawing that lands on triangles. Count the
 // union in texture space so overlapping fragments never increase coverage.
@@ -192,8 +206,9 @@ function openLayer(){
  if(!Array.isArray(list))return;
  for(let a of list.slice(-24)){
   if(!validPlacement9(a))continue;
-  let o=textMesh(a);if(o)tattoos.push({a,o,city:free})
+  let o=textMesh(a,true);if(o)tattoos.push({a,o,city:free})
  }
+ drawQueue(250)
 }
 function persistLayer(){return storeArt(free?'Aare':'Dach',tattoos.filter(t=>t.city===free).map(t=>t.a))}
 function removeLast(){

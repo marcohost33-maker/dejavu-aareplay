@@ -39,11 +39,12 @@ const BROWSER = [
   ['Skizzenname als HTML', 'sketch.js', "load.textContent=(i+1)+'  ·  '+(q?q.name:'Leer')", "load.innerHTML=(i+1)+'  ·  '+(q?q.name:'Leer')", H, 'HTML in Skizzennamen bleibt Text, ungueltige Skizzen aendern das Blatt nicht', NACHBAR],
   ['Schleichen bricht den Tag ab', 'play.js', 'heldInput.low&&!heldInput.softLow||heldInput.jump', 'heldInput.low||heldInput.jump', H, 'Automatisches Schleichen bricht den Tag nicht ab, bewusstes Tief schon', NACHBAR],
   ['Strg als Tief', 'play.js', "KeyC:'low',", "KeyC:'low',ControlLeft:'low',", H, 'Strg ist keine Spieltaste, C bleibt Tief', NACHBAR, ["((e.metaKey||e.ctrlKey)&&mode!=='sketch')", "(e.metaKey&&mode!=='sketch')"]],
+  ['Tags werden in einem Stueck gezeichnet', 'sketch.js', ' drawQueue(250)\n', ' drawQueue(Infinity)\n', H, 'Vierundzwanzig dichte Tags halten den Stadtstart nicht auf und gehen nicht verloren', NACHBAR],
   ['Fensterwechsel laeuft weiter', 'play.js', 'if(document.hidden)unfocus();last=0', 'last=0', B, 'Stadt: laufen, springen, Pause haelt die Zeit an, Fensterwechsel pausiert', 'Vollbildknopf nur, wenn der Browser es kann'],
   ['Fokus kehrt nicht zurueck', 'play.js', "(opener?.matches('#home button:enabled')?opener:$('play'))", "$('play')", B, 'Menue nur mit der Tastatur: Pfeile, Eingabe, Escape, Fokus kehrt zurueck', 'Reduzierte Bewegung des Systems schaltet die ruhige Kamera ein'],
   ['Bewegungswunsch ignoriert', 'play.js', "calm=matchMedia('(prefers-reduced-motion: reduce)').matches", 'calm=false', B, 'Reduzierte Bewegung des Systems schaltet die ruhige Kamera ein', 'Vollbildknopf nur, wenn der Browser es kann'],
   ['Vollbildknopf ohne Merkmalstest', 'play.js', "$('voll').hidden=!canFullscreen", "$('voll').hidden=false", B, 'Vollbildknopf nur, wenn der Browser es kann', 'Reduzierte Bewegung des Systems schaltet die ruhige Kamera ein'],
-  ['Zu kleine Menuetasten', 'index.html', '#actions .klein{', '#actions .klein{height:18px;max-height:18px;overflow:hidden;', B, 'Bildschirm quer 844x390: alles im Bild und gross genug', 'Reduzierte Bewegung des Systems schaltet die ruhige Kamera ein'],
+  ['Zu kleine Menuetasten', 'index.html', 'padding:.4em .3em;min-height:34px;', 'padding:0;min-height:0;height:18px;overflow:hidden;', B, 'Bildschirm quer 844x390: alles im Bild und gross genug', 'Reduzierte Bewegung des Systems schaltet die ruhige Kamera ein'],
   ['Regler ohne Namen', 'play.js', 'role="region" aria-label="Lizenztexte"', 'role="img"', B, 'Barrierefreiheit: axe in allen Ansichten', 'Reduzierte Bewegung des Systems schaltet die ruhige Kamera ein'],
 ];
 

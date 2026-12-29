@@ -286,6 +286,7 @@ function draw(dt=0){
 }
 function frame(ms){
  requestAnimationFrame(frame);let dt=last?clamp((ms-last)/1000,0,.125):0;last=ms;
+ if(inkQueue.length&&!document.hidden)drawQueue(8);
  let pad=padInput(dt);if(mode==='game'&&!writing)aimStick(dt);if(!['studio','game','home'].includes(mode)||document.hidden)return;
  if(mode==='game'){
   if(!free&&(waitFor||checkGate())){

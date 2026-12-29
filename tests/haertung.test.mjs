@@ -55,6 +55,34 @@ test('Vorlage ohne Namen verhindert die Sicherung nicht', async () => {
   });
 });
 
+test('Vierundzwanzig dichte Tags halten den Stadtstart nicht auf und gehen nicht verloren', { timeout: 170_000 }, async () => {
+  await mit({}, async seite => {
+    await inDieStadt(seite);
+    const erg = await seite.evaluate(() => {
+      const linien = Array.from({ length: 5 }, (_, l) => ({ tool: 'mist', color: inks[l], w: 44, layer: l % 2, v: Array.from({ length: 768 * 3 }, (_, i) => [i % 2 ? 500 : 12, 10 + i % 300, 145][i % 3]) }));
+      linien.push({ tool: 'rub', color: inks[0], w: 40, layer: 1, v: [20, 160, 100, 490, 160, 100] });
+      const tags = Array.from({ length: 24 }, (_, i) => ({ p: [P.x + i % 5 - 2, P.y, -P.s + i % 4 - 2], n: [0, 1, 0], r: [1, 0, 0], floor: true, w: 1, lines: linien })), roh = JSON.stringify(tags);
+      const art = CanvasRenderingContext2D.prototype, echt = art.fill;
+      let fuellungen = 0; art.fill = function (...q) { fuellungen++; return echt.apply(this, q); };
+      const aus = { gueltig: tags.every(validPlacement9) };
+      localStorage.setItem(book5 + 'Aare', roh); artSession.clear(); readyWorlds.clear();
+      openLayer(); aus.sofort = fuellungen; aus.tags = tattoos.length; aus.offen = inkQueue.length;
+      const weg = tattoos.at(-1); removeLast(); // Entfernen, bevor er gezeichnet ist
+      aus.bilder = 0; while (inkQueue.length && aus.bilder < 20000) { bild(1); aus.bilder++; }
+      art.fill = echt; aus.fuellungen = fuellungen; aus.weg = !weg.o.parent; aus.sichtbar = tattoos.filter(t => t.o.visible).length;
+      const c = document.createElement('canvas'); c.width = 512; c.height = 320; const g = c.getContext('2d', { willReadFrequently: true }); paintLines(g, linien);
+      const punkte = b => new Uint32Array(b.getContext('2d').getImageData(0, 0, 512, 320).data.buffer), soll = punkte(c);
+      aus.farbig = soll.filter(p => p).length; aus.anders = tattoos.filter(t => punkte(t.o.material.map.image).some((p, i) => p !== soll[i])).length;
+      aus.gespeichert = localStorage.getItem(book5 + 'Aare') === JSON.stringify(tags.slice(0, 23));
+      return aus;
+    });
+    assert.equal(erg.gueltig, true); assert.equal(erg.tags, 24);
+    assert(erg.sofort * 2 < erg.fuellungen, `${erg.sofort} von ${erg.fuellungen} Fuellungen in einem Stueck`);
+    assert(erg.offen > 0 && erg.bilder > 1); assert.equal(erg.weg, true); assert.equal(erg.sichtbar, 23);
+    assert(erg.farbig > 20000); assert.equal(erg.anders, 0, 'Bild gleich wie in einem Stueck gezeichnet'); assert.equal(erg.gespeichert, true);
+  });
+});
+
 test('Ein ungueltiger Tag wird ausgelassen und gemeldet, der Rest gesichert', async () => {
   const gut = stand().art.Aare[0];
   await mit({ speicher: { [ATELIER + 'Aare']: JSON.stringify([gut, { ...gut, w: 7 }]) } }, async seite => {
