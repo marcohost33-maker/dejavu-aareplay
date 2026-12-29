@@ -8,6 +8,7 @@ Zutaten stehen in bau.json. Gelesen und geschrieben wird auf jedem System UTF-8 
 """
 import base64
 import hashlib
+import html
 import itertools
 import json
 import os
@@ -70,6 +71,8 @@ def baue():
         raise SystemExit("Der Code enthaelt </script")
     vorlage = text("index.html")
     seite = ersetze(vorlage, "#STYLE#", "".join(map(text, plan["stile"])))
+    lizenzen = "\n\n".join(text(n).strip() for n in plan["lizenzen"])
+    seite = ersetze(seite, "#LIZENZEN#", html.escape(lizenzen, quote=False))
     seite = ersetze(seite, "#FONT#", daten(plan["schrift"]))
     stil = re.findall(r"<style>(.*?)</style>", seite, re.S)
     eigen = vorlage + "".join(text(m + ".js") for m in plan["module"] if m != "three.min")

@@ -1,4 +1,4 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Déjà Vu Aareplay R11.1 · Uferstadt</title><meta name="theme-color" content="#110921"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src #HASH#; font-src data:; img-src data:; style-src #HASHSTIL#; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Déjà Vu Aareplay R11.1 · Uferstadt</title><meta name="theme-color" content="#110921"><meta name="tdm-reservation" content="1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src #HASH#; font-src data:; img-src data:; style-src #HASHSTIL#; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <style>
 @font-face{font-family:Display;src:url(data:font/ttf;base64,#FONT#)}*{box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 :root{--ink:#100922;--sun:#ffe533;--pink:#ff258d;--blue:#36f4ff;--safe:max(14px,env(safe-area-inset-left));color-scheme:dark}
@@ -202,6 +202,12 @@ h1,h2,p{margin:0 0 .6em}h1{font-size:2em;font-style:italic;text-transform:upperc
 #sheet #shelf .ioArt #example7{color:#ffde54}
 @media(max-width:380px),(max-height:345px){#sheet:has(#sketch) #artBar button{font-size:13px;padding:4px 1px}#sheet #shelf .ioArt button{font-size:14px}}
 #STYLE#
+#actions .klein{font-size:.7em;padding:.4em .3em;min-height:34px;background:#160e2fd0}#voll[hidden]+#info{grid-column:1/-1}
+input:focus-visible,summary:focus-visible,.sheet [tabindex]:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+#lizenztext{font:13px/1.45 system-ui;white-space:pre-wrap;overflow-wrap:anywhere;max-height:34dvh;min-height:64px;flex:0 1 auto;overflow:auto;margin:0;padding:10px;background:#0c0820;border:1px solid #5a5086;border-radius:8px;user-select:text;-webkit-user-select:text;touch-action:pan-y}
+#sheet:has(#lizenztext){width:min(720px,96vw);display:flex;flex-direction:column}#sheet:has(#lizenztext)>:not(pre){flex-shrink:0}
+@media(max-height:500px){#sheet:has(#lizenztext){padding:10px 16px}#sheet:has(#lizenztext) h1{font-size:22px;margin:0 0 6px}#sheet:has(#lizenztext) p{font-size:13px;line-height:1.35;margin:0 0 5px}#lizenztext{max-height:26dvh}#sheet:has(#lizenztext) .choices{margin-top:9px}}
+#ohneskript{display:grid;place-items:center;padding:12px;background:#130b2c}
 .blau{color:var(--blue)}.weiter{margin-top:12px}
 </style></head><body>
 <canvas id="panorama" aria-hidden="true"></canvas><canvas id="cpu" hidden aria-hidden="true"></canvas><canvas id="screen" tabindex="0" aria-label="Déjà Vu Aareplay · 3D-Parcours"></canvas>
@@ -221,7 +227,7 @@ h1,h2,p{margin:0 0 .6em}h1{font-size:2em;font-style:italic;text-transform:upperc
 <path fill="#ffe62a" stroke="#100721" stroke-width="6" d="M127 200L472 189 453 202 478 205 424 248 82 258 111 240 87 241Z"/>
 <text x="282" y="241" text-anchor="middle" font-family="Display,sans-serif" font-size="53" letter-spacing="7" fill="#100721" transform="skewX(-10) translate(40 0)">AAREPLAY</text>
 </g></svg>
-<div id="actions"><button id="play" class="major">Stadt erkunden <i>❯❯</i></button><button id="practice">Dachtraining</button><button id="show">3D-Studio</button><button id="watch">Nachtlauf</button><button id="help">Optionen</button></div>
+<div id="actions"><button id="play" class="major">Stadt erkunden <i>❯❯</i></button><button id="practice">Dachtraining</button><button id="show">3D-Studio</button><button id="watch">Nachtlauf</button><button id="help">Optionen</button><button id="voll" class="klein" hidden>Vollbild</button><button id="info" class="klein">Info &amp; Lizenzen</button></div>
 </section><button id="courier">NACHTPOST　›</button><button id="badge"><strong>SPRAYTOUR　›</strong><span>AARE　/　R11.1</span></button></main>
 <main id="hud" hidden><button id="job10" hidden aria-label="Nachtpost · Kamera ausrichten"><canvas id="scope10" width="256" height="256"></canvas><span><b id="goal10"></b><small id="notice10"></small><i><i id="heat10"></i></i></span></button><button id="way9" hidden aria-label="Spraytour und Kamera"><canvas id="radar9" width="240" height="240"></canvas><span id="needle9">↑</span><span class="nav9"><b id="navName9"></b><small id="navNote9"></small><span id="steps9"><i></i><i></i><i></i><i></i></span></span></button><div id="trial" hidden></div><div id="district" class="panel"><span id="area"></span><div id="progress"><i id="bar"></i></div></div><div id="stats" class="panel"><span id="art"></span><span id="stars"></span><span id="timer"></span><button id="atlas">Karte</button><button id="pause" aria-label="Pause">Ⅱ</button></div><div id="state"></div><div id="alert" hidden><i></i></div><button id="teach" class="major" hidden></button><span id="lessonNote" hidden></span><button id="take" hidden>Übernehmen</button><div id="hint" role="status"></div><div id="flash" hidden></div>
 <div id="touch" hidden>
@@ -238,4 +244,6 @@ h1,h2,p{margin:0 0 .6em}h1{font-size:2em;font-style:italic;text-transform:upperc
 <main id="studio" hidden><div class="panel">3D-STUDIO　<span class="blau">Ziehen zum Drehen</span></div><div id="studioBar" class="panel"><button id="homeBtn">Menü</button><button id="prev" aria-label="Vorige Animation">◀</button><select id="anim" aria-label="Animation"></select><button id="next" aria-label="Nächste Animation">▶</button><button id="turn">360°</button><button id="slow">½×</button></div></main>
 <div id="target" hidden></div><aside id="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="heading"><div class="sheet" id="sheet"></div></aside>
 <aside id="fail" hidden><div class="sheet"><h1>3D konnte nicht starten</h1><p>Bitte die HTML-Datei herunterladen und in einem aktuellen Browser mit JavaScript öffnen.</p></div></aside>
+<div id="lizenzen" hidden>#LIZENZEN#</div>
+<noscript><aside id="ohneskript"><div class="sheet"><h1>JavaScript ist aus</h1><p>Das Spiel läuft ganz auf deinem Gerät und braucht dafür JavaScript. Bitte im Browser einschalten und die Seite neu laden.</p></div></aside></noscript>
 <script>#JS#</script></body></html>

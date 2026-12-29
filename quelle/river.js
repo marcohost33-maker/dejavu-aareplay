@@ -71,7 +71,7 @@ function getPrefs(){
  }catch{remembered=false}
 }
 function fitBuffer(){
- let w=max(1,innerWidth),h=max(1,innerHeight),cpu=!!renderer.isCPU,auto=prefQuality==='auto',stage=mode==='home'||mode==='studio'||mode==='help'&&!helpFromGame||mode==='training';
+ let w=max(1,innerWidth),h=max(1,innerHeight),cpu=!!renderer.isCPU,auto=prefQuality==='auto',stage=mode==='home'||mode==='studio'||mode==='info'||mode==='help'&&!helpFromGame||mode==='training';
  let budget=auto?(cpu?(stage?2073600:940000):3686400):({'0.75':520000,'1':cpu?1250000:2400000,'1.35':cpu?2073600:4200000,'2':cpu?3686400:8200000})[prefQuality];
  let target=auto?min(stage?max(1.4,devicePixelRatio):devicePixelRatio,2):Number(prefQuality);
  quality=min(target,sqrt(budget/(w*h)),4096/max(w,h))*(auto&&!stage?dyn:1);

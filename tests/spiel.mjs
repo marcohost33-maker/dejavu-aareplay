@@ -30,7 +30,8 @@ export async function oeffne(browser, { speicher = {}, takt = true, vorher, brei
     } catch { /* gesperrter Speicher ist ein eigener Fall */ }
     if (takt) {
       let jetzt = 0;
-      window.requestAnimationFrame = () => 1;
+      const echt = window.requestAnimationFrame.bind(window);
+      window.requestAnimationFrame = f => (f.name === 'frame' ? 1 : echt(f));
       window.bild = (n = 1, ms = 1000 / 60) => { while (n-- > 0) frame(jetzt += ms); };
     }
   }, { speicher, takt });
