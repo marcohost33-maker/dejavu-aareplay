@@ -202,12 +202,13 @@ test('Geraetetest: misst, empfiehlt, laesst sich kopieren und hinterlaesst nicht
     assert.match(text, /Gerätetest/); assert.match(text, /ms je Bild, höchstens/); assert.match(text, /Stadt: \d+,\d s Aufbau, längster Schritt [1-9]\d* ms · \d+ Texturen/); assert.doesNotMatch(text, /undefined|NaN|Infinity/);
     assert.deepEqual(await nachher(), vorher, 'Stufe und Groesse wie zuvor');
     // Mit Grafikkarte zaehlen alle Durchgaenge: Schatten zeichnen die Stadt und die Figur noch einmal, das Leuchten ein paar Flaechen.
-    const karte = await seite.evaluate(() => { if (!document.createElement('canvas').getContext('webgl2')) return false; graphics = 'gpu'; prefQuality = '1'; chooseRenderer(); dyn = 1; fitBuffer(); mode = 'game'; bild(2); pause(); help(true); check15.pic = null; $('probeGo13').click(); return true; });
+    const karte = await seite.evaluate(() => { if (!document.createElement('canvas').getContext('webgl2')) return false; graphics = 'gpu'; prefQuality = '1'; chooseRenderer(); dyn = .75; fitBuffer(); mode = 'game'; bild(2); pause(); help(true); check15.pic = null; $('probeGo13').click(); return true; });
     if (!karte) { assert.notEqual(process.env.DVA_WEBGL, 'pflicht', BROWSER + ' bietet kein WebGL 2 an'); return t.skip(BROWSER + ' bietet kein WebGL 2 an'); }
     await seite.waitForFunction(() => mode === 'probe' && !probe13.busy && check15.pic, null, { timeout: 60000 }); vorher = await nachher();
     const [ohne, schatten, leuchten] = await seite.evaluate(() => check15.pic.load); t.diagnostic(JSON.stringify([ohne, schatten, leuchten])); assert(await seite.evaluate(() => check15.pic.textures > 5 && renderer.info.autoReset)); assert(ohne[0] > 20000 && schatten[0] > ohne[0] * 1.1 && leuchten[0] > schatten[0] && leuchten[1] > schatten[1], 'gezaehlt: ' + [ohne, schatten, leuchten]);
     // Messen, abbrechen, gleich nochmals: der erste Lauf darf nichts verstellen.
-    await seite.evaluate(async () => { const b = $('sheet').querySelectorAll('.choices button')[1]; b.click(); await new Promise(f => setTimeout(f, 60)); back(); help(true); $('probeGo13').click(); });
+    const laeufe = await seite.evaluate(async () => { const echt = measure13, alle = []; measure13 = tell => { const l = echt(tell); alle.push(l); return l; }; $('sheet').querySelectorAll('.choices button')[1].click(); await new Promise(f => setTimeout(f, 60)); back(); help(true); $('probeGo13').click(); measure13 = echt; return (await Promise.all(alle)).map(Boolean); });
+    assert.deepEqual(laeufe, [false, true], 'nur der zweite Lauf liefert ein Ergebnis');
     await seite.waitForFunction(() => mode === 'probe' && !probe13.busy && /Empfehlung/.test($('probeText13')?.textContent ?? ''), null, { timeout: 60000 }); await seite.waitForTimeout(500);
     assert.deepEqual(await nachher(), vorher, 'auch nach zwei Laeufen kurz nacheinander');
     // Waehrend der Messung den Reiter wechseln und zurueck: Der abgeloeste Lauf sagt nichts mehr und laesst die Zaehler, wie sie waren.
