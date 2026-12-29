@@ -111,9 +111,10 @@ function endRace(){
  $('hud').classList.remove('racing');$('trial').hidden=true;
  $('pen').disabled=$('use').disabled=false
 }
+const trialKey=id=>'dv.aareplay.r8.trial.'+id;
 function trialBest(id){
- try{let ticks=Number(localStorage.getItem('dv.aareplay.r8.trial.'+id));if(Number.isSafeInteger(ticks)&&ticks>0&&ticks<86400/H)return ticks}catch{}
- return 0
+ let best=0;try{let ticks=Number(localStorage.getItem(trialKey(id)));if(Number.isSafeInteger(ticks)&&ticks>0&&ticks<86400/H)best=ticks}catch{}
+ return best16(trialKey(id),best)
 }
 function startRace(id){
  enterTown(id?9:3);
@@ -154,7 +155,7 @@ function raceStep(input,launch){
  r.splits.push(r.ticks);events('cp');
  if(r.splits.length<(r.id?2:3))return;
  r.best=trialBest(r.id)||r.best;let win=!r.best||r.ticks<r.best,recorded=true;
- if(win)try{if(!mayWrite('dv.aareplay.r8.trial.'+r.id))throw Error();localStorage.setItem('dv.aareplay.r8.trial.'+r.id,''+r.ticks)}catch{recorded=false}
+ if(win||loose16[trialKey(r.id)]===r.best)recorded=storeBest16(trialKey(r.id),win?r.ticks:r.best);
  endRace();P.show=0;
  dialog('finish',races[r.id]+' · Ziel','<h2>'+fmt(r.ticks*H)+(win?'　Bestzeit':'')+'</h2>'+r.splits.map((t,j)=>'<div class="row">'+(r.id?['Erster First','Landung'][j]:['Westufer','Flussmitte','Insel'][j])+'<b>'+fmt(t*H)+'</b></div>').join('')+'<p>'+(r.best?'Bisherige Bestzeit '+fmt(r.best*H):'Erster Lauf')+(recorded?'':' · Nur Sitzung')+'</p>',[['Weiter in der Stadt',()=>change('game')],['Noch einmal',()=>startRace(r.id)],['Stadtkarte',townMap]])
 }

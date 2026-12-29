@@ -26,6 +26,7 @@ Mehr Schwung: zwei Sticks auf dem Telefon, Flanken ohne Tempoverlust, Drahtseile
 - Am steilen Hang im Westen sank die Figur beim Springen in den Boden und fiel bis zu 32 Meter tief hindurch. Jetzt steht sie wieder auf, sobald die Füsse den Hang berühren.
 - Wer nach einem kurzen Sprung am Rand eines Strohballens, Stamms oder einer Bank landete, konnte für immer festsitzen. Jetzt kommt man von dort immer wieder weg.
 - Auf Telefonen unter 320 Punkten Breite lagen Tasten und Anzeigen übereinander.
+- Konnte eine neue Bestzeit nicht gespeichert werden, galt gleich wieder die alte, im Menü und in der Sicherungsdatei. Jetzt gilt die neue, bis du die Seite schliesst, und sie wird gespeichert, sobald nach einem Lauf wieder Platz ist.
 - Quer auf dem Telefon sassen die beiden Sticks ungleich hoch.
 - Die Prozessorgrafik konnte Formen ohne Eckenliste nicht zeichnen und wäre am ersten Wassertropfen stehen geblieben.
 

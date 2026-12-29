@@ -34,7 +34,10 @@ const scene=new T.Scene(),camera=new T.PerspectiveCamera(49,1,.045,320),actor=wr
 scene.add(actor.root,new T.HemisphereLight(0xffeeff,0xff78ca,.59));for(let [x,y,z,col,k] of [[-3,4,4,0xffeed4,1.13],[4,1,-2,0xff36df,2.2],[-2,2,-3,0x32ffff,1.55]]){let l=new T.DirectionalLight(col,k);l.position.set(x,y,z);scene.add(l)}
 const timeKey='dv.aareplay.r3.time';
 // Read again before every comparison, another tab may have been faster.
-function readRecord(){try{let v=Number(localStorage.getItem(timeKey));if(Number.isFinite(v)&&v>0&&v<86400)record=v}catch{}}
+// A best time that could not be saved counts until the page closes, unless a faster one is stored by now.
+const loose16={},best16=(key,v)=>loose16[key]&&(!v||loose16[key]<v)?loose16[key]:v;
+function storeBest16(key,v){loose16[key]=v;try{if(!mayWrite(key))throw Error();localStorage.setItem(key,String(v));delete loose16[key];return true}catch{return false}}
+function readRecord(){try{let v=Number(localStorage.getItem(timeKey));if(Number.isFinite(v)&&v>0&&v<86400)record=v}catch{}record=best16(timeKey,record)}
 readRecord();
 function ping(f,d=.1,end=f,amp=.043,wait=0){
  if(deaf12())return;let a=audioCtx,t=a.currentTime+wait,o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(end,t+d);g.gain.setValueAtTime(amp,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(rigNow().out);o.start(t);o.stop(t+d+.01)
@@ -150,7 +153,7 @@ function training(){
 function splits(){let a=P.marks.map((t,i)=>t?'<div class="row">'+(i===8?'Zug':stops[i][2])+'<b>'+fmt(t)+'</b></div>':'').join('');return a?'<details id="split"><summary>Zwischenzeiten</summary>'+a+'</details>':''}
 function fmt(t){let cs=Math.round(t*100);return Math.floor(cs/6000)+':'+(cs%6000/100).toFixed(2).padStart(5,'0')}
 function finish(){
- readRecord();let t=P.time+P.penalty,best=!practice&&(!record||t<record),stored=true;if(best){record=t;try{if(!mayWrite(timeKey))throw Error();localStorage.setItem(timeKey,String(t))}catch{stored=false}}
+ readRecord();let t=P.time+P.penalty,best=!practice&&(!record||t<record),stored=true;if(best)record=t;if(best||loose16[timeKey]===record)stored=storeBest16(timeKey,record);
  dialog('finish',demo?'Demolauf geschafft':practice?'Übung geschafft':best?'Neue Bestzeit!':'Zug erwischt!','<p>Alle drei Bilder leuchten in A-Town.</p>'+[['Gesamtzeit',fmt(t)],['Davon Strafzeit',P.penalty+' s'],['Spraydosen',bits(P.coins)+' / '+stars.length],['Längste Kombo',P.best],['Bestzeit',record?fmt(record)+(stored?'':' · Nur Sitzung'):'–']].map(([a,b])=>'<div class="row">'+a+'<b>'+b+'</b></div>').join('')+splits(),[['Nachtlauf starten',()=>begin()],['Strecke üben',training],['Hauptmenü',()=>change('home')]])
 }
 function turnClip(d){let n=$('anim');n.selectedIndex=(n.selectedIndex+d+n.length)%n.length;at=0}

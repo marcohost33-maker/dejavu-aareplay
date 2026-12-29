@@ -167,6 +167,22 @@ test('Ein Tab im Menü übernimmt den neuen Stand und speichert danach selbst',a
   assert.deepEqual([...a.probleme,...b.probleme],[])
  }finally{await a.schliesse()}
 });
+test('Nicht gespeicherte Bestzeiten gelten bis zum Schliessen, kommen in die Datei und werden nachgeholt',()=>run({},async p=>{
+ const r=await p.evaluate(()=>{
+  const zeit='dv.aareplay.r3.time',ring='dv.aareplay.r8.trial.0',echt=Storage.prototype.setItem,liest=()=>[localStorage.getItem(zeit),localStorage.getItem(ring)],aus={};
+  const dach=t=>{begin();P.time=t;finish();return $('sheet').textContent},stadt=ticks=>{startRace(0);Object.assign(P,{x:22,s:-54,y:townSurface(22,54,100).y,ground:true});Object.assign(P.race,{ticks:ticks-1,splits:[10,20]});raceStep({x:1},null);return $('sheet').textContent};
+  localStorage.setItem(zeit,'60');localStorage.setItem(ring,'9000');
+  Storage.prototype.setItem=function(k,v){if(k===zeit||k===ring)throw new DOMException('voll','QuotaExceededError');return echt.call(this,k,v)};
+  aus.gesagt=[dach(40.12),stadt(6000)].map(x=>/Nur Sitzung/.test(x));change('home');aus.menue=$('watchNote13').textContent;enterTown(3);bild(1);aus.datei=snapshot9().save.times;aus.voll=liest();
+  // Langsamer als die Sitzung, schneller als der Speicher: keine Bestzeit, und die ungespeicherte bleibt die gueltige.
+  aus.langsamer=[dach(50),stadt(7000)].map(x=>[/Neue Bestzeit|　Bestzeit/.test(x),/Nur Sitzung/.test(x)]);
+  Storage.prototype.setItem=echt;aus.nachher=[dach(55),stadt(8000)].map(x=>/Nur Sitzung/.test(x));aus.platz=liest();
+  // Hat inzwischen ein anderer Tab eine schnellere gespeichert, gilt die.
+  Storage.prototype.setItem=function(k,v){if(k===zeit||k===ring)throw new DOMException('voll','QuotaExceededError');return echt.call(this,k,v)};dach(35);stadt(5000);
+  Storage.prototype.setItem=echt;localStorage.setItem(zeit,'30');localStorage.setItem(ring,'4000');dach(70);stadt(9000);aus.fremd=liest();return aus
+ });
+ assert.deepEqual(r,{gesagt:[true,true],menue:'Bestzeit 0:40.12',datei:[40.12,6000,0],voll:['60','9000'],langsamer:[[false,true],[false,true]],nachher:[false,false],platz:['40.12','6000'],fremd:['30','4000']})
+}));
 test('Eine bessere Bestzeit aus einem anderen Tab bleibt stehen',()=>run({},async p=>{
  assert.deepEqual(await p.evaluate(()=>{
   localStorage.setItem('dv.aareplay.r3.time','40');begin();P.time=90;finish();const dach=[localStorage.getItem('dv.aareplay.r3.time'),/Neue Bestzeit/.test($('sheet').textContent)];
