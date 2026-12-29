@@ -3,7 +3,7 @@ import { rechne, STADT, BLICK } from './laden.mjs';
 
 // Hoerbarkeit wird mit dem Gehoer der Wachen selbst gemessen: Ticks ab dem Aufsetzen, je Abstand.
 test('Weiche Landung ist fuer Wachen nie lauter und nie laenger hoerbar als eine normale', t => {
- t.diagnostic(JSON.stringify(rechne([...STADT, 'trail', 'watch'], () => {
+ t.diagnostic(JSON.stringify(rechne([...STADT, 'trail', 'watch', 'jobs'], () => {
   const map=aareSource(()=>{});town={map,lampPosts:[]};townIndex(map);clearSight10=()=>true;
   const x=-104,z=11,boden=townSurface(x,z,5).y,abstaende=[];
   for(let d=.75;d<=9;d+=.25)abstaende.push(d);

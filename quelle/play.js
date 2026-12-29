@@ -36,8 +36,8 @@ const timeKey='dv.aareplay.r3.time';
 // Read again before every comparison, another tab may have been faster.
 function readRecord(){try{let v=Number(localStorage.getItem(timeKey));if(Number.isFinite(v)&&v>0&&v<86400)record=v}catch{}}
 readRecord();
-function ping(f,d=.1,end=f,amp=.043){
- if(deaf12())return;let a=audioCtx,t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(end,t+d);g.gain.setValueAtTime(amp,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(rigNow().out);o.start();o.stop(t+d+.01)
+function ping(f,d=.1,end=f,amp=.043,wait=0){
+ if(deaf12())return;let a=audioCtx,t=a.currentTime+wait,o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(end,t+d);g.gain.setValueAtTime(amp,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(rigNow().out);o.start(t);o.stop(t+d+.01)
 }
 events=k=>{buzz13(k);if(k==='flow')ping(420+70*min(9,P.flow?.n||1),.12,640+90*min(9,P.flow?.n||1),.034);if(k==='star')ping(740,.15,1360);if(k==='land')landed=true;if(k==='jump'||k==='kick')ping(185,.11,400);if(k==='reset')ping(210,.31,56);if(k==='cp'||k==='spray')ping(495,.19,880);if(k==='slide'||k==='dodge')ping(99,.16,45);if(k==='slide'&&!deaf12())burst12(rigNow(),audioCtx.currentTime,'bandpass',1500,.8,.6*level12(6.8),.36)};
 function unlock(){try{if(sound){
@@ -309,12 +309,12 @@ function draw(dt=0){
  actor.root.visible=true;world.env.visible=play&&!free;if(town)town.root.visible=free;
  if(free&&play){
   let phase=writing?writing.t:['idle','hide'].includes(k)?P.t/clips[k][1]:P.mode==='ink'&&k!=='run'?sprayPhase():P.phase;
-  actor.pose(k,phase,clamp(P.t/clips[k][1]),dt,k==='spray'&&P.mark?.site!=null?P.mark.dir:0);actor.root.position.set(P.x,P.y,-P.s);actor.root.rotation.y=P.face;actor.footing12(P,dt,ground12);actor.grip11(P);
+  actor.pose(k,phase,clamp(P.t/clips[k][1]),dt,k==='spray'&&P.mark?.site!=null?P.mark.dir:0);actor.root.position.set(P.x,P.y,-P.s);actor.root.rotation.y=P.face;actor.footing12(P,dt,ground12);actor.grip11(P,dt);
   townCam(dt);animateGold13();if(writing||mode==='place')focusArt();else showFinal7(dt);raceHud();townHud();trailHud9();hud10();camera.updateProjectionMatrix();town.update(dt);paint13();return
  }
  let u=studio?(at/clips[k][1])%1:play?clamp(P.t/clips[k][1]):clock/2.4;
  let phase=writing?writing.t:play?(['idle','hide','spray'].includes(k)?P.t/clips[k][1]:P.phase):u;
- actor.pose(k,phase,u,dt);actor.root.position.set(play?P.x:0,play?P.y:0,play?-P.s:-3);actor.root.rotation.y=play?P.face:studio?look:-.79;
+ actor.pose(k,phase,u,dt);actor.root.position.set(play?P.x:0,play?P.y:0,play?-P.s:-3);actor.root.rotation.y=play?P.face:studio?look:-.79;if(play)actor.grip11(P,dt);
  if(play){camFollow(dt);if(writing||mode==='place')focusArt();hud()}else{
   let f=studio?3.25:portrait?4.37:2.88,shift=studio?0:portrait?.056*camera.aspect*f:.205*camera.aspect*f*.96;
   camera.fov=50;camera.position.set(-shift,studio?1.07:portrait?1.52:1.08,-3+f);camera.lookAt(-shift,studio?1.04:portrait?.07:1.03,-3);

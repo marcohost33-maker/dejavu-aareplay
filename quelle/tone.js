@@ -62,6 +62,12 @@ function foley12(){
  night.guards.forEach((g,i)=>{
   let n=Math.floor(g.phase/PI),q=h.guards[i]??={n,alert:false},dx=g.x-p.x,dz=g.z+p.s,d=hypot(dx,dz),alert=!!(g.watch&&g.level>.19);
   if(n!==q.n){q.n=n;if(d<16)tread12(b,t,'Weg',.34*(1-d/16)**2,.8*clamp((dx*cos(yaw)+dz*sin(yaw))/max(1,d),-1,1))}
+  // The call in two notes up, the all clear in two notes down, the arrival of the message as a short trill.
+  const call=!!g.call,order=!!g.order;
+  if(call&&!q.call){ping(988,.1,988,.045);ping(1319,.16,1319,.04,.12)}
+  if(!call&&q.call&&!night.guards.some(o=>o.order)){ping(740,.1,740,.035);ping(494,.2,494,.035,.12)}
+  if(order&&!q.order)ping(1175,.22,1480,.045);
+  q.call=call;q.order=order;
   if(alert&&!q.alert)ping(587,.13,784,.04);
   q.alert=alert
  })

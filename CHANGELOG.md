@@ -2,6 +2,10 @@
 
 Die Form folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Die neuste Version steht zuoberst.
 
+## R14 · 2026-12-29
+
+Die nächsten Schritte der Roadmap. In Arbeit.
+
 ## R13.1 · 2026-12-29
 
 Flüssiger auf schwächeren Geräten, freie Sicht an der Wand und ein sanfter Einstieg. Spielstände und Sicherungsdateien aus R13 und früher passen unverändert.

@@ -19,6 +19,8 @@ const H=1/120,rad=.285;
 const blank=()=>({x:0,s:1,y:0,vx:0,v:0,vy:0,face:PI,k:'idle',phase:0,t:0,ground:true,coy:.10,buffer:0,cool:0,land:0,slide:0,hush:0,lock:0,dash:0,low:false,wall:0,block:0,mode:'',age:0,cp:0,paint:0,coins:0,falls:0,time:0,ticks:0,marks:[],chainS:-10,chain:0,chainT:0,best:0,penalty:0,alert:0,done:false,moving:false,notice:'',show:0});
 let P=blank(),assist=true,practice=false,events=()=>{};
 const bits=v=>v.toString(2).split('1').length-1;
+/** The one edge of the roof race, seen as a house with a flat roof without eaves. */
+const yard14={h:{x:0,z:-38,w:60,d:20,Y:0,edgeY:3.55,rise:0},nx:0,nz:1,ang:0,u:0,l:4.7,over:0};
 function say(s,d=1.3){P.notice=s;P.show=d}
 function move(k){if(P.k!==k){P.k=k;P.t=0}}
 function score(q){
@@ -46,8 +48,8 @@ function step(i){
  if(p.mode){
   let k=p.mode;p.age+=H;let u=clamp(p.age/p.dur),e=smooth(u);
   if(k==='hang'){
-   p.x=clamp(p.x+x*H*2.25,-4.68,4.68);p.phase+=abs(x)*H/.63;
-   if(low){p.mode='';p.block=.4;p.s-=.06;p.v=-1;p.vy=-1;move('air')}
+   p.x=clamp(p.x+x*H*2.25,-4.68,4.68);p.shimmy11=!!x&&abs(p.x)<4.68;p.phase+=abs(x)*H/.63;
+   if(low){p.mode='';p.ledge=null;p.block=.4;p.s-=.06;p.v=-1;p.vy=-1;move('air')}
    else if(jump||act||z>.4&&p.age>.22)action('pull',.55,p.x,3.55,28.65);
    return
   }
@@ -79,7 +81,7 @@ function step(i){
  if(act&&p.ground){
   let n=tagNear();
   if(n>=0){let [s,y,a]=tags[n];p.tag=n;action('spray',1.32,3.22*a,y,s);return}
-  if(p.s>25.5&&p.s<28&&abs(p.x)<1.3){action('climb',1.47,0,3.55,28.68);return}
+  if(p.s>25.5&&p.s<28&&abs(p.x)<1.3){p.ledge=null;action('climb',1.47,0,3.55,28.68);return}
   if(p.s>136.6&&abs(p.x)<1.92){
    if(p.paint===7){action('subway',.8,0,1.71,141.55);return}
    let missed=tags.findIndex((_,i)=>!(p.paint>>i&1));p.cp=[0,4,6][missed];respawn(false);say('Fehlendes Bild   '+tags[missed][3]);return
@@ -117,7 +119,7 @@ function step(i){
   p.s=27.69;p.v=0;
  }
  if(p.s>=27.68&&p.s<28&&p.y<3.55&&p.y>1.77&&!p.block&&abs(p.x)<4.82&&z>.1){
-  p.y=1.985;p.s=27.68;p.face=PI;action('hang',1,p.x,p.y,p.s);score('hang');return
+  p.y=1.985;p.s=27.68;p.face=PI;p.ledge=yard14;action('hang',1,p.x,p.y,p.s);score('hang');return
  }
  if(p.s>75.7&&p.s<87.2&&p.x>1.69&&p.x<2.9&&p.y<7.5){
   if(ox<=1.7){p.x=1.69;p.vx=0}else if(ox>=2.89){p.x=2.9;p.vx=0}else{p.s=os;p.v=0}

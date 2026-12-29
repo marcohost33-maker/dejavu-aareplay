@@ -34,6 +34,7 @@ function menu13(){
  set13('stand13',known?gates+' / 4 Tore  ·  '+cans+' / 12 goldene Dosen':'Freilauf an der Aare');
  set13('tourNote13',gates===4?'Alle vier Tore fertig':gates+' von 4 Toren');
  set13('watchNote13',record?'Bestzeit '+fmt(record):'Zug über die Dächer');
+ readNights14();set13('nightNote14',count14()?count14()+' von 9 Sternen':'Drei Aufträge');
  $('meter13').style.transform='scaleX('+(gates/4+cans/12+seen/6)/3+')';return known
 }
 

@@ -277,30 +277,39 @@ function writer(){
    if(lying)[s.thigh,s.shin,s.foot].forEach((j,n)=>j.quaternion.slerp(planted.legs[i][n],lying))
   })
  }
- // Hand centres on the visible roof trim. The forearm includes 32 mm from wrist to palm.
- function grip11(p){
-  if(!p.ledge||!['climb','hang','pull'].includes(p.mode))return;
-  let w=p.ledge,H=w.h,side=!!w.nx,over=side?.70:.78;
-  let t=p.mode==='hang'?1:p.mode==='climb'?smooth(clamp(1-(p.dur-p.age)/.16)):1-smooth(clamp(p.age/.142));
-  if(!t)return;
-  let px=p.mode==='pull'?p.fx:p.mode==='climb'?p.tx:p.x;
-  const height=x=>H.edgeY+H.rise*(1-abs(x-H.x)/(H.w/2));
-  let Y=height(px)-1.58,yEdge=height(side?H.x+w.nx*(H.w/2+over):px);
-  let h=yEdge-Y-.055-.398-.128+.009*cos(4*PI*p.phase);
-  hip.position.y=mix(hip.position.y,h,t);
-  function orient(j,x){
-   if(t===1)j.rotation.set(x,0,0);
-   else j.quaternion.slerp(new T.Quaternion().setFromAxisAngle(V(1,0,0),x),t)
-  }
-  orient(hip,0);orient(chest,0);
-  for(let {a,arm,elbow,hand} of sides){
-   let x=side?H.x+w.nx*(H.w/2+over):px-.211*a*w.nz;
-   let lift=(p.mode==='hang'&&p.shimmy11)?max(0,a*sin(p.phase*TAU))*.029:0;
-   let z=1.09-over-.031-lift,y=height(x)-.055-Y-h-.398+lift;
-   let l=.21,m=.252,b=-Math.acos(clamp((y*y+z*z-l*l-m*m)/(2*l*m),-1,1));
-   orient(arm,Math.atan2(-z,-y)-Math.atan2(m*sin(b),l+m*cos(b)));
-   orient(elbow,b);orient(hand,0)
-  }
+ /**
+  * Two bones to a target in the space of the parent: upper joint, lower joint, their lengths, bend (1 arm, -1 leg),
+  * pole: where elbow or knee points. Out of reach, the limb stretches towards the target. Returns how far it falls short.
+  */
+ const axes14=new T.Matrix4();
+ function bend14(upper,lower,l,m,bend,target,pole,w){
+  let d=target.clone().sub(upper.position),full=d.length(),L=clamp(full,abs(l-m)+.03,(l+m)*.998),n=d.divideScalar(full||1);
+  let c=clamp((l*l+L*L-m*m)/(2*l*L),-1,1),k=pole.clone().addScaledVector(n,-n.dot(pole)).normalize();
+  let u=n.clone().multiplyScalar(c).addScaledVector(k,sqrt(1-c*c)),f=n.clone().multiplyScalar(L).addScaledVector(u,-l).divideScalar(m);
+  let cosb=clamp(u.dot(f),-1,1),z=f.addScaledVector(u,-cosb);
+  if(z.lengthSq()<1e-6)z.copy(k).multiplyScalar(-1).addScaledVector(u,k.dot(u));
+  z.normalize().multiplyScalar(bend);u.multiplyScalar(-1);
+  let q=new T.Quaternion().setFromRotationMatrix(axes14.makeBasis(u.clone().cross(z),u,z)),h=new T.Quaternion().setFromAxisAngle(V(1,0,0),-bend*Math.acos(cosb));
+  if(w===1){upper.quaternion.copy(q);lower.quaternion.copy(h)}else{upper.quaternion.slerp(q,w);lower.quaternion.slerp(h,w)}
+  return max(0,full-L)
  }
- pose('idle',0);return {root,pose,footing12,grip11,joints,nozzle,mat}
+ // Palm to a point, both in the space of the figure's root. 32 mm lie between wrist and palm.
+ function reach14(s,target,pole,w){
+  if(!w)return 0;
+  hip.updateMatrix();chest.updateMatrix();
+  let back=hip.matrix.clone().multiply(chest.matrix).invert();
+  return bend14(s.arm,s.elbow,.21,.252,1,target.clone().applyMatrix4(back),pole.clone().transformDirection(back),w)
+ }
+ // Ankle to a point. sole: how far the toes point down, in the space of the root.
+ function tread14(s,target,pole,sole,w){
+  if(!w)return 0;
+  hip.updateMatrix();let back=hip.matrix.clone().invert();
+  let short=bend14(s.thigh,s.shin,.292,.285,-1,target.clone().applyMatrix4(back),pole.clone().transformDirection(back),w);
+  let flat=hip.quaternion.clone().multiply(s.thigh.quaternion).multiply(s.shin.quaternion).invert().multiply(new T.Quaternion().setFromEuler(new T.Euler(sole,s.a*.12,0)));
+  if(w===1)s.foot.quaternion.copy(flat);else s.foot.quaternion.slerp(flat,w);
+  return short
+ }
+ pose('idle',0);
+ const figure={root,pose,footing12,joints,nozzle,mat,reach14,tread14,body14:{hip,chest,head,sides},joints14:[hip,chest,head,...sides.flatMap(s=>[s.arm,s.elbow,s.hand,s.thigh,s.shin,s.foot])],sway14:{on:0},grip11:(p,dt)=>climb14(figure,p,dt)};
+ return figure
 }

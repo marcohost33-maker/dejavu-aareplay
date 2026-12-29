@@ -21,9 +21,10 @@ function rescue(key,raw){
 }
 // Loading a file changes several keys. The journal holds [key, old, new] for each until all are written. If the browser
 // stops in between, the next start puts the old state back, last change first. A value that is neither old nor new came
-// from elsewhere: then nothing is touched, and the player decides under Spielstand. R12.1 wrote [key, old] only.
+// from elsewhere: then nothing is touched, and the player decides under Spielstand. R12.1 wrote [key, old] only. There a
+// newer best time looks like a half written file, so a pair that differs counts as unclear too.
 const journal12='dv.aareplay.wechsel';
-const targets12=new Set([book,'dv.aareplay.tour9','dv.aareplay.r3.time','dv.aareplay.r8.trial.0','dv.aareplay.r8.trial.1','dv.aareplay.r13.flow',
+const targets12=new Set([book,'dv.aareplay.tour9','dv.aareplay.r3.time','dv.aareplay.r8.trial.0','dv.aareplay.r8.trial.1','dv.aareplay.r13.flow','dv.aareplay.r14.night',
  ...['Aare','Dach','draft','template','slot0','slot1','slot2','slot3','slot4','slot5'].map(k=>'dv.aareplay.r5.art.'+k)]);
 function undo12(){
  const raw=rawSave(journal12);if(raw===null)return false;
@@ -37,7 +38,7 @@ function undo12(){
   old=l;
   const check=([k,v,w])=>{
    const now=s.getItem(k);
-   if(s.getItem(journal12)!==raw||size===3&&now!==v&&now!==w)throw Error('Stand geändert');
+   if(s.getItem(journal12)!==raw||now!==v&&(size===2||now!==w))throw Error('Stand geändert');
    return now!==v
   };
   old.forEach(check);

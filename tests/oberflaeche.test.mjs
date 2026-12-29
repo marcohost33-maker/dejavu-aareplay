@@ -340,7 +340,10 @@ test('Karte: scharf, antippbar, zeigt fehlende Dosen; Kompass fuehrt zur naechst
     await seite.keyboard.press('m');
     const r = await seite.evaluate(() => { const c = $('plan'), b = c.getBoundingClientRect(); return { dicht: c.width / b.width, kreuz: [districts[7][1], districts[7][2]], box: [b.x, b.y, b.width, b.height] }; });
     assert.ok(r.dicht >= 1.9, 'Bildpunkte je Punkt ' + r.dicht);
-    const k = Math.min(r.box[2] / 720, r.box[3] / 680) * .89; await seite.mouse.click(r.box[0] + r.box[2] / 2 + r.kreuz[0] * k, r.box[1] + r.box[3] / 2 + r.kreuz[1] * k);
+    const k = Math.min(r.box[2] / 720, r.box[3] / 680) * .89, X = r.box[0] + r.box[2] / 2 + r.kreuz[0] * k, Y = r.box[1] + r.box[3] / 2 + r.kreuz[1] * k;
+    // Knapp ausserhalb des Trefferkreises, auf der Seite zum Kartenrand: kein Sprung. Sonst stimmt das Randmass in dieser Richtung nicht.
+    const rand = Math.max(20 * k, 24 * .89) + 5; for (const [dx, dy] of [[rand, 0], [0, -rand]]) { await seite.mouse.click(X + dx, Y + dy); assert.equal(await seite.evaluate(() => mode), 'map', 'springt daneben'); }
+    await seite.mouse.click(X, Y);
     assert.deepEqual(await seite.evaluate(() => [mode, Math.round(P.x), Math.round(-P.s)]), ['game', 256, -262]);
     const dose = await seite.evaluate(() => { bild(1); const vor = count13(); P.x = 222.4; P.s = 262; bag.paint = 1; bild(3); return [vor, count13(), bag.paint, $('flash').textContent, JSON.parse(localStorage.getItem(flowKey)).cans]; });
     assert.deepEqual(dose, [0, 1, 12, 'Goldene Dose  ·  1 von 12  ·  Elfmeterpunkt', 2048]);
@@ -380,5 +383,17 @@ test('Sicherungsdatei traegt die goldenen Dosen, aeltere Dateien laden weiterhin
       return { hin: JSON.parse(hin.out.get(flowKey)), info: hin.info, her: her.out.get(flowKey), ziel: targets12.has(flowKey), boese };
     });
     assert.deepEqual(r.hin, { cans: 7, best: 250, spot: null }, 'die Position bleibt ausgenommen'); assert.match(r.info, /3 \/ 12 goldene Dosen/); assert.equal(r.her, null); assert.equal(r.ziel, true); assert.deepEqual(r.boese, ['abgelehnt', 'abgelehnt', 'abgelehnt']);
+  });
+});
+
+test('Sicherungsdatei traegt die Sterne der Nachtauftraege, aeltere Dateien laden weiterhin', async () => {
+  await mit({}, async seite => {
+    await stadt(seite);
+    const r = await seite.evaluate(() => {
+      localStorage.setItem(nightKey14, '{"post":[5000,7],"dach":[9000,1]}'); const { save } = snapshot9(), hin = checkSave9(JSON.parse(JSON.stringify(save))), alt = JSON.parse(JSON.stringify(save)); delete alt.nights; const her = checkSave9(alt);
+      const boese = [{ post: [1, 9] }, { fremd: [1, 1] }, [], 'x'].map(nights => { try { checkSave9({ ...save, nights }); return 'angenommen'; } catch { return 'abgelehnt'; } });
+      return { hin: hin.out.get(nightKey14), info: hin.info, her: her.out.get(nightKey14), infoAlt: her.info, leer: checkSave9({ ...save, nights: {} }).out.get(nightKey14), boese };
+    });
+    assert.deepEqual(JSON.parse(r.hin), { post: [5000, 7], dach: [9000, 1] }); assert.match(r.info, /4 \/ 9 Sterne/); assert.equal(r.her, null); assert.doesNotMatch(r.infoAlt, /Sterne/); assert.equal(r.leer, null); assert.deepEqual(r.boese, ['abgelehnt', 'abgelehnt', 'abgelehnt', 'abgelehnt']);
   });
 });

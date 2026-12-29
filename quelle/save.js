@@ -20,8 +20,8 @@ function snapshot9(){
  for(let k of slots9){let q=readArt(k)??null;if(q!==null&&!slot9(k,q)){q=null;omitted++}art[k]=q}
  let mask=tour.mask&city.marks.reduce((n,m)=>m.site==null?n:n|(1<<m.site),0),target=tour.target;
  while(mask!==15&&mask&(1<<target))target=(target+1)%4;
- readRecord();
- return {save:{format:'DV-Aareplay',version:1,city,mission:{...tour,mask,target},art,times:[record,trialBest(0),trialBest(1)],deeds:{...deeds,spot:null}},omitted}
+ readRecord();readNights14();
+ return {save:{format:'DV-Aareplay',version:1,city,mission:{...tour,mask,target},art,times:[record,trialBest(0),trialBest(1)],deeds:{...deeds,spot:null},nights:{...nights14}},omitted}
 }
 function checkSave9(v){
  function need(ok){if(!ok)throw Error('Format')}
@@ -48,7 +48,10 @@ function checkSave9(v){
  // Files up to R12.3 know no golden cans.
  if(v.deeds!=null)need(deedsOk13(v.deeds));
  out.set(flowKey,v.deeds!=null?JSON.stringify({cans:v.deeds.cans,best:v.deeds.best,spot:v.deeds.spot}):null);
- return {out,info:bits(m.mask)+' / 4 Tore · '+(v.deeds!=null?bits(v.deeds.cans)+' / 12 goldene Dosen · ':'')+'Tags '+(a.Aare.length+a.Dach.length)+' · Skizzen '+slots9.slice(2).filter(k=>a[k]).length+' · '+b.bag.paint+'/12 Farbe'}
+ // Files up to R13.1 know no stars of the night jobs.
+ if(v.nights!=null)need(nightsOk14(v.nights));
+ out.set(nightKey14,v.nights!=null&&Object.keys(v.nights).length?JSON.stringify(v.nights):null);
+ return {out,info:bits(m.mask)+' / 4 Tore · '+(v.deeds!=null?bits(v.deeds.cans)+' / 12 goldene Dosen · ':'')+(v.nights!=null?Object.values(v.nights).reduce((n,a)=>n+bits(a[1]),0)+' / 9 Sterne · ':'')+'Tags '+(a.Aare.length+a.Dach.length)+' · Skizzen '+slots9.slice(2).filter(k=>a[k]).length+' · '+b.bag.paint+'/12 Farbe'}
 }
 // Returns 'saved', 'conflict' (nothing touched), 'restored' (nothing changed) or 'partial' (some old values are not back yet).
 // guarded=false skips the journal. Only for a player who has saved a file because old and new do not fit side by side.
@@ -109,16 +112,20 @@ function rescued9(){
  return Object.keys(out).length?out:null
 }
 function backup9(){
- let next=null,epoch=0,tight=false,guarded=true;
- function cancelSelection(){epoch++;next=null;ok.hidden=true;keep.hidden=true;guarded=true;tight=false;ok.textContent='Ersetzen und neu starten';status.textContent='Auswahl abgebrochen. Dein Spielstand bleibt erhalten.'}
+ let next=null,epoch=0,tight=false,guarded=true,proof=null;
+ function cancelSelection(){epoch++;next=proof=null;check.hidden=true;ok.hidden=true;keep.hidden=true;guarded=true;tight=false;ok.textContent='Ersetzen und neu starten';status.textContent='Auswahl abgebrochen. Dein Spielstand bleibt erhalten.'}
  const gate=locked.size>0||rawSave(journal12)!==null;
- dialog('backup','Spielstand','<div id="save9"><strong>Tour, goldene Dosen, Bilder, Atelier, Vorräte und Bestzeiten</strong><p>Sichere deinen Fortschritt als Datei. Position und Optionen bleiben ausgenommen. Browser räumen ihren Speicher manchmal selbst auf, die Datei bleibt dir.</p><input id="file9" hidden type="file" accept=".json,application/json"><input id="verify12" type="file" hidden accept=".json,application/json"><div id="work9" role="status">Beim Laden kannst du den Inhalt zuerst prüfen.</div><button id="restore9" hidden>Ersetzen und neu starten</button><button id="keep12" hidden>Jetzigen Stand behalten</button></div>',[
+ dialog('backup','Spielstand','<div id="save9"><strong>Tour, goldene Dosen, Bilder, Atelier, Vorräte und Bestzeiten</strong><p>Sichere deinen Fortschritt als Datei. Position und Optionen bleiben ausgenommen. Browser räumen ihren Speicher manchmal selbst auf, die Datei bleibt dir.</p><input id="file9" hidden type="file" accept=".json,application/json"><input id="verify12" type="file" hidden accept=".json,application/json"><input id="proof14" type="file" hidden accept=".json,application/json"><button id="check14" hidden>Gesicherte Datei prüfen</button><div id="work9" role="status">Beim Laden kannst du den Inhalt zuerst prüfen.</div><button id="restore9" hidden>Ersetzen und neu starten</button><button id="keep12" hidden>Jetzigen Stand behalten</button></div>',[
   ['Datei sichern',()=>{
    try{
-    let {save:v,omitted}=snapshot9(),{info}=checkSave9(v),blob=new Blob([JSON.stringify(v)],{type:'application/json'});
+    let {save:v,omitted}=snapshot9(),{info}=checkSave9(v),json=JSON.stringify(v),blob=new Blob([json],{type:'application/json'});
     if(blob.size>6000000)throw Error();
+    if(tight&&omitted){status.textContent='Die Sicherung wäre unvollständig. Nichts ersetzt.';return}
     download9(blob,'DejaVu_Aareplay_Spielstand.json');
-    if(tight){guarded=tight=false;ok.textContent='Ohne Absicherung ersetzen';ok.hidden=false;status.textContent='Download angefordert. Liegt die Datei bei dir, kannst du jetzt ersetzen. Schliesse den Browser dabei nicht.'}
+    if(tight){
+     epoch++;guarded=true;ok.hidden=true;proof=json;check.hidden=false;
+     status.textContent='Download angefordert. Wähle jetzt „Gesicherte Datei prüfen“ und öffne genau diese Datei. Bis dahin bleibt dein Stand unverändert.'
+    }
     else if(!next)status.textContent='Download angefordert · '+info+(omitted?' · '+omitted+' ungültige Einträge ausgelassen':'')
    }catch{status.textContent='Spielstand konnte nicht vollständig gesichert werden.'}
   }],['Datei öffnen',()=>{cancelSelection();status.textContent='Wähle einen Spielstand aus.';input.value='';input.click()}],
@@ -133,6 +140,21 @@ function backup9(){
   ...(gate?[['Sicherung prüfen',()=>{cancelSelection();released12=null;verify.value='';verify.click()}]]:[]),['Zurück',townPause]]);
  const blocked12=()=>outdated?'Ein anderer Tab hat gespeichert. Sichere diese Sitzung als Datei und lade die Seite neu.':'Sichere zuerst den unlesbaren Altstand und prüfe die Datei.';
  const verify=$('verify12'),keep=$('keep12'),input=$('file9'),status=$('work9'),ok=$('restore9');
+ // Without the journal nothing can be put back. So the saved file has to be read back first, letter for letter.
+ const proofFile=$('proof14'),check=$('check14');
+ check.onclick=()=>{epoch++;guarded=true;ok.hidden=true;proofFile.value='';proofFile.click()};
+ proofFile.oncancel=()=>{epoch++;status.textContent='Prüfung abgebrochen. Nichts ersetzt.'};
+ proofFile.onchange=async()=>{
+  const n=++epoch,f=proofFile.files[0],want=proof;guarded=true;ok.hidden=true;
+  try{
+   if(!next||!want||!f||f.size>6000000)throw Error();
+   const text=await f.text();
+   if(n!==epoch||!check.isConnected||mode!=='backup')return;
+   if(text!==want)throw Error();
+   guarded=false;ok.textContent='Ohne Absicherung ersetzen';ok.hidden=false;
+   status.textContent='Datei geprüft, dein Stand liegt sicher darin. Beim Ersetzen gibt es keine automatische Rücknahme. Schliesse den Browser dabei nicht.'
+  }catch{if(n===epoch)status.textContent='Diese Datei ist nicht die eben gesicherte. Nichts ersetzt.'}
+ };
  verify.oncancel=cancelSelection;
  verify.onchange=async()=>{
   cancelSelection();released12=null;
@@ -160,24 +182,32 @@ function backup9(){
   cancelSelection();let n=epoch,f=input.files[0];
   try{
    if(!f||f.size>6000000)throw Error();
+   // The state the player decides about is the one before reading, not whatever another tab writes meanwhile.
+   let expected;
+   try{expected=new Map([...targets12].map(k=>[k,localStorage.getItem(k)]))}
+   catch{status.textContent='Speicher gesperrt. Bitte sichere die Sitzung als Datei.';return}
    let v=checkSave9(JSON.parse(await f.text()));
    if(epoch!==n||!input.isConnected)return;
    if(held12(v.out)){status.textContent=blocked12();return}
-   try{next={out:v.out,expected:new Map([...v.out.keys()].map(k=>[k,localStorage.getItem(k)]))}}
-   catch{status.textContent='Speicher gesperrt. Bitte sichere die Sitzung als Datei.';return}
+   if([...expected].some(([k,x])=>rawSave(k)!==x)){status.textContent='Dein Stand hat sich während des Lesens geändert. Bitte öffne die Datei noch einmal.';return}
+   next={out:v.out,expected};
    status.textContent=v.info+' · Der aktuelle Stand wird ersetzt. Sichere ihn vorher als Datei.';ok.hidden=false
   }catch{if(epoch===n)status.textContent='Ungültige oder zu grosse Datei. Der Spielstand bleibt erhalten.'}
  };
  ok.onclick=()=>{
-  if(!next||!ok.isConnected||mode!=='backup')return;
+  if(!next||ok.hidden||!ok.isConnected||mode!=='backup')return;
   try{
+   if(!guarded){
+    const now=snapshot9();
+    if(!proof||now.omitted||JSON.stringify(now.save)!==proof){cancelSelection();status.textContent='Dein Stand hat sich seit der Sicherung geändert. Nichts ersetzt.';return}
+   }
    let result=replace9(next.out,next.expected,guarded);
    if(result==='conflict'){
     next=null;ok.hidden=true;
     status.textContent='Nichts ersetzt. '+blocked12();return
    }
    if(result==='restored'){
-    ok.hidden=true;tight=guarded;
+    ok.hidden=true;tight=guarded;proof=null;check.hidden=true;
     status.textContent=guarded?'Nicht geladen, dein Stand ist unverändert. Alter und neuer Stand passen nicht zugleich in den Speicher. Wähle „Datei sichern“, dann geht es ohne Absicherung.':'Nicht geladen, dein Stand ist unverändert. Die Datei passt nicht in den Speicher dieses Browsers.';return
    }
    if(result==='partial'){outdated=true;townSaved=tourSaved=styleSaved=false;next=null;ok.hidden=true;status.textContent='Schreiben fehlgeschlagen. Der alte Stand ist nur teilweise zurück. Wähle jetzt „Datei sichern“ und lade danach die Seite neu.';return}

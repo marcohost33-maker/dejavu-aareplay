@@ -1,5 +1,5 @@
 {
-  "module": ["three.min", "hero", "course", "pieces", "city", "raster", "light", "aare", "banks", "roam", "ink", "flow", "pads", "atelier", "sketch", "river", "pace", "trail", "save", "watch", "glide", "tone", "deck", "learn", "play"],
+  "module": ["three.min", "hero", "climb", "course", "pieces", "city", "raster", "light", "aare", "banks", "roam", "ink", "flow", "pads", "atelier", "sketch", "river", "pace", "trail", "save", "watch", "jobs", "glide", "tone", "deck", "learn", "play"],
   "stile": ["river.css", "trail.css", "watch.css", "face.css"],
   "lizenzen": ["Three-LICENSE.txt", "OFL.txt"],
   "schrift": "BarlowCondensed_700Bold.ttf",

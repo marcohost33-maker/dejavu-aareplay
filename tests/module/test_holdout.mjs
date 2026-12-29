@@ -2,7 +2,7 @@ import test from 'node:test';
 import { rechne, STADT, BLICK } from './laden.mjs';
 
 test('Nachtpost: 26 zurueckgehaltene Wartezeiten, leise schlaegt laut', t => {
- t.diagnostic(JSON.stringify(rechne([...STADT, 'trail', 'watch'], () => {
+ t.diagnostic(JSON.stringify(rechne([...STADT, 'trail', 'watch', 'jobs'], () => {
   const map=aareSource(()=>{}),lampPosts=[];
   for(let side of [-1,1])for(let z=-319;z<354;z+=23){
    let x=map.flow(z)+side*(map.half(z)+(side<0?39:40));

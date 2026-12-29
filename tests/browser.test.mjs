@@ -96,6 +96,40 @@ test('Nachtpost: Auftrag starten, Nia treffen, Pause, verlassen', async () => {
   });
 });
 
+test('Auftraege: waehlen, Wache ruft per Funk, Dosen einsammeln, Sterne bleiben nach dem Neuladen', async () => {
+  await mit({}, async (seite, { kontext }) => {
+    assert.equal(await seite.textContent('#nightNote14'), 'Drei Aufträge');
+    await seite.click('#courier'); assert.equal(await seite.locator('#posts14 input').count(), 3);
+    assert.equal(await seite.evaluate(() => document.activeElement.value), 'post', 'Tastatur beginnt bei der Auswahl');
+    await seite.keyboard.press('ArrowRight'); assert.equal(await seite.isChecked('[value=farben]'), true); assert.match(await seite.textContent('#brief10'), /Gässchen/); assert.match(await seite.textContent('#aim14'), /Unter 1:30/);
+    await seite.getByRole('button', { name: 'Auftrag starten' }).click();
+    assert.deepEqual(await seite.evaluate(() => { bild(2); return [mode, night.post, night.step, bag.hp, $('goal10').textContent.startsWith('1/3 · Leo')]; }), ['game', 'farben', 0, 100, true]);
+    // Eine Wache sieht die Figur: Anzeige, Hinweis, Funkzeichen und Radar sagen es, die Gerufene kommt.
+    const ruf = await seite.evaluate(() => {
+      const g = night.guards[0], b = night.guards[1]; Object.assign(g, { x: -126.2, z: 78, angle: 0, at: 1, wait: 0 }); Object.assign(b, { x: -126, z: 99, angle: PI, wait: 9 });
+      P = { ...blank(), x: -126.2, s: -85, wallT: 0, ground: true, safe: P.safe }; P.y = town.map.ground(P.x, 85); const s = [];
+      for (let n = 0; n < 240 && !night.calls; n++) { exploreStep({}); tick10(); if (n % 6 === 0) { hud10(); if (g.call) s.push([$('job10').dataset.kind, $('notice10').textContent, $('hintText13')?.textContent ?? $('hint').textContent, nightSet.crew[2].radio.visible, nightSet.crew[2].alert.visible]); } }
+      hud10(); return { s: s[1], rufe: night.calls, order: !!b.order, folge: $('notice10').textContent, ansage: P.notice, stern: nightSet.crew[3].radio.visible };
+    });
+    assert.equal(ruf.s[0], 'call'); assert.match(ruf.s[1], /Security ruft Hilfe/); assert.match(ruf.s[2], /Raus aus der Sicht/); assert.deepEqual(ruf.s.slice(3), [true, false]);
+    assert.deepEqual([ruf.rufe, ruf.order, ruf.stern], [1, true, true]); assert.match(ruf.ansage, /Security hat Polizei gerufen/);
+    await seite.keyboard.press('Escape'); assert.equal(await seite.textContent('#heading'), 'Farbrunde · Pause'); assert.equal(await seite.locator('#posts14').count(), 0, 'unterwegs wird nicht gewechselt');
+    await seite.evaluate(() => { bag.hp = 4; }); await seite.getByRole('button', { name: 'Neustart' }).click(); assert.deepEqual(await seite.evaluate(() => [mode, night.post, night.ticks < 30, night.calls, bag.hp]), ['game', 'farben', true, 0, 100]);
+    const ablauf = await seite.evaluate(() => {
+      const hin = q => { const g = base14(q); P = { ...blank(), x: q.x, s: -q.z, y: g.y, wallT: 0, ground: true, surface: g.type, safe: P.safe }; night.grace = 9; exploreStep({}); tick10(); bild(); }, liste = [], sicht = () => [...nightSet.things].filter(([, g]) => g.visible).length;
+      const p = post14(); hin(p.steps[0].spots[0]); liste.push([night.step, sicht()]);
+      for (const i of [2, 0, 1]) { hin(p.steps[1].spots[i]); liste.push([night.step, sicht()]); }
+      night.ticks = 80 / H; hin(p.steps[2].spots[0]); return [liste, mode, night, $('heading').textContent, document.querySelector('.stars14').textContent];
+    });
+    assert.deepEqual(ablauf, [[[1, 3], [1, 2], [1, 1], [2, 0]], 'finish', null, 'Alle Farben bei Nia', '★★★']);
+    await seite.getByRole('button', { name: 'Weiter: Dachpost' }).click(); assert.equal(await seite.isChecked('[value=dach]'), true);
+    assert.equal(await seite.locator('#posts14 label:nth-child(2) i').textContent(), '★★★');
+    // Die gelben Kaesten bleiben auf den Daechern stehen, auch nach dem Einwurf.
+    assert.deepEqual(await seite.evaluate(() => { start10('dach'); bild(2); const a = [...nightSet.things].filter(([, g]) => g.visible).length; night.step = 3; bild(2); const b = [...nightSet.things].filter(([, g]) => g.visible).length; leave10(); change('home'); return [a, b]; }), [4, 4]);
+    const zweite = await oeffne(browser, { kontext }); assert.equal(await zweite.seite.textContent('#nightNote14'), '3 von 9 Sternen'); assert.deepEqual(zweite.probleme, []); await zweite.schliesse();
+  });
+});
+
 test('Skizze: zeichnen, zuruecknehmen, an die Flaeche setzen, neu laden', async () => {
   await mit({}, async (seite, { kontext }) => {
     await seite.evaluate(() => { enterTown(3); bild(2); }); await seite.keyboard.press('t');
