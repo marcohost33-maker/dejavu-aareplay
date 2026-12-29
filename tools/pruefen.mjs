@@ -33,12 +33,13 @@ export function cspFehler(html) {
   let p;
   try { p = richtlinie(html); } catch (e) { return [e.message]; }
   const schlecht = [], wert = n => (p[n] ?? []).join(' ');
-  for (const n of ['default-src', 'base-uri', 'form-action']) if (wert(n) !== "'none'") schlecht.push(`${n} ist nicht 'none'`);
-  if (p['connect-src'] && wert('connect-src') !== "'none'") schlecht.push("connect-src ist nicht 'none'");
+  for (const n of ['default-src', 'connect-src', 'base-uri', 'form-action']) if (wert(n) !== "'none'") schlecht.push(`${n} ist nicht 'none'`);
   const skripte = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map(m => `'sha256-${hash(m[1], 'base64')}'`);
   if (!skripte.length || wert('script-src') !== skripte.join(' ')) schlecht.push('script-src passt nicht zum Skript');
+  const stile = [...html.replace(/<script\b[\s\S]*?<\/script>/g, '').matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)].map(m => `'sha256-${hash(m[1], 'base64')}'`);
+  if (wert('style-src') !== stile.join(' ')) schlecht.push('style-src passt nicht zum Stil');
   for (const [n, werte] of Object.entries(p)) for (const w of werte) {
-    if (!/^('none'|'sha256-[A-Za-z0-9+/=]+'|data:|blob:)$/.test(w) && !(n === 'style-src' && w === "'unsafe-inline'")) schlecht.push(`${n} erlaubt ${w}`);
+    if (!/^('none'|'sha256-[A-Za-z0-9+/=]+'|data:)$/.test(w)) schlecht.push(`${n} erlaubt ${w}`);
   }
   const geruest = html.replace(/(<(script|style)\b[^>]*>)[\s\S]*?<\/\2>/g, '$1');
   if (/<script\b[^>]*\ssrc|<link\b|<(iframe|object|embed|base)\b/i.test(geruest)) schlecht.push('nachgeladene Datei');

@@ -39,7 +39,7 @@ function ping(f,d=.1,end=f,amp=.043){
 events=k=>{if(k==='star')ping(740,.15,1360);if(k==='land')ping(130,.13,38,.08);if(k==='jump'||k==='kick')ping(185,.11,400);if(k==='reset')ping(210,.31,56);if(k==='cp'||k==='spray')ping(495,.19,880);if(k==='slide'||k==='dodge')ping(99,.16,45)};
 function unlock(){try{if(sound){audioCtx??=new AudioContext();audioCtx.resume()}}catch{}}
 const keys=new Set(),pressed=new Set(),fingers=new Map(),stick={x:0,z:0};let usingPad=false,drag=null,owner=null,padPrev=[],neutral=true;
-const mapped={Space:'jump',KeyE:'act',KeyQ:'dodge',ShiftLeft:'sprint',ShiftRight:'sprint',KeyC:'low',ControlLeft:'low',KeyW:'w',KeyS:'s',KeyA:'a',KeyD:'d',ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d'};
+const mapped={Space:'jump',KeyE:'act',KeyQ:'dodge',ShiftLeft:'sprint',ShiftRight:'sprint',KeyC:'low',KeyW:'w',KeyS:'s',KeyA:'a',KeyD:'d',ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d'};
 function clear(){
  usingPad=false;
  keys.clear();pressed.clear();drag=null;sneakLock=false;releasePad(true);releasePad(false);fingers.clear();$('stick').firstChild.style.transform='';for(let id of ['leap','use','dash','down'])$(id).classList.remove('on');padPrev=[];neutral=true;acc=0;last=0
@@ -65,7 +65,7 @@ function takeOver(){waitFor="";lessons=false;demo=false;lessonUi();heldInput={};
 $('take').onclick=takeOver;$('watch').onclick=()=>begin();
 function begin(j=-1,watch=false,index=0,teach=false){
  free=false;waitFor='';lessonIndex=0;pathIndex=index;guide=index?roofPath:demoPath;lessons=watch&&teach;
- heldInput={};unlock();demo=watch;frameNo=0;practice=j>=0;startAt(max(0,j));yaw=rush=0;pitch=.315;runLatch=false;change('game');ping(310,.16,690)}
+ heldInput={};unlock();demo=watch;frameNo=0;practice=j>=0;startAt(max(0,j));yaw=rush=0;pitch=.315;runLatch=false;change('game');tellRescue();ping(310,.16,690)}
 function dialog(m,title,html,buttons){
  change(m);$('sheet').innerHTML='<h1 id="heading">'+title+'</h1>'+html+'<div class="choices"></div>';
  for(let [str,fn] of buttons){let a=document.createElement('button');a.textContent=str;if(!$('sheet').lastChild.children.length)a.className='major';a.onclick=fn;$('sheet').lastChild.appendChild(a)}
@@ -100,7 +100,7 @@ function help(from){
 }
 function training(){
  let path=0;
- dialog('training','Training','<div class="paths"><button id="fastLine">Kranbrücke</button><button id="roofs">Seitendächer</button></div><p id="instructions"></p><div class="grid"><button id="lesson" class="major">Mit Lernstopps</button><button id="autoRun">Lauf ansehen</button></div><p style="margin-top:12px">Bei jedem Lernstopp die eingeblendete Taste drücken oder antippen. Der Lauf führt dich bis zum nächsten Manöver. Mit „Übernehmen“ steuerst du frei.</p><h2>Frei üben</h2><div class="grid">'+stops.map(([s,y,n,d],i)=>'<button id="start'+i+'">0'+(i+1)+'　'+n+'<small>'+d+'</small></button>').join('')+'</div>',[['Zum Menü',()=>change('home')]]);
+ dialog('training','Training','<div class="paths"><button id="fastLine">Kranbrücke</button><button id="roofs">Seitendächer</button></div><p id="instructions"></p><div class="grid"><button id="lesson" class="major">Mit Lernstopps</button><button id="autoRun">Lauf ansehen</button></div><p class="weiter">Bei jedem Lernstopp die eingeblendete Taste drücken oder antippen. Der Lauf führt dich bis zum nächsten Manöver. Mit „Übernehmen“ steuerst du frei.</p><h2>Frei üben</h2><div class="grid">'+stops.map(([s,y,n,d],i)=>'<button id="start'+i+'">0'+(i+1)+'　'+n+'<small>'+d+'</small></button>').join('')+'</div>',[['Zum Menü',()=>change('home')]]);
  const choose=n=>{path=n;$('fastLine').setAttribute('aria-pressed',n===0);$('roofs').setAttribute('aria-pressed',n===1);
  $('instructions').textContent=lessonsByRoute[n].length+' Lernstopps · '+(n?'Leiter, Insel und drei Sprünge rechts am Kran vorbei.':'Kantengriff, schmaler Steg, Wandkick und Stangenhang.')};
  $('fastLine').onclick=()=>choose(0);$('roofs').onclick=()=>choose(1);choose(pathIndex);
@@ -110,8 +110,8 @@ function training(){
 function splits(){let a=P.marks.map((t,i)=>t?'<div class="row">'+(i===8?'Zug':stops[i][2])+'<b>'+fmt(t)+'</b></div>':'').join('');return a?'<details id="split"><summary>Zwischenzeiten</summary>'+a+'</details>':''}
 function fmt(t){let cs=Math.round(t*100);return Math.floor(cs/6000)+':'+(cs%6000/100).toFixed(2).padStart(5,'0')}
 function finish(){
- let t=P.time+P.penalty,best=!practice&&(!record||t<record);if(best){record=t;try{localStorage.setItem('dv.aareplay.r3.time',String(t))}catch{}}
- dialog('finish',demo?'Demolauf geschafft':practice?'Übung geschafft':best?'Neue Bestzeit!':'Zug erwischt!','<p>Alle drei Bilder leuchten in A-Town.</p>'+[['Gesamtzeit',fmt(t)],['Davon Strafzeit',P.penalty+' s'],['Spraydosen',bits(P.coins)+' / '+stars.length],['Längste Kombo',P.best],['Bestzeit',record?fmt(record):'–']].map(([a,b])=>'<div class="row">'+a+'<b>'+b+'</b></div>').join('')+splits(),[['Nachtlauf starten',()=>begin()],['Strecke üben',training],['Hauptmenü',()=>change('home')]])
+ let t=P.time+P.penalty,best=!practice&&(!record||t<record),stored=true;if(best){record=t;try{localStorage.setItem('dv.aareplay.r3.time',String(t))}catch{stored=false}}
+ dialog('finish',demo?'Demolauf geschafft':practice?'Übung geschafft':best?'Neue Bestzeit!':'Zug erwischt!','<p>Alle drei Bilder leuchten in A-Town.</p>'+[['Gesamtzeit',fmt(t)],['Davon Strafzeit',P.penalty+' s'],['Spraydosen',bits(P.coins)+' / '+stars.length],['Längste Kombo',P.best],['Bestzeit',record?fmt(record)+(stored?'':' · Nur Sitzung'):'–']].map(([a,b])=>'<div class="row">'+a+'<b>'+b+'</b></div>').join('')+splits(),[['Nachtlauf starten',()=>begin()],['Strecke üben',training],['Hauptmenü',()=>change('home')]])
 }
 function turnClip(d){let n=$('anim');n.selectedIndex=(n.selectedIndex+d+n.length)%n.length;at=0}
 for(let [k,[v]] of Object.entries(clips))$('anim').add(new Option(v,k));$('anim').value='run';$('anim').onchange=()=>at=0;
@@ -126,7 +126,7 @@ $('pause').onclick=pause;$('practice').onclick=training;$('help').onclick=()=>he
 function back(){if(mode==='mission')change(night?'game':'home');else if(mode==='tour')change('game');else if(mode==='backup')townPause();else if(mode==='finish'&&free)change('game');else if(mode==='place')$('backArt').click();else if(mode==='sketch'){if(artBoard.inShelf)showSketch();else closeSketch()}else if(mode==='paint'||mode==='map')change('game');else if(mode==='game')pause();else if(mode==='pause')change('game');else if(mode==='help'&&helpFromGame)pause();else if(mode!=='home')change('home')}
 window.addEventListener('keydown',e=>{
  if(mode==='sketch'&&artBoard.inShelf&&e.code!=='Escape'&&e.code!=='Tab')return;
- if((e.metaKey&&mode!=='sketch')||e.altKey)return;let c=e.code;
+ if(((e.metaKey||e.ctrlKey)&&mode!=='sketch')||e.altKey)return;let c=e.code;
  if(mode==='sketch'&&(e.metaKey||e.ctrlKey)&&['KeyY','KeyZ'].includes(c)){e.preventDefault();$(c==='KeyY'||e.shiftKey?'redo':'undo').click();return}
  if(c==='Tab'&&!$('overlay').hidden){let items=[...$('sheet').querySelectorAll('button,input,select,summary')].filter(b=>!b.disabled&&b.getClientRects().length);let idx=items.indexOf(document.activeElement);if(idx<0||idx===0&&e.shiftKey||idx===items.length-1&&!e.shiftKey){e.preventDefault();items[e.shiftKey?items.length-1:0]?.focus()}return}
  if(c==='Space'&&e.target.tagName==='BUTTON'&&mode==='game'&&e.target.matches('#pause,#take'))return;
@@ -139,7 +139,12 @@ window.addEventListener('keydown',e=>{
  if(lessons&&mapped[c]){e.preventDefault();if(!e.repeat)answerLesson(mapped[c]);return}
  if(demo&&mapped[c]&&!e.repeat)takeOver();if(c==='KeyR'&&!demo&&!e.repeat&&!night){if(free)returnSafe();else respawn();yaw=0}if(c==='KeyF'&&!e.repeat&&!writing&&!P.mode&&!align9()){yaw=0;pitch=.315}
  if(mapped[c]){e.preventDefault();if(!e.repeat){pressed.add(mapped[c]);keys.add(c)}}
-});window.addEventListener('keyup',e=>keys.delete(e.code));
+});// macOS sends no keyup for keys released while Meta is held.
+window.addEventListener('keyup',e=>{if(e.key==='Meta')keys.clear();else keys.delete(e.code)});
+window.addEventListener('storage',e=>{
+ if(outdated||!town&&!readyWorlds.size||e.key!==null&&e.key!==book&&e.key!==missionKey&&!e.key.startsWith(book5))return;
+ outdated=true;townSaved=tourSaved=styleSaved=false;say('Anderer Tab spielt weiter · Dieser Tab speichert nicht mehr',6)
+});
 function unfocus(){artBoard?.finishStroke?.();if(artBoard)storeDraft();if(free){if(P.mode==='ink')recordDraft();saveInk()}clear();if(mode==='game')pause()}
 window.addEventListener('pagehide',unfocus);window.addEventListener('blur',unfocus);document.addEventListener('visibilitychange',()=>{if(document.hidden)unfocus();last=0});
 function pointer(el,down,update,up){
@@ -278,7 +283,7 @@ function frame(ms){
    if(checkGate())break;
    if(demo&&frameNo>=guide.length){takeOver();say('Lauf beendet · Training aktiv');break}
    heldInput=demo?guide[frameNo++]:sample(pad);
-   if(writing){if(!free&&P.moving)P.time=++P.ticks*H;acc-=H;if(heldInput.low||heldInput.jump){endWriting(false);break}if(night)tick10();if(!writing)break;writeTick(H);if(!writing)break;continue}
+   if(writing){if(!free&&P.moving)P.time=++P.ticks*H;acc-=H;if(heldInput.low&&!heldInput.softLow||heldInput.jump){endWriting(false);break}if(night)tick10();if(!writing)break;writeTick(H);if(!writing)break;continue}
    let ox=P.x,oy=P.y,os=P.s;if(free){let from=P.launch;exploreStep(heldInput);raceStep(heldInput,from);tick10()}else step(heldInput);if(mode!=='game'){acc=0;return}visualSpeed=hypot(P.x-ox,P.y-oy,P.s-os)/H;acc-=H;
    if(P.done){draw(dt);finish();return}
    if(checkGate())break

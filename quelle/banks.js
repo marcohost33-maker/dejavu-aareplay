@@ -1,5 +1,5 @@
 // Aareplay districts. Preserve all generated triangles and their local coordinates.
-let town=null,free=false,saveTown=null;
+let town=null,free=false;
 function banks(scene){
  const root=group(scene,'Aare'),tiles=[],basic=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
  const rgb=Array.from({length:256},(_,i)=>i<11?i/3294.6:((i/255+.055)/1.055)**2.4);

@@ -4,11 +4,23 @@ function download9(blob,name){
 
 // A backup can only address the local game and art keys listed here.
 const slots9=['draft','template',...Array.from({length:6},(_,i)=>'slot'+i)];
+function slot9(k,q){
+ if(k==='template'&&Array.isArray(q))q={format:'DV-Skizze',version:1,name:'Vorlage',lines:q};
+ return parseProject(q,k==='draft'||k==='template')
+}
+// Only entries that a later import accepts are written. Everything left out is counted and reported.
 function snapshot9(){
  if(P.mode==='ink')recordDraft();
- let art={};
- for(let k of ['Aare','Dach',...slots9])art[k]=readArt(k)??(slots9.includes(k)?null:[]);
- return {format:'DV-Aareplay',version:1,city:{marks,bag,drafts,cool:supply.map(a=>a.cool),visits:[...visits]},mission:tour,art,times:[record,trialBest(0),trialBest(1)]}
+ let city=decode9({marks,bag,drafts,cool:supply.map(a=>a.cool),visits:[...visits]}),omitted=marks.length-city.marks.length,art={};
+ city.bag??=bag;
+ for(let k of ['Aare','Dach']){
+  let l=readArt(k);if(!Array.isArray(l))l=[];
+  art[k]=l.filter(validPlacement9).slice(-24);omitted+=l.length-art[k].length
+ }
+ for(let k of slots9){let q=readArt(k)??null;if(q!==null&&!slot9(k,q)){q=null;omitted++}art[k]=q}
+ let mask=tour.mask&city.marks.reduce((n,m)=>m.site==null?n:n|(1<<m.site),0),target=tour.target;
+ while(mask!==15&&mask&(1<<target))target=(target+1)%4;
+ return {save:{format:'DV-Aareplay',version:1,city,mission:{...tour,mask,target},art,times:[record,trialBest(0),trialBest(1)]},omitted}
 }
 function checkSave9(v){
  function need(ok){if(!ok)throw Error('Format')}
@@ -28,13 +40,13 @@ function checkSave9(v){
  }
  for(let k of slots9){
   let q=a[k];if(q===null){out.set(book5+k,null);continue}
-  if(k==='template'&&Array.isArray(q))q={format:'DV-Skizze',version:1,name:'Vorlage',lines:q};
-  let art=parseProject(q,k==='draft');need(art);out.set(book5+k,JSON.stringify(art))
+  let art=slot9(k,q);need(art);out.set(book5+k,JSON.stringify(art))
  }
  need(Array.isArray(t)&&t.length===3&&t.every((x,i)=>Number.isFinite(x)&&x>=0&&(i?Number.isSafeInteger(x)&&x<86400/H:x<86400)));
  t.forEach((x,i)=>out.set(i?'dv.aareplay.r8.trial.'+(i-1):'dv.aareplay.r3.time',String(x)));
  return {out,info:bits(m.mask)+' / 4 Tore · Tags '+(a.Aare.length+a.Dach.length)+' · Skizzen '+slots9.slice(2).filter(k=>a[k]).length+' · '+b.bag.paint+'/12 Farbe'}
 }
+// Returns 'saved', 'restored' (nothing changed) or 'partial' (some old values could not be put back).
 function replace9(out){
  const s=localStorage,changes=[];
  for(let [k,v] of out){
@@ -46,21 +58,29 @@ function replace9(out){
   for(let a of changes){write(a.k,a.v);done.push(a)}
   for(let {k,v} of done)if(s.getItem(k)!==v)throw Error()
  }catch{
-  for(let {k,old} of done.reverse())write(k,old);
-  return false
+  let stuck=0;
+  for(let {k,old} of done.reverse())try{write(k,old);if(s.getItem(k)!==old)stuck++}catch{stuck++}
+  return stuck?'partial':'restored'
  }
- return true
+ return 'saved'
+}
+// Raw text of unreadable saves, exactly as found. Downloaded as text, never parsed again here.
+function rescued9(){
+ let out={};
+ try{for(let i=0;i<localStorage.length;i++){let k=localStorage.key(i);if(k.startsWith('dv.aareplay.')&&k.endsWith(rescueMark))out[k]=localStorage.getItem(k)}}catch{}
+ return Object.keys(out).length?out:null
 }
 function backup9(){
  let next=null,epoch=0;
  dialog('backup','Spielstand','<div id="save9"><strong>Tour, Bilder, Atelier, Vorräte und Bestzeiten</strong><p>Sichere deinen Fortschritt als Datei. Position und Optionen bleiben ausgenommen.</p><input id="file9" hidden type="file" accept=".json,application/json"><div id="work9" role="status">Beim Laden kannst du den Inhalt zuerst prüfen.</div><button id="restore9" hidden>Ersetzen und neu starten</button></div>',[
   ['Datei sichern',()=>{
    try{
-    let v=snapshot9(),{info}=checkSave9(v),blob=new Blob([JSON.stringify(v)],{type:'application/json'});
+    let {save:v,omitted}=snapshot9(),{info}=checkSave9(v),blob=new Blob([JSON.stringify(v)],{type:'application/json'});
     if(blob.size>6000000)throw Error();
-    download9(blob,'DejaVu_Aareplay_Spielstand.json');if(!next)status.textContent='Download angefordert · '+info
+    download9(blob,'DejaVu_Aareplay_Spielstand.json');if(!next)status.textContent='Download angefordert · '+info+(omitted?' · '+omitted+' ungültige Einträge ausgelassen':'')
    }catch{status.textContent='Spielstand konnte nicht vollständig gesichert werden.'}
-  }],['Datei öffnen',()=>{input.value='';input.click()}],['Zurück',townPause]]);
+  }],['Datei öffnen',()=>{input.value='';input.click()}],
+  ...(rescued9()?[['Unlesbaren Altstand sichern',()=>{download9(new Blob([JSON.stringify(rescued9())],{type:'application/json'}),'DejaVu_Aareplay_Altstand.json');status.textContent='Rohtext des unlesbaren Stands · Download angefordert.'}]]:[]),['Zurück',townPause]]);
  const input=$('file9'),status=$('work9'),ok=$('restore9');
  input.onchange=async()=>{
   let n=++epoch,f=input.files[0];next=null;ok.hidden=true;
@@ -74,7 +94,9 @@ function backup9(){
  ok.onclick=()=>{
   if(!next||!ok.isConnected||mode!=='backup')return;
   try{
-   if(!replace9(next)){status.textContent='Schreiben fehlgeschlagen. Alter Stand wiederhergestellt.';return}
+   let result=replace9(next);
+   if(result==='restored'){status.textContent='Schreiben fehlgeschlagen. Alter Stand wiederhergestellt.';return}
+   if(result==='partial'){next=null;ok.hidden=true;status.textContent='Schreiben fehlgeschlagen. Der alte Stand ist nur teilweise zurück. Bitte jetzt „Datei sichern“ und dieses Fenster offen lassen.';return}
   }catch{status.textContent='Speicher gesperrt oder nicht überprüfbar. Bitte sichere die aktuelle Sitzung.';return}
   next=null;ok.disabled=true;free=false;location.reload()
  }

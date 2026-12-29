@@ -16,8 +16,9 @@ test('Die ausgelieferte Datei besteht alle Pruefungen', () => {
 
 const faelle = {
   'veraendertes Skript': [cspFehler, () => tausche("'use strict';", "'use strict' ;"), /script-src passt nicht/],
-  'gelockerte Netzregel': [cspFehler, () => tausche("base-uri 'none'", "connect-src https:; base-uri 'none'"), /connect-src/],
+  'gelockerte Netzregel': [cspFehler, () => tausche("connect-src 'none'", 'connect-src https:'), /connect-src/],
   'erlaubtes eval': [cspFehler, () => tausche('script-src ', "script-src 'unsafe-eval' "), /unsafe-eval/],
+  'veraenderter Stil': [cspFehler, () => tausche('body{margin:0', 'body{margin:1px'), /style-src passt nicht/],
   'fehlende Richtlinie': [cspFehler, () => tausche('http-equiv="Content-Security-Policy"', 'name="csp"'), /0 statt 1/],
   'nachgeladenes Skript': [cspFehler, () => tausche('</head>', '<script src="x.js"></script></head>'), /nachgeladene Datei/],
   'Ereignis-Attribut': [cspFehler, () => tausche('<main id="home">', '<main id="home" onclick="x()">'), /Ereignis-Attribut/],

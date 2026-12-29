@@ -1,6 +1,6 @@
 // R8. Paint the menu illustration once at display resolution. The foreground is the live rig.
 function panorama(studio){
- let cv=$('panorama'),W=innerWidth,H=innerHeight,ratio=min(2,devicePixelRatio,sqrt(5200000/(W*H))),key=[studio,W,H,ratio].join('/');
+ let cv=$('panorama'),W=max(1,innerWidth),H=max(1,innerHeight),ratio=min(2,devicePixelRatio,sqrt(5200000/(W*H))),key=[studio,W,H,ratio].join('/');
  if(cv.dataset.key===key)return;
  cv.dataset.key=key;cv.width=Math.round(W*ratio);cv.height=Math.round(H*ratio);
  let g=cv.getContext('2d'),w=W/H*900,h=900,portrait=w<=900,c=w*(studio?.5:portrait?.56:.711);
@@ -163,5 +163,5 @@ function raceStep(input,launch){
 function pauseTown8(){
  const r=P.race;
  if(r){dialog('pause',races[r.id],'<h2>'+fmt(r.ticks*H)+'</h2><p>'+(r.id?'Spring vorwärts an die Fassade. Klettere aufs Dach und spring mit Anlauf nach links zum nächsten Haus.':'Laufe über die Brücke durch die drei leuchtenden Ringe. Lande auf der Insel.')+'</p><p>'+(r.best?'Bestzeit '+fmt(r.best*H):'Noch keine Bestzeit')+'</p>',[['Weiter',()=>change('game')],['Neu starten',()=>startRace(r.id)],['Optionen',()=>help(true)],['Lauf beenden',()=>{endRace();change('game')}]]);return}
- dialog('pause','Freilauf','<div class="row">Entdeckungen<b>'+visits.size+' / 6</b></div><div class="discover">'+['Farbe','Dächer','Einblick','Steg','Insel','Dachsprung'].map(s=>'<span>'+(visits.has(s)?'✓ ':'○ ')+s+'</span>').join('')+'</div><p>Stadtkarte · Spraytour, Schnellreise und Zeitläufe</p>',[['Weiter',()=>change('game')],['Stadtkarte',townMap],['Optionen',()=>help(true)],['Sicherer Ort',()=>{returnSafe();change('game')}],['Spielstand',backup9],['Hauptmenü',()=>change('home')]])
+ dialog('pause','Freilauf',(outdated?'<p>Ein anderer Tab hat weitergespielt. Dieser Tab speichert nicht mehr. Seite neu laden, um dort anzuschliessen.</p>':'')+'<div class="row">Entdeckungen<b>'+visits.size+' / 6</b></div><div class="discover">'+['Farbe','Dächer','Einblick','Steg','Insel','Dachsprung'].map(s=>'<span>'+(visits.has(s)?'✓ ':'○ ')+s+'</span>').join('')+'</div><p>Stadtkarte · Spraytour, Schnellreise und Zeitläufe</p>',[['Weiter',()=>change('game')],['Stadtkarte',townMap],['Optionen',()=>help(true)],['Sicherer Ort',()=>{returnSafe();change('game')}],['Spielstand',backup9],['Hauptmenü',()=>change('home')]])
 }

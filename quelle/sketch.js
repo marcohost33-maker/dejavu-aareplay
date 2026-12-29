@@ -171,10 +171,12 @@ function validInk(lines){
 const artSession=new Map();
 function readArt(key){
  if(artSession.has(key))return artSession.get(key);
- try{let raw=localStorage.getItem(book5+key);if(raw&&raw.length<=1800000)return JSON.parse(raw)}catch{styleSaved=false}
+ let raw=rawSave(book5+key);if(raw===null)return;
+ try{if(raw.length<=1800000)return JSON.parse(raw)}catch{}
+ styleSaved=false;rescue(book5+key,raw)
 }
 function storeArt(key,obj){
- try{localStorage.setItem(book5+key,JSON.stringify(obj));artSession.delete(key);styleSaved=true}catch{artSession.set(key,JSON.parse(JSON.stringify(obj)));styleSaved=false}
+ try{if(!mayWrite(book5+key))throw Error();localStorage.setItem(book5+key,JSON.stringify(obj));artSession.delete(key);styleSaved=true}catch{artSession.set(key,JSON.parse(JSON.stringify(obj)));styleSaved=false}
  return styleSaved
 }
 function validPlacement9(a){
@@ -184,7 +186,9 @@ function validPlacement9(a){
 }
 function openLayer(){
  let root=free?town.root:world.env;if(readyWorlds.has(root))return;
- readyWorlds.add(root);let list=readArt(free?'Aare':'Dach');
+ readyWorlds.add(root);let key=free?'Aare':'Dach',list=readArt(key);
+ if(list===undefined)return;
+ if(!Array.isArray(list)||list.length>24||!list.every(validPlacement9))rescue(book5+key,rawSave(book5+key));
  if(!Array.isArray(list))return;
  for(let a of list.slice(-24)){
   if(!validPlacement9(a))continue;
@@ -206,7 +210,7 @@ function openSketch(tool='pen'){
  let first=findPlace(),held=readArt('draft');
  let lines=[];
  artBoard={...defaults7(),tool,lines,name:typeof held?.name==='string'?held.name.slice(0,32):'',color:inks[4],width:tool==='pen'?19:12,w:first?.floor?1.65:2.5,spot:first,undo:[],redo:[],pointer:null};
- if(held)load7(artBoard,held.version===2?held:{format:'DV-Skizze',version:1,name:artBoard.name,lines:held.lines})
+ if(held&&!load7(artBoard,held.version===2?held:{format:'DV-Skizze',version:1,name:artBoard.name,lines:held.lines})){artBoard.name='';rescue(book5+'draft',rawSave(book5+'draft'))}
  showSketch()
 }
 function hintArt(s){let e=$('artNote');if(e)e.textContent=s}
@@ -216,13 +220,14 @@ function storeDraft(){
 }
 function showSketch(){
  const a=artBoard;
- let sw=inks.map((k,i)=>'<button type="button" style="--c:'+k+'" aria-label="'+['Pink','Orange','Gelb','Grün','Cyan','Violett','Weiss','Schwarz'][i]+'"></button>').join('');
+ let sw=inks.map((k,i)=>'<button type="button" aria-label="'+['Pink','Orange','Gelb','Grün','Cyan','Violett','Weiss','Schwarz'][i]+'"></button>').join('');
  dialog('sketch','Skizzenbuch',
  '<div class="design"><div class="artCanvas"><canvas width="768" height="480" id="sketch" aria-label="Zeichenfläche"></canvas><canvas id="guide7" width="768" height="480" aria-hidden="true"></canvas></div><div id="artBar"><button id="undo">↶ Zurück</button><button id="redo">↷ Vor</button><button id="wipe">Neu</button><button id="slot">Merken</button><button id="reuse">Laden</button></div></div>'+
  '<div class="settings">'+options7()+'<div id="tools7"><div id="nibs">'+Object.values(toolNames).map(k=>'<button>'+k+'</button>').join('')+'</div><div id="tones">'+sw+'</div>'+
  '<label id="widthRow">Strich <input aria-label="Strichbreite" id="nibsize" type="range" min="3" max="44" value="'+a.width+'"><b id="mm"></b></label></div>'+
  '<div id="artNote" role="status">Zeichne mit Finger, Stift oder Maus.</div></div>',
  [['In der Stadt platzieren',()=>{if(hasInk())showPreview()}],['Schliessen',closeSketch]]);
+ inks.forEach((k,i)=>$('tones').children[i].style.setProperty('--c',k));
  $('heading').innerHTML='<span>Skizze</span><button id="projects">Projekte</button><button id="unplace" aria-label="Letzten eigenen Tag entfernen">Tag −</button><button id="png">PNG</button>';
  a.inShelf=false;a.busy=false;a.finishStroke=null;
  $('projects').onclick=projectShelf;

@@ -58,7 +58,6 @@ function* street9(from,to){
  }
  return null
 }
-function solve9(a,b){let it=street9(a,b),r;do{r=it.next()}while(!r.done);return r.value}
 function stop9(i){const [,x,z]=station(i);return {x,z}}
 
 
@@ -68,14 +67,19 @@ let tour={mask:0,target:0,active:false,roof:false},nav9=null,decals9=null;
 function missionValid(v){
  return v&&Number.isInteger(v.mask)&&v.mask>=0&&v.mask<=15&&Number.isInteger(v.target)&&v.target>=0&&v.target<4&&typeof v.active==='boolean'&&typeof v.roof==='boolean'
 }
-function storeTour(){try{localStorage.setItem(missionKey,JSON.stringify(tour))}catch{townSaved=false}}
+let tourSaved=true;
+function storeTour(){
+ if(!mayWrite(missionKey)){tourSaved=false;return}
+ try{localStorage.setItem(missionKey,JSON.stringify(tour));tourSaved=true}catch{tourSaved=false}
+}
 function readTour(){
- try{let v=JSON.parse(localStorage.getItem(missionKey));if(missionValid(v)){
+ const raw=rawSave(missionKey);if(raw===null)return;
+ try{let v=JSON.parse(raw);if(!missionValid(v))throw Error('Format');else{
    const mask=marks.reduce((n,m)=>m.site==null?n:n|(1<<m.site),0)&v.mask;
    let target=v.target;
    if(mask!==15)while(mask&(1<<target))target=(target+1)%4;
    tour={mask,target,active:v.active,roof:v.roof}
-  }}catch{}
+  }}catch{rescue(missionKey,raw)}
 }
 function done9(i){return !!(tour.mask&(1<<i))}
 function goal9(i){

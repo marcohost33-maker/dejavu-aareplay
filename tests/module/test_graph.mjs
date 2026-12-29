@@ -12,8 +12,9 @@ test('Wegsuche: alle Torpaare, Dach und Rueckkehr, Nachschub', () => {
   }
   town={map,lampPosts};townIndex(map);
   let paare=0;
+  function suche(a,b){let it=street9(a,b),r;do{r=it.next()}while(!r.done);return r.value}
   for(let i=0;i<4;i++)for(let j=0;j<4;j++)if(i!==j){
-   let a=stop9(i),b=stop9(j),path=solve9(a,b),total=0;
+   let a=stop9(i),b=stop9(j),path=suche(a,b),total=0;
    assert(path,'kein Weg '+i+' nach '+j);
    for(let k=1;k<path.length;k++){total+=dist9(path[k-1],path[k]);assert(segment9(path[k-1],path[k],.28),'Weg schneidet ein Hindernis')}
    assert(total+.001>=dist9(a,b));paare++
@@ -27,7 +28,7 @@ test('Wegsuche: alle Torpaare, Dach und Rueckkehr, Nachschub', () => {
   assert(tour.roof&&nav9.roof&&!nav9.path.length);
   go(221,{z:1,sprint:true});go(260);refresh();
   assert(P.ground&&!nav9.roof&&nav9.path.length);
-  assert.equal(solve9({x:256,z:-262},stop9(0)),null);
+  assert.equal(suche({x:256,z:-262},stop9(0)),null);
   supply=[{site9:1,x:stop9(1).x,z:stop9(1).z,type:'paint',cool:6}];
   bag.paint=3;refresh();assert(nav9.refill&&nav9.cool===6);
   bag.paint=4;refresh();assert(!nav9.refill)

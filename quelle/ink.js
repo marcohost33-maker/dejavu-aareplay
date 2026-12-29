@@ -1,20 +1,35 @@
 const palette=['#ff258a','#ffe837','#17f3ff','#a6ff44','#fff9dd','#a765ff'];
 const book='dv.aareplay.r4.book';
+// Unreadable saves are never overwritten: keep the raw text under a second key first.
+// If that copy fails, or another tab has written, this session stops writing the key.
+const rescueMark='.sicherung',locked=new Set(),kept=new Set();
+let outdated=false,rescueNote='';
+function rescue(key,raw){
+ if(kept.has(key)||locked.has(key)||typeof raw!=='string')return;
+ try{localStorage.setItem(key+rescueMark,raw);if(localStorage.getItem(key+rescueMark)!==raw)throw Error();kept.add(key)}catch{locked.add(key)}
+ rescueNote=locked.has(key)?'Alter Stand unlesbar · Er bleibt unverändert, gespeichert wird nicht':'Alter Stand teils unlesbar · Rohtext gesichert unter Pause › Spielstand'
+}
+function rawSave(key){try{return localStorage.getItem(key)}catch{return null}}
+function mayWrite(key){return !outdated&&!locked.has(key)}
+function tellRescue(){if(rescueNote){say(rescueNote,5);rescueNote=''}}
 function saveInk(){
+ if(!mayWrite(book)){townSaved=false;return}
  try{localStorage.setItem(book,JSON.stringify({marks,visits:[...visits],bag,drafts,cool:supply.map(a=>a.cool)}));townSaved=true}catch{townSaved=false}
 }
 function loadInk(){
+ const raw=rawSave(book);
+ if(!raw)return;
  try{
-  let raw=localStorage.getItem(book);if(!raw)return;
   if(raw.length>5000000)throw Error('Datenmenge');
   let data=JSON.parse(raw);
   const v=decode9(data);
+  if(v.marks.length<data.marks.length||data.bag&&!v.bag||Object.keys(v.drafts).length<Object.keys(data.drafts||{}).length)rescue(book,raw);
   if(v.bag)bag=v.bag;
   marks=v.marks;drafts=v.drafts;visits=new Set(v.visits);
   supply.forEach((a,i)=>a.cool=v.cool[i]);
   for(let a of marks)town.addMark(a)
   for(let [i,d] of Object.entries(drafts)){let a=fit(sitePos(+i),d.pic);a.dir=d.dir;town.addMark(a,d.progress)}
- }catch{townSaved=false}
+ }catch{townSaved=false;rescue(book,raw)}
 }
 function decode9(data){
   let marks=[],bag=null,visits=new Set(),drafts={},cool=Array(supply.length).fill(0);
@@ -45,6 +60,10 @@ function decode9(data){
    if(a.site!=null){
     if(![1,-1].includes(a.dir))continue;
     a={...fit(sitePos(a.site),a.pic),dir:a.dir}
+   }else{
+    const {key,x,y,z,angle,w,h,floor,gx,gz,shape,color,lines,pic}=a;
+    a={key,x,y,z,angle,w,h,floor,...(floor?{gx,gz}:{}),
+     ...(pic!=null?{pic,shape:pieces[pic].name,color:pieces[pic].color,lines:[]}:{shape,color,lines:lines.map(({c,v})=>({c,v:v.slice()}))})}
    }
    marks.push(a)
   }
@@ -148,10 +167,11 @@ function openPaint(){
  let names=base.floor?['Blitz','Freihand']:pieces.slice(0,2).map(p=>p.name).concat(large?['Freihand']:['Blitz','Freihand']);
  let a,custom={...base,shape:'Blitz',color:palette[0],lines:[]},selected=d?.pic??(large?(!night&&tour.active&&!done9(base.site)?base.site%2:old?.pic??base.site%2):0);
  dialog('paint',large?base.name+'  /  Tor 0'+(base.site+1):base.floor?'Bodenbild':'Fassade',
- '<div class="paths" id="motifs">'+names.map(n=>'<button>'+n+'</button>').join('')+'</div><canvas id="paper" width="512" height="320" aria-label="Graffiti-Vorschau"></canvas><div id="swatches">'+palette.map((c,i)=>'<button style="background:'+c+'" aria-label="'+['Pink','Gelb','Türkis','Grün','Weiss','Violett'][i]+'"></button>').join('')+'<button id="erase" aria-label="Letzten Strich entfernen">↶</button></div><p id="paintInfo" role="status"></p>',[['Jetzt sprayen',()=>{
+ '<div class="paths" id="motifs">'+names.map(n=>'<button>'+n+'</button>').join('')+'</div><canvas id="paper" width="512" height="320" aria-label="Graffiti-Vorschau"></canvas><div id="swatches">'+palette.map((c,i)=>'<button aria-label="'+['Pink','Gelb','Türkis','Grün','Weiss','Violett'][i]+'"></button>').join('')+'<button id="erase" aria-label="Letzten Strich entfernen">↶</button></div><p id="paintInfo" role="status"></p>',[['Jetzt sprayen',()=>{
   if(a.shape==='Freihand'&&!a.lines.length){$('paintInfo').textContent='Zeichne zuerst einen Strich.';return}
   beginInk(a)
  }],['Zurück',()=>change('game')]]);
+ palette.forEach((c,i)=>$('swatches').children[i].style.background=c);
  let c=$('paper'),g=c.getContext('2d'),line=null,go=$('sheet').querySelector('.major');
  function preview(){
   let pic=pieces[a.pic],cost=pic?.cost||1,same=d&&d.pic===a.pic,full=large&&old?.pic===a.pic&&!d&&!(!night&&tour.active&&!done9(base.site));
@@ -190,6 +210,7 @@ function enterTown(j=0,intro=false){
  yaw=a;pitch=.223;rush=0;runLatch=false;change('game');
  if(j>=10){pitch=intro?.16:.116;say('Vier Tore  ·  Zwei Originale  ·  '+(mobile?'Spray':'E')+' für Motive',2.15)}
  if(j===9)say('Auf den First, dann links übers Gässchen!',3);if(!j)say('Mal sehen, was die Stadt so draufhat.',1.9)
+ tellRescue()
 }
 function townPause(){if(night)briefing10();else pauseTown8()}
 function townMap(){
@@ -225,6 +246,6 @@ function townHud(){
  const label=(id,s)=>{if($(id).textContent!==s)$(id).textContent=s};
  label('area',name);label('art','Farbe '+bag.paint+'/12');label('stars','');label('timer','');if(writing)msg=writing.approach?'Zur Fläche':'Tag-Stift  ·  '+Math.round(100*writing.t)+' %';if(tour.active&&!P.mode&&!w&&!gate)msg='';label('hint',msg);$('hint').hidden=!msg;
  let near=supply.find(a=>!a.cool&&hypot(a.x-P.x,a.z-z)<1.36);
- label('state',(near&&!P.mode?{paint:'Spraydose',burger:'Burger',energy:'Energy'}[near.type]:clips[P.k][0])+'　♥ '+bag.hp+'　'+scoreWalls()+'/4 Tore'+(bag.boost?'　⚡ '+Math.ceil(bag.boost)+' s':'')+(!townSaved?'　Nur Sitzung':''));$('flash').hidden=P.show<=0;label('flash',P.notice);$('alert').hidden=true;
+ label('state',(near&&!P.mode?{paint:'Spraydose',burger:'Burger',energy:'Energy'}[near.type]:clips[P.k][0])+'　♥ '+bag.hp+'　'+scoreWalls()+'/4 Tore'+(bag.boost?'　⚡ '+Math.ceil(bag.boost)+' s':'')+(townSaved&&tourSaved?'':'　Nur Sitzung'));$('flash').hidden=P.show<=0;label('flash',P.notice);$('alert').hidden=true;
  $('bar').style.transform='scaleX('+(P.mode==='ink'?coverage():scoreWalls()/4)+')';
 }

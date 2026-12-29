@@ -32,6 +32,10 @@ def daten(name):
     return b64((QUELLE / name).read_bytes())
 
 
+def quellhash(inhalt):
+    return "'sha256-" + b64(hashlib.sha256(inhalt.encode("utf-8")).digest()) + "'"
+
+
 def ersetze(ziel, marke, wert):
     if ziel.count(marke) != 1:
         raise SystemExit(f"Marke {marke} kommt {ziel.count(marke)}-mal vor, erwartet 1")
@@ -67,7 +71,12 @@ def baue():
     vorlage = text("index.html")
     seite = ersetze(vorlage, "#STYLE#", "".join(map(text, plan["stile"])))
     seite = ersetze(seite, "#FONT#", daten(plan["schrift"]))
-    seite = ersetze(seite, "#HASH#", "'sha256-" + b64(hashlib.sha256(js.encode("utf-8")).digest()) + "'")
+    stil = re.findall(r"<style>(.*?)</style>", seite, re.S)
+    eigen = vorlage + "".join(text(m + ".js") for m in plan["module"] if m != "three.min")
+    if len(stil) != 1 or re.search(r"<[^<>]*\sstyle=", eigen):
+        raise SystemExit("Genau ein <style> und keine style-Attribute, sonst greift die Richtlinie nicht")
+    seite = ersetze(seite, "#HASHSTIL#", quellhash(stil[0]))
+    seite = ersetze(seite, "#HASH#", quellhash(js))
     seite = ersetze(seite, "#JS#", js)
     name = "DEJA_VU_Aareplay_" + fassung(vorlage).replace(".", "_") + ".html"
     return name, seite.encode("utf-8")
@@ -80,8 +89,8 @@ def schreibe(ziel, roh):
 
 
 def summen():
-    dateien = sorted([*WURZEL.glob("DEJA_VU_*.html"), *(WURZEL / "archiv").glob("DEJA_VU_*.html")])
-    zeilen = (f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(WURZEL).as_posix()}\n" for p in dateien)
+    dateien = {p.relative_to(WURZEL).as_posix(): p for o in (WURZEL, WURZEL / "archiv") for p in o.glob("DEJA_VU_*.html")}
+    zeilen = (f"{hashlib.sha256(dateien[n].read_bytes()).hexdigest()}  {n}\n" for n in sorted(dateien))
     return "".join(zeilen).encode("utf-8")
 
 

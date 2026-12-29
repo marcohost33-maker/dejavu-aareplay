@@ -1,4 +1,4 @@
-// Geometry routines from Aareplay R24. Coordinates are local metres.
+// Geometry routines of the Aareplay map. Coordinates are local metres.
 function aareSource(emit){
 const geoBuildActive=false,S={geoMode:false},lerp=mix;
 function flush(kind,info=null){if(vertices.length)emit(kind,vertices,info);vertices=[]}
@@ -9,7 +9,7 @@ const MAX_GEO_FLOATS=900000; // float budget; material is packed into normal.y h
 function triangle(a,b,d,color){if(geoBuildActive && vertices.length+27>MAX_GEO_FLOATS)throw Error('Geo-Mesh-Budget 900000 Float-Werte überschritten – kleinere Kachel importieren');const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[d[0]-a[0],d[1]-a[1],d[2]-a[2]],n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];const l=Math.hypot(...n)||1;for(let i=0;i<3;i++)n[i]/=l;const k=hex(color);for(const p of [a,b,d])vertices.push(...p,n[0],n[1]+4*meshMaterial,n[2],...k);triangleTotal++}
 function quad(a,b,d,e,color){triangle(a,b,d,color);triangle(a,d,e,color)}
 function box(x,y,z,w,h,depth,color){const X=w/2,Z=depth/2,y0=y,y1=y+h;const A=[x-X,y0,z-Z],B=[x+X,y0,z-Z],C=[x+X,y0,z+Z],D=[x-X,y0,z+Z],E=[x-X,y1,z-Z],F=[x+X,y1,z-Z],G=[x+X,y1,z+Z],H=[x-X,y1,z+Z];quad(D,C,B,A,color);quad(E,F,G,H,color);quad(A,B,F,E,color);quad(B,C,G,F,color);quad(C,D,H,G,color);quad(D,A,E,H,color)}
-// ENV1b: scoped outward box winding. Do not change unrelated legacy meshes.
+// Scoped outward box winding. Do not change unrelated meshes.
 function env1bBox(x,y,z,w,h,depth,color){const X=w/2,Z=depth/2,y0=y,y1=y+h;const A=[x-X,y0,z-Z],B=[x+X,y0,z-Z],C=[x+X,y0,z+Z],D=[x-X,y0,z+Z],E=[x-X,y1,z-Z],F=[x+X,y1,z-Z],G=[x+X,y1,z+Z],H=[x-X,y1,z+Z];quad(A,B,C,D,color);quad(H,G,F,E,color);quad(E,F,B,A,color);quad(F,G,C,B,color);quad(G,H,D,C,color);quad(H,E,A,D,color);}
 function gable(x,z,w,depth,base,stories,wall,roof,axis='z'){
  const h=stories*3.0,y=base,W=w/2,D=depth/2;
@@ -73,7 +73,7 @@ function onFootbridge(x,z){return z>172&&z<180&&x>15&&x<105}
 function water(x,z){return Math.abs(x-flow(z))<half(z)&&!inIsland(x,z)&&!onPlant(x,z)&&!onFootbridge(x,z)}
 function ground(x,z){if(S.geoMode)return geoAltitude(x,z);return onPlant(x,z)?5.1:onFootbridge(x,z)?3.5:inIsland(x,z)?2.45:x31Height(x,z)}
 function walkable(x,z){if(S.geoMode)return geoWalkable(x,z);if(!Number.isFinite(x)||!Number.isFinite(z)||Math.abs(x)>395||Math.abs(z)>375||water(x,z))return false;if(!x31Free(x,z))return false;for(const b of solids){if(!b.xa31&&Math.abs(x-b.x)<b.w/2+.7&&Math.abs(z-b.z)<b.d/2+.7)return false}return true}
-// XA13: preserve existing geometry exactly; smooth only the shared terrain shading.
+// Preserve existing geometry exactly; smooth only the shared terrain shading.
 function xa13TerrainGrid(){
  const step=11,N=75,points=[],normals=[];
  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=-406+i*step,z=-406+j*step;points.push([x,terrain(x,z),z]);normals.push([0,0,0]);}
@@ -123,7 +123,7 @@ function river(){
  }
  meshMaterial=old;
 }
-// XA13: exact convex clipping against each underlying terrain triangle, not merely sampled endpoints.
+// Exact convex clipping against each underlying terrain triangle, not merely sampled endpoints.
 const xa13RoadStats={segments:0,faces:0,area:0};
 function xa13Clip(poly,tri){
  for(let k=0;k<3&&poly.length;k++){
@@ -191,7 +191,7 @@ function x31Plot(x,z,w,d){
  throw Error('No dry building plot');
 }
 
-// XA31. Local coordinates in metres, origin at the centre of the ground floor.
+// Local coordinates in metres, origin at the centre of the ground floor.
 // Material tags 11 glazing, 12 joinery, 13 lime, 14 masonry, 15 roof, 16 luminaire,
 // 17 garden, 18 oiled floor, 19 upholstery, 20 fox coat (GPU only), 21 barrel.
 // Local x = beam of the building. Boat length follows the workbench (x).
@@ -609,7 +609,7 @@ function foliageLobe(x,y,z,rx,ry,rz,id){
  const colors=p.map((v,j)=>{const k=.90+.15*rand(id*31+j*13)+.06*(v[1]-y)/ry;return col.map(c=>Math.min(1,Math.max(0,c*k)));});
  for(const f of faces){for(const j of f)vertices.push(...p[j],normals[j][0],normals[j][1]+4*M_LEAVES,normals[j][2],...colors[j]);triangleTotal++;}
 }
-// R94b original procedural assets. All coordinates are synthetic; no collision changes.
+// Original procedural assets. All coordinates are synthetic; no collision changes.
 const R94B_MAX_VERTICES=320000, R94B_MAX_SHADOWS=340;
 const r94bTrees=[];
 function r94bSurface(x,z){
@@ -626,7 +626,7 @@ function r94bTube(a,b,r0,r1,n,id){
  const ring=(p,r,j)=>p.map((x,i)=>x+r*(u[i]*Math.cos(j*TAU/n)+w[i]*Math.sin(j*TAU/n)));
  for(let j=0;j<n;j++)quad(ring(a,r0,j),ring(a,r0,j+1),ring(b,r1,j+1),ring(b,r1,j),r94bTone([105,83,60],.78+.39*rand(id*13+j)));
 }
-// Coworker Research – local procedural geometry, no IO or collision authority.
+// Local procedural geometry, no IO or collision authority.
 const R100D1_CROWN_VERTICES=162,R100D1_FERN_VERTICES=324;
 function r100d1Crown(x,y,z,rx,ry,rz,id){
  if(![x,y,z,rx,ry,rz,id].every(Number.isFinite)||Math.min(rx,ry,rz)<=0)throw RangeError('CROWN_INPUT');
@@ -961,7 +961,7 @@ const climbs23=[];
 }
 
 
-// R18: additional author-drawn sketch details; NOT reconstructed from Google Earth or official datasets.
+// Additional author-drawn sketch details, not reconstructed from map services or official datasets.
 function worldDecor(){
   // riverside walkways, individually bounded, and very sparse low-poly stones
   for(let i=0;i<58;i++){
