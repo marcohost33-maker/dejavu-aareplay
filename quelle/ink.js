@@ -57,7 +57,7 @@ function undo12(){
 undo12();
 function rawSave(key){try{return localStorage.getItem(key)}catch{return null}}
 function mayWrite(key){try{return !outdated&&!locked.has(key)&&localStorage.getItem(journal12)===null}catch{return false}}
-function tellRescue(){if(rescueNote){say(rescueNote,5);rescueNote=''}}
+function tellRescue(){if(!rescueNote)return false;say(rescueNote,5);rescueNote='';return true}
 function saveInk(){
  if(!mayWrite(book)){townSaved=false;return}
  try{localStorage.setItem(book,JSON.stringify({marks,visits:[...visits],bag,drafts,cool:supply.map(a=>a.cool)}));townSaved=true}catch{townSaved=false}
@@ -246,7 +246,7 @@ function openPaint(){
 
 function enterTown(j=0,intro=false){
  clearTrail();endRace();if(!town){town=banks(scene);townIndex(town.map);setupSupply();loadInk();readTour();setupGold13()}
- if(P.mode==='ink')cancelPaint();
+ if(P.mode==='ink')cancelPaint();endFlow13();
  townStart=j;free=true;demo=lessons=practice=false;waitFor='';let [,x,z,a]=j>=10?station(j-10):districts[j];
  if(intro){a+=.72;z-=2.8}
  let s=townSurface(x,z,2e3);
@@ -260,7 +260,7 @@ function enterTown(j=0,intro=false){
  yaw=a;pitch=.223;rush=0;runLatch=false;change('game');
  if(j>=10){pitch=intro?.16:.116;say('Vier Tore  ·  Zwei Originale  ·  '+(mobile?'Spray':'E')+' für Motive',2.15)}
  if(j===9)say('Auf den First, dann links übers Gässchen!',3);if(!j)say('Mal sehen, was die Stadt so draufhat.',1.9)
- tellRescue()
+ return tellRescue()
 }
 function townPause(){if(night)briefing10();else pauseTown8()}
 function townMap(){

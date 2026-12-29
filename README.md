@@ -58,7 +58,7 @@ Es ist Nacht an der Aare, und die Stadt gehört dir. Du bist **Déjà Vu**, Writ
 | Zur letzten sicheren Stelle (nicht in der Nachtpost) | **R** | über *Pause* | **Y** |
 | Pause | **Esc** oder **P** | Pausenknopf | **Start** |
 
-Siehst du dich eine gute Sekunde lang nicht um, schwenkt die Kamera hinter dich. Auf der Stadtkarte bringt dich ein Klick zu jedem Ort.
+Siehst du dich eine gute Sekunde lang nicht um, schwenkt die Kamera hinter dich. Auf Dächern und in Zeitläufen bleibt sie ruhig, damit du die Richtung hältst. Auf der Stadtkarte bringt dich ein Klick zu jedem Ort.
 
 <p align="center"><img src="docs/karte.webp" alt="Stadtkarte mit Orten, Toren und den noch fehlenden goldenen Dosen" width="720"></p>
 

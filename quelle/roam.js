@@ -242,7 +242,7 @@ function exploreStep(i={}){
 }
 function returnSafe(){
  if(P.race)endRace();
- let p=P;if(p.mode==='ink')cancelPaint();
+ let p=P;if(p.mode==='ink')cancelPaint();if(typeof endFlow13==='function')endFlow13();
  let [x,y,s]=p.safe;P={...blank(),x,s,y,wallT:0,safe:p.safe,ticks:p.ticks,time:p.time,face:p.face};pitch=.27;clear()
 }
 function visit(name){if(!visits.has(name)){visits.add(name);say('Entdeckt   ·   '+name);saveInk()}}

@@ -8,15 +8,14 @@ const golden13=[
 ];
 let deeds={cans:0,best:0,spot:null},deedsSaved=true,cans13=null;
 const count13=()=>[...Array(12).keys()].filter(i=>deeds.cans&1<<i).length;
-/** Accepts only what this game can have written. */
-function deedsOk13(v){
- const s=v?.spot;
- return !!v&&Number.isInteger(v.cans)&&v.cans>=0&&v.cans<4096&&Number.isInteger(v.best)&&v.best>=0&&v.best<100000&&
-  (s===null||Array.isArray(s)&&s.length===4&&s.every(Number.isFinite)&&abs(s[0])<=394&&abs(s[2])<=374&&s[1]>-8&&s[1]<65&&abs(s[3])<=PI)
-}
+/** Accepts only what this game can have written. The angle is stored with three digits, half a turn is 3.142 there. */
+const spotOk13=s=>s===null||Array.isArray(s)&&s.length===4&&s.every(Number.isFinite)&&abs(s[0])<=394&&abs(s[2])<=374&&s[1]>-8&&s[1]<65&&abs(s[3])<=3.142;
+const countsOk13=v=>!!v&&Number.isInteger(v.cans)&&v.cans>=0&&v.cans<4096&&Number.isInteger(v.best)&&v.best>=0&&v.best<100000;
+const deedsOk13=v=>countsOk13(v)&&spotOk13(v.spot);
 function readDeeds13(){
  const raw=rawSave(flowKey);if(raw===null)return;
- try{const v=JSON.parse(raw);if(!deedsOk13(v))throw Error('Format');deeds={cans:v.cans,best:v.best,spot:v.spot}}catch{rescue(flowKey,raw)}
+ // A bad place costs only the place, never the cans.
+ try{const v=JSON.parse(raw);if(!countsOk13(v))throw Error('Format');deeds={cans:v.cans,best:v.best,spot:spotOk13(v.spot)?v.spot:null}}catch{rescue(flowKey,raw)}
 }
 function storeDeeds13(){
  if(!mayWrite(flowKey)){deedsSaved=false;return}
@@ -32,7 +31,7 @@ function resume13(){
  if(!deeds.spot)return false;
  const [x,y,z,a]=deeds.spot,g=townSurface(x,z,y+.4);
  if(!g||abs(g.y-y)>.4||blockTown(x,z,g.y,1.9))return false;
- P={...blank(),x,s:-z,y:g.y,wallT:0,face:PI-a,safe:[x,g.y,-z],surface:g.type,ticks:P.ticks,time:P.time};
+ P={...blank(),x,s:-z,y:g.y,wallT:0,face:PI-a,safe:[x,g.y,-z],surface:g.type,ticks:P.ticks,time:P.time,notice:P.notice,show:P.show};
  yaw=a;pitch=.223;return true
 }
 function setupGold13(){
@@ -57,8 +56,8 @@ function nextGold13(x,z){
 function animateGold13(){
  for(const c of cans13||[]){
   const open=!(deeds.cans&1<<c.i),d=hypot(c.x-P.x,c.z+P.s);
-  c.g.visible=open&&d<130;if(!c.g.visible)continue;
-  c.can.rotation.y=clock*1.6;c.can.position.y=calm?0:.07*sin(clock*2.4+c.i);c.can.visible=d<75;
+  c.g.visible=open&&!P.race&&d<130;if(!c.g.visible)continue;
+  c.can.rotation.y=calm?.6:clock*1.6;c.can.position.y=calm?0:.07*sin(clock*2.4+c.i);c.can.visible=d<75;
   c.beam.visible=!renderer.isCPU&&d>1.6
  }
 }
@@ -73,9 +72,10 @@ function takeGold13(p){
 const flowTime13=4.5;
 function link13(p,name,base){
  const f=p.flow;
- // The same move twice in a row does not count.
- if(f.last===name)return;
- f.last=name;f.n++;f.t=flowTime13;f.points+=base*f.n;f.end=0;
+ // A move counts again after three others. Two keys alone cannot feed a chain.
+ if(f.past.includes(name))return;
+ f.past=[...f.past,name].slice(-3);
+ f.last=name;f.n++;f.t=flowTime13;f.points=min(99999,f.points+base*min(10,f.n));f.end=0;
  if(f.n<2)return;
  events('flow');
  if(typeof night!=='undefined'&&night)return;
@@ -88,15 +88,17 @@ function link13(p,name,base){
 function breakFlow13(f){
  if(f.n>1){
   f.end=2.2;f.shown=f.n;f.sum=f.points;f.record=f.points>deeds.best;
-  if(f.record){deeds.best=min(99999,f.points);storeDeeds13()}
+  if(f.record){deeds.best=f.points;storeDeeds13()}
  }
- f.n=f.points=0;f.last=f.gift='';f.t=0
+ f.n=f.points=0;f.last=f.gift='';f.past=[];f.t=0
 }
+/** The figure is about to be put somewhere else. What the chain has earned stays. */
+function endFlow13(){if(free&&P?.flow)breakFlow13(P.flow)}
 /** Runs once per tick before the movement and looks at what the last tick has done. */
 function flowStep13(p){
  takeGold13(p);
  if(count13()===12&&bag.paint<12&&p.ticks%600===0&&p.mode!=='ink')bag.paint++;
- const f=p.flow??={n:0,t:0,points:0,last:'',gift:'',end:0,hp:bag.hp,ground:p.ground,x:p.x,s:p.s,from:p.surface,house:null,wall:0,beam:0,hang:0,slide:0,mode:p.mode,k:p.k};
+ const f=p.flow??={n:0,t:0,points:0,last:'',past:[],gift:'',end:0,hp:bag.hp,ground:p.ground,x:p.x,s:p.s,from:p.surface,house:null,wall:0,beam:0,hang:0,slide:0,mode:p.mode,k:p.k};
  if(p.race)return;
  f.end=max(0,f.end-H);
  if(bag.hp<f.hp)breakFlow13(f);f.hp=bag.hp;
@@ -108,6 +110,8 @@ function flowStep13(p){
  if(p.shimmy11&&p.mode==='hang'){f.hang+=H;if(f.hang>=.8&&f.hang-H<.8)link13(p,'Hangeln',20)}else if(p.mode!=='hang')f.hang=0;
  const v=hypot(p.vx,p.v);
  if(p.k==='balance'&&v>1){const old=f.beam;f.beam+=v*H;if(f.beam>=2.4&&old<2.4)link13(p,'Balance',25)}else if(p.k!=='balance')f.beam=0;
+ // Letting go of an edge starts a new flight. Otherwise a drop after a shimmy would be a long jump.
+ if(f.mode&&!p.mode&&!p.ground){f.x=p.x;f.s=p.s}
  if(f.ground&&!p.ground&&!p.mode){f.x=p.x;f.s=p.s;f.house=p.launch??null;f.y=p.y}
  if(!p.ground&&p.launch!=null)f.house=p.launch;
  if(!f.ground&&p.ground&&!p.mode&&!p.hush){

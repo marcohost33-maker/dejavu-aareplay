@@ -5,12 +5,15 @@ function buzz13(k){
  if(!canBuzz||!buzz||!mobile||mode!=='game')return;
  const ms={land:12,kick:18,star:[14,40,22],flow:14,slide:10}[k];if(ms)try{navigator.vibrate(ms)}catch{}
 }
+function name13(v){const e=$('way9');if(e.getAttribute('aria-label')!==v)e.setAttribute('aria-label',v)}
 function set13(id,v){const e=$(id);if(e.textContent!==v)e.textContent=v}
 /** Text with key caps. Built from nodes, never from markup. */
+const caps13=new Set(['WASD','Shift','Leertaste',...'ECMFTR']);
 function hint13(msg){
  const e=$('hint');if(e.dataset.msg===msg)return;e.dataset.msg=msg;
- e.replaceChildren(...msg.split(/((?<![A-Za-zÄÖÜäöü])(?:WASD|Shift|Leertaste|[ECMFTR])(?![A-Za-zÄÖÜäöü]))/).map((s,i)=>{
-  if(!(i%2)||mobile)return document.createTextNode(s);const k=document.createElement('kbd');k.textContent=s;return k}))
+ // Whole words only. No lookbehind here: Safari before 16.4 would refuse the entire script.
+ e.replaceChildren(...msg.split(/([A-Za-zÀ-ÿ]+)/).map(s=>{
+  if(mobile||!caps13.has(s))return document.createTextNode(s);const k=document.createElement('kbd');k.textContent=s;return k}))
 }
 
 // Menu. The state is only read here, the city does not have to exist yet.
@@ -19,7 +22,7 @@ function peek13(){
  if(town){gates=scoreWalls();seen=visits.size;cans=count13()}
  else{
   try{const v=JSON.parse(rawSave(book)||'null');gates=new Set((Array.isArray(v?.marks)?v.marks:[]).map(m=>m?.site).filter(s=>Number.isInteger(s)&&s>=0&&s<4)).size;seen=Array.isArray(v?.visits)?min(6,v.visits.length):0}catch{}
-  try{const v=JSON.parse(rawSave(flowKey)||'null');if(deedsOk13(v))cans=bits(v.cans)}catch{}
+  try{const v=JSON.parse(rawSave(flowKey)||'null');if(countsOk13(v))cans=bits(v.cans)}catch{}
  }
  return {gates,seen,cans}
 }
@@ -48,7 +51,7 @@ function vitals13(){
 function compass13(){
  const pos={x:P.x,z:-P.s},c=nextGold13(pos.x,pos.z),on=!!c&&!night&&!tour.active&&!P.race&&!writing&&mode==='game'&&P.mode!=='ink';
  $('hud').classList.toggle('gold13',on);if(!on)return false;
- $('way9').hidden=false;
+ $('way9').hidden=false;name13('Kamera zur nächsten goldenen Dose drehen');
  set13('navName9','Goldene Dose   '+Math.ceil(c.d)+' m');
  const up=c.y-P.y;set13('navNote9',up>1.6&&c.d<30?'Weiter oben':count13()+' von 12');
  $('needle9').hidden=c.d<1.5;$('needle9').style.transform='rotate('+(Math.atan2(c.x-pos.x,pos.z-c.z)-yaw)+'rad)';
@@ -61,13 +64,14 @@ function lookGold13(){
 }
 
 // The camera swings behind the figure when nobody has looked around for a moment. Any look input stops it at once.
+// Directions follow the view. In a race, in the air, on roofs and narrow edges it would bend the line somebody is holding, so it waits.
 const follow13={yaw:0,pitch:0,idle:0};
 const turn13=a=>Math.atan2(sin(a),cos(a));
 function followStep13(dt){
  const f=follow13;
  if(abs(turn13(yaw-f.yaw))>1e-6||pitch!==f.pitch||viewOwner!==null||drag)f.idle=0;else f.idle+=dt;
  const v=hypot(P.vx,P.v);
- if(followCam&&free&&!P.mode&&!writing&&f.idle>1.1&&v>1.6){
+ if(followCam&&free&&P.ground&&!P.mode&&!P.race&&P.surface!=='Dach'&&P.k!=='balance'&&!writing&&f.idle>1.1&&v>1.6){
   const d=turn13(Math.atan2(P.vx,P.v)-yaw),a=abs(d);
   // Running towards the camera is a choice, the view stays.
   if(a>.06&&a<2.2){

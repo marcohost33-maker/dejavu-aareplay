@@ -21,7 +21,7 @@ function snapshot9(){
  let mask=tour.mask&city.marks.reduce((n,m)=>m.site==null?n:n|(1<<m.site),0),target=tour.target;
  while(mask!==15&&mask&(1<<target))target=(target+1)%4;
  readRecord();
- return {save:{format:'DV-Aareplay',version:1,city,mission:{...tour,mask,target},art,times:[record,trialBest(0),trialBest(1)],deeds:{...deeds}},omitted}
+ return {save:{format:'DV-Aareplay',version:1,city,mission:{...tour,mask,target},art,times:[record,trialBest(0),trialBest(1)],deeds:{...deeds,spot:null}},omitted}
 }
 function checkSave9(v){
  function need(ok){if(!ok)throw Error('Format')}
@@ -112,7 +112,7 @@ function backup9(){
  let next=null,epoch=0,tight=false,guarded=true;
  function cancelSelection(){epoch++;next=null;ok.hidden=true;keep.hidden=true;guarded=true;tight=false;ok.textContent='Ersetzen und neu starten';status.textContent='Auswahl abgebrochen. Dein Spielstand bleibt erhalten.'}
  const gate=locked.size>0||rawSave(journal12)!==null;
- dialog('backup','Spielstand','<div id="save9"><strong>Tour, Bilder, Atelier, Vorräte und Bestzeiten</strong><p>Sichere deinen Fortschritt als Datei. Position und Optionen bleiben ausgenommen. Browser räumen ihren Speicher manchmal selbst auf, die Datei bleibt dir.</p><input id="file9" hidden type="file" accept=".json,application/json"><input id="verify12" type="file" hidden accept=".json,application/json"><div id="work9" role="status">Beim Laden kannst du den Inhalt zuerst prüfen.</div><button id="restore9" hidden>Ersetzen und neu starten</button><button id="keep12" hidden>Jetzigen Stand behalten</button></div>',[
+ dialog('backup','Spielstand','<div id="save9"><strong>Tour, goldene Dosen, Bilder, Atelier, Vorräte und Bestzeiten</strong><p>Sichere deinen Fortschritt als Datei. Position und Optionen bleiben ausgenommen. Browser räumen ihren Speicher manchmal selbst auf, die Datei bleibt dir.</p><input id="file9" hidden type="file" accept=".json,application/json"><input id="verify12" type="file" hidden accept=".json,application/json"><div id="work9" role="status">Beim Laden kannst du den Inhalt zuerst prüfen.</div><button id="restore9" hidden>Ersetzen und neu starten</button><button id="keep12" hidden>Jetzigen Stand behalten</button></div>',[
   ['Datei sichern',()=>{
    try{
     let {save:v,omitted}=snapshot9(),{info}=checkSave9(v),blob=new Blob([JSON.stringify(v)],{type:'application/json'});

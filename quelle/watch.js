@@ -141,7 +141,7 @@ function align10(){
  pitch=night.step===1?.155:P.surface==='Dach'?.62:.26;return true
 }
 function caught10(){
- let n=night;if(writing)endWriting(false);if(P.mode==='ink')cancelPaint();
+ let n=night;if(writing)endWriting(false);if(P.mode==='ink')cancelPaint();if(typeof endFlow13==='function')endFlow13();
  let q=n.step===2?jobs10[1]:{x:-126.415,z:80.2};
  let s=townSurface(q.x,q.z,100);
  P={...blank(),x:q.x,y:s.y,s:-q.z,surface:s.type,ticks:P.ticks,time:P.time,wallT:0,safe:P.safe};

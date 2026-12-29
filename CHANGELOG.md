@@ -8,11 +8,11 @@ Neue Oberfläche, Licht und Schatten, eine Kamera, die mitgeht, und zwei neue An
 
 ### Neu
 
-- Licht: Häuser, Bäume und die Figur werfen Schatten, Laternen erhellen ihre Umgebung, das Wasser bewegt sich und spiegelt den Himmel, Wolken und Sterne stehen darüber, Neon und Fenster leuchten. Unter *Optionen → Grafik* wählst du die Stufe. Der Prozessor zeichnet wie bisher ohne diese Effekte.
-- Flow: Verschiedene Manöver in Folge ergeben eine Kette mit Farbe, Leben und Energy als Lohn. Dasselbe Manöver zählt nicht zweimal hintereinander. In Zeitläufen gibt es keinen Flow, in der Nachtpost keinen Lohn.
+- Licht: Häuser, Bäume und die Figur werfen Schatten, Laternen erhellen ihre Umgebung, das Wasser bewegt sich und spiegelt den Himmel, Wolken und Sterne stehen darüber, Neon und Fenster leuchten. Unter *Optionen → Grafik* wählst du die Stufe. Der Prozessor und Geräte, die nur WebGL 1 können, zeichnen wie bisher ohne diese Effekte.
+- Flow: Verschiedene Manöver in Folge ergeben eine Kette mit Farbe, Leben und Energy als Lohn. Ein Manöver zählt erst wieder, wenn drei andere dazwischen lagen. In Zeitläufen gibt es keinen Flow, in der Nachtpost keinen Lohn.
 - Zwölf goldene Dosen auf Dächern, Stapeln und Inseln. Der Kompass zeigt zur nächsten.
 - *Weiterspielen* setzt dich dort ab, wo du aufgehört hast. Das Menü zeigt deinen Stand.
-- Die Kamera schwenkt hinter die Figur, wenn du dich eine gute Sekunde lang nicht umsiehst. Läufst du auf sie zu, bleibt sie stehen. Abschaltbar.
+- Die Kamera schwenkt hinter die Figur, wenn du dich eine gute Sekunde lang nicht umsiehst. Läufst du auf sie zu, bleibt sie stehen, ebenso in Zeitläufen, in der Luft und auf Dächern. Abschaltbar.
 - Touch: Der Laufstick kommt zum Daumen, Ziehen auf der anderen Seite dreht den Blick. Die Tasten liegen im Bogen um einen grossen Sprungknopf. Den zweiten Stick gibt es auf Wunsch.
 - Stadtkarte in voller Bildschirmschärfe. Orte und Tore lassen sich antippen.
 - Optionen in vier Bereichen, dazu *Grosse Anzeige* und *Vibration*.

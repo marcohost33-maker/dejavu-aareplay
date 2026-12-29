@@ -61,9 +61,9 @@ function change(m){
  if(m==='home'&&writing)endWriting(false);
  if(!['sketch','place'].includes(m)&&artBoard){if(artBoard.existing)artBoard.existing.o.visible=true;storeDraft();dropArt(ghost);ghost=null;artBoard=null}
  $('target').hidden=m!=='place';
- if(m==='home'){leave10();clearTrail();if(free&&P.mode==='ink')cancelPaint();if(free){keepSpot13();saveInk()}free=false}
+ if(m==='home'){leave10();clearTrail();if(free&&P.mode==='ink')cancelPaint();if(free){endFlow13();keepSpot13();saveInk()}free=false}
  if(mode==='home'&&m!=='home')opener=document.activeElement;
- mode=m;if(!free)$('vitals13').hidden=$('flow13').hidden=true;visualSetup();if(m==='game')wake12();else quiet12();if(m==='game'&&world)openLayer();clear();$('hud').classList.toggle('roam',free);$('use').textContent=free?'Spray':'Aktion';$('hint').hidden=false;for(let [k,id] of [['home','home'],['game','hud'],['studio','studio']])$(id).hidden=k!==m;
+ mode=m;if(!free){$('vitals13').hidden=$('flow13').hidden=true;$('state').hidden=false;$('hud').classList.remove('gold13','tour9');$('use').classList.remove('ready13')}visualSetup();if(m==='game')wake12();else quiet12();if(m==='game'&&world)openLayer();clear();$('hud').classList.toggle('roam',free);$('use').textContent=free?'Spray':'Aktion';$('hint').hidden=false;for(let [k,id] of [['home','home'],['game','hud'],['studio','studio']])$(id).hidden=k!==m;
  $('overlay').hidden=!['pause','help','training','finish','paint','map','sketch','tour','backup','mission','info'].includes(m);
  $('take').hidden=!demo;$('touch').hidden=!mobile||demo;$('hud').classList.toggle('mobile',mobile);
  if(m==='game'||m==='studio')canvas3.focus({preventScroll:true});
@@ -117,7 +117,7 @@ function help(from){
   '</div><div hidden><h2>Tasten</h2>'+
   [['Laufen','WASD / Pfeile · linker Stick'],['Blick','Maus ziehen · rechter Stick'],['Kamera ausrichten','F · rechter Stick drücken'],['Sprint','Shift · RT · Aussenring'],['Sprung, Wandkick','Leertaste · A'],['Sprühen, Leiter, Zug','E · X'],['Schleichen, Rutschen','C · B'],['Seitenschritt','Q · LB'],['Tag-Stift','T · RB'],['Karte','M'],['Sicherer Ort','R · Y'],['Pause','Esc / P · Start']].map(line).join('')+
   '<h2>Touch</h2><p>Leg den Daumen irgendwo auf die Laufseite, der Stick kommt zu dir. Wenig Weg schleicht, mehr Weg geht, ganz aussen sprintet. Auf der anderen Seite ziehst du den Blick.</p>'+
-  '<h2>Flow</h2><p>Reihe verschiedene Manöver aneinander, zum Beispiel Rutschen, Weitsprung, Hochzug und Dachsprung. Dasselbe Manöver zählt nicht zweimal hintereinander. Am Boden bleiben dir 4,5 Sekunden bis zum nächsten. Drei in Folge bringen Farbe, fünf Leben, sieben Energy.</p>'+
+  '<h2>Flow</h2><p>Reihe verschiedene Manöver aneinander, zum Beispiel Rutschen, Weitsprung, Hochzug und Dachsprung. Ein Manöver zählt erst wieder, wenn drei andere dazwischen lagen. Am Boden bleiben dir 4,5 Sekunden bis zum nächsten. Drei in Folge bringen Farbe, fünf Leben, sieben Energy.</p>'+
   '<h2>Goldene Dosen</h2><p>Zwölf goldene Dosen liegen auf Dächern, Stapeln und Inseln. Ohne Tour zeigt der Kompass zur nächsten. Mit allen zwölf füllt sich deine Farbe von selbst.</p>'+
   '<h2>Unterwegs</h2><p>Leise hält dich geduckt. Tief lässt dich beim Sprint rutschen.</p><p>Halte den Sprung für mehr Höhe. Spring vorwärts zur Fassade, um zu klettern. Seitlich hangeln, vorwärts hochziehen oder mit Tief loslassen. Für einen Wandkick parallel zur Wand sprinten, abspringen und nochmals springen.</p><p>Karte oder M öffnet die Schnellreise. In der Spraytour zeigt der Pfeil den nächsten Abzweig. F oder ein Tipp auf die Anzeige richtet die Kamera aus. Spielstände lassen sich in der Freilaufpause als Datei sichern. Dort startest du auch zwei Zeitläufe. Im Lauf zählen Spielsekunden ab der ersten Bewegung. Die Uhr stoppt in der Pause. Energy ist dabei aus.</p><h2>Farbe &amp; Atelier</h2><p>Spray oder E öffnet die Motive. Tief unterbricht am Rolltor. Pink füllt Farbe, Burger heilen, Energy verstärkt Lauf und Sprung für 10 Sekunden. Nachschub kommt nach 22 Spielsekunden.</p><p>Stift oder T öffnet das Skizzenbuch. Projekte enthält ein Beispiel mit vier Ebenen. Bei einem erreichbaren eigenen Tag erscheint dort „Tag bearbeiten“. Mit „Als Kopie“ bleibt das Original stehen. Auf dem Blatt zeichnen auch Pfeile und Leertaste. In Auswahl greift „Alle“ die ganze aktive Ebene. Umschalt + Klick wählt mehrere Striche. Plus vergrössert das Blatt, Hand verschiebt den Ausschnitt.</p><h2>Nachtlauf</h2><p>Drei Bilder bis zur Metro. Gelbe Kanten weisen den Weg, der Ring zeigt die erwartete Landung. Ein Sturz kostet zwei Sekunden.</p></div></div>',
  [['Zurück',()=>from?pause():change('home')],...(canFullscreen?[['Vollbild wechseln',toggleFullscreen]]:[])]);
@@ -150,7 +150,10 @@ function finish(){
 }
 function turnClip(d){let n=$('anim');n.selectedIndex=(n.selectedIndex+d+n.length)%n.length;at=0}
 for(let [k,[v]] of Object.entries(clips))$('anim').add(new Option(v,k));$('anim').value='run';$('anim').onchange=()=>at=0;
-function enterCity13(){enterTown(10,true);if(resume13()){P.show=0;say('Weiter geht’s  ·  M Karte',1.8)}}
+function enterCity13(){
+ const warned=enterTown(10,true);
+ if(resume13()&&!warned)say(mobile?'Weiter geht’s':'Weiter geht’s  ·  M Karte',1.8)
+}
 $('play').onclick=()=>{unlock();if(town){enterCity13();return}
  set13('playName13','Stadt wird aufgebaut …');$('play').disabled=true;setTimeout(()=>{try{if(mode==='home')enterCity13()}finally{$('play').disabled=false;menu13()}},40)};
 $('atlas').onclick=()=>{if(!writing)townMap()};

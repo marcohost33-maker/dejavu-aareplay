@@ -236,14 +236,15 @@ test('Ton kommt nach einem Anruf mit der naechsten Eingabe wieder, ein haengende
 test('Im Spiel: Zwischenbilder auf schnellen Schirmen, Regler auf langsamen, Fuesse auf dem Dach', async () => {
   await mit({}, async seite => {
     const r = await seite.evaluate(() => {
-      const alt = renderer.render, orte = []; renderer.render = () => { if (free) orte.push([actor.root.position.x, actor.root.position.z]); };
+      // paint13 laeuft je Bild einmal. Der Zeichner selbst laeuft mit Schatten und Leuchten mehrmals.
+      const alt = paint13, orte = []; paint13 = () => { if (free) orte.push([actor.root.position.x, actor.root.position.z]); };
       enterTown(8, true); const y = townSurface(-104, 11, 5).y; P = { ...blank(), x: -104, y, s: -11, wallT: 0, safe: [-104, y, -11] }; yaw = Math.PI / 2; keys.add('KeyW'); keys.add('ShiftLeft'); bild(288, 1000 / 144); keys.clear();
       const d = orte.slice(-100).map((p, i, l) => i ? Math.hypot(p[0] - l[i - 1][0], p[1] - l[i - 1][1]) : 0).slice(1);
       prefQuality = 'auto'; dyn = 1; bild(100, 230); const klein = dyn; dyn = 1; slowFrames = fastFrames = 0; fitBuffer();
       const h = town.map.homes.find(h => !h.hero && !h.yard), x = h.x + h.w * .27, z = h.z + h.d * .3;
       P = { ...blank(), x, y: roofY(h, x), s: -z, wallT: 0, safe: P.safe, face: Math.PI / 2, surface: 'Dach' }; bild(60);
       const fuss = ['R', 'L'].map(n => { const f = actor.root.getObjectByName('S_FOOT_' + n).localToWorld(V(0, -.143, .077)); return f.y - townSurface(f.x, f.z, f.y + .5).y; });
-      renderer.render = alt; bild(1); return { schwankung: Math.max(...d) - Math.min(...d), mittel: d.reduce((a, b) => a + b) / d.length, klein, fuss, dach: P.surface };
+      paint13 = alt; bild(1); return { schwankung: Math.max(...d) - Math.min(...d), mittel: d.reduce((a, b) => a + b) / d.length, klein, fuss, dach: P.surface };
     });
     assert.ok(r.mittel > .05 && r.schwankung < .003, JSON.stringify(r)); assert.equal(r.klein, .625); assert.equal(r.dach, 'Dach');
     for (const f of r.fuss) assert.ok(Math.abs(f) < .025, 'Sohle ' + f + ' m vom Dach');

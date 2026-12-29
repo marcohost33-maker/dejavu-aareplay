@@ -116,6 +116,62 @@ test('Kamera folgt nach einer Sekunde, haelt beim Umsehen und beim Laufen zur Ka
   });
 });
 
+test('Giebelsprung gelingt nach Anleitung auch mit folgender Kamera', async () => {
+  await mit({ breite: 480, hoehe: 270 }, async seite => {
+    const r = await seite.evaluate(() => {
+      const lauf = folgt => {
+        followCam = folgt; startRace(1); bild(1); const h = town.map.homes[35]; let n = 0;
+        keys.add('KeyW'); while (n++ < 900 && !(P.ground && P.surface === 'Dach')) { if (!P.mode && P.ground && n > 30 && n % 30 === 0) pressed.add('jump'); keys.add('Space'); bild(1); } keys.clear(); bild(60);
+        keys.add('KeyA'); keys.add('ShiftLeft'); n = 0; let ab = false; while (n++ < 400 && P.race && mode === 'game') { if (!ab && P.x < h.x - h.w / 2 + .2) { pressed.add('jump'); keys.add('Space'); ab = true; } bild(1); }
+        keys.clear(); return [ab, mode, yaw];
+      };
+      return [lauf(false), lauf(true)];
+    });
+    assert.deepEqual(r[0], [true, 'finish', 0], 'ohne folgende Kamera'); assert.deepEqual(r[1], [true, 'finish', 0], 'mit folgender Kamera');
+  });
+});
+
+test('Halbe Drehung: goldene Dosen ueberstehen Menue, Neuladen und Sicherung', async () => {
+  await mit({}, async (seite, { kontext }) => {
+    const r = await seite.evaluate(() => {
+      enterTown(1); bild(2); deeds.cans = 7; deeds.best = 500; yaw = Math.PI; keepSpot13(); const v = JSON.parse(localStorage.getItem(flowKey)); let datei = 'ok'; try { checkSave9(snapshot9().save); } catch (e) { datei = e.message; }
+      yaw = -Math.PI; keepSpot13(); change('home'); return [v.spot[3], datei];
+    });
+    assert.deepEqual(r, [3.142, 'ok']);
+    const zweite = await oeffne(browser, { kontext }); assert.equal(await zweite.seite.textContent('#stand13'), '0 / 4 Tore  ·  3 / 12 goldene Dosen');
+    assert.deepEqual(await zweite.seite.evaluate(() => { enterCity13(); return [deeds.cans, deeds.best, P.notice.startsWith('Weiter')]; }), [7, 500, true]);
+    // Eine Warnung zum alten Stand geht vor "Weiter geht's".
+    assert.match(await zweite.seite.evaluate(() => { rescueNote = 'Alter Stand unlesbar'; change('home'); enterCity13(); return P.notice; }), /^Alter Stand unlesbar/);
+    assert.deepEqual(zweite.probleme, []); await zweite.schliesse();
+  });
+});
+
+const schirme = [[320, 568, 1], [360, 640, 1], [390, 844, 1], [568, 320, 1], [667, 375, 1], [844, 390, 1], [911, 420, 1], [768, 1024, 1], [800, 400, 0], [1366, 768, 0], [1920, 1080, 0]];
+for (const lage of ['frei', 'tour', 'nacht']) test(`Anzeige ueberlappt sich in keiner Groesse: ${lage}`, async () => {
+  await mit({ breite: 320, hoehe: 568, touch: true }, async seite => {
+    await seite.evaluate(() => { prefQuality = '0.75'; }); const funde = [];
+    for (const [breite, hoehe, finger] of schirme) {
+      await seite.setViewportSize({ width: breite, height: hoehe });
+      for (const gross of [false, true]) for (const meldung of [false, true]) {
+        const f = await seite.evaluate(([lage, finger, gross, meldung]) => {
+          mobile = !!finger; bigUi = gross; leave10(); endRace(); tour.active = false; change('home'); if (lage === 'nacht') start10(); else { enterTown(10); if (lage === 'tour') goal9(1); }
+          bild(3); bag.boost = 9; townSaved = false; for (const n of ['Weiche Landung', 'Weitsprung', 'Dachsprung']) link13(P, n, 400); P.flow.hp = bag.hp;
+          if (meldung) say('Goldene Dose  ·  10 von 12  ·  Holzstoss auf der Insel', 9); else P.show = 0; bild(1); if (!meldung) { hint13(mobile ? 'Zur Wand + Sprung  ·  Spray' : 'Zur Wand + Sprung  ·  E zum Sprayen'); $('hint').hidden = false; }
+          const teile = ['district', 'vitals13', 'state', 'way9', 'job10', 'stats', 'flow13', 'hint', 'flash'].map(i => $(i)).concat(...document.querySelectorAll('#touch button, #touch .disc')).filter(e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden');
+          const v = teile.map(e => { const b = e.getBoundingClientRect(); return { n: e.id, x: b.x, y: b.y, r: b.right, b: b.bottom, taste: !!e.closest('#touch'), rund: !!e.closest('#touch') && getComputedStyle(e).borderRadius.startsWith('50%') }; }), aus = [];
+          v.forEach((a, i) => { if (a.x < -1 || a.y < -1 || a.r > innerWidth + 1 || a.b > innerHeight + 1) aus.push(a.n + ' ausserhalb');
+            for (const c of v.slice(i + 1)) { if (a.taste && c.taste) continue; const w = Math.min(a.r, c.r) - Math.max(a.x, c.x), h = Math.min(a.b, c.b) - Math.max(a.y, c.y); if (w <= 2 || h <= 2) continue;
+              const k = a.rund ? a : c.rund ? c : null, q = k === a ? c : a; if (k) { const X = (k.x + k.r) / 2, Y = (k.y + k.b) / 2; if (Math.hypot(Math.max(q.x - X, 0, X - q.r), Math.max(q.y - Y, 0, Y - q.b)) > (k.r - k.x) / 2 - 2) continue; }
+              aus.push(`${a.n} auf ${c.n} ${Math.round(w)}x${Math.round(h)}`); } });
+          return aus;
+        }, [lage, finger, gross, meldung]);
+        funde.push(...f.map(x => `${breite}x${hoehe}${gross ? ' gross' : ''}${meldung ? ' Meldung' : ''}: ${x}`));
+      }
+    }
+    assert.deepEqual(funde, []);
+  });
+});
+
 test('Touch: der Stick kommt zum Daumen, die andere Seite dreht den Blick, auch gespiegelt', async () => {
   await mit({ breite: 844, hoehe: 390, touch: true }, async seite => {
     await seite.evaluate(() => { mobile = true; savePrefs(); }); await stadt(seite);
@@ -162,6 +218,7 @@ test('Anzeige: Balken und Kette in der Stadt, nichts davon im Nachtlauf, Nachtpo
     assert.ok(Math.abs(await breit('life13') / voll - .5) < .03); assert.equal(await seite.textContent('#lifeNum13'), '50'); assert.equal(await seite.textContent('#paintNum13'), '6');
     assert.equal(await seite.isVisible('#flow13'), true); assert.deepEqual(await seite.evaluate(() => [$('flowNum13').textContent, $('flowName13').textContent]), ['×2', 'Hochzug']);
     await seite.evaluate(() => { change('home'); begin(); bild(2); }); assert.deepEqual([await seite.isVisible('#vitals13'), await seite.isVisible('#flow13'), await seite.isVisible('#way9')], [false, false, false]);
+    assert.deepEqual(await seite.evaluate(() => [$('state').hidden, $('hud').className.includes('gold13'), $('use').classList.contains('ready13')]), [false, false, false], 'nichts aus der Stadt bleibt stehen'); assert.equal(await seite.isVisible('#state'), true);
     assert.match(await seite.evaluate(() => $('hint').innerHTML), /<kbd>WASD<\/kbd>/);
     await seite.evaluate(() => { change('home'); briefing10(); }); assert.equal(await seite.isVisible('#panorama'), true, 'Nachtpost aus dem Menue');
   });
@@ -186,6 +243,6 @@ test('Sicherungsdatei traegt die goldenen Dosen, aeltere Dateien laden weiterhin
       const boese = [{ cans: -1, best: 0, spot: null }, { cans: 1, best: 0, spot: [1] }, 'x'].map(deeds => { try { checkSave9({ ...save, deeds }); return 'angenommen'; } catch { return 'abgelehnt'; } });
       return { hin: JSON.parse(hin.out.get(flowKey)), info: hin.info, her: her.out.get(flowKey), ziel: targets12.has(flowKey), boese };
     });
-    assert.deepEqual(r.hin, { cans: 7, best: 250, spot: [8, 2.1, 60, 1] }); assert.match(r.info, /3 \/ 12 goldene Dosen/); assert.equal(r.her, null); assert.equal(r.ziel, true); assert.deepEqual(r.boese, ['abgelehnt', 'abgelehnt', 'abgelehnt']);
+    assert.deepEqual(r.hin, { cans: 7, best: 250, spot: null }, 'die Position bleibt ausgenommen'); assert.match(r.info, /3 \/ 12 goldene Dosen/); assert.equal(r.her, null); assert.equal(r.ziel, true); assert.deepEqual(r.boese, ['abgelehnt', 'abgelehnt', 'abgelehnt']);
   });
 });
