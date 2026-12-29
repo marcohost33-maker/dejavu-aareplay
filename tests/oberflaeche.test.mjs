@@ -193,18 +193,50 @@ test('Wer schon gespielt hat, bekommt die Ersten Schritte nicht', async () => {
 
 test('Geraetetest: misst, empfiehlt, laesst sich kopieren und hinterlaesst nichts', async t => {
   await mit({ breite: 480, hoehe: 270 }, async seite => {
-    assert.equal(await seite.evaluate(() => { help(); return $('probeGo13').disabled; }), true, 'ohne Stadt gibt es nichts zu messen');
-    await seite.evaluate(() => { back(); prefQuality = effects = 'auto'; fresh12(); enterTown(3); bild(3); dyn = .75; rung13 = 1; fitBuffer(); pause(); help(true); });
-    const vorher = await seite.evaluate(() => [rung13, dyn, gpu?.domElement?.width ?? renderer.domElement.width]);
-    await seite.click('#probeGo13'); await seite.waitForFunction(() => mode === 'probe' && !probe13.busy && /Empfehlung/.test($('probeText13')?.textContent ?? ''), null, { timeout: 60000 });
+    await seite.evaluate(() => { help(); $('probeGo13').click(); });
+    assert.deepEqual(await seite.evaluate(() => { $('check15').children[0].click(); return [probe13.busy, $('probeNow13').textContent, $('probeText13').hidden]; }), [false, 'Hier gibt es noch nichts zu messen.', true], 'ohne Stadt gibt es nichts zu messen');
+    await seite.evaluate(() => { back(); back(); prefQuality = effects = 'auto'; fresh12(); enterTown(3); bild(3); dyn = .75; rung13 = 1; fitBuffer(); pause(); help(true); });
+    const nachher = () => seite.evaluate(() => [rung13, dyn, gpu?.domElement?.width ?? renderer.domElement.width, renderer.info.autoReset]);
+    let vorher = await nachher(); await seite.click('#probeGo13'); await seite.waitForFunction(() => mode === 'probe' && !probe13.busy && /Empfehlung/.test($('probeText13')?.textContent ?? ''), null, { timeout: 60000 });
     const text = await seite.textContent('#probeText13'); t.diagnostic(text.replace(/\n/g, ' | '));
-    assert.match(text, /Gerätetest/); assert.match(text, /ms je Bild/); assert.doesNotMatch(text, /undefined|NaN|Infinity/);
-    assert.deepEqual(await seite.evaluate(() => [rung13, dyn, gpu?.domElement?.width ?? renderer.domElement.width]), vorher, 'Stufe und Groesse wie zuvor');
+    assert.match(text, /Gerätetest/); assert.match(text, /ms je Bild, höchstens/); assert.match(text, /Stadt: \d+,\d s Aufbau, längster Schritt [1-9]\d* ms · \d+ Texturen/); assert.doesNotMatch(text, /undefined|NaN|Infinity/);
+    assert.deepEqual(await nachher(), vorher, 'Stufe und Groesse wie zuvor');
+    // Mit Grafikkarte zaehlen alle Durchgaenge: Schatten zeichnen die Stadt und die Figur noch einmal, das Leuchten ein paar Flaechen.
+    const karte = await seite.evaluate(() => { if (!document.createElement('canvas').getContext('webgl2')) return false; graphics = 'gpu'; prefQuality = '1'; chooseRenderer(); dyn = 1; fitBuffer(); mode = 'game'; bild(2); pause(); help(true); check15.pic = null; $('probeGo13').click(); return true; });
+    if (!karte) { assert.notEqual(process.env.DVA_WEBGL, 'pflicht', BROWSER + ' bietet kein WebGL 2 an'); return t.skip(BROWSER + ' bietet kein WebGL 2 an'); }
+    await seite.waitForFunction(() => mode === 'probe' && !probe13.busy && check15.pic, null, { timeout: 60000 }); vorher = await nachher();
+    const [ohne, schatten, leuchten] = await seite.evaluate(() => check15.pic.load); t.diagnostic(JSON.stringify([ohne, schatten, leuchten])); assert(await seite.evaluate(() => check15.pic.textures > 5 && renderer.info.autoReset)); assert(ohne[0] > 20000 && schatten[0] > ohne[0] * 1.1 && leuchten[0] > schatten[0] && leuchten[1] > schatten[1], 'gezaehlt: ' + [ohne, schatten, leuchten]);
     // Messen, abbrechen, gleich nochmals: der erste Lauf darf nichts verstellen.
     await seite.evaluate(async () => { const b = $('sheet').querySelectorAll('.choices button')[1]; b.click(); await new Promise(f => setTimeout(f, 60)); back(); help(true); $('probeGo13').click(); });
     await seite.waitForFunction(() => mode === 'probe' && !probe13.busy && /Empfehlung/.test($('probeText13')?.textContent ?? ''), null, { timeout: 60000 }); await seite.waitForTimeout(500);
-    assert.deepEqual(await seite.evaluate(() => [rung13, dyn, gpu?.domElement?.width ?? renderer.domElement.width]), vorher, 'auch nach zwei Laeufen kurz nacheinander');
+    assert.deepEqual(await nachher(), vorher, 'auch nach zwei Laeufen kurz nacheinander');
     assert.equal(await seite.evaluate(() => probe13.busy), false); await seite.keyboard.press('Escape'); await seite.waitForFunction(() => mode === 'help');
+  });
+});
+
+test('Geraetetest: Finger, Controller und Ton pruefen, auch ohne Stadt, das Ergebnis sammelt sich', async t => {
+  await mit({ breite: 568, hoehe: 320, touch: true }, async seite => {
+    await seite.evaluate(() => { help(); $('probeGo13').click(); });
+    assert.equal(await seite.evaluate(() => document.activeElement.textContent), 'Berühren', 'beginnt, wo es etwas zu pruefen gibt');
+    // Drei Finger, ziehen, loslassen. In Chromium als echte Beruehrung, die anderen bieten dafuer keinen Weg.
+    const feld = await seite.locator('#pad15').boundingBox(), punkte = k => [0, 1, 2].map(i => ({ x: feld.x + feld.width * (.2 + .25 * i) + 4 * k, y: feld.y + feld.height * .4 + k, id: i }));
+    if (BROWSER === 'chromium') {
+      const cdp = await seite.context().newCDPSession(seite), finger = (type, touchPoints) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+      await finger('touchStart', punkte(0)); for (let k = 1; k < 12; k++) await finger('touchMove', punkte(k)); await finger('touchEnd', []);
+    } else await seite.evaluate(folge => { for (const [art, liste] of folge) for (const p of liste) $('pad15').dispatchEvent(new PointerEvent(art, { pointerId: 20 + p.id, pointerType: 'touch', clientX: p.x, clientY: p.y, bubbles: true, cancelable: true })); }, [['pointerdown', punkte(0)], ...Array.from({ length: 11 }, (_, k) => ['pointermove', punkte(k + 1)]), ['pointerup', punkte(11)]]);
+    await seite.waitForFunction(() => /Finger: 3 gleichzeitig/.test($('probeText13').textContent)); assert.match(await seite.textContent('#probeNow13'), /3 gleichzeitig\. Das genügt/);
+    assert.equal(await seite.evaluate(() => fingers.size), 0, 'das Spiel dahinter merkt nichts'); assert.equal(await seite.evaluate(() => $('sheet').scrollTop), 0, 'das Fenster rollt mit');
+    // Controller: Tasten werden gezaehlt, B schliesst nichts, Start geht zurueck.
+    await seite.evaluate(() => { const g = window.pad = { id: 'Pruefpad', mapping: 'standard', connected: true, axes: [.03, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) }; navigator.getGamepads = () => [g]; document.hasFocus = () => true; $('check15').children[2].click(); bild(3); });
+    await seite.waitForFunction(() => check15.pad?.rest > .02); await seite.evaluate(() => { pad.buttons[1].pressed = pad.buttons[0].pressed = true; pad.axes = [1, 0, 0, 0]; bild(5); }); await seite.waitForFunction(() => check15.pad.down.size === 2);
+    await seite.waitForTimeout(200); assert.equal(await seite.evaluate(() => mode), 'probe', 'B schliesst den Test'); await seite.evaluate(() => { pad.buttons[1].pressed = pad.buttons[0].pressed = false; pad.axes = [0, 0, 0, 0]; bild(5); }); await seite.waitForTimeout(400);
+    assert.match(await seite.textContent('#probeText13'), /Controller: Pruefpad · Belegung erkannt · 2 von 17 Tasten gedrückt · Stick bis 1,00, in Ruhe 0,03/);
+    // Ton: erst spielen, dann abhaken.
+    await seite.locator('#check15 button').nth(3).click(); assert.equal(await seite.locator('#ear15 input:disabled').count(), 6); for (const i of [0, 2, 4]) await seite.locator('#ear15 button').nth(i).click(); assert.equal(await seite.locator('#ear15 input:disabled').count(), 3); await seite.locator('#ear15 input').nth(2).check();
+    const text = await seite.textContent('#probeText13'); t.diagnostic(text.replace(/\n/g, ' | ')); assert.match(text, /gehört: Mitte 800 Hz · nicht gehört: Tief 120 Hz, Schritte/); assert.match(text, /Finger: 3/); assert.doesNotMatch(text, /undefined|NaN|Infinity/);
+    assert.equal(await seite.locator('#check15 .done15').count(), 3); assert.equal(await seite.evaluate(() => { const s = $('sheet'); return s.scrollWidth > s.clientWidth + 1; }), false, 'ragt seitlich hinaus');
+    const knopf = await seite.locator('#sheet .choices .major').boundingBox(); assert(knopf.y + knopf.height <= 320, 'Kopieren liegt ausserhalb');
+    await seite.evaluate(() => { pad.buttons[9].pressed = true; bild(2); }); await seite.waitForFunction(() => mode === 'help'); await seite.evaluate(() => { pad.connected = false; }); await seite.keyboard.press('Escape'); assert.equal(await seite.evaluate(() => mode), 'home', 'fuehrt nicht zurueck ins Menue');
   });
 });
 
@@ -403,13 +435,13 @@ test('Sicherungsdatei traegt die Sterne der Nachtauftraege, aeltere Dateien lade
     // Speicher voll: Die Sterne gelten weiter und kommen in die Datei. Ist wieder Platz, werden sie mit dem naechsten Auftrag gespeichert.
     const voll = await seite.evaluate(() => {
       localStorage.removeItem(nightKey14); const echt = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === nightKey14) throw new DOMException('voll', 'QuotaExceededError'); return echt.call(this, k, v); };
-      start10('farben'); night.ticks = 4000; finish10(); const rang = $('sheet').querySelector('.rank10').textContent; [...$('sheet').querySelectorAll('.choices button')].find(b => b.textContent === 'Aufträge').click();
+      start10('farben'); night.ticks = 4000; finish10(); const rang = $('sheet').querySelector('.rank10').textContent; [...$('sheet').querySelectorAll('.choices button')].find(b => b.textContent === 'Alle Nächte').click();
       const karte = $('posts14').querySelector('[value=farben]').closest('label').querySelector('i').textContent; change('home'); const menue = $('nightNote14').textContent; enterTown(3); const datei = snapshot9().save.nights;
       start10('farben'); night.ticks = 9000; night.caught = 1; finish10(); const danach = JSON.stringify(snapshot9().save.nights); Storage.prototype.setItem = echt;
       start10('post'); night.ticks = 5000; finish10(); return { rang, karte, menue, datei, danach, gespeichert: localStorage.getItem(nightKey14) };
     });
-    assert.match(voll.rang, /gilt nur jetzt/); assert.equal(voll.karte, '★★★'); assert.equal(voll.menue, '3 von 9 Sternen'); assert.deepEqual(voll.datei, { farben: [4000, 7] }); assert.equal(voll.danach, '{"farben":[4000,7]}');
+    assert.match(voll.rang, /gilt nur jetzt/); assert.equal(voll.karte, '★★★'); assert.equal(voll.menue, '3 von 15 Sternen'); assert.deepEqual(voll.datei, { farben: [4000, 7] }); assert.equal(voll.danach, '{"farben":[4000,7]}');
     assert.deepEqual(JSON.parse(voll.gespeichert), { farben: [4000, 7], post: [5000, 7] });
-    assert.deepEqual(JSON.parse(r.hin), { post: [5000, 7], dach: [9000, 1] }); assert.match(r.info, /4 \/ 9 Sterne/); assert.equal(r.her, null); assert.match(r.infoAlt, /0 \/ 9 Sterne/, 'dass die Sterne gehen, steht nicht da'); assert.equal(r.leer, null); assert.deepEqual(r.boese, ['abgelehnt', 'abgelehnt', 'abgelehnt', 'abgelehnt']);
+    assert.deepEqual(JSON.parse(r.hin), { post: [5000, 7], dach: [9000, 1] }); assert.match(r.info, /4 \/ 15 Sterne/); assert.equal(r.her, null); assert.match(r.infoAlt, /0 \/ 15 Sterne/, 'dass die Sterne gehen, steht nicht da'); assert.equal(r.leer, null); assert.deepEqual(r.boese, ['abgelehnt', 'abgelehnt', 'abgelehnt', 'abgelehnt']);
   });
 });

@@ -37,7 +37,7 @@ test('Spielstand aus R10 laesst sich laden und gleich wieder sichern', async () 
     await seite.evaluate(() => backup9());
     await oeffneDatei(seite, altstand);
     await seite.locator('#restore9').waitFor();
-    assert.match(await seite.textContent('#work9'), /1 \/ 4 Tore · 0 \/ 12 goldene Dosen · 0 \/ 9 Sterne · Tags 1 · Skizzen 1 · 9\/12 Farbe/);
+    assert.match(await seite.textContent('#work9'), /1 \/ 4 Tore · 0 \/ 12 goldene Dosen · 0 \/ 15 Sterne · Tags 1 · Skizzen 1 · 9\/12 Farbe/);
     await Promise.all([seite.waitForNavigation(), seite.click('#restore9')]);
     await seite.waitForFunction(() => typeof world === 'object' && !!world);
     await inDieStadt(seite);

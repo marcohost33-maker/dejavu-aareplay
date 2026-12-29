@@ -108,14 +108,14 @@ function help(from){
   pick('rate13','Bildrate','Automatisch schont auf schnellen Telefonen den Akku',[['auto','Automatisch'],['max','Wie der Schirm'],['30','Höchstens 30']])+
   toggle('rateBox13','Bildrate anzeigen','In der Stadt oben links',showRate13)+
   toggle('big13','Grosse Anzeige','Schrift und Balken im Spiel grösser',bigUi)+
-  '<div class="row"><span>Gerätetest<small>'+(from&&free?'Misst, was dein Gerät schafft':'Startet in der Stadt: Pause, Optionen')+'</small></span><button id="probeGo13" '+(from&&free?'':'disabled')+'>Messen</button></div><div id="activeRenderer"></div></div><div hidden>'+
+  '<div class="row"><span>Gerätetest<small>Bild, Finger, Stift, Controller und Ton</small></span><button id="probeGo13">Prüfen</button></div><div id="activeRenderer"></div></div><div hidden>'+
   toggle('follow13box','Kamera folgt','Schwenkt nach, wenn du dich nicht umsiehst',followCam)+
   toggle('op4','Ruhige Kamera','Weniger Schwung und Bewegung',calm)+
   pick('camRate','Blicktempo','',[['0.65','Sanft'],['1','Normal'],['1.45','Schnell']])+
   toggle('op3','Ziehen im Bild dreht den Blick','',allowDrag)+
   toggle('op2','Touchsteuerung','',mobile)+toggle('viewPad13','Zweiter Stick für den Blick','Sonst genügt Ziehen auf der freien Seite',viewPad)+
   toggle('op5','Links und rechts tauschen','',mirror)+pick('opacity','Deckkraft der Tasten','',[['1','100 %'],['0.8','80 %'],['0.6','60 %']])+
-  (canBuzz?toggle('buzz13box','Vibration','',buzz):'')+'</div><div hidden>'+
+  toggle('tilt15','Stift neigen','Flach gehaltener Stift malt im Atelier breiter',feel14.tilt)+(canBuzz?toggle('buzz13box','Vibration','',buzz):'')+'</div><div hidden>'+
   toggle('op6','Ton','',sound)+pick('loud','Lautstärke','',Object.entries(volumes12).sort((a,b)=>a[0]-b[0]))+toggle('tune14','Musik','Ruhig im Stehen, voller beim Laufen und im Flow',music)+
   toggle('learnBox13','Erste Schritte','Zeigt die Grundgriffe, bis du sie einmal gemacht hast',learn13.mask!==allSteps13)+
   toggle('op0','Landepunkt im Sprung','Ring zeigt die erwartete Landung im Nachtlauf',predict)+toggle('op1','Balancierhilfe','Hält dich auf schmalen Stegen',assist)+
@@ -134,7 +134,7 @@ function help(from){
   $(id).value=String(val);$(id).onchange=e=>{fn(e.target.value);apply()}
  }
  for(let [id,fn] of [['op0',v=>predict=v],['op1',v=>assist=v],['op2',v=>{mobile=v;fresh12()}],['op3',v=>allowDrag=v],['op4',v=>calm=v],['op5',v=>mirror=v],['op6',v=>{sound=v;if(v)unlock();else quiet12()}],
-  ['tune14',v=>{music=v;if(v)unlock()}],['big13',v=>bigUi=v],['rateBox13',v=>showRate13=v],['learnBox13',learnAgain13],['follow13box',v=>followCam=v],['viewPad13',v=>viewPad=v],['buzz13box',v=>buzz=v]])if($(id))$(id).onchange=e=>{fn(e.target.checked);apply()};
+  ['tune14',v=>{music=v;if(v)unlock()}],['big13',v=>bigUi=v],['rateBox13',v=>showRate13=v],['learnBox13',learnAgain13],['follow13box',v=>followCam=v],['viewPad13',v=>viewPad=v],['tilt15',v=>feel14.tilt=v],['buzz13box',v=>buzz=v]])if($(id))$(id).onchange=e=>{fn(e.target.checked);apply()};
  $('probeGo13').onclick=deviceTest13;
  backendUI()
 }
@@ -168,7 +168,7 @@ $('atlas').onclick=()=>{if(!writing)townMap()};
  $('show').onclick=()=>{at=0;look=-.72;change('studio')};$('homeBtn').onclick=()=>change('home');$('prev').onclick=()=>turnClip(-1);$('next').onclick=()=>turnClip(1);
 $('turn').onclick=()=>{$('turn').classList.toggle('major',spin=!spin)};$('slow').onclick=()=>{$('slow').classList.toggle('major',half=!half)};
 $('pause').onclick=pause;$('practice').onclick=training;$('help').onclick=()=>help(false);
-function back(){if(mode==='probe')help(true);else if(mode==='mission')change(night?'game':'home');else if(mode==='tour')change('game');else if(mode==='backup')townPause();else if(mode==='finish'&&free)change('game');else if(mode==='place')$('backArt').click();else if(mode==='sketch'){if(artBoard.inShelf)showSketch();else closeSketch()}else if(mode==='paint'||mode==='map')change('game');else if(mode==='game')pause();else if(mode==='pause')change('game');else if(mode==='help'&&helpFromGame)pause();else if(mode!=='home')change('home')}
+function back(){if(mode==='probe')help(helpFromGame);else if(mode==='mission')change(night?'game':'home');else if(mode==='tour')change('game');else if(mode==='backup')townPause();else if(mode==='finish'&&free)change('game');else if(mode==='place')$('backArt').click();else if(mode==='sketch'){if(artBoard.inShelf)showSketch();else closeSketch()}else if(mode==='paint'||mode==='map')change('game');else if(mode==='game')pause();else if(mode==='pause')change('game');else if(mode==='help'&&helpFromGame)pause();else if(mode!=='home')change('home')}
 window.addEventListener('keydown',e=>{
  if(mode==='sketch'&&artBoard.inShelf&&e.code!=='Escape'&&e.code!=='Tab')return;
  if(((e.metaKey||e.ctrlKey)&&mode!=='sketch')||e.altKey)return;let c=e.code;
@@ -222,6 +222,8 @@ function padInput(dt){
   for(let [n,a] of [[0,'jump'],[2,'act'],[4,'dodge']])if(edge(n))pressed.add(a);
   if(edge(5)&&!demo){openSketch('pen');return {}}if(edge(3)&&!demo&&!writing&&!night){if(free)returnSafe();else{respawn();yaw=0}}if(edge(11)&&!align9())yaw=free?turn13(PI-P.face):0;
   if(viewOwner===null&&!writing){yaw+=dt*(ax[2]||0)*2.57*lookSpeed;yaw=Math.atan2(sin(yaw),cos(yaw));pitch=clamp(pitch+dt*(ax[3]||0)*1.8*lookSpeed,.085,.93)}
+ }else if(mode==='probe'&&check15.part===2){
+  // The controller itself is being tested. Only the menu button keeps its meaning.
  }else if(mode==='studio'){if(edge(1))back();if(edge(4))turnClip(-1);if(edge(5))turnClip(1);look+=dt*(ax[0]||0)*2}
  else {
   let focus=focusables(),j=focus.indexOf(document.activeElement);
@@ -304,25 +306,34 @@ function camFollow(dt){
 }
 // Ground beside the figure, in its own directions.
 function ground12(x,z){
- let c=cos(P.face),s=sin(P.face),g=townSurface(P.x+c*x+s*z,-P.s-s*x+c*z,P.y+.36);
+ let c=cos(actor.root.rotation.y),s=sin(actor.root.rotation.y),g=townSurface(P.x+c*x+s*z,-P.s-s*x+c*z,P.y+.36);
  return g?g.y-P.y:null
 }
 function draw(dt=0){
  let play=mode==='game'||mode==='place',studio=mode==='studio',k=play?P.k:studio?$('anim').value:'pose',portrait=camera.aspect<=1;
  actor.root.visible=true;world.env.visible=play&&!free;if(town)town.root.visible=free;
  if(free&&play){
-  let phase=writing?writing.t:['idle','hide'].includes(k)?P.t/clips[k][1]:P.mode==='ink'&&k!=='run'?sprayPhase():P.phase;
-  actor.pose(k,phase,clamp(P.t/clips[k][1]),dt,k==='spray'&&P.mark?.site!=null?P.mark.dir:0);actor.root.position.set(P.x,P.y,-P.s);actor.root.rotation.y=P.face;actor.footing12(P,dt,ground12);actor.grip11(P,dt);
-  townCam(dt);animateGold13();if(writing||mode==='place')focusArt();else showFinal7(dt);raceHud();townHud();trailHud9();hud10();camera.updateProjectionMatrix();town.update(dt);paint13();return
+  // Spraying a field of the open wall: the simulation only knows that the figure stands there.
+  const work=night&&working15(P);if(work)k='spray';
+  let phase=work?night.ticks*H/1.5:writing?writing.t:['idle','hide'].includes(k)?P.t/clips[k][1]:P.mode==='ink'&&k!=='run'?sprayPhase():P.phase;
+  actor.pose(k,phase,clamp(P.t/clips[k][1]),dt,k==='spray'&&P.mark?.site!=null?P.mark.dir:0);actor.root.position.set(P.x,P.y,-P.s);actor.root.rotation.y=heading15(actor,P,dt);carry15(actor,P,dt,writing||mode==='place'?null:sight15(P,dt));actor.footing12(P,dt,ground12);actor.grip11(P,dt);
+  townCam(dt);view15(camera);animateGold13();if(writing||mode==='place')focusArt();else showFinal7(dt);raceHud();townHud();trailHud9();hud10();camera.updateProjectionMatrix();town.update(dt);paint13();return
  }
  let u=studio?(at/clips[k][1])%1:play?clamp(P.t/clips[k][1]):clock/2.4;
  let phase=writing?writing.t:play?(['idle','hide','spray'].includes(k)?P.t/clips[k][1]:P.phase):u;
- actor.pose(k,phase,u,dt);actor.root.position.set(play?P.x:0,play?P.y:0,play?-P.s:-3);actor.root.rotation.y=play?P.face:studio?look:-.79;if(play)actor.grip11(P,dt);
+ actor.pose(k,phase,u,dt);actor.root.position.set(play?P.x:0,play?P.y:0,play?-P.s:-3);actor.root.rotation.y=play?heading15(actor,P,dt):studio?look:-.79;if(play){carry15(actor,P,dt);actor.grip11(P,dt)}
  if(play){camFollow(dt);if(writing||mode==='place')focusArt();hud()}else{
   let f=studio?3.25:portrait?4.37:2.88,shift=studio?0:portrait?.056*camera.aspect*f:.205*camera.aspect*f*.96;
   camera.fov=50;camera.position.set(-shift,studio?1.07:portrait?1.52:1.08,-3+f);camera.lookAt(-shift,studio?1.04:portrait?.07:1.03,-3);
  }
  world.showLanding(play&&predict?exact12(()=>forecast(heldInput)):null);camera.updateProjectionMatrix();world.update(clock,actor,play,k);paint13()
+}
+// Nothing on the screen changes for a moment: the figure stands, nobody touches anything, no patrol walks by.
+const calm15={yaw:0,pitch:0,time:0};
+function still15(){return calm15.time>.6}
+function settle15(dt){
+ const s=calm15,i=heldInput||{};
+ s.time=yaw===s.yaw&&pitch===s.pitch&&P.k==='idle'&&!P.mode&&!i.x&&!i.z&&!i.jump&&!night&&!writing&&P.show<=0?s.time+dt:0;s.yaw=yaw;s.pitch=pitch
 }
 function frame(ms){
  requestAnimationFrame(frame);if(!due13(ms))return;let dt=last?clamp((ms-last)/1000,0,.125):0;last=ms;
@@ -337,7 +348,7 @@ function frame(ms){
   while(acc+1e-10>=H){
    if(checkGate())break;
    if(demo&&frameNo>=guide.length){takeOver();say('Lauf beendet · Training aktiv');break}
-   heldInput=demo?guide[frameNo++]:sample(pad);
+   heldInput=demo?guide[frameNo++]:night?.view?{}:sample(pad);
    if(writing){glide.at=null;if(!free&&P.moving)P.time=++P.ticks*H;acc-=H;if(heldInput.low&&!heldInput.softLow||heldInput.jump){endWriting(false);break}if(night)tick10();if(!writing)break;writeTick(H);if(!writing)break;continue}
    mark12();let ox=P.x,oy=P.y,os=P.s;if(free){let from=P.launch;exploreStep(heldInput);raceStep(heldInput,from);tick10()}else step(heldInput);if(mode!=='game'){acc=0;return}visualSpeed=hypot(P.x-ox,P.y-oy,P.s-os)/H;acc-=H;
    if(P.done){draw(dt);finish();return}
@@ -345,10 +356,10 @@ function frame(ms){
   }
  }
  if(mode==='studio'){at+=dt*(half?.5:1);if(spin)look+=dt*.73}
- adapt(dt);if(mode==='game'&&free&&!night&&!P.race&&!writing)learnTick13(dt);
+ if(mode==='game')settle15(dt);const skip=adapt(dt);if(mode==='game'&&free&&!night&&!P.race&&!writing)learnTick13(dt);
  clock+=dt;
  if(mode!=='game'){draw(dt);return}
- foley12();
+ foley12();if(skip)return;
  if(writing)draw(dt);else between12(acc,()=>draw(dt))
 }
 

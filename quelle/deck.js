@@ -34,7 +34,7 @@ function menu13(){
  set13('stand13',known?gates+' / 4 Tore  ·  '+cans+' / 12 goldene Dosen':'Freilauf an der Aare');
  set13('tourNote13',gates===4?'Alle vier Tore fertig':gates+' von 4 Toren');
  set13('watchNote13',record?'Bestzeit '+fmt(record):'Zug über die Dächer');
- readNights14();set13('nightNote14',count14()?count14()+' von 9 Sternen':'Drei Aufträge');
+ readNights14();set13('nightNote14',count14()?count14()+' von '+3*posts14.length+' Sternen':'Fünf Nächte');
  $('meter13').style.transform='scaleX('+(gates/4+cans/12+seen/6)/3+')';return known
 }
 
@@ -120,6 +120,8 @@ function drawMap13(){
  for(let h of [...m.homes,...m.solids.slice(0,13)]){
   const x=h.x-h.w/2,z=h.z-h.d/2;g.fillStyle='#e8876a';g.fillRect(x,z,h.w/2,h.d);g.fillStyle='#b95a5c';g.fillRect(h.x,z,h.w/2,h.d)
  }
+ // The open wall, as long as it really is.
+ g.strokeStyle='#ff9d5c';g.lineWidth=5;g.beginPath();g.moveTo(...beside15(-wall15.half,0));g.lineTo(...beside15(wall15.half,0));g.stroke();
  g.fillStyle='#fff2c2';for(let h of m.spans13)g.fillRect(h.a,h.z-3,h.b-h.a,6);
  for(let a of marks){if(a.site!=null)continue;g.fillStyle=a.color;g.fillRect(a.x-4,a.z-4,8,8)}
  g.textAlign='center';g.textBaseline='middle';

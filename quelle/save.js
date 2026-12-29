@@ -51,7 +51,7 @@ function checkSave9(v){
  // Files up to R13.1 know no stars of the night jobs.
  if(v.nights!=null)need(nightsOk14(v.nights));
  out.set(nightKey14,v.nights!=null&&Object.keys(v.nights).length?JSON.stringify(v.nights):null);
- return {out,info:bits(m.mask)+' / 4 Tore · '+bits(v.deeds?.cans||0)+' / 12 goldene Dosen · '+Object.values(v.nights||{}).reduce((n,a)=>n+bits(a[1]),0)+' / 9 Sterne · '+'Tags '+(a.Aare.length+a.Dach.length)+' · Skizzen '+slots9.slice(2).filter(k=>a[k]).length+' · '+b.bag.paint+'/12 Farbe'}
+ return {out,info:bits(m.mask)+' / 4 Tore · '+bits(v.deeds?.cans||0)+' / 12 goldene Dosen · '+Object.values(v.nights||{}).reduce((n,a)=>n+bits(a[1]),0)+' / '+3*posts14.length+' Sterne · '+'Tags '+(a.Aare.length+a.Dach.length)+' · Skizzen '+slots9.slice(2).filter(k=>a[k]).length+' · '+b.bag.paint+'/12 Farbe'}
 }
 // Returns 'saved', 'conflict' (nothing touched), 'restored' (nothing changed) or 'partial' (some old values are not back yet).
 // guarded=false skips the journal. Only for a player who has saved a file because old and new do not fit side by side.

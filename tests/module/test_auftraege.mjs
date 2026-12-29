@@ -75,9 +75,11 @@ test('Auftraege: jeder ist zu Ende spielbar, fehlerfrei und mit allen Sternen, K
    ende=null;bag.hp=100;const st=p.start||{x:stop9(0).x,z:stop9(0).z-2.8},g=base14(st);P={...blank(),x:st.x,s:-st.z,y:g.y,wallT:0};
    night={post:p.key,step:0,got:0,ticks:0,caught:0,guards:p.guards(),vaults:0,peak:0,soft:0,grace:0,check:null,calls:0,broken:0,hush14:0};go({},warte)
   }
-  const spiel=()=>{for(let n=0;!ende&&lebt()&&n<60;n++){const q=next14();if(!(q.roof?dach(q):runter(q)&&fuss(q.x,q.z,1.2))&&!ende)go({},(night.caught*271)%1300)}};
+  /** Vor einem Feld stehen bleiben, bis es fertig ist. */
+  function feld(q){const c=night.caught,st=night.step,g=night.got;if(!runter(q)||!fuss(q.x,q.z,.35))return false;for(let n=0;da(c)&&night.step===st&&night.got===g&&n<1500;n++)go();assert(!da(c)||night.step!==st||night.got!==g,'Feld wird nicht fertig '+q.name);return night.caught===c}
+  const spiel=()=>{for(let n=0;!ende&&lebt()&&n<60;n++){const q=next14(),halt=p.steps[night.step].hold;if(!(halt?feld(q):q.roof?dach(q):runter(q)&&fuss(q.x,q.z,1.2))&&!ende)go({},(night.caught*271)%1300)}};
   const bericht={};
-  for(const [key,warte] of [['post',600],['farben',2200],['dach',1800]]){
+  for(const [key,warte] of [['post',600],['farben',2200],['dach',1800],['licht',0],['morgen',0]]){
    p=posts14.find(p=>p.key===key);beginn(warte);spiel();assert(ende,key+' nicht geschafft');
    assert.equal(stars14(p,ende,night.caught),7,key+' '+[ende*H,night.caught]);assert(ende*H>p.goal*.2,key+' Zeitziel sagt nichts');bericht[key]=+(ende*H).toFixed(1);
    // Ertappt an jedem Fundort: zurueck genau dort, auf dem Dach oder im Zimmer und nicht im Haus darunter, und erst einmal ausser Sicht.

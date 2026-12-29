@@ -4,7 +4,14 @@ const districts=[
  ['Gärten',-226,247,0],['Sportplatz',256,-262,0],['Uferweg',-74,141,0],['Doppelgiebel',-116.03253425774,157,0]
 ];
 let marks=[],visits=new Set(),townStart=0,townSaved=true;
+// The open wall on the square: centre, direction it faces, half its length, half its depth, height. dawn.js draws it.
+const wall15={x:-141,z:85.5,turn:1.107,half:5.4,deep:.17,tall:3.5};
+/** A point of that wall: u along it, d in front of it. */
+const beside15=(u,d)=>[wall15.x+u*cos(wall15.turn)+d*sin(wall15.turn),wall15.z-u*sin(wall15.turn)+d*cos(wall15.turn)];
 function townIndex(m){
+ if(!m.hasWall15){
+  const w=wall15,y=m.ground(w.x,w.z);w.y=y;m.tops.push({x:w.x,z:w.z,a:w.half,b:w.deep,c:cos(w.turn),s:-sin(w.turn),lo:y-.4,y:y+w.tall,kind:'mauer'});m.hasWall15=true
+ }
  if(!m.hasCaps10){
   for(let h of m.homes)if(h.edge&&!h.hero&&!h.yard)for(let sign of [-1,1]){
    let x=h.x+sign*6.52,z=h.z+h.d/2+2.17,y=m.ground(x,z);

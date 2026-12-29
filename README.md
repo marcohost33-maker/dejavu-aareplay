@@ -1,11 +1,11 @@
 <h1 align="center">DÉJÀ VU · Aareplay</h1>
 
-<p align="center"><b><a href="https://github.com/marcohost33-maker/dejavu-aareplay/blob/main/DEJA_VU_Aareplay_R14.html">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version R14 · Vorschau</p>
+<p align="center"><b><a href="https://github.com/marcohost33-maker/dejavu-aareplay/blob/main/DEJA_VU_Aareplay_R15.html">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version R15 · Vorschau</p>
 <p align="center"><sub>Eine Datei · läuft offline · ohne Konto · sendet keine Daten</sub></p>
 
 <p align="center"><img src="docs/titel.webp" alt="Hauptmenü: Déjà Vu mit blauer Cap und Sprühdose vor der nächtlichen Stadt am Fluss" width="860"></p>
 
-Es ist Nacht an der Aare, und die Stadt gehört dir. Du bist **Déjà Vu**, Writer mit blauer Cap: Du kletterst an Fassaden hoch, hangelst an der Dachkante entlang, springst über die Gassen und lässt Rolltore in Farbe aufgehen. Nia wartet am Kiosk mit einem Auftrag, Leo ein paar Gassen weiter auf die Skizzen. Dazwischen drehen Wachen ihre Runden. Hier gewinnt, wer leise ist und gute Wege findet. Gekämpft wird nicht.
+Es ist Nacht an der Aare, und die Stadt gehört dir. Du bist **Déjà Vu**, Writer mit blauer Cap: Du kletterst an Fassaden hoch, hangelst an der Dachkante entlang, springst über die Gassen und lässt Rolltore in Farbe aufgehen. Nia und Leo wollen eine leere Wand in ein Bild verwandeln, und du hilfst ihnen, Nacht für Nacht. Dazwischen drehen Wachen ihre Runden. Hier gewinnt, wer leise ist und gute Wege findet. Gekämpft wird nicht.
 
 <p align="center"><img src="docs/nachtpost.webp" alt="Nachtpost: Déjà Vu hängt an der Dachkante, das Radar zeigt noch 9 Meter bis zum Kioskdach" width="860"></p>
 
@@ -13,7 +13,7 @@ Es ist Nacht an der Aare, und die Stadt gehört dir. Du bist **Déjà Vu**, Writ
 
 | | |
 |---|---|
-| 🌙 **Nachtaufträge** | *Nachtpost*: Sprich mit Nia, hol die Mappe vom Dach und bring sie Leo. *Farbrunde*: drei Dosen einsammeln. *Dachpost*: vier Briefkästen über die Dächer. Die Wachen sehen und hören dich, rufen sich per Funk, suchen dort, wo sie dich zuletzt bemerkt haben, und kehren dann auf ihre Runde zurück. Je Auftrag gibt es bis zu drei Sterne. |
+| 🌙 **Nachtpost, eine Geschichte in fünf Nächten** | Nia hat eine Wand bekommen, mit Erlaubnis, und Leo die Skizzen dafür. Du bringst die Mappe, sammelst Farbe ein, trägst Post über die Dächer, zündest Laternen an und sprühst am Ende selbst. Nach jeder Nacht ist das Bild an der Wand ein Stück weiter, auch in der freien Stadt. Die Wachen sehen und hören dich, rufen sich per Funk, suchen dort, wo sie dich zuletzt bemerkt haben, und kehren dann auf ihre Runde zurück. Je Nacht gibt es bis zu drei Sterne. |
 | 🎨 **Spraytour** | Vier Rolltore, zwei Originalgraffiti, freie Reihenfolge. Das Radar führt dich hin. Am Ende sicherst du ein Plakat mit den gesprühten Motiven als Bild. |
 | 🏙️ **Freie Stadt** | 145 Häuser und zwei Brücken am Fluss. Lauf, klettere und erkunde ohne Zeitdruck. Zwölf goldene Dosen liegen auf Dächern, Stapeln und Inseln, der Kompass zeigt zur nächsten. |
 | 🔗 **Flow** | Reihe verschiedene Manöver aneinander: rutschen, weit springen, hochziehen, von Dach zu Dach. Drei in Folge bringen Farbe, fünf Leben, sieben Energy. |
@@ -27,7 +27,7 @@ Es ist Nacht an der Aare, und die Stadt gehört dir. Du bist **Déjà Vu**, Writ
 
 <p align="center"><img src="docs/uferstadt.webp" alt="Freie Stadt: Déjà Vu läuft bei Dämmerung am Ufer entlang, Bäume und Häuser werfen Schatten" width="860"></p>
 
-*English summary:* A night by the river Aare. You are Déjà Vu, a graffiti writer with a blue cap: climb façades, shimmy along roof edges, leap across alleys and paint roller shutters with two original pieces. Three night jobs take you past patrolling guards, who call each other by radio; stay quiet, there is no combat. Free roaming among 145 houses, a painting tour, a layered sketchbook for your own tags and timed runs round it off. A single HTML file that runs offline, needs no account and sends no data. The game texts are in German. **The source is visible but not open source, see [LICENSE.md](LICENSE.md).**
+*English summary:* A night by the river Aare. You are Déjà Vu, a graffiti writer with a blue cap: climb façades, shimmy along roof edges, leap across alleys and paint roller shutters with two original pieces. A story in five nights lets you help Nia and Leo turn a bare wall into a mural, past patrolling guards who call each other by radio; stay quiet, there is no combat. Free roaming among 145 houses, a painting tour, a layered sketchbook for your own tags and timed runs round it off. A single HTML file that runs offline, needs no account and sends no data. The game texts are in German. **The source is visible but not open source, see [LICENSE.md](LICENSE.md).**
 
 ## So startest du
 
@@ -78,7 +78,7 @@ Unter *Optionen* wählst du Auflösung, Licht und Effekte, eine grosse Anzeige, 
 
 <p align="center"><img src="docs/vorlagen.webp" alt="Acht Vorlagen: Aareblitz, Aare, Aarewelle, Krone, Dose, Dachkatze, Reiher und Dächer" width="620"></p>
 
-Mit dem Stift öffnest du das Blatt: Tag-Stift, Pinsel, Sprühdose und Radierer, vier Ebenen, Auswahl zum Drehen, Vergrössern und Umfärben, auch für mehrere Striche zugleich. Unter *Projekte → Vorlagen* liegen acht fertige Motive, deren Striche du weiter bearbeiten kannst. Mit einem Druckstift wählst du neben der Strichbreite *weich*, *normal* oder *fest*, mit Finger und Maus eine gleichmässige oder eine lebendige Linie. *Vorschau im Spiel* zeigt dein Motiv auf der Wand, bevor du es setzt. Auf dem Blatt geht auch die Tastatur: Pfeile bewegen ein Kreuz, die Leertaste setzt den Stift an und ab. *PNG* sichert ein transparentes Bild, *Datei sichern* die bearbeitbare Zeichnung. **Was du zeichnest, gehört dir.**
+Mit dem Stift öffnest du das Blatt: Tag-Stift, Pinsel, Sprühdose und Radierer, vier Ebenen, Auswahl zum Drehen, Vergrössern und Umfärben, auch für mehrere Striche zugleich. Unter *Projekte → Vorlagen* liegen acht fertige Motive, deren Striche du weiter bearbeiten kannst. Mit einem Druckstift wählst du neben der Strichbreite *weich*, *normal* oder *fest*, und wenn du ihn flach hältst, wird der Strich breiter wie bei einem Bleistift. Mit Finger und Maus nimmst du eine gleichmässige oder eine lebendige Linie. *Vorschau im Spiel* zeigt dein Motiv auf der Wand, bevor du es setzt. Auf dem Blatt geht auch die Tastatur: Pfeile bewegen ein Kreuz, die Leertaste setzt den Stift an und ab. *PNG* sichert ein transparentes Bild, *Datei sichern* die bearbeitbare Zeichnung. **Was du zeichnest, gehört dir.**
 
 Das Spiel malt auf virtuelle Tore. Echte Wände bitte nur mit Erlaubnis.
 
@@ -97,7 +97,7 @@ Dies ist eine Vorschau. Ehrlich gesagt gehört dazu:
 - Geprüft wird automatisch in Browsern ohne echte Grafikkarte. **Auf echten Telefonen, mit echten Controllern und Druckstiften ist das Spiel noch nicht abgenommen.**
 - Auf schwachen Geräten kann es ruckeln. Bei reiner Prozessorgrafik und 800 × 456 Bildpunkten brauchte ein Bild auf unserem Prüfrechner (4 Kerne) im Median 17 ms, etwa jedes zwanzigste 33 ms oder mehr. Eine frühere Messung auf einem anderen Rechner ergab mit R11 41 und 229 ms.
 - Licht, Schatten und Leuchten kosten Leistung, die wir ohne echte Grafikkarte nicht ehrlich messen können. Das Spiel misst deshalb selbst: Kommt es nicht auf 60 Bilder je Sekunde, nimmt es Schritt für Schritt Leuchten, Auflösung und Schatten zurück und merkt sich, was hält. Geprüft ist das an nachgestellten, nicht an echten Geräten.
-- Unter *Optionen → Grafik* stellst du alles von Hand und begrenzt die Bildrate, das schont den Akku. Der **Gerätetest** dort misst in der Stadt, was dein Gerät schafft. Das Ergebnis kopierst du mit einem Knopf, von selbst geht nichts weg. Ein solcher Text von einem echten Telefon hilft uns sehr.
+- Unter *Optionen → Grafik* stellst du alles von Hand und begrenzt die Bildrate, das schont den Akku. Der **Gerätetest** dort prüft Bild, Finger, Stift, Controller und Ton, jeden Teil für sich und nur, wenn du willst. Das Bild misst er in der Stadt. Das Ergebnis kopierst du mit einem Knopf, von selbst geht nichts weg. Ein solcher Text von einem echten Telefon hilft uns sehr.
 - Ton und Musik sind gerechnet und bisher nur an Messwerten abgestimmt, nicht mit Ohren an echten Lautsprechern. Die Musik ist anfangs aus, du schaltest sie unter *Optionen → Ton & Spiel* ein. Auf dem iPhone soll deine eigene Musik weiterlaufen und das Spiel dem Stummschalter folgen, am Gerät geprüft ist das noch nicht.
 - Mit der Tastatur zeichnest du im Atelier von Punkt zu Punkt. Feiner geht es mit Maus, Finger oder Stift.
 
@@ -112,14 +112,14 @@ sha256sum --check SHA256SUMS.txt                                   # Linux, Git 
 ```
 
 ```powershell
-Get-FileHash DEJA_VU_Aareplay_R14.html -Algorithm SHA256          # Windows
+Get-FileHash DEJA_VU_Aareplay_R15.html -Algorithm SHA256          # Windows
 ```
 
 ## Aufbau des Repositorys
 
 | Ordner oder Datei | Inhalt |
 |---|---|
-| `DEJA_VU_Aareplay_R14.html` | das fertige Spiel |
+| `DEJA_VU_Aareplay_R15.html` | das fertige Spiel |
 | `quelle/` | Quelltext, Bilder und das Bauskript, das daraus bytegleich die Spieldatei erzeugt |
 | `tests/` | Rechentests, Härtungs-, Browser- und Oberflächentests und eine Gegenprobe mit eingebauten Fehlern |
 | `tools/pruefen.mjs` | prüft Sicherheitsrichtlinie, Netzadressen, Version und Prüfsummen |

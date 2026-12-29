@@ -110,6 +110,11 @@ function climb14(a,p,dt=0){
  }
  // Between two holds a limb may be fast, but never jumps: no joint turns quicker than 30 radians a second.
  if(was)joints.forEach((j,i)=>{let turn=was[i].angleTo(j.quaternion);if(turn>30*dt)j.quaternion.copy(was[i].slerp(j.quaternion,30*dt/turn))});
+ // Jumping at a wall, the arm swings from running to climbing. It would go straight through: the palm stays in front.
+ if(W<1)for(const s of sides){
+  const {at,pole}=a.palm15(s),[X]=placeWall(w,here.u-at.x,0),limit=here.d-.03;
+  if(at.z>limit&&abs(here.u-at.x)<w.l&&p.y+at.y<roofY(w.h,X)-.2){at.z=limit;a.reach14(s,at,pole,1)}
+ }
  joints.forEach((j,i)=>m.was[i].copy(j.quaternion))
 }
 /** Hand over hand along the edge: x beside the body. A hand holds for half of the way and swings for the other half. */

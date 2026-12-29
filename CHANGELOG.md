@@ -2,6 +2,29 @@
 
 Die Form folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Die neuste Version steht zuoberst.
 
+## R15 · 2026-12-29
+
+Eine Geschichte über fünf Nächte, eine Figur mit Gewicht und Blick, Stiftneigung im Atelier und ein Gerätetest für alles, was wir ohne Geräte nicht prüfen können. Spielstände, Sicherungsdateien und Zeichnungen aus R14 und früher passen unverändert, auch die Sterne.
+
+### Neu
+
+- Geschichte: Nia und Leo gestalten eine freie Wand am Wasser. Zu den drei bisherigen Aufträgen kommen zwei Nächte dazu. In der *Lichterkette* zündest du vier Laternen an, und jede lockt eine Streife an. Im *Morgenbild* sprühst du drei Felder, und das hört man. Die vierte Nacht öffnet nach den ersten drei, die fünfte nach der vierten.
+- Die Wand steht in der Stadt und wächst mit: Skizze, Farbe, Fluss, Lichter, Morgen. Vor und nach jeder Nacht sagen Nia und Leo ein paar Worte. Zum Schluss fährt die Kamera vom Dach hinunter vor das fertige Bild.
+- Die Figur schaut zu Wachen, die sie bemerken, zu Zielen in der Nähe und in die Richtung, in die sie läuft.
+- Stiftneigung im Atelier: Ein flach gehaltener Stift malt breiter. Abschalten lässt sie sich unter *Optionen → Steuerung*.
+- Der Gerätetest prüft neben dem Bild auch Finger, Stift, Controller und Ton, jeden Teil für sich und auch ohne Stadt. Zum Bild nennt er neu den höchsten Wert, Dreiecke, Zeichenaufrufe und die Aufbauzeit der Stadt, dazu die Bildrate aus dem Spielen selbst.
+
+### Geändert
+
+- Bewegung: Die Figur lehnt sich beim Anlaufen und Bremsen, legt sich in die Kurve und tritt beim Anhalten nach, statt in den Stand zu rutschen. Dabei drehen die Gelenke höchstens 540 statt 1690 Grad je Sekunde. Wege und Tempo sind gleich geblieben.
+- Aus der *Nachtpost* mit der Mappe ist die *Skizzenpost* geworden, die erste der fünf Nächte. Ihre Sterne und Bestzeiten bleiben.
+- Nach dem Stromsparen kommt das flüssige Bild schneller zurück: im Mittel nach 26 statt 184 Sekunden, im schlimmsten Fall nach 36 statt 466. Gemessen an nachgestellten Geräten.
+
+### Behoben
+
+- Beim Klettern an Hausecken tauchten die Hände bis 19 cm in die Wand. Jetzt bleiben sie davor.
+- Die Bauprüfung lehnt Funktionsnamen ab, die in zwei Modulen vorkommen. Der zweite hätte den ersten still ersetzt.
+
 ## R14 · 2026-12-29
 
 Neue Aufträge, Wachen, die sich absprechen, Klettern mit festen Griffen, ein Atelier mit Vorlagen und zuschaltbare Musik. Spielstände, Sicherungsdateien und Zeichnungen aus R13.1 und früher passen unverändert. Sicherungsdateien aus R14 enthalten zusätzlich die Sterne der Aufträge, Zeichnungen liest auch R13.1.

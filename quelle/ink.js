@@ -246,7 +246,7 @@ function openPaint(){
 }
 
 function enterTown(j=0,intro=false){
- clearTrail();endRace();if(!town){town=take14();setupSupply();loadInk();readTour();setupGold13();own13(town.root);upload13(town.root)}
+ clearTrail();endRace();if(!town){town=take14();setupSupply();loadInk();readTour();setupGold13();readNights14();setupWall15();own13(town.root);upload13(town.root)}
  if(P.mode==='ink')cancelPaint();endFlow13();
  townStart=j;free=true;demo=lessons=practice=false;waitFor='';let [,x,z,a]=j>=10?station(j-10):districts[j];
  if(intro){a+=.72;z-=2.8}

@@ -232,11 +232,22 @@ function openSketch(tool='pen'){
 }
 // How a stroke becomes thick and thin. A pen has a pressure, a finger or a mouse only a speed.
 // Values lie between 28 and 145 per cent of the chosen width, as before: older versions read every sheet.
-const feel14={pen:1,hand:0,last:'hand'},penWords14=['weich','normal','fest'],handWords14=['gleich','lebendig'];
+const feel14={pen:1,hand:0,last:'hand',tilt:true,told:false},penWords14=['weich','normal','fest'],handWords14=['gleich','lebendig'];
 const penPress14=p=>Math.round(30+110*clamp(p)**[.55,1,1.7][feel14.pen]);
+/** Angle between pen and sheet in radians, upright is a quarter turn. null when the pen tells nothing a hand could do. */
+function lean15(e){
+ let a=e.altitudeAngle;
+ // Browsers without it know two tilts in degrees. The conversion is the one of the Pointer Events standard.
+ if(!Number.isFinite(a)){const t=v=>Math.tan(clamp(v,-89,89)*PI/180);a=Math.atan(1/hypot(t(e.tiltX||0),t(e.tiltY||0)))}
+ return a>.1?a:null
+}
+/** 0 for a pen held like for writing, 1 for one that lies on its side: between 42 and 20 degrees. */
+const flat15=e=>{const a=feel14.tilt?lean15(e):null;return a===null?0:smooth(clamp((.733-a)/.384))};
+/** Pressure and tilt together. Lying flat paints broad even with a light hand, and pressing still counts a little. */
+function pen15(e){const p=penPress14(e.pressure);return Math.round(mix(p,max(p,min(145,100+.4*p)),flat15(e)))}
 /** Percentage for the next point; before = the one before it, or undefined at the start. */
 function press14(e,gap,before,since,even){
- if(e.pointerType==='pen'){if(!(e.pressure>0))return before??100;let v=penPress14(e.pressure);return before===undefined?v:Math.round(mix(before,v,.6))}
+ if(e.pointerType==='pen'){if(!(e.pressure>0))return before??100;let v=pen15(e);return before===undefined?v:Math.round(mix(before,v,.6))}
  if(!feel14.hand||even||e.pointerType==='keys')return 100;
  // Slow is thick, quick is thin; the change is spread over a few points, so no steps are seen.
  let v=mix(134,56,clamp((gap/max(1,since)-.1)/1.2)**.7);return before===undefined?78:Math.round(mix(before,v,.22))
@@ -501,7 +512,8 @@ function showSketch(){
     let [x,y]=pos(p,b);
     let gap=v.length?hypot(x-v.at(-3),y-v.at(-2)):0;
     // A pen touches lightly and presses then: while it rests, the point grows with the pressure.
-    if(v.length&&gap<1.65/zoom){if(p.pointerType==='pen'&&p.pressure>0)v[v.length-1]=max(v.at(-1),penPress14(p.pressure));continue}
+    if(v.length&&gap<1.65/zoom){if(p.pointerType==='pen'&&p.pressure>0)v[v.length-1]=max(v.at(-1),pen15(p));continue}
+    if(!feel14.told&&p.pointerType==='pen'&&flat15(p)>.5){feel14.told=true;hintArt('Flacher Stift, breiter Strich. Ausschalten: Optionen, Steuerung.')}
     v.push(x,y,press14(p,gap,v.length?v.at(-1):undefined,p.timeStamp-active.time,even));active.time=p.timeStamp;total+=3
    }
   }

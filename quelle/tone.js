@@ -70,7 +70,7 @@ function foley12(){
   h.step=step;
   if((run||['walk','sneak','balance'].includes(p.k))&&t-h.at>.1){h.at=t;tread12(b,t,ground,level12(run?8.2:loud10(p)))}
  }
- aim12(b,'can',p.mode==='ink'&&p.age>=p.lead||p.mode==='spray'&&p.k==='spray'?.021:0,.03);
+ aim12(b,'can',p.mode==='ink'&&p.age>=p.lead||p.mode==='spray'&&p.k==='spray'||night&&working15(p)?.021:0,.03);
  aim12(b,'air',p.ground?p.surface==='Dach'?.012:0:.06*clamp(-p.vy/17),.12);
  let z=-p.s,bank=free?max(0,abs(p.x-town.map.flow(z))-town.map.half(z)):14;
  aim12(b,'river',.045*Math.exp(-bank/21));aim12(b,'city',.055);music14(b,t);

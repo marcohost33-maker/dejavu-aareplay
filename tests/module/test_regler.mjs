@@ -5,11 +5,11 @@ import { rechne } from './laden.mjs';
 const UMFELD = `let mode='game',effects='auto',mobile=true;const document={hidden:false},devicePixelRatio=2,ablage={};let last=0;
 let renderer={isCPU:false,capabilities:{isWebGL2:true}};const localStorage={getItem:k=>ablage[k]??null,setItem:(k,v)=>{ablage[k]=v}};
 function geraet({fest=3,stufen=[3,8,11],schirm=1/60}){
- let n=0;return ()=>{n++;const roh=(fest+stufen[level13()]*dyn*dyn)/1000*(1+.06*Math.sin(n*1.7));return Math.ceil(roh/schirm-1e-9)*schirm}
+ let n=0;return ()=>{n++;const roh=aus15?.002:(fest+stufen[level13()]*dyn*dyn)/1000*(1+.06*Math.sin(n*1.7));return Math.ceil(roh/schirm-1e-9)*schirm}
 }
-let wechsel=0,licht=0;
-function spiele(g,sekunden,jede){let z=0,war=level13();while(z<sekunden){const dt=g();adapt(min(.125,dt));z+=dt;if(level13()!==war){licht++;war=level13()}jede?.(z,dt)}}
-function neu(m=true,e='auto',q='auto',r='auto'){mobile=m;effects=e;prefQuality=q;rate13=r;fresh12();wechsel=licht=0}
+let wechsel=0,licht=0,aus15=false,steh=0,zeit=0,luecken=0;const still15=()=>steh>0&&zeit%steh<2;
+function spiele(g,sekunden,jede){let z=0,war=level13();while(z<sekunden){const dt=g();aus15=adapt(min(.125,dt));if(aus15)luecken++;z+=dt;zeit+=dt;if(level13()!==war){licht++;war=level13()}jede?.(z,dt)}}
+function neu(m=true,e='auto',q='auto',r='auto'){mobile=m;effects=e;prefQuality=q;rate13=r;fresh12();wechsel=licht=luecken=zeit=0;aus15=false}
 fitBuffer=()=>{wechsel++};`;
 const lauf = pruefung => t => { t.diagnostic(JSON.stringify(rechne(['hero', 'river', 'pace', { text: UMFELD.slice(UMFELD.indexOf('function geraet')) }], pruefung, { vorspann: UMFELD.slice(0, UMFELD.indexOf('function geraet')) }))); };
 
@@ -75,6 +75,24 @@ test('Regler: nach dem Stromsparen kommt das fluessige Bild von selbst zurueck, 
  assert(1/pace13.now>55,'bleibt bei '+(1/pace13.now).toFixed(0)+' Bildern');assert(licht===0,'Licht bleibt an');aus.rung=rung13;aus.ab=+ab.toFixed(0);
  neu();spiele(spar,30);for(let i=0;i<30;i++)rest13(1/30);assert(pace13.cap>0,'der Schirm spart noch');for(let i=0;i<30;i++)rest13(1/60);assert(pace13.cap===0,'die Pause zeigt den schnellen Schirm');
  ab=0;spiele(frei,20,(z,dt)=>{if(dt>.0217)ab+=dt});assert(ab<6&&1/pace13.now>55,'nach der Pause: '+ab.toFixed(1));aus.pause=+ab.toFixed(1);
+ return aus
+}));
+
+test('Regler: nach dem Stromsparen zaehlt der Schirm, sobald die Figur kurz steht, und wer nur rennt, wartet hoechstens gut zwei Minuten', lauf(() => {
+ // Bis zum Beginn der ersten zehn Sekunden ohne ein langsames Bild, das Sparen endet an vielen verschiedenen Stellen.
+ const messe=(stehen,stufen)=>{let schlimm=0,summe=0,n=0;for(let t0=20;t0<=620;t0+=17){
+  neu();steh=stehen;spiele(geraet({fest:4,stufen,schirm:1/30}),t0);let z0=0,ok=null;spiele(geraet({fest:4,stufen}),600,(z,dt)=>{if(ok!=null)return;if(dt>.0217&&!aus15)z0=z;else if(z-z0>=10)ok=z0});
+  ok??=600;schlimm=max(schlimm,ok);summe+=ok;n++}steh=0;return [Math.round(schlimm),Math.round(summe/n)]};
+ const aus={};
+ for(const [name,stufen] of [['mittel',[4,14,18]],['schwer',[9,30,38]]]){
+  const mit=messe(20,stufen),ohne=messe(0,stufen);aus[name]={mit,ohne};
+  assert(mit[0]<=45&&mit[1]<=30,name+', steht alle 20 s: '+mit);assert(ohne[0]<=150&&ohne[1]<=90,name+', rennt immer: '+ohne)
+ }
+ // Der Blick kostet fast nichts: je Halt hoechstens fuenf ausgelassene Bilder, und nur, solange der Schirm spart.
+ neu();steh=20;spiele(geraet({schirm:1/30}),600);aus.luecken=luecken;assert(luecken>5&&luecken<=31*6,'ausgelassene Bilder '+luecken);assert(rung13===0);
+ neu();steh=5;spiele(geraet({fest:3,stufen:[2,6,8]}),600);assert(luecken===0,'fluessiges Bild wird nicht unterbrochen');
+ // Bremst der Prozessor und nicht der Schirm, hilft der Blick nicht. Er bleibt einmalig.
+ neu();steh=5;spiele(geraet({fest:29,stufen:[.2,.5,.7],schirm:1/240}),600);aus.prozessor=luecken;assert(luecken<=30,'Prozessor: '+luecken);steh=0;
  return aus
 }));
 

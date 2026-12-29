@@ -19,13 +19,26 @@
   max-width:88vw;white-space:normal;font-size:clamp(14px,3.5vw,19px);
  }
 }
-/* Three jobs to choose from, as cards with a real radio button. */
-#posts14{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 10px}
-#posts14 label{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:6px;text-align:left;padding:10px 12px;border-radius:12px;background:#191332;border:1px solid #534976;cursor:pointer}
+/* Five nights under the picture they add up to: a row of cards with a real radio button in each. */
+#wall15{margin:0 0 10px}#wall15 canvas{display:block;width:100%;height:auto;aspect-ratio:3;border:1px solid #6d5ea6;border-radius:12px}
+#wall15 figcaption{margin-top:5px;font-size:14px;color:#c9c2e8;text-align:right}
+#posts14{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:0 0 12px}
+#posts14 label{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;padding:9px 3px;border-radius:12px;background:#191332;border:1px solid #534976;cursor:pointer}
 #posts14 input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:.001;cursor:pointer}
-#posts14 span{display:grid;gap:2px}#posts14 b{font-size:18px;line-height:1.1}#posts14 small{font-size:14px;line-height:1.2;color:#c9c2e8}
-#posts14 i,.stars14{font-style:normal;color:#ffd23a;letter-spacing:.12em}.stars14{font-size:30px!important;margin:4px 0 10px!important}
-#posts14 label:has(:checked){border-color:#daff61;background:#2a2154;box-shadow:inset 0 0 0 1px #daff61}#posts14 label:has(:focus-visible){outline:3px solid #6ffff6;outline-offset:2px}
+#posts14 b{display:grid;gap:5px;justify-items:center;font-size:17px;line-height:1.1}
+#posts14 em{font-style:normal;width:1.7em;line-height:1.7em;border-radius:50%;background:#3b2f6e;color:#fff}
+#posts14 i,.stars14{font-style:normal;color:#ffd23a;letter-spacing:.08em}.stars14{font-size:30px!important;color:#ffd23a!important;margin:4px 0 10px!important}
+#posts14 label:has(:checked){border-color:#daff61;background:#2a2154;box-shadow:inset 0 0 0 1px #daff61}#posts14 label:has(:checked) em{background:#daff61;color:#17102e}#posts14 label:has(:focus-visible){outline:3px solid #6ffff6;outline-offset:2px}
+#posts14 .shut15 i{color:#b9b0dc;letter-spacing:0;font-size:14px}#posts14 .shut15 em{background:none;box-shadow:inset 0 0 0 2px #6d5ea6;color:#c9c2e8}
+#talk15 h2{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline;margin:0 0 8px;font-size:22px}#talk15 h2 small{font-size:16px;color:#c9c2e8;font-weight:400}
+/* Who speaks is said by the name, the colour of the jacket only repeats it. */
+.said15{display:grid;grid-template-columns:3.2em 1fr;gap:10px;margin:6px 0!important;padding:8px 12px;border-radius:12px;background:#0e0a20;text-align:left;line-height:1.35}.nia15{color:#ff7fb0}.leo15{color:#5ff7c2}
 #aim14{color:#ffe58a}#sheet:has(#brief10) .fine14{color:#c9c2e8;font-size:14px}
-@media(max-width:520px){#sheet:has(#posts14) .fine14{display:none}#aim14{word-spacing:-.05em}#posts14{grid-template-columns:1fr;gap:6px}#posts14 label{flex-direction:row;align-items:center;padding:8px 12px}#posts14 b{font-size:17px}}
-@media(max-height:500px){#posts14{gap:6px;margin-bottom:6px}#posts14 label{padding:6px 10px;gap:2px}#posts14 b{font-size:15px}#posts14 small{font-size:12px}#sheet:has(#brief10) .fine14{display:none}#sheet:has(#brief10){width:min(94vw,760px)}}
+#sheet:has(#wall15) .choices{position:sticky;bottom:calc(-1*clamp(4px,1.4vh,14px));background:#17112d;box-shadow:0 60px 0 60px #17112d;clip-path:inset(0 -2px -60px);padding:8px 2px;margin:8px -2px 0;z-index:1;grid-template-columns:1fr 1fr}#sheet:has(#wall15){width:min(660px,95vw)}
+@media(max-width:520px){#sheet:has(#posts14) .fine14{display:none}#aim14{word-spacing:-.05em}#posts14{gap:4px}#posts14 label{padding:7px 0}#posts14 b{font-size:13px}#posts14 em{font-size:16px}#posts14 i{font-size:13px;letter-spacing:0}#posts14 .shut15 i{font-size:12px}#talk15 h2{font-size:19px}}
+@media(max-width:420px),(max-height:500px) and (max-width:700px){#posts14 b span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}}
+@media(max-height:500px){#sheet:has(#brief10) .fine14{display:none}#sheet:has(#brief10){width:min(94vw,760px)}#talk15 h2{font-size:18px;margin-bottom:4px}#talk15 h2 small{font-size:14px}.said15{padding:5px 9px;margin:4px 0!important}
+ #sheet:has(#posts14) h1{display:none}#nights15{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:0 12px;align-items:center}#nights15 #wall15,#posts14{margin:0 0 7px}#wall15 figcaption{margin-top:2px;font-size:12px}#posts14{gap:4px}#posts14 label{padding:6px 0}#posts14 b{font-size:13px}#posts14 em{font-size:14px}#posts14 i{font-size:12px;letter-spacing:0}
+ #sheet:has(.stars14){width:min(94vw,760px);padding:10px 14px}#sheet:has(.stars14) h1{font-size:22px;margin:0 0 6px}#sheet:has(.stars14) #wall15{float:left;width:46%;margin:0 14px 6px 0}#sheet:has(.stars14) p{font-size:14px;margin:4px 0}#sheet:has(.stars14) .said15{display:flow-root}#sheet:has(.stars14) .said15 b{margin-right:8px}.stars14{font-size:22px!important}#sheet:has(.stars14) .row{clear:both}#sheet:has(#wall15):has(.stars14) .choices{grid-template-columns:repeat(4,1fr);gap:6px}#sheet:has(#wall15):has(.stars14) .choices button{font-size:14px;padding:6px 3px}}
+/* The last look belongs to the picture. */
+#hud.view15>:not(#flash),body:has(#hud.view15) #touch{visibility:hidden!important}

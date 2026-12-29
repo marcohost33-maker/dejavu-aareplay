@@ -33,3 +33,24 @@ test('Stiftdruck und Linie: normal wie bisher, weich und fest geordnet, Werte bl
   return {weich:q[0][30],normal:q[1][30],fest:q[2][30],langsam:slow,schnell:fast,vorlagen:last};
  })));
 });
+
+test('Stiftneigung: aufrecht wie bisher, flach breit, beide Angaben gleich, Unsinn zaehlt nicht', t => {
+ t.diagnostic(JSON.stringify(rechne(['hero', 'atelier', 'stencils', 'sketch'], () => {
+  const grad=PI/180,pen=(pressure,mehr,before)=>press14({pointerType:'pen',pressure,...mehr},6,before,8);
+  // Aus zwei Neigungen wird derselbe Winkel, den neue Browser selbst nennen. Gegenprobe ueber einen gedrehten Stift im Raum.
+  for(let hoehe=12;hoehe<=90;hoehe+=6)for(let seite=0;seite<360;seite+=15){
+   const h=hoehe*grad,s=seite*grad,x=cos(h)*cos(s),y=cos(h)*sin(s),z=sin(h),tiltX=Math.atan2(x,z)/grad,tiltY=Math.atan2(y,z)/grad;
+   assert(abs(lean15({tiltX,tiltY})-h)<1e-9,'Winkel '+[hoehe,seite]);assert(abs(lean15({altitudeAngle:h,tiltX:0,tiltY:0})-h)<1e-12)
+  }
+  // Wer schreibt wie gewohnt, merkt nichts: ab 42 Grad zaehlt nur der Druck. Ohne Angabe ebenso.
+  feel14.pen=1;for(let p=.05;p<=1;p+=.05)for(const m of [{},{altitudeAngle:PI/2},{altitudeAngle:43*grad},{tiltX:0,tiltY:0},{tiltX:30,tiltY:-30},{altitudeAngle:NaN,tiltX:NaN},{altitudeAngle:0},{altitudeAngle:.05}])assert.equal(pen(p,m),Math.round(30+110*p),JSON.stringify(m));
+  // Je flacher, desto breiter, ohne Spruenge, mehr Druck nie schmaler, immer im alten Format.
+  const reihe=p=>Array.from({length:80},(_,i)=>pen(p,{altitudeAngle:(90-i)*grad}));
+  for(const p of [.02,.2,.5,.8,1]){const r=reihe(p);r.forEach((v,i)=>{assert(Number.isInteger(v)&&v>=28&&v<=145,'Bereich '+v);if(i)assert(v>=r[i-1]&&v-r[i-1]<=8,'Sprung '+[p,i,r[i-1],v])})}
+  for(const a of [20,25,30,35,40]){let alt=0;for(let p=.02;p<=1;p+=.02){const v=pen(p,{altitudeAngle:a*grad});assert(v>=alt,'mehr Druck, weniger Strich');alt=v}}
+  assert(pen(.1,{altitudeAngle:20*grad})>110&&pen(.1,{altitudeAngle:20*grad})<pen(.9,{altitudeAngle:20*grad}));
+  // Ausgeschaltet zaehlt nur der Druck, Finger und Maus kennen keine Neigung.
+  feel14.tilt=false;assert.equal(pen(.1,{altitudeAngle:.35}),41);feel14.tilt=true;assert.equal(press14({pointerType:'touch',pressure:.5,altitudeAngle:.3},6,100,8),100);
+  return {leicht:reihe(.1).filter((_,i)=>i%10===0),halb:reihe(.5).filter((_,i)=>i%10===0)}
+ })));
+});

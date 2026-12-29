@@ -81,9 +81,9 @@ test('Stadt: laufen, springen, Pause haelt die Zeit an, Fensterwechsel pausiert'
   });
 });
 
-test('Nachtpost: Auftrag starten, Nia treffen, Pause, verlassen', async () => {
+test('Skizzenpost: Nacht starten, Nia treffen, Pause, verlassen', async () => {
   await mit({}, async seite => {
-    await seite.click('#courier'); await seite.getByRole('button', { name: 'Auftrag starten' }).click();
+    await seite.click('#courier'); await seite.getByRole('button', { name: 'Nacht 1 starten' }).click();
     assert.deepEqual(await seite.evaluate(() => { bild(2); return [mode, night.step, $('job10').hidden, $('goal10').textContent !== '']; }), ['game', 0, false, true]);
     const schritt = await seite.evaluate(() => {
       for (let j = 0; j < 900 && night.step === 0; j++) { const o = jobs10[0], dx = o.x - P.x, dz = -o.z - P.s, d = Math.hypot(dx, dz) || 1; exploreStep({ x: dx / d, z: dz / d }); tick10(); }
@@ -98,15 +98,15 @@ test('Nachtpost: Auftrag starten, Nia treffen, Pause, verlassen', async () => {
 
 test('Auftraege: waehlen, Wache ruft per Funk, Dosen einsammeln, Sterne bleiben nach dem Neuladen', async () => {
   await mit({}, async (seite, { kontext }) => {
-    assert.equal(await seite.textContent('#nightNote14'), 'Drei Aufträge');
-    await seite.click('#courier'); assert.equal(await seite.locator('#posts14 input').count(), 3);
+    assert.equal(await seite.textContent('#nightNote14'), 'Fünf Nächte');
+    await seite.click('#courier'); assert.equal(await seite.locator('#posts14 input').count(), 5);
     assert.equal(await seite.evaluate(() => document.activeElement.value), 'post', 'Tastatur beginnt bei der Auswahl');
-    await seite.keyboard.press('ArrowRight'); assert.equal(await seite.isChecked('[value=farben]'), true); assert.match(await seite.textContent('#brief10'), /Gässchen/); assert.match(await seite.textContent('#aim14'), /Unter 1:30/);
+    await seite.keyboard.press('ArrowRight'); assert.equal(await seite.isChecked('[value=farben]'), true); assert.match(await seite.textContent('#brief10'), /Gässchen/); assert.match(await seite.textContent('#aim14'), /Unter\s1:30/);
     // Umschalt+Tab bleibt im Fenster, und wer mit einem anderen Auftrag wiederkommt, steht auf diesem.
     await seite.keyboard.press('Shift+Tab'); assert.equal(await seite.evaluate(() => document.activeElement.closest('#sheet button')?.textContent), 'Zurück', 'Umschalt+Tab verlaesst das Fenster'); await seite.keyboard.press('Tab');
     assert.equal(await seite.evaluate(() => document.activeElement.value), 'farben'); assert.equal(await seite.evaluate(() => { briefing10('dach'); return document.activeElement.value; }), 'dach', 'Fokus nicht auf dem gewaehlten Auftrag');
     await seite.keyboard.press('ArrowLeft'); assert.equal(await seite.isChecked('[value=farben]'), true);
-    await seite.getByRole('button', { name: 'Auftrag starten' }).click();
+    await seite.getByRole('button', { name: 'Nacht 2 starten' }).click();
     assert.deepEqual(await seite.evaluate(() => { bild(2); return [mode, night.post, night.step, bag.hp, $('goal10').textContent.startsWith('1/3 · Leo')]; }), ['game', 'farben', 0, 100, true]);
     // Eine Wache sieht die Figur: Anzeige, Hinweis, Funkzeichen und Radar sagen es, die Gerufene kommt.
     const ruf = await seite.evaluate(() => {
@@ -126,11 +126,41 @@ test('Auftraege: waehlen, Wache ruft per Funk, Dosen einsammeln, Sterne bleiben 
       night.ticks = 80 / H; hin(p.steps[2].spots[0]); return [liste, mode, night, $('heading').textContent, document.querySelector('.stars14').textContent];
     });
     assert.deepEqual(ablauf, [[[1, 3], [1, 2], [1, 1], [2, 0]], 'finish', null, 'Alle Farben bei Nia', '★★★']);
-    await seite.getByRole('button', { name: 'Weiter: Dachpost' }).click(); assert.equal(await seite.isChecked('[value=dach]'), true);
+    await seite.getByRole('button', { name: 'Nacht 1: Skizzenpost' }).click(); assert.equal(await seite.isChecked('[value=post]'), true, 'die ausgelassene erste Nacht kommt nach');
     assert.equal(await seite.locator('#posts14 label:nth-child(2) i').textContent(), '★★★');
     // Die gelben Kaesten bleiben auf den Daechern stehen, auch nach dem Einwurf.
     assert.deepEqual(await seite.evaluate(() => { start10('dach'); bild(2); const a = [...nightSet.things].filter(([, g]) => g.visible).length; night.step = 3; bild(2); const b = [...nightSet.things].filter(([, g]) => g.visible).length; leave10(); change('home'); return [a, b]; }), [4, 4]);
-    const zweite = await oeffne(browser, { kontext }); assert.equal(await zweite.seite.textContent('#nightNote14'), '3 von 9 Sternen'); assert.deepEqual(zweite.probleme, []); await zweite.schliesse();
+    const zweite = await oeffne(browser, { kontext }); assert.equal(await zweite.seite.textContent('#nightNote14'), '3 von 15 Sternen'); assert.deepEqual(zweite.probleme, []); await zweite.schliesse();
+  });
+});
+
+test('Geschichte: gesperrte Naechte, Wandbild waechst, Felder spruehen, letzter Blick auf die Wand', async () => {
+  await mit({}, async seite => {
+    await seite.click('#courier');
+    const wahl = key => seite.evaluate(k => { const e = $('posts14').querySelector('[value=' + k + ']'); e.click(); const go = $('sheet').querySelector('.major'); return [e.closest('label').querySelector('i').textContent, go.disabled, go.textContent, $('talk15').textContent.includes('Öffnet nach Nacht'), $('brief10').hidden]; }, key);
+    assert.deepEqual(await wahl('licht'), ['Noch zu', true, 'Noch zu', true, true]);
+    assert.match(await seite.textContent('#talk15'), /Nacht 1 · Skizzenpost, Nacht 2 · Farbrunde, Nacht 3 · Dachpost/);
+    assert.deepEqual(await wahl('dach'), ['☆☆☆', false, 'Nacht 3 starten', false, false]);
+    // Das Bild im Fenster und die Wand in der Stadt zeigen denselben Stand.
+    const farben = () => seite.evaluate(() => { const c = $('wall15').querySelector('canvas') ?? $('wall15'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, s = new Set(); for (let i = 0; i < d.length; i += 404) s.add(d[i] >> 4 << 8 | d[i + 1] >> 4 << 4 | d[i + 2] >> 4); return s.size; });
+    const leer = await farben();
+    await seite.evaluate(() => { for (const k of ['post', 'farben', 'dach', 'licht']) nights14[k] = [9000, 3]; localStorage.setItem(nightKey14, JSON.stringify(nights14)); change('home'); });
+    await seite.click('#courier'); assert.equal(await seite.isChecked('[value=morgen]'), true, 'beginnt bei der ersten offenen Nacht'); const voll = await farben(); assert(voll > leer * 1.5, 'Wandbild waechst nicht: ' + [leer, voll]);
+    await seite.getByRole('button', { name: 'Nacht 5 starten' }).click();
+    const felder = await seite.evaluate(() => {
+      const hin = q => { const g = base14(q); P = { ...blank(), x: q.x, s: -q.z, y: g.y, wallT: 0, ground: true, surface: g.type, safe: P.safe }; };
+      const p = post14(); night.grace = 99; hin(p.steps[0].spots[0]); exploreStep({}); tick10(); const aus = [night.step];
+      hin(p.steps[1].spots[0]); for (let i = 0; i < 180; i++) { exploreStep({}); tick10(); } bild(2); aus.push(working15(P), /%/.test($('goal10').textContent));
+      for (let f = 0; f < 3; f++) { hin(p.steps[1].spots[f]); for (let i = 0; i < 500 && !(night.got >> f & 1) && night.step === 1; i++) { exploreStep({}); tick10(); } }
+      aus.push(night.step); hin(p.steps[2].spots[0]); exploreStep({}); tick10(); aus.push(night.step); hin(p.steps[3].spots[0]); for (let i = 0; i < 4; i++) { exploreStep({}); tick10(); } bild(2);
+      aus.push(night.view > 0, $('hud').classList.contains('view15'), getComputedStyle($('touch')).visibility === 'hidden' || getComputedStyle($('touch')).display === 'none' || getComputedStyle($('touch')).opacity === '0'); return aus;
+    });
+    assert.deepEqual(felder, [1, true, true, 2, 3, true, true, true]);
+    // Waehrend des Blicks tut keine Taste etwas. Danach kommt der Schluss von selbst.
+    const ort = await seite.evaluate(() => [P.x, P.s]); await seite.keyboard.down('w'); assert.equal(await seite.evaluate(() => { for (let k = 0; k < 400 && mode === 'game'; k++) bild(1, 1000 / 30); return mode; }), 'finish'); await seite.keyboard.up('w');
+    assert(await seite.evaluate(([x, s]) => Math.hypot(P.x - x, P.s - s), ort) < .3, 'laeuft waehrend des Blicks');
+    assert.equal(await seite.evaluate(() => $('hud').classList.contains('view15')), false); assert.equal(await seite.locator('.choices .major').textContent(), 'Freilauf');
+    assert.deepEqual(await seite.evaluate(() => { const b = done15(); return [b.mask, count15()]; }), [31, 5]);
   });
 });
 

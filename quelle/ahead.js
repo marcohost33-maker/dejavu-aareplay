@@ -1,6 +1,8 @@
 // The city ahead of time. While the menu is open it is built in slices of a few milliseconds, so entering it no longer
 // freezes the picture. Who is quicker sees how far it is. Nothing of the saved game is read here, that happens on entering.
 let ahead14=null;
+// How long that took, for the device test: all of it, and the longest single step, which is what somebody feels.
+const built15={ms:0,long:0};
 // How many steps there are, for the progress only. A test counts along.
 const steps14=436;
 function* works14(){
@@ -17,8 +19,9 @@ function* works14(){
 function* parts14(list,n){const all=[...list];for(let i=0;i<all.length;i+=n)yield all.slice(i,i+n)}
 /** Works for some milliseconds. True once the city stands. */
 function slice14(ms){
- const a=ahead14??={it:works14(),n:0,town:null},end=performance.now()+ms;
- while(!a.town){const r=a.it.next();a.n++;if(r.done)a.town=r.value;if(performance.now()>=end)break}
+ if(!ahead14)built15.ms=built15.long=0;
+ const a=ahead14??={it:works14(),n:0,town:null};let now=performance.now();const end=now+ms;
+ while(!a.town){const r=a.it.next(),was=now;now=performance.now();built15.ms+=now-was;built15.long=max(built15.long,now-was);a.n++;if(r.done)a.town=r.value;if(now>=end)break}
  return !!a.town
 }
 /** The finished city, or the rest of the work at once. */

@@ -142,11 +142,13 @@ function writer(){
  form([[.085,.034,.034],[.113,.034,.034]],ice,.003,10);
  b.box(0,.145,0,.031,.033,.018,0x26f4ff,-.3);b.finish();
  group(marker,'S_TIP',0,.163,0);
- let planted=null;
+ let planted=null,under15=null;
  const stands=new Set(['idle','hide','walk','run','sneak','land','balance','tag','pen','penLow','spray','dodge']);
  function pose(k,t,u=0,dt=0,sideStep=0){
   // footing12() works on top of a pose. Take it back first, otherwise the smoothing below would add it up.
   if(planted){hip.position.copy(planted.hip[0]);hip.quaternion.copy(planted.hip[1]);sides.forEach((s,i)=>['thigh','shin','foot'].forEach((n,j)=>s[n].quaternion.copy(planted.legs[i][j])));planted=null}
+  // The same for the weight that gait.js puts on top.
+  if(under15){under15.forEach(([j,p,q])=>{j.position.copy(p);j.quaternion.copy(q)});under15=null}
   let pen=k==='pen'||k==='penLow',highPen=k==='pen';
   if(pen){k=highPen?'spray':'tag';t*=2}
   let prev=dt?joints.map(j=>[j.position.clone(),j.quaternion.clone()]):null;
@@ -223,7 +225,11 @@ function writer(){
    }
    hip.position.y-=lowest-(k==='run'?.114*sw*sw:0)
   }
-  if(dt&&k!=='rail'){let f=Math.exp(-dt*28);joints.forEach((j,i)=>{j.position.lerp(prev[i][0],f);j.quaternion.slerp(prev[i][1],f)})}
+  // Every pose is reached smoothly. No joint turns quicker than 36 radians a second, not even an arm that lets go of a roof.
+  if(dt&&k!=='rail'){
+   let f=Math.exp(-dt*28);
+   joints.forEach((j,i)=>{const way=j.quaternion.angleTo(prev[i][1]);j.position.lerp(prev[i][0],f);j.quaternion.slerp(prev[i][1],max(f,way>0?1-36*dt/way:0))})
+  }
  }
  // Stand on sloping ground: every foot keeps the height over the ground that pose() gave it over a level floor.
  // height(x,z) is the ground at a point beside the figure, relative to its root, or null. The hip gives way until both legs reach.
@@ -246,6 +252,8 @@ function writer(){
   const goals=sides.map(s=>{
    let {thigh,shin,foot}=s;thigh.updateMatrix();shin.updateMatrix();foot.updateMatrix();
    let m=hip.matrix.clone().multiply(thigh.matrix).multiply(shin.matrix).multiply(foot.matrix);
+   // The knee keeps the direction it has in the pose.
+   let knee=V(0,shin.position.y,0).applyQuaternion(thigh.quaternion).multiplyScalar(.5).add(V(0,-foot.position.y*.5,0).applyQuaternion(thigh.quaternion.clone().multiply(shin.quaternion)));
    let at=V().setFromMatrixPosition(m),turn=new T.Quaternion().setFromRotationMatrix(m),{x,z}=at;
    let y=able?height(x,z):null,half=able?height(x*.5,z*.5):null,a=able?height(x+.1,z):null,b=able?height(x-.1,z):null,c=able?height(x,z+.1):null,d=able?height(x,z-.1):null;
    // Over an edge the foot stays level.
@@ -253,12 +261,12 @@ function writer(){
    ok=side!=null&&front!=null;
    if(ok)s.ground12={y,tilt:V(-side*10,1,-front*10)};
    s.hold12=mix(s.hold12||0,Number(ok),fade);
-   if(!s.ground12||s.hold12<.004){s.hold12=ok?s.hold12:0;return {at,turn}}
+   if(!s.ground12||s.hold12<.004){s.hold12=ok?s.hold12:0;return {at,turn,knee}}
    let g=s.ground12,n=g.tilt.clone(),steep=n.length();n.multiplyScalar(1/steep);
    at.y+=s.hold12*(g.y+.143*(steep-1));
    turn.premultiply(new T.Quaternion().slerp(new T.Quaternion().setFromUnitVectors(up12,n),s.hold12));
    if(abs(g.y)>.002||steep>1.0005)any=true;
-   return {at,turn}
+   return {at,turn,knee}
   });
   if(!any&&!lying)return;
   planted={hip:[hip.position.clone(),hip.quaternion.clone()],legs:sides.map(s=>[s.thigh,s.shin,s.foot].map(j=>j.quaternion.clone()))};
@@ -270,9 +278,7 @@ function writer(){
   });
   drop*=1-lying;hip.position.y-=drop;hip.updateMatrix();
   sides.forEach((s,i)=>{
-   let t=goals[i].leg,l=abs(s.shin.position.y),m=abs(s.foot.position.y);t.y+=drop;
-   let bend=Math.acos(clamp((t.lengthSq()-l*l-m*m)/(2*l*m),-1,1)),reach=l+m*cos(bend),side=Math.asin(clamp(t.x/reach,-1,1));
-   s.thigh.rotation.set(Math.atan2(t.z,t.y)-Math.atan2(-m*sin(bend),-cos(side)*reach),0,side);s.shin.rotation.set(bend,0,0);
+   let t=goals[i].leg;t.y+=drop;bend14(s.thigh,s.shin,abs(s.shin.position.y),abs(s.foot.position.y),-1,t.add(s.thigh.position),goals[i].knee,1);
    s.foot.quaternion.copy(hip.quaternion).multiply(s.thigh.quaternion).multiply(s.shin.quaternion).invert().multiply(goals[i].turn);
    if(lying)[s.thigh,s.shin,s.foot].forEach((j,n)=>j.quaternion.slerp(planted.legs[i][n],lying))
   })
@@ -300,16 +306,25 @@ function writer(){
   let back=hip.matrix.clone().multiply(chest.matrix).invert();
   return bend14(s.arm,s.elbow,.21,.252,1,target.clone().applyMatrix4(back),pole.clone().transformDirection(back),w)
  }
+ /** Where the palm is and where its elbow points, in the space of the root. */
+ function palm15(s){
+  for(const j of [hip,chest,s.arm,s.elbow,s.hand])j.updateMatrix();
+  const body=hip.matrix.clone().multiply(chest.matrix),upper=body.clone().multiply(s.arm.matrix),lower=upper.clone().multiply(s.elbow.matrix);
+  const from=V().setFromMatrixPosition(upper),elbow=V().setFromMatrixPosition(lower);
+  return {at:V(0,-.032,0).applyMatrix4(s.hand.matrix).applyMatrix4(lower),pole:elbow.sub(from)}
+ }
  // Ankle to a point. sole: how far the toes point down, in the space of the root.
- function tread14(s,target,pole,sole,w){
+ function tread14(s,target,pole,sole,w,turn=0){
   if(!w)return 0;
   hip.updateMatrix();let back=hip.matrix.clone().invert();
   let short=bend14(s.thigh,s.shin,.292,.285,-1,target.clone().applyMatrix4(back),pole.clone().transformDirection(back),w);
-  let flat=hip.quaternion.clone().multiply(s.thigh.quaternion).multiply(s.shin.quaternion).invert().multiply(new T.Quaternion().setFromEuler(new T.Euler(sole,s.a*.12,0)));
+  let flat=hip.quaternion.clone().multiply(s.thigh.quaternion).multiply(s.shin.quaternion).invert().multiply(new T.Quaternion().setFromEuler(new T.Euler(sole,s.a*.12+turn,0,'YXZ')));
   if(w===1)s.foot.quaternion.copy(flat);else s.foot.quaternion.slerp(flat,w);
   return short
  }
  pose('idle',0);
- const figure={root,pose,footing12,joints,nozzle,mat,reach14,tread14,body14:{hip,chest,head,sides},joints14:[hip,chest,head,...sides.flatMap(s=>[s.arm,s.elbow,s.hand,s.thigh,s.shin,s.foot])],sway14:{on:0},grip11:(p,dt)=>climb14(figure,p,dt)};
+ const all14=[hip,chest,head,...sides.flatMap(s=>[s.arm,s.elbow,s.hand,s.thigh,s.shin,s.foot])];
+ const lift15=()=>{under15=all14.map(j=>[j,j.position.clone(),j.quaternion.clone()])};
+ const figure={root,pose,footing12,joints,nozzle,mat,reach14,tread14,palm15,body14:{hip,chest,head,sides},joints14:all14,lift15,irises15:irises,sway14:{on:0},grip11:(p,dt)=>climb14(figure,p,dt)};
  return figure
 }
