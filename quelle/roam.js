@@ -29,6 +29,8 @@ function townIndex(m){
  for(let o of m.obs)put({...o,box:true,lo:o.lo+o.Y,hi:o.hi+o.Y},max(o.w,o.d)/2+4);
  // Boards in front of the power plant: seen by the camera only, the figure passes below as before.
  for(let k=0;k<9;k++)for(let [z,w,d,lo,hi] of [[42,4.7,.5,1,4],[22,4.2,.4,2,3.4]])put({x:-105+12*k,z,w,d,lo,hi,box:true,view:true},5);
+ // Its ten concrete blocks are solid, one can stand on top.
+ for(let k=0;k<5;k++)for(let z of [17,47])put({x:-102+25*k,z,a:2,b:3.5,c:1,s:0,lo:-4,y:3.35,kind:'mauer',prop:true},8);
  for(let [x,z] of town.lampPosts)put({x,z,r:.15},4);
  for(let o of m.trees)put({x:o.x,z:o.z,r:.25},4);
  for(let o of m.tops)if(o.kind!=='ast')put({...o,prop:true},max(o.a,o.b)+4);

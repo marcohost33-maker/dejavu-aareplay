@@ -521,6 +521,8 @@ function showSketch(){
   }
  };
  function press(e){
+  // Mouse, finger and pen take over from the keyboard, its line stays.
+  if(active?.id==='keys'&&e.pointerId!=='keys')end(keyPoint('blur'));
   if(active||artBoard!==a||mode!=='sketch')return;
   let id=e.pointerId;
   if(hand){active={kind:'pan',x:e.clientX,y:e.clientY,px,py,id};a.busy=true;return}

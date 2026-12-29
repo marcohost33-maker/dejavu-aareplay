@@ -19,24 +19,44 @@ function rescue(key,raw){
  }catch{locked.add(key)}
  rescueNote=locked.has(key)?'Alter Stand unlesbar · Er bleibt unverändert, gespeichert wird nicht':'Alter Stand teils unlesbar · Rohtext gesichert unter Pause › Spielstand'
 }
-// Loading a file changes several keys. The journal holds their old values until every key is written.
-// If the browser stops in between, the next start puts the old state back, last change first.
+// Loading a file changes several keys. The journal holds [key, old, new] for each until all are written. If the browser
+// stops in between, the next start puts the old state back, last change first. A value that is neither old nor new came
+// from elsewhere: then nothing is touched, and the player decides under Spielstand. R12.1 wrote [key, old] only.
 const journal12='dv.aareplay.wechsel';
+const targets12=new Set([book,'dv.aareplay.tour9','dv.aareplay.r3.time','dv.aareplay.r8.trial.0','dv.aareplay.r8.trial.1',
+ ...['Aare','Dach','draft','template','slot0','slot1','slot2','slot3','slot4','slot5'].map(k=>'dv.aareplay.r5.art.'+k)]);
 function undo12(){
  const raw=rawSave(journal12);if(raw===null)return false;
+ if(raw==='[]'){try{localStorage.removeItem(journal12)}catch{}return false}
  let old=[];
  try{
-  const s=localStorage,l=JSON.parse(raw);
-  if(Array.isArray(l)&&l.every(a=>Array.isArray(a)&&a.length===2&&typeof a[0]==='string'&&a[0].startsWith('dv.aareplay.')&&a[0]!==journal12&&(a[1]===null||typeof a[1]==='string')))old=l;
-  for(let [k,v] of old.slice().reverse())if(s.getItem(k)!==v)v===null?s.removeItem(k):s.setItem(k,v);
+  const s=localStorage,l=JSON.parse(raw),size=l?.[0]?.length;
+  if(!Array.isArray(l)||!l.length||l.length>targets12.size||![2,3].includes(size)||
+     !l.every(a=>Array.isArray(a)&&a.length===size&&targets12.has(a[0])&&a.slice(1).every(v=>v===null||typeof v==='string'))||
+     new Set(l.map(a=>a[0])).size!==l.length)throw Error('Format');
+  old=l;
+  const check=([k,v,w])=>{
+   const now=s.getItem(k);
+   if(s.getItem(journal12)!==raw||size===3&&now!==v&&now!==w)throw Error('Stand geändert');
+   return now!==v
+  };
+  old.forEach(check);
+  for(const a of old.slice().reverse())if(check(a)){
+   const [k,v]=a;v===null?s.removeItem(k):s.setItem(k,v)
+  }
+  if(old.some(check))throw Error('Speicher');
   s.removeItem(journal12);
-  if(old.length)rescueNote='Das Laden der Datei brach ab · Dein alter Stand ist zurück';
-  return old.length>0
- }catch{for(let [k] of old)locked.add(k);rescueNote='Alter Stand noch nicht zurück · Gespeichert wird erst nach einem Neustart';return false}
+  rescueNote='Das Laden der Datei brach ab · Dein alter Stand ist zurück';
+  return true
+ }catch{
+  for(let [k] of old)locked.add(k);
+  rescueNote='Laden einer Datei blieb unklar · Gespeichert wird erst, wenn du es unter Pause › Spielstand klärst';
+  return false
+ }
 }
 undo12();
 function rawSave(key){try{return localStorage.getItem(key)}catch{return null}}
-function mayWrite(key){return !outdated&&!locked.has(key)}
+function mayWrite(key){try{return !outdated&&!locked.has(key)&&localStorage.getItem(journal12)===null}catch{return false}}
 function tellRescue(){if(rescueNote){say(rescueNote,5);rescueNote=''}}
 function saveInk(){
  if(!mayWrite(book)){townSaved=false;return}

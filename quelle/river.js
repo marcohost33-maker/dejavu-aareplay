@@ -86,10 +86,13 @@ function fitBuffer(){
 }
 // Lower the resolution after about one second of slow frames. Longer frames weigh more, so that the slowest devices do not wait longest.
 // A higher step that does not hold doubles the wait before the next attempt, otherwise the picture would flicker between two sizes.
+// A steady 30 pictures a second can be the display itself, an iPhone saving power for example. It may climb too, only slower.
+// While a higher step is on trial, slow frames count three times.
 function adapt(dt){
  if(prefQuality!=='auto'||mode!=='game'||dt<=0||document.hidden)return;
- slowFrames=dt>.045?slowFrames+max(1,dt/.06):max(0,slowFrames-1);
- fastFrames=dt<.026?fastFrames+1:max(0,fastFrames-3);
+ let steady=dt<.038&&before12>=.026&&before12<.038;before12=dt;
+ slowFrames=dt>.045?slowFrames+max(raised?3:1,dt/.06):max(0,slowFrames-1);
+ fastFrames=dt<.026?fastFrames+1:steady?fastFrames+.25:max(0,fastFrames-3);
  let slow=slowFrames>=18;
  if(slow||fastFrames>=patience){
   if(raised)patience=slow?min(2160,patience*2):135;
@@ -99,6 +102,8 @@ function adapt(dt){
   slowFrames=fastFrames=0
  }
 }
+let before12=0;
+function fresh12(){dyn=1;slowFrames=fastFrames=0;patience=135;raised=false}
 function visualSetup(){
  $('touch').classList.toggle('mirror',mirror);$('touch').style.opacity=padOpacity;
  if(!renderer)return;
@@ -161,13 +166,13 @@ function raceStep(input,launch){
  }
  r.splits.push(r.ticks);events('cp');
  if(r.splits.length<(r.id?2:3))return;
- let win=!r.best||r.ticks<r.best,recorded=true;
- if(win)try{localStorage.setItem('dv.aareplay.r8.trial.'+r.id,''+r.ticks)}catch{recorded=false}
+ r.best=trialBest(r.id)||r.best;let win=!r.best||r.ticks<r.best,recorded=true;
+ if(win)try{if(!mayWrite('dv.aareplay.r8.trial.'+r.id))throw Error();localStorage.setItem('dv.aareplay.r8.trial.'+r.id,''+r.ticks)}catch{recorded=false}
  endRace();P.show=0;
  dialog('finish',races[r.id]+' · Ziel','<h2>'+fmt(r.ticks*H)+(win?'　Bestzeit':'')+'</h2>'+r.splits.map((t,j)=>'<div class="row">'+(r.id?['Erster First','Landung'][j]:['Westufer','Flussmitte','Insel'][j])+'<b>'+fmt(t*H)+'</b></div>').join('')+'<p>'+(r.best?'Bisherige Bestzeit '+fmt(r.best*H):'Erster Lauf')+(recorded?'':' · Nur Sitzung')+'</p>',[['Weiter in der Stadt',()=>change('game')],['Noch einmal',()=>startRace(r.id)],['Stadtkarte',townMap]])
 }
 function pauseTown8(){
  const r=P.race;
  if(r){dialog('pause',races[r.id],'<h2>'+fmt(r.ticks*H)+'</h2><p>'+(r.id?'Spring vorwärts an die Fassade. Klettere aufs Dach und spring mit Anlauf nach links zum nächsten Haus.':'Laufe über die Brücke durch die drei leuchtenden Ringe. Lande auf der Insel.')+'</p><p>'+(r.best?'Bestzeit '+fmt(r.best*H):'Noch keine Bestzeit')+'</p>',[['Weiter',()=>change('game')],['Neu starten',()=>startRace(r.id)],['Optionen',()=>help(true)],['Lauf beenden',()=>{endRace();change('game')}]]);return}
- dialog('pause','Freilauf',(outdated?'<p>Ein anderer Tab hat weitergespielt. Dieser Tab speichert nicht mehr. Seite neu laden, um dort anzuschliessen.</p>':'')+'<div class="row">Entdeckungen<b>'+visits.size+' / 6</b></div><div class="discover">'+['Farbe','Dächer','Einblick','Steg','Insel','Dachsprung'].map(s=>'<span>'+(visits.has(s)?'✓ ':'○ ')+s+'</span>').join('')+'</div><p>Stadtkarte · Spraytour, Schnellreise und Zeitläufe</p>',[['Weiter',()=>change('game')],['Stadtkarte',townMap],['Optionen',()=>help(true)],['Sicherer Ort',()=>{returnSafe();change('game')}],['Spielstand',backup9],['Hauptmenü',()=>change('home')]])
+ dialog('pause','Freilauf',(rawSave(journal12)!==null?'<p>Das Laden einer Datei blieb unklar. Gespeichert wird erst wieder, wenn du es unter Spielstand klärst.</p>':outdated?'<p>Ein anderer Tab hat weitergespielt. Dieser Tab speichert nicht mehr. Seite neu laden, um dort anzuschliessen.</p>':'')+'<div class="row">Entdeckungen<b>'+visits.size+' / 6</b></div><div class="discover">'+['Farbe','Dächer','Einblick','Steg','Insel','Dachsprung'].map(s=>'<span>'+(visits.has(s)?'✓ ':'○ ')+s+'</span>').join('')+'</div><p>Stadtkarte · Spraytour, Schnellreise und Zeitläufe</p>',[['Weiter',()=>change('game')],['Stadtkarte',townMap],['Optionen',()=>help(true)],['Sicherer Ort',()=>{returnSafe();change('game')}],['Spielstand',backup9],['Hauptmenü',()=>change('home')]])
 }

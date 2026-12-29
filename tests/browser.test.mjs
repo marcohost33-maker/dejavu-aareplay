@@ -135,6 +135,33 @@ test('Skizze nur mit der Tastatur: ansetzen, ziehen, absetzen, verschieben und i
     assert.ok(await seite.evaluate(() => { let b = $('sketch').parentElement.getBoundingClientRect(), r = $('sketch').getBoundingClientRect(); return r.right < b.right + b.width * .2; }), 'der Ausschnitt folgt dem Kreuz');
     await bis('#sheet .major'); await druecke('Enter'); await seite.focus('#under'); await druecke('Enter'); await bis('#signNow'); await druecke('Enter');
     assert.equal(await seite.evaluate(() => { for (let i = 0; i < 40 && writing; i++) bild(6); return tattoos.length; }), 1);
+    // Die Maus uebernimmt, auch wenn der Stift der Tastatur noch unten ist. Dessen Strich bleibt.
+    await seite.evaluate(() => { change('game'); bild(2); }); await seite.keyboard.press('t'); await seite.focus('#sketch'); await druecke('Space'); await druecke('ArrowRight', 5);
+    const b = await seite.locator('#sketch').boundingBox(), vorher = (await linien()).length;
+    await seite.mouse.move(b.x + b.width * .3, b.y + b.height * .3); await seite.mouse.down(); await seite.mouse.move(b.x + b.width * .6, b.y + b.height * .5, { steps: 6 }); await seite.mouse.up();
+    const danach = await linien(); assert.equal(danach.length, Math.max(1, vorher) + 1, 'beide Striche sind da: ' + vorher + ' -> ' + danach.length); assert.equal(await seite.evaluate(() => artBoard.busy), false);
+  });
+});
+
+test('Nach dem Setzen eines Tags bleibt die Figur stehen, und die Kamera zeigt das Bild', async () => {
+  await mit({}, async seite => {
+    const r = await seite.evaluate(() => {
+      enterTown(3); bild(3); const alt = renderer.render, aus = []; renderer.render = () => {}; calm = false;
+      for (const h of town.map.homes.filter(h => !h.hero && !h.yard && !h.edge)) {
+        const x = h.x - 1, z = h.z + h.d / 2 + .69 + [.3, .36, .42][aus.length % 3], s = townSurface(x, z, h.Y + 1); if (!s || s.house || blockTown(x, z, s.y, 1.93)) continue;
+        P = { ...blank(), x, s: -z, y: s.y, surface: s.type, face: PI, wallT: 0, safe: [x, s.y, -z] }; yaw = 0; pitch = .223; change('game'); bild(6);
+        openSketch('pen'); if (mode !== 'sketch') continue;
+        artBoard.lines = [{ tool: 'pen', color: inks[0], w: 12, v: [60, 60, 100, 460, 260, 100], layer: 0 }]; artBoard.w = 1.65; artBoard.spot = findPlace(); showPreview();
+        if ($('signNow').disabled || !artBoard.spot || artBoard.spot.floor) { change('game'); continue; }
+        $('signNow').click(); if (mode !== 'game' || !writing) { change('game'); continue; }
+        const weg = writing.approach ? Math.hypot(writing.approach.tx - writing.approach.x, writing.approach.tz - writing.approach.z) : 0; for (let n = 0; writing && n < 400; n++) bild(1);
+        let sprung = 0; for (let i = 0; i < 4; i++) { sprung = Math.max(sprung, Math.hypot(actor.root.position.x - P.x, actor.root.position.z + P.s)); bild(1); }
+        aus.push({ weg, sprung, kamera: !!P.reveal7 }); if (aus.length >= 3) break;
+      }
+      renderer.render = alt; return aus;
+    });
+    assert.equal(r.length, 3); assert.ok(r.some(a => a.weg > .2 && a.weg < .5), 'kurzer Anlauf ' + JSON.stringify(r));
+    for (const a of r) assert.ok(a.sprung < .01 && a.kamera, JSON.stringify(a));
   });
 });
 
@@ -174,11 +201,41 @@ test('Ton: Schritte so laut wie das Gehoer der Wachen, Stille in der Pause, Laut
   });
 });
 
+test('Ton kommt nach einem Anruf mit der naechsten Eingabe wieder, ein haengender Kanal wird ersetzt', async () => {
+  // Nachgestellt: Safari meldet dann "interrupted", die Seite bleibt sichtbar und bekommt kein blur.
+  const vorher = () => {
+    const Echt = window.AudioContext; window.kanaele = []; window.sitzung = {};
+    Object.defineProperty(navigator, 'audioSession', { value: window.sitzung, configurable: true });
+    window.AudioContext = class extends Echt {
+      constructor() { super(); this.stumm = false; this.haengt = false; kanaele.push(this); }
+      get state() { return this.stumm ? 'interrupted' : super.state; }
+      resume() { if (!this.haengt) this.stumm = false; return super.resume(); }
+    };
+  };
+  await mit({ vorher }, async seite => {
+    await seite.click('#play'); await seite.waitForFunction(() => mode === 'game' && free && audioCtx?.state === 'running');
+    assert.deepEqual(await seite.evaluate(() => [kanaele.length, sitzung.type]), [1, 'ambient'], 'mischt sich mit fremder Musik');
+    assert.equal(await seite.evaluate(() => { audioCtx.stumm = true; let n = 0; const alt = audioCtx.createOscillator; audioCtx.createOscillator = function () { n++; return alt.call(this); }; for (let i = 0; i < 20; i++) events('jump'); bild(3); audioCtx.createOscillator = alt; return n; }), 0, 'waehrend des Anrufs staut sich nichts');
+    await seite.keyboard.press('KeyR');
+    assert.deepEqual(await seite.evaluate(() => [audioCtx.state, kanaele.length, mode]), ['running', 1, 'game']);
+    await seite.evaluate(() => { audioCtx.stumm = audioCtx.haengt = true; }); await seite.keyboard.press('KeyR');
+    assert.deepEqual(await seite.evaluate(() => [audioCtx.state, kanaele.length]), ['interrupted', 1], 'erst abwarten');
+    await seite.evaluate(() => { silent12 -= 3100; }); await seite.keyboard.press('KeyR'); await seite.waitForFunction(() => audioCtx.state === 'running');
+    const neu = await seite.evaluate(() => { bild(5); return [kanaele.length, kanaele[0].stumm, rig.ctx === audioCtx, mode]; });
+    assert.deepEqual(neu, [2, true, true, 'game']);
+    // Gelandet ohne Ton: beim Einschalten kommt kein spaeter Aufprall. Neue Grafikart: die Aufloesung faengt voll an.
+    assert.deepEqual(await seite.evaluate(() => { sound = false; events('land'); bild(2); sound = true; const spaet = landed; dyn = .625; patience = 2160; fresh12(); return [spaet, dyn, patience]; }), [false, 1, 135]);
+    // In der Pause bleibt es still, auch bei Eingaben.
+    await seite.evaluate(() => pause()); await seite.waitForFunction(() => audioCtx.state === 'suspended'); await seite.keyboard.press('KeyR');
+    assert.equal(await seite.evaluate(() => audioCtx.state), 'suspended');
+  });
+});
+
 test('Im Spiel: Zwischenbilder auf schnellen Schirmen, Regler auf langsamen, Fuesse auf dem Dach', async () => {
   await mit({}, async seite => {
     const r = await seite.evaluate(() => {
       const alt = renderer.render, orte = []; renderer.render = () => { if (free) orte.push([actor.root.position.x, actor.root.position.z]); };
-      enterTown(8, true); const y = townSurface(-104, 20, 5).y; P = { ...blank(), x: -104, y, s: -20, wallT: 0, safe: [-104, y, -20] }; yaw = Math.PI / 2; keys.add('KeyW'); keys.add('ShiftLeft'); bild(288, 1000 / 144); keys.clear();
+      enterTown(8, true); const y = townSurface(-104, 11, 5).y; P = { ...blank(), x: -104, y, s: -11, wallT: 0, safe: [-104, y, -11] }; yaw = Math.PI / 2; keys.add('KeyW'); keys.add('ShiftLeft'); bild(288, 1000 / 144); keys.clear();
       const d = orte.slice(-100).map((p, i, l) => i ? Math.hypot(p[0] - l[i - 1][0], p[1] - l[i - 1][1]) : 0).slice(1);
       prefQuality = 'auto'; dyn = 1; bild(100, 230); const klein = dyn; dyn = 1; slowFrames = fastFrames = 0; fitBuffer();
       const h = town.map.homes.find(h => !h.hero && !h.yard), x = h.x + h.w * .27, z = h.z + h.d * .3;

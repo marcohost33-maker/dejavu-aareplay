@@ -31,3 +31,16 @@ test('Regler: kein Flackern zwischen zwei Groessen, freie Leistung wird wieder g
  assert(dyn===1&&patience===135,'zurueck auf voll: '+dyn+', Geduld '+patience);
  return {wechsel}
 }));
+
+test('Regler: ein Schirm mit 30 Bildern je Sekunde bekommt nach einem Haenger wieder die volle Groesse', lauf(() => {
+ let wechsel=0;fitBuffer=()=>{wechsel++};
+ // Stromsparen auf dem iPhone: der Schirm selbst zeigt nur 30 Bilder. Ein langer Haenger beim Laden senkt die Groesse.
+ fresh12();let zeit=0;for(let i=0;i<12;i++)adapt(.125);assert(dyn<1,'Haenger senkt');
+ while(dyn<1&&zeit<120){adapt(1/30);zeit+=1/30}
+ assert(dyn===1,'bleibt bei '+dyn);assert(zeit<45,'erst nach '+zeit.toFixed(0)+' s');let zurueck=zeit;
+ // Grenzfall: eine Stufe tiefer genau 30 Bilder, voll aber abwechselnd 33 und 50 ms. Volle Groesse darf hoechstens kurz probiert werden.
+ fresh12();dyn=.875;wechsel=0;zeit=0;let holprig=0,n=0;
+ while(zeit<300){let dt=dyn===1&&n++%2?.05:1/30;if(dyn===1)holprig+=dt;adapt(dt);zeit+=dt}
+ assert(wechsel<=12&&holprig<12,wechsel+' Wechsel, '+holprig.toFixed(1)+' s holprig');
+ return {zurueck:+zurueck.toFixed(1),wechsel,holprig:+holprig.toFixed(1)}
+}));

@@ -5,7 +5,7 @@ const lauf = pruefung => t => { t.diagnostic(JSON.stringify(rechne([...STADT, 't
 
 test('Zwischenbilder: gleichmaessig bei 60 bis 240 Hz, nie voraus, Rechnung unveraendert', lauf(() => {
  const map=aareSource(()=>{});town={map,lampPosts:[]};townIndex(map);
- const start=()=>{let y=townSurface(-104,20,5).y;P={...blank(),x:-104,s:-20,y,wallT:0,safe:[-104,y,-20]}};
+ const start=()=>{let y=townSurface(-104,11,5).y;P={...blank(),x:-104,s:-11,y,wallT:0,safe:[-104,y,-11]}};
  const bericht={};let soll;
  for(const hz of [60,75,90,120,144,165,240]){
   start();let acc=0,orte=[],roh=[],ticks=0;

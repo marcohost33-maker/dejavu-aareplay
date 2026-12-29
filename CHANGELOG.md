@@ -2,6 +2,25 @@
 
 Die Form folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Die neuste Version steht zuoberst.
 
+## R12.3 · 2026-12-29
+
+Berichtigt Fehler aus R12.1 und schliesst bekannte Lücken. Spielstände aus R11.1 und R12.1 passen unverändert. R12.2 war eine Prüffassung ohne Veröffentlichung. Ihr dreispaltiges Protokoll und ihre Prüfung der gesicherten Datei sind hier übernommen und ergänzt.
+
+### Behoben
+
+- Spielstand laden: Nach einem Abbruch konnte der nächste Start in R12.1 eine spätere Änderung aus einem anderen Tab überschreiben. Jetzt merkt sich das Spiel alten und neuen Wert. Passt der Stand zu keinem von beiden, ändert es nichts und lässt dich entscheiden.
+- Bleibt ein Abbruch unklar, sicherst du die Rohdaten, prüfst die Datei und behältst den jetzigen Stand oder lädst einen gesicherten. So kommst du aus jeder Sperre wieder heraus.
+- Passen alter und neuer Stand nicht zugleich in den Speicher, lädt das Spiel erst ohne Absicherung, nachdem du den alten als Datei gesichert hast.
+- Eine schnellere Bestzeit aus einem anderen Tab wird nicht mehr durch eine langsamere ersetzt.
+- Beim Rutschen über Dachschrägen legt sich die Figur in die Schräge. Vorher schwebten die Füsse bis zu 42 cm darüber oder steckten im Dach.
+- Nach dem Setzen eines Tags sprang die Figur in R12.1 für zwei Bilder bis zu einem halben Meter zurück, und die Kamera zeigte das fertige Bild nicht mehr.
+- Neben niedrigen Kanten stand ein Fuss auf ebenem Boden um bis zu 40 Grad schief. Am Dachrand liegen die Sohlen jetzt auch an.
+- Unterbricht ein Anruf den Ton, während das Spiel sichtbar bleibt, kommt er mit der nächsten Eingabe wieder.
+- Schaltest du den Ton nach einer Landung ein, hörst du keinen verspäteten Aufprall mehr.
+- Zeigt der Bildschirm nur 30 Bilder je Sekunde, etwa beim Stromsparen, bleibt das Bild nach einem Hänger nicht mehr unscharf. Nach einem Wechsel der Grafikart fängt die Auflösung wieder voll an.
+- Im Atelier übernimmt die Maus, auch wenn der Stift der Tastatur noch unten ist.
+- Das Kraftwerk und zwei Sporthallen schwebten bis zu 1,5 m über dem Boden. Jetzt stehen sie auf Fundamenten, und durch die Betonblöcke am Kraftwerk läuft niemand mehr hindurch.
+
 ## R12.1 · 2026-12-29
 
 Ruhigeres Bild, sicherer Stand, Ton und besser geschützte Spielstände. Spielstände aus R11.1 passen unverändert. R12 war eine Prüffassung ohne Veröffentlichung, ihre Härtung des Spielstands ist hier enthalten.

@@ -28,7 +28,7 @@ jobs:
       - name: Rechenmodule
         run: |
           # Ohne passende Dateien meldet node --test Erfolg mit null Tests. Deshalb zuerst zaehlen.
-          test "$(ls tests/module/test_*.mjs | wc -l)" -ge 19
+          test "$(ls tests/module/test_*.mjs | wc -l)" -ge 22
           node --test "tests/module/test_*.mjs"
       - name: Rauchtest in Chromium
         env:
@@ -67,6 +67,8 @@ jobs:
         run: |
           npm ci --ignore-scripts
           xvfb-run -a node --test --test-timeout=120000 tests/browser.test.mjs
+      - name: Spielstände sichern und laden
+        run: xvfb-run -a node --test --test-timeout=120000 tests/sicherung.test.mjs
   # Prueft die Pruefungen: jeder eingebaute Fehler muss genau den Test rot machen, der ihn finden soll.
   gegenprobe:
     name: Gegenprobe ${{ matrix.teil }}

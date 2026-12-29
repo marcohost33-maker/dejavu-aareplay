@@ -1,6 +1,6 @@
 <h1 align="center">DÉJÀ VU · Aareplay</h1>
 
-<p align="center"><b><a href="https://github.com/marcohost33-maker/dejavu-aareplay/blob/main/DEJA_VU_Aareplay_R12_1.html">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version R12.1 · Vorschau</p>
+<p align="center"><b><a href="https://github.com/marcohost33-maker/dejavu-aareplay/blob/main/DEJA_VU_Aareplay_R12_3.html">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version R12.3 · Vorschau</p>
 <p align="center"><sub>Eine Datei · läuft offline · ohne Konto · sendet keine Daten</sub></p>
 
 <p align="center"><img src="docs/titel.webp" alt="Hauptmenü: Déjà Vu mit blauer Cap und Sprühdose vor der nächtlichen Stadt am Fluss" width="860"></p>
@@ -78,7 +78,7 @@ Das Spiel schickt nichts ins Netz. Eine Sicherheitsrichtlinie in der Datei unter
 
 Eine neue Version ist für den Browser oft eine neue Datei mit eigenem Speicher. Manche Browser räumen auch von selbst auf: Safari löscht die Daten einer Webseite, wenn du sie sieben Safari-Nutzungstage lang nicht bedienst. Sichere deshalb ab und zu und vor jedem Wechsel in der Stadt unter *Pause → Spielstand* eine Datei und öffne sie in der neuen Version wieder.
 
-Spiele möglichst nur in einem Tab. Hat ein anderer gespeichert, schreibt der ältere nicht mehr und sagt es. Bricht der Browser mitten im Laden einer Datei ab, stellt der nächste Start den alten Stand her.
+Spiele möglichst nur in einem Tab. Hat ein anderer gespeichert, schreibt der ältere nicht mehr und sagt es. Bricht der Browser mitten im Laden einer Datei ab, stellt der nächste Start den alten Stand her. Hat inzwischen ein anderer Tab gespeichert, ändert das Spiel nichts und fragt dich unter *Spielstand*: Du sicherst die Rohdaten als Datei und entscheidest, ob du den jetzigen Stand behältst oder einen gesicherten lädst.
 
 ## Stand und Grenzen
 
@@ -86,7 +86,7 @@ Dies ist eine Vorschau. Ehrlich gesagt gehört dazu:
 
 - Geprüft wird automatisch in Browsern ohne echte Grafikkarte. **Auf echten Telefonen, mit echten Controllern und Druckstiften ist das Spiel noch nicht abgenommen.**
 - Auf schwachen Geräten kann es ruckeln. Bei reiner Prozessorgrafik und 800 × 456 Bildpunkten brauchte ein Bild auf unserem Prüfrechner (4 Kerne) im Median 17 ms, etwa jedes zwanzigste 33 ms oder mehr. Eine frühere Messung auf einem anderen Rechner ergab mit R11 41 und 229 ms. Dauert ein Bild länger, senkt das Spiel die Auflösung jetzt auch auf sehr langsamen Geräten.
-- Der Ton ist gerechnet und bisher nur an Messwerten geprüft, nicht mit vielen Ohren und Lautsprechern. Musik gibt es keine.
+- Der Ton ist gerechnet und bisher nur an Messwerten geprüft, nicht mit vielen Ohren und Lautsprechern. Musik gibt es keine. Auf dem iPhone soll deine eigene Musik weiterlaufen und das Spiel dem Stummschalter folgen, am Gerät geprüft ist das noch nicht.
 - Mit der Tastatur zeichnest du im Atelier von Punkt zu Punkt. Feiner geht es mit Maus, Finger oder Stift.
 
 Was als Nächstes kommt, steht in der [ROADMAP](ROADMAP.md), was sich geändert hat, im [CHANGELOG](CHANGELOG.md).
@@ -100,14 +100,14 @@ sha256sum --check SHA256SUMS.txt                                   # Linux, Git 
 ```
 
 ```powershell
-Get-FileHash DEJA_VU_Aareplay_R12_1.html -Algorithm SHA256          # Windows
+Get-FileHash DEJA_VU_Aareplay_R12_3.html -Algorithm SHA256          # Windows
 ```
 
 ## Aufbau des Repositorys
 
 | Ordner oder Datei | Inhalt |
 |---|---|
-| `DEJA_VU_Aareplay_R12_1.html` | das fertige Spiel |
+| `DEJA_VU_Aareplay_R12_3.html` | das fertige Spiel |
 | `quelle/` | Quelltext, Bilder und das Bauskript, das daraus bytegleich die Spieldatei erzeugt |
 | `tests/` | Rechentests, Härtungs- und Browsertests und eine Gegenprobe mit eingebauten Fehlern |
 | `tools/pruefen.mjs` | prüft Sicherheitsrichtlinie, Netzadressen, Version und Prüfsummen |

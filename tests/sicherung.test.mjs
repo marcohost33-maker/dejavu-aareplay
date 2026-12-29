@@ -69,8 +69,16 @@ test('Belegte Sicherungsplätze sperren den Import nur, bis der Altstand gesiche
  const [datei]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'Unlesbaren Altstand sichern'}).click()]);
  assert.deepEqual(Object.values(JSON.parse(readFileSync(await datei.path(),'utf8'))).sort(),['kaputt1','kaputt2','kaputt3']);
  await p.setInputFiles('#file9',{name:'alt.json',mimeType:'application/json',buffer:raw});
- await p.waitForFunction(()=>!/zuerst den Inhalt|zuerst prüfen|Rohtext/.test($('work9').textContent));
- assert.equal(await p.locator('#restore9').isVisible(),true,'nach der Sicherung ist der Weg frei');
+ await p.waitForFunction(()=>/zuerst den unlesbaren/.test($('work9').textContent));
+ assert.equal(await p.locator('#restore9').isVisible(),false);
+ await p.setInputFiles('#verify12',{name:'falsch.json',mimeType:'application/json',buffer:Buffer.from('{}')});
+ await p.waitForFunction(()=>/passt nicht/.test($('work9').textContent));
+ assert.equal(await p.evaluate(()=>held12(new Map([[book,null]]))),true);
+ await p.setInputFiles('#verify12',{name:'ok.json',mimeType:'application/json',buffer:readFileSync(await datei.path())});
+ await p.waitForFunction(()=>/Altstand geprüft/.test($('work9').textContent));
+ await p.setInputFiles('#file9',{name:'alt.json',mimeType:'application/json',buffer:raw});
+ await p.waitForFunction(()=>!/Altstand geprüft/.test($('work9').textContent));
+ assert.equal(await p.locator('#restore9').isVisible(),true);
  await Promise.all([p.waitForEvent('load'),p.click('#restore9')]);
  await p.waitForFunction(()=>typeof world==='object'&&!!world);
  assert.equal(await p.evaluate(()=>{enterTown(3);return bag.paint+' '+locked.size}),'9 0');
@@ -97,9 +105,50 @@ test('Kaputtes oder fremdes Protokoll ändert nichts, gescheiterte Rücknahme sp
   const ok=undo12();Storage.prototype.setItem=set;aus.push(ok===false&&locked.has('dv.aareplay.r3.time')&&s.getItem(journal12)!==null);locked.clear();aus.push(undo12()&&s.getItem('dv.aareplay.r3.time')==='61');return aus
  });assert.deepEqual(r,Array(7).fill(true))
 }));
-test('Passt das Protokoll nicht mehr in den Speicher, lädt die Datei trotzdem',()=>run({},async p=>{
+test('Passt das Protokoll nicht mehr in den Speicher, bleibt der Stand unverändert',()=>run({},async p=>{
  assert.deepEqual(await p.evaluate(text=>{
   const neu=checkSave9(JSON.parse(text)).out,set=Storage.prototype.setItem;let n=0;Storage.prototype.setItem=function(k,v){if(k===journal12){n++;throw Error('voll')}set.call(this,k,v)};
-  try{return [replace9(neu),n,JSON.parse(localStorage.getItem('dv.aareplay.r4.book')).bag.paint]}finally{Storage.prototype.setItem=set}
- },raw.toString()),['saved',1,9])
+  const vor=JSON.stringify(Object.entries(localStorage).sort());try{return [replace9(neu),n,vor===JSON.stringify(Object.entries(localStorage).sort())]}finally{Storage.prototype.setItem=set}
+ },raw.toString()),['restored',1,true])
+}));
+async function altstand(p,wer=()=>true){
+ const [datei]=await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'Unlesbaren Altstand sichern'}).click()]),roh=readFileSync(await datei.path());
+ await p.setInputFiles('#verify12',{name:'altstand.json',mimeType:'application/json',buffer:roh});
+ await p.waitForFunction(()=>/Altstand geprüft/.test($('work9').textContent));return JSON.parse(roh)
+}
+const zeit='dv.aareplay.r3.time',protokoll='dv.aareplay.wechsel',unklar=JSON.stringify([[zeit,'61','44'],['dv.aareplay.r8.trial.0','900',null]]);
+test('Unklares Protokoll: nichts wird angefasst, der Spieler kommt mit beiden Wegen wieder heraus',async()=>{
+ for(const weg of ['behalten','laden'])await run({[zeit]:'50',[protokoll]:unklar},async p=>{
+  assert.deepEqual(await p.evaluate(()=>{bag.paint=4;saveInk();return [townSaved,localStorage.getItem(book),localStorage.getItem('dv.aareplay.r3.time')]}),[false,null,'50'],'gesperrt und unverändert');
+  await p.setInputFiles('#file9',{name:'alt.json',mimeType:'application/json',buffer:raw});await p.waitForFunction(()=>/zuerst den unlesbaren/.test($('work9').textContent));
+  assert.equal((await altstand(p))[protokoll],unklar);
+  assert.equal(await p.locator('#keep12').isVisible(),true,'Ausgang ist sichtbar');
+  if(weg==='laden')await select(p);
+  await Promise.all([p.waitForEvent('load'),p.click(weg==='laden'?'#restore9':'#keep12')]);await p.waitForFunction(()=>typeof world==='object'&&!!world);
+  const r=await p.evaluate(()=>{enterTown(3);bild(2);const farbe=bag.paint;saveInk();return [localStorage.getItem('dv.aareplay.wechsel'),localStorage.getItem('dv.aareplay.r3.time'),farbe,townSaved]});
+  assert.equal(r[0],null);assert.equal(r[3],true,'speichert wieder');assert.equal(weg==='laden'?r[2]:r[1],weg==='laden'?9:'50');
+ })
+});
+test('Zu wenig Platz für die Absicherung: erst Datei sichern, dann geht es ohne',()=>run({},async p=>{
+ await select(p);
+ await p.evaluate(()=>{const set=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(k===journal12)throw Error('voll');set.call(this,k,v)}});
+ await p.click('#restore9');assert.match(await p.textContent('#work9'),/unverändert.*Datei sichern/s);assert.equal(await p.locator('#restore9').isVisible(),false,'ohne Sicherung kein zweiter Versuch');
+ await Promise.all([p.waitForEvent('download'),p.getByRole('button',{name:'Datei sichern'}).click()]);
+ assert.equal(await p.textContent('#restore9'),'Ohne Absicherung ersetzen');
+ await Promise.all([p.waitForEvent('load'),p.click('#restore9')]);await p.waitForFunction(()=>typeof world==='object'&&!!world);
+ assert.equal(await p.evaluate(()=>{enterTown(3);return bag.paint}),9)
+}));
+test('Ein Tab im Menü übernimmt den neuen Stand und speichert danach selbst',async()=>{
+ const a=await oeffne(browser),b=await oeffne(browser,{kontext:a.kontext});
+ try{
+  await b.seite.evaluate(()=>{enterTown(3);bild(2);bag.paint=7;saveInk();backup9();$('sheet');replace9(checkSave9(snapshot9().save).out)});await a.seite.waitForTimeout(250);await b.seite.close();
+  assert.deepEqual(await a.seite.evaluate(()=>{enterTown(3);bild(2);const da=bag.paint;bag.paint=5;saveInk();return [da,JSON.parse(localStorage.getItem(book)).bag.paint,outdated]}),[7,5,false]);
+  assert.deepEqual([...a.probleme,...b.probleme],[])
+ }finally{await a.schliesse()}
+});
+test('Eine bessere Bestzeit aus einem anderen Tab bleibt stehen',()=>run({},async p=>{
+ assert.deepEqual(await p.evaluate(()=>{
+  localStorage.setItem('dv.aareplay.r3.time','40');begin();P.time=90;finish();const dach=[localStorage.getItem('dv.aareplay.r3.time'),/Neue Bestzeit/.test($('sheet').textContent)];
+  P.time=30;finish();return [...dach,localStorage.getItem('dv.aareplay.r3.time')]
+ }),['40',false,'30'])
 }));

@@ -144,7 +144,7 @@ function writer(){
  const stands=new Set(['idle','hide','walk','run','sneak','land','balance','tag','pen','penLow','spray','dodge']);
  function pose(k,t,u=0,dt=0,sideStep=0){
   // footing12() works on top of a pose. Take it back first, otherwise the smoothing below would add it up.
-  if(planted){hip.position.y=planted.y;sides.forEach((s,i)=>['thigh','shin','foot'].forEach((n,j)=>s[n].quaternion.copy(planted.legs[i][j])));planted=null}
+  if(planted){hip.position.copy(planted.hip[0]);hip.quaternion.copy(planted.hip[1]);sides.forEach((s,i)=>['thigh','shin','foot'].forEach((n,j)=>s[n].quaternion.copy(planted.legs[i][j])));planted=null}
   let pen=k==='pen'||k==='penLow',highPen=k==='pen';
   if(pen){k=highPen?'spray':'tag';t*=2}
   let prev=dt?joints.map(j=>[j.position.clone(),j.quaternion.clone()]):null;
@@ -225,19 +225,31 @@ function writer(){
  }
  // Stand on sloping ground: every foot keeps the height over the ground that pose() gave it over a level floor.
  // height(x,z) is the ground at a point beside the figure, relative to its root, or null. The hip gives way until both legs reach.
- const up12=V(0,1,0);
+ const up12=V(0,1,0),bed12=new T.Quaternion();let lying=0;
+ // Rise from side a over the middle to side b. A kerb or a ridge lies on one side only and is no slope. A side without ground does not count.
+ function rise12(a,y,b){
+  let p=a==null||abs(a)>.36?null:y-a,q=b==null||abs(b)>.36?null:b-y;
+  return p==null?q:q==null?p:p*q>0?abs(p)<abs(q)?p:q:0
+ }
  function footing12(p,dt,height){
   if(!height)return;
-  let able=p.ground&&!p.mode&&stands.has(p.k),fade=dt?1-Math.exp(-dt*16):1,any=false;
+  let able=p.ground&&!p.mode&&stands.has(p.k),fade=dt?1-Math.exp(-dt*16):1,any=false,slide=p.k==='slide'&&p.ground&&!p.mode;
+  // Sliding is one rigid pose: the whole figure turns into the slope.
+  if(slide){
+   let side=rise12(height(-.2,0),0,height(.2,0))||0,front=rise12(height(0,-.4),0,height(0,.4))||0;
+   let goal=new T.Quaternion().setFromUnitVectors(up12,V(-side/.2,1,-front/.4).normalize());bed12.slerp(goal,lying?fade:1)
+  }
+  lying=mix(lying,Number(slide),fade);if(lying<.004)lying=0;
   hip.updateMatrix();
   const goals=sides.map(s=>{
    let {thigh,shin,foot}=s;thigh.updateMatrix();shin.updateMatrix();foot.updateMatrix();
    let m=hip.matrix.clone().multiply(thigh.matrix).multiply(shin.matrix).multiply(foot.matrix);
    let at=V().setFromMatrixPosition(m),turn=new T.Quaternion().setFromRotationMatrix(m),{x,z}=at;
    let y=able?height(x,z):null,half=able?height(x*.5,z*.5):null,a=able?height(x+.1,z):null,b=able?height(x-.1,z):null,c=able?height(x,z+.1):null,d=able?height(x,z-.1):null;
-   // Kerbs, eaves and wall tops are no slope: there the foot stays level.
-   let ok=[y,half,a,b,c,d].every(v=>v!=null&&abs(v)<.36)&&abs(y-2*half)<.1;
-   if(ok)s.ground12={y,tilt:V((b-a)*5,1,(d-c)*5)};
+   // Over an edge the foot stays level.
+   let ok=[y,half].every(v=>v!=null&&abs(v)<.36)&&abs(y-2*half)<.1,side=ok?rise12(b,y,a):null,front=ok?rise12(d,y,c):null;
+   ok=side!=null&&front!=null;
+   if(ok)s.ground12={y,tilt:V(-side*10,1,-front*10)};
    s.hold12=mix(s.hold12||0,Number(ok),fade);
    if(!s.ground12||s.hold12<.004){s.hold12=ok?s.hold12:0;return {at,turn}}
    let g=s.ground12,n=g.tilt.clone(),steep=n.length();n.multiplyScalar(1/steep);
@@ -246,19 +258,21 @@ function writer(){
    if(abs(g.y)>.002||steep>1.0005)any=true;
    return {at,turn}
   });
-  if(!any)return;
-  planted={y:hip.position.y,legs:sides.map(s=>[s.thigh,s.shin,s.foot].map(j=>j.quaternion.clone()))};
+  if(!any&&!lying)return;
+  planted={hip:[hip.position.clone(),hip.quaternion.clone()],legs:sides.map(s=>[s.thigh,s.shin,s.foot].map(j=>j.quaternion.clone()))};
+  if(lying){let q=new T.Quaternion().slerp(bed12,lying);hip.position.applyQuaternion(q);hip.quaternion.premultiply(q);hip.updateMatrix();if(!any)return}
   let back=hip.matrix.clone().invert(),drop=0;
   sides.forEach((s,i)=>{
    let t=goals[i].leg=goals[i].at.clone().applyMatrix4(back).sub(s.thigh.position),L=.9985*(abs(s.shin.position.y)+abs(s.foot.position.y));
    drop=max(drop,-t.y-sqrt(max(0,L*L-t.x*t.x-t.z*t.z)))
   });
-  hip.position.y-=drop;hip.updateMatrix();
+  drop*=1-lying;hip.position.y-=drop;hip.updateMatrix();
   sides.forEach((s,i)=>{
    let t=goals[i].leg,l=abs(s.shin.position.y),m=abs(s.foot.position.y);t.y+=drop;
    let bend=Math.acos(clamp((t.lengthSq()-l*l-m*m)/(2*l*m),-1,1)),reach=l+m*cos(bend),side=Math.asin(clamp(t.x/reach,-1,1));
    s.thigh.rotation.set(Math.atan2(t.z,t.y)-Math.atan2(-m*sin(bend),-cos(side)*reach),0,side);s.shin.rotation.set(bend,0,0);
-   s.foot.quaternion.copy(hip.quaternion).multiply(s.thigh.quaternion).multiply(s.shin.quaternion).invert().multiply(goals[i].turn)
+   s.foot.quaternion.copy(hip.quaternion).multiply(s.thigh.quaternion).multiply(s.shin.quaternion).invert().multiply(goals[i].turn);
+   if(lying)[s.thigh,s.shin,s.foot].forEach((j,n)=>j.quaternion.slerp(planted.legs[i][n],lying))
   })
  }
  // Hand centres on the visible roof trim. The forearm includes 32 mm from wrist to palm.

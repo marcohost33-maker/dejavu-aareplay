@@ -1,6 +1,8 @@
 // Sound from noise and filters, no samples. The figure sounds as loud as the patrols hear it: both read loud10().
 // Every cue also has a picture or a text, so the game plays the same in silence.
 let volume=1,rig=null,landed=false;
+// During a call the clock of the context stands still. Sounds added then would all start at once afterwards.
+const deaf12=()=>!sound||!audioCtx||audioCtx.state==='interrupted';
 const volumes12={'0.5':'Leise','1':'Normal','1.6':'Laut'};
 // Band centre, width, length, strength and body of one footfall.
 const grounds12={
@@ -43,7 +45,7 @@ function aim12(b,name,level,pace=.25){
 const heard12={p:null,step:0,at:0,guards:[]};
 /** Once per frame while the game runs: footfalls, landing, can, river, wind and the patrols' own steps. */
 function foley12(){
- if(!sound||!audioCtx)return;
+ if(deaf12()){landed=false;return}
  let b=rigNow(),p=P,h=heard12,t=audioCtx.currentTime,run=p.k==='run'||p.k==='wall';
  let step=Math.floor(p.phase*2+(run?0:.5)),ground=p.surface||'Dach';
  if(h.p!==p){h.p=p;h.step=step;h.guards=[]}
@@ -70,5 +72,16 @@ function quiet12(){
  if(rig)for(let name in rig.loops)aim12(rig,name,0,.05);
  setTimeout(()=>{if(mode!=='game')audioCtx.suspend().catch(()=>{})},450)
 }
-function wake12(){if(sound&&audioCtx&&audioCtx.state!=='running')audioCtx.resume().catch(()=>{})}
+// No look at the state: right after suspend() it can still say running.
+function wake12(){if(sound&&audioCtx)audioCtx.resume().catch(()=>{})}
+let silent12=0;
+/** Every tap and key. A call, Siri or another app can stop the sound while the game stays visible, and phones let only a
+ *  gesture start it again. A context that stays stuck for three seconds is replaced. */
+function rouse12(){
+ if(!sound||mode!=='game')return;
+ if(audioCtx?.state==='running'){silent12=0;return}
+ let now=performance.now();
+ if(audioCtx&&silent12&&now-silent12>3000){audioCtx.close().catch(()=>{});audioCtx=null;silent12=0}
+ silent12||=now;unlock()
+}
 function setVolume12(v){volume=v;if(rig)rig.out.gain.setTargetAtTime(v,rig.ctx.currentTime,.03)}

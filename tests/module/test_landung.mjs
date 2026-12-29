@@ -5,7 +5,7 @@ import { rechne, STADT, BLICK } from './laden.mjs';
 test('Weiche Landung ist fuer Wachen nie lauter und nie laenger hoerbar als eine normale', t => {
  t.diagnostic(JSON.stringify(rechne([...STADT, 'trail', 'watch'], () => {
   const map=aareSource(()=>{});town={map,lampPosts:[]};townIndex(map);clearSight10=()=>true;
-  const x=-104,z=20,boden=townSurface(x,z,5).y,abstaende=[];
+  const x=-104,z=11,boden=townSurface(x,z,5).y,abstaende=[];
   for(let d=.75;d<=9;d+=.25)abstaende.push(d);
   night={step:0,ticks:0,caught:0,guards:[],vaults:0,peak:0,soft:0,grace:0};
   const hoeren=()=>abstaende.map(d=>{
