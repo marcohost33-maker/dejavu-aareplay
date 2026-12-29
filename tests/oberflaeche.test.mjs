@@ -565,7 +565,7 @@ test('Sicherungsdatei traegt die Sterne der Nachtauftraege, aeltere Dateien lade
       start10('farben'); night.ticks = 9000; night.caught = 1; finish10(); const danach = JSON.stringify(snapshot9().save.nights); Storage.prototype.setItem = echt;
       start10('post'); night.ticks = 5000; finish10(); const gespeichert = localStorage.getItem(nightKey14);
       // Entdeckt, aber abgehaengt: Der Stern fuer nie entdeckt fehlt, und so steht es auch da.
-      start10('dach'); night.ticks = 4000; night.spotted = 1; night.shaken = 1; finish10(); const jagd = [nights14.dach[1], $('sheet').querySelector('.rank10').textContent, $('sheet').textContent.includes('1 × · abgehängt 1 ×')];
+      start10('dach'); night.ticks = 4000; night.spotted = 1; night.shaken = 1; finish10(); const jagd = [nights14.dach?.[1], $('sheet').querySelector('.rank10').textContent, $('sheet').textContent.includes('1 × · abgehängt 1 ×')];
       return { rang, karte, menue, datei, danach, gespeichert, jagd };
     });
     assert.deepEqual(voll.jagd, [5, 'Abgehängt', true]); assert.match(voll.rang, /gilt nur jetzt/); assert.equal(voll.karte, '★★★'); assert.equal(voll.menue, '3 von 15 Sternen'); assert.deepEqual(voll.datei, { farben: [4000, 7] }); assert.equal(voll.danach, '{"farben":[4000,7]}');
