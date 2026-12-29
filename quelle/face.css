@@ -89,7 +89,7 @@ button svg{flex:none}
 }
 @media(min-width:791px){#hud.on10.roam #vitals13,#hud.tour9 #vitals13{top:calc(max(14px,env(safe-area-inset-top)) + 3em)}}
 @media(max-width:910px) and (min-width:791px){#hud.on10.roam #vitals13{top:calc(max(12px,env(safe-area-inset-top)) + 82px)}}
-@media(max-width:470px){#stats #atlas{font-size:0;gap:0;padding:0}#stats #atlas svg{display:block;width:22px;height:22px}#way9{max-width:calc(100vw - 142px)}#job10{max-width:calc(100vw - 142px)}}
+@media(max-width:470px){#hud.roam #stats #atlas{font-size:0;gap:0;padding:0;width:44px}#hud.roam #stats #atlas svg{display:block;width:22px;height:22px}.discover{font-size:.86em}.discover span{white-space:nowrap}#way9{max-width:calc(100vw - 142px)}#job10{max-width:calc(100vw - 142px)}}
 @media(max-height:420px) and (orientation:landscape){#hud.roam{font-size:14px}.gross13 #hud.roam{font-size:16px}#vitals13{top:calc(max(10px,env(safe-area-inset-top)) + 2.9em)}#hud.gold13 #vitals13,#hud.tour9 #vitals13,.roam.on10 #vitals13{top:calc(max(10px,env(safe-area-inset-top)) + 70px)}.roam #state{top:calc(max(10px,env(safe-area-inset-top)) + 128px)}#stats button{min-height:40px}}
 @media(max-height:420px) and (min-width:791px){#hud.gold13 #vitals13,#hud.tour9 #vitals13{top:calc(max(14px,env(safe-area-inset-top)) + 3em)}}
 
@@ -133,3 +133,4 @@ input[role=switch]:checked{background:#12a9c4;border-color:#8bf6ff}input[role=sw
 /* Training */
 #sheet:has(#fastLine){width:min(96vw,640px)}#sheet:has(#fastLine) .grid button{padding:10px 12px}#lesson{font-size:1.08em}
 @media(max-height:480px) and (orientation:landscape){#sheet:has(#fastLine){width:min(96vw,800px);padding:12px 18px}#sheet:has(#fastLine) h1,#sheet:has(#fastLine) .weiter{display:none}#sheet:has(#fastLine) h2{margin:.4em 0 .3em}#instructions{min-height:0;margin:.3em 0}#sheet:has(#start0) .grid:has(#start0){grid-template-columns:repeat(4,1fr);gap:6px}#sheet:has(#start0) .grid:has(#start0) button{padding:4px 8px;font-size:15px}#sheet:has(#fastLine) .choices{margin-top:8px}}
+@media(max-width:640px) and (max-height:480px) and (orientation:landscape){#sheet:has(#plan) #stations button{font-size:13px;padding:3px 4px;white-space:nowrap}#sheet:has(#plan) #stations{gap:4px}}

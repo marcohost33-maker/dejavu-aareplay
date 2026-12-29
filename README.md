@@ -7,7 +7,7 @@
 
 Es ist Nacht an der Aare, und die Stadt gehört dir. Du bist **Déjà Vu**, Writer mit blauer Cap: Du kletterst an Fassaden hoch, hangelst an der Dachkante entlang, springst über die Gassen und lässt Rolltore in Farbe aufgehen. Nia wartet am Kiosk mit einem Auftrag, Leo ein paar Gassen weiter auf die Skizzen. Dazwischen drehen Wachen ihre Runden. Hier gewinnt, wer leise ist und gute Wege findet. Gekämpft wird nicht.
 
-<p align="center"><img src="docs/nachtpost.webp" alt="Nachtpost: Déjà Vu hängt an der Dachkante, das Radar zeigt noch 8 Meter bis zum Kioskdach" width="860"></p>
+<p align="center"><img src="docs/nachtpost.webp" alt="Nachtpost: Déjà Vu hängt an der Dachkante, das Radar zeigt noch 9 Meter bis zum Kioskdach" width="860"></p>
 
 ## Was dich erwartet
 
@@ -23,7 +23,9 @@ Es ist Nacht an der Aare, und die Stadt gehört dir. Du bist **Déjà Vu**, Writ
 
 <p align="center"><img src="docs/spraytour.webp" alt="Spraytour: Ein Rolltor ist zu 80 Prozent mit einem Originalgraffiti besprüht" width="860"></p>
 
-<p align="center"><img src="docs/uferstadt.webp" alt="Freie Stadt: Déjà Vu sprintet nachts den Uferweg entlang" width="860"></p>
+<p align="center"><img src="docs/daecher.webp" alt="Über den Dächern: eine goldene Dose auf dem First, daneben die Anzeige für fünf Manöver in Folge" width="860"></p>
+
+<p align="center"><img src="docs/uferstadt.webp" alt="Freie Stadt: Déjà Vu läuft bei Dämmerung am Ufer entlang, Bäume und Häuser werfen Schatten" width="860"></p>
 
 *English summary:* A night by the river Aare. You are Déjà Vu, a graffiti writer with a blue cap: climb façades, shimmy along roof edges, leap across alleys and paint roller shutters with two original pieces. Deliver Nia's sketches past patrolling guards by staying quiet; there is no combat. Free roaming among 145 houses, a painting tour, a layered sketchbook for your own tags and timed runs round it off. A single HTML file that runs offline, needs no account and sends no data. The game texts are in German. **The source is visible but not open source, see [LICENSE.md](LICENSE.md).**
 
@@ -57,6 +59,8 @@ Es ist Nacht an der Aare, und die Stadt gehört dir. Du bist **Déjà Vu**, Writ
 | Pause | **Esc** oder **P** | Pausenknopf | **Start** |
 
 Siehst du dich eine gute Sekunde lang nicht um, schwenkt die Kamera hinter dich. Auf der Stadtkarte bringt dich ein Klick zu jedem Ort.
+
+<p align="center"><img src="docs/karte.webp" alt="Stadtkarte mit Orten, Toren und den noch fehlenden goldenen Dosen" width="720"></p>
 
 Unter *Optionen* wählst du Auflösung, Licht und Effekte, eine grosse Anzeige, Blicktempo, ruhige Kamera, Deckkraft und Lautstärke, tauschst links und rechts und schaltest die folgende Kamera oder die Vibration aus. Dort siehst du auch, ob gerade die Grafikkarte oder der Prozessor zeichnet. Schatten, Laternenlicht und Leuchten gibt es nur mit Grafikkarte.
 
