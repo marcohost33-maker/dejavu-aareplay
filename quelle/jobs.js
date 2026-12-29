@@ -38,7 +38,7 @@ const posts14=[
   guards:()=>[tour14('Security',[[-108.5,70],[-131.5,70],[-131.5,92.5],[-108.5,95.5]],true,10.8,.86),tour14('Polizei',[[-176,99],[-128,99]],false,12,.89)],
   steps:[{who:'Leo',spots:[{...leoWall15,name:'Leo'}],tip:'Zu Leo an der Freien Wand',done:()=>'Leo  ·  Vier Laternen. Und immer gleich weiter!'},
    {thing:'laterne',lure:true,spots:[{x:-166.9,z:82,name:'Westdach',roof:true,tip:'Das Haus hinter der Wand hoch',lure:{x:-158.6,z:82}},{x:-118.04,z:83,name:'Kioskdach',roof:true,tip:'An der Kioskwand hoch',lure:{x:-125.4,z:83}},
-    {x:-137.6,z:103.4,name:'Strasse',tip:'Am Rand der Strasse',lure:{x:-136,z:101.4}},{x:-124.2,z:117.6,name:'Hecke',tip:'Zwischen den Bäumen',lure:{x:-126.4,z:116.4}}],tip:'Vier Laternen, Reihenfolge frei',done:left=>left?'Licht an · Streife kommt · Noch '+left:'Alle Lichter an · Zu Nia an die Wand'},
+    {x:-137.6,z:103.4,name:'Strasse',tip:'Am Rand der Strasse',lure:{x:-136,z:101.4}},{x:-124.2,z:117.6,name:'Hecke',tip:'Zwischen den Bäumen',lure:{x:-126.4,z:116.4}}],tip:'Vier Laternen, Reihenfolge frei',done:(left,lured)=>left?'Licht an'+(lured?' · Streife kommt':'')+' · Noch '+left:'Alle Lichter an · Zu Nia an die Wand'},
    {who:'Nia',spots:[{...niaWall15,name:'Nia'}],tip:'Zu Nia an der Freien Wand'}],
   brief:[['Leo','Die grüne Jacke wartet links neben der Freien Wand.'],['Laternen','Auf zwei Dächern, an der Strasse und an der Hecke. Wer ein Licht macht, bekommt Besuch. Mit dem Licht kannst du Streifen auch weglocken.'],['Nia','Wenn alle vier brennen, zurück zur Wand.']],
   end:['Die Lichterkette brennt','Jetzt hängt sie über der Wand und spiegelt sich im gemalten Fluss.']},
@@ -75,14 +75,14 @@ function advance14(n){
  if(!spray15(n,step,i)||i<0)return false;
  const q=step.spots[i];
  // The last look: nobody disturbs it any more, and view15 takes the camera down to the wall.
- if(step.view){if(!n.view)say('Guete Morge!',step.view);n.view=(n.view||0)+H;yaw=Math.atan2(wall15.x-P.x,-P.s-wall15.z);if(n.view<step.view)return false}
+ if(step.view){if(!n.view){for(const g of n.guards)g.call=null;say('Guete Morge!',step.view)}n.view=(n.view||0)+H;yaw=Math.atan2(wall15.x-P.x,-P.s-wall15.z);if(n.view<step.view)return false}
  n.got=(n.got||0)|1<<i;
- if(q.lure)lure15(n,q.lure);
+ const lured=q.lure&&lure15(n,q.lure);
  // People stand in the street, where a patrol may see the figure at once. Only finds are places to come back to.
  if(step.thing)n.check=q;
  const left=open14(n).length;
  if(!left){if(n.step===steps.length-1)return true;n.step++;n.got=0}
- say(step.done(left),step.who?2.4:1.6);return false
+ wallNow15();say(step.done(left,lured),step.who?2.4:1.6);return false
 }
 
 /** Standing still in front of a field sprays it. Returns false as long as the field is not finished. */
@@ -93,11 +93,16 @@ function spray15(n,step,i){
  fill[i]=min(1,(fill[i]||0)+H/step.hold);return fill[i]===1&&!(p.work15=false)
 }
 const working15=p=>!!(p.work15&&p.ground&&!p.mode&&(p.k==='idle'||p.k==='hide'));
-/** A light goes on. The nearest patrol that has nothing better to do comes to look, like after a call. */
+/**
+ * A light goes on. The nearest patrol that has nothing better to do comes to look, like after a call. One that is still on
+ * its way to another light turns round for the new one. Returns whether anybody comes.
+ */
 function lure15(n,to){
- const free=n.guards.filter(g=>!g.watch&&!g.order&&!g.call),d=g=>hypot(g.x-to.x,g.z-to.z);
- if(free.length)send14(free.reduce((a,b)=>d(b)<d(a)?b:a),to.x,to.z)
+ const free=n.guards.filter(g=>!g.call&&!g.seen&&(!g.watch&&!g.order||g.order?.light)),d=g=>hypot(g.x-to.x,g.z-to.z);if(!free.length)return false;
+ const g=free.reduce((a,b)=>d(b)<d(a)?b:a);send14(g,to.x,to.z);g.order.light=true;return true
 }
+/** The wall in the city shows what is done right now. Tests without a wall run without it. */
+const wallNow15=()=>{if(typeof dawn15==='function')dawn15()};
 
 // Patrols that know more than one street. loop: round and round, otherwise there and back.
 function tour14(role,points,loop,range,half){

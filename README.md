@@ -21,6 +21,10 @@ Es ist Nacht an der Aare, und die Stadt gehört dir. Du bist **Déjà Vu**, Writ
 | ⏱️ **Uferlauf und Giebelsprung** | Zwei kurze Läufe gegen die Uhr, einer über den Steg zur Insel, einer über die Dächer. |
 | 🧗 **Dachtraining und Nachtlauf** | Eine Strecke mit acht Abschnitten zum Üben, mit Lernstopps oder am Stück auf Zeit. |
 
+<p align="center"><img src="docs/naechte.webp" alt="Nachtpost: oben das halb fertige Wandbild, darunter fünf Nächte mit Sternen, die vierte ist gewählt, die fünfte noch zu" width="860"></p>
+
+<p align="center"><img src="docs/wandbild.webp" alt="Das fertige Wandbild am Wasser: Guete Morge, drei Figuren vor der Sonne über dem Fluss, darüber eine Lichterkette" width="860"></p>
+
 <p align="center"><img src="docs/spraytour.webp" alt="Spraytour: Ein Rolltor ist zu 80 Prozent mit einem Originalgraffiti besprüht" width="860"></p>
 
 <p align="center"><img src="docs/daecher.webp" alt="Über den Dächern: eine goldene Dose auf dem First, daneben die Anzeige für fünf Manöver in Folge" width="860"></p>

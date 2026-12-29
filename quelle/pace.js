@@ -82,7 +82,6 @@ function lower13(n){
  */
 function adapt(dt){
  if(mode!=='game'||dt<=0||document.hidden)return false;
- tally15(dt);
  const p=pace13;if(peek15(dt))return true;
  if(p.wait>0||p.frames<2){p.wait-=dt;p.frames++;return false}
  p.list.push(dt);p.time+=dt;
@@ -142,7 +141,7 @@ function cardName13(){
 /** The highest level that leaves a quarter of the 16.7 ms for the game itself. -1: none, the resolution has to give way. */
 function advice13(ms){let best=-1;ms.forEach((t,i)=>{if(t<=12)best=i});return best}
 async function measure13(tell=()=>{}){
- const q=probe13,info=renderer.info,auto=info.autoReset,top=[],load=[],tick=()=>new Promise(r=>requestAnimationFrame(r)),alive=()=>mode==='probe'&&!document.hidden&&q.run===run,gaps=[],ms=[];
+ const q=probe13,info=renderer.info,top=[],load=[],tick=()=>new Promise(r=>requestAnimationFrame(r)),alive=()=>mode==='probe'&&!document.hidden&&q.run===run,gaps=[],ms=[];
  const kept=rung13,run=q.run=(q.run||0)+1,cpuDraw=renderer.isCPU,gl=cpuDraw?null:gpu.getContext(),px=new Uint8Array(4);
  tell('Schirm …');
  for(let i=0,t=await tick();i<24;i++){const n=await tick();gaps.push(n-t);t=n;if(!alive())return null}
@@ -161,6 +160,6 @@ async function measure13(tell=()=>{}){
   return {ms,top,load,textures:info.memory?.textures||0,hz:Math.round(1000/mid13(gaps)),w:renderer.domElement.width,h:renderer.domElement.height,card:cardName13()}
  }finally{
   // Pressed twice: the second run waits for its display times and has not touched anything yet.
-  q.busy=false;if(!cpuDraw)info.autoReset=auto;dyn=keptSize;rung13=kept;fitBuffer();repaint=true
+  q.busy=false;if(!cpuDraw)info.autoReset=true;dyn=keptSize;rung13=kept;fitBuffer();repaint=true
  }
 }

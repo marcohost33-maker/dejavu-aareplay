@@ -210,7 +210,12 @@ test('Geraetetest: misst, empfiehlt, laesst sich kopieren und hinterlaesst nicht
     await seite.evaluate(async () => { const b = $('sheet').querySelectorAll('.choices button')[1]; b.click(); await new Promise(f => setTimeout(f, 60)); back(); help(true); $('probeGo13').click(); });
     await seite.waitForFunction(() => mode === 'probe' && !probe13.busy && /Empfehlung/.test($('probeText13')?.textContent ?? ''), null, { timeout: 60000 }); await seite.waitForTimeout(500);
     assert.deepEqual(await nachher(), vorher, 'auch nach zwei Laeufen kurz nacheinander');
+    // Waehrend der Messung den Reiter wechseln und zurueck: Der abgeloeste Lauf sagt nichts mehr und laesst die Zaehler, wie sie waren.
+    const wechsel = await seite.evaluate(async () => { const t = $('check15').children, gesagt = []; new MutationObserver(() => gesagt.push($('probeNow13').textContent)).observe($('probeNow13'), { childList: true, characterData: true, subtree: true }); $('sheet').querySelectorAll('.choices button')[1].click(); while (!probe13.busy) await new Promise(f => setTimeout(f, 5)); t[1].click(); t[0].click(); await new Promise(f => setTimeout(f, 100)); while (!check15.pic) await new Promise(f => setTimeout(f, 20)); return [gesagt.includes('Messung abgebrochen.'), renderer.info.autoReset]; });
+    assert.deepEqual(wechsel, [false, true]); assert.deepEqual(await nachher(), vorher, 'nach dem Reiterwechsel');
     assert.equal(await seite.evaluate(() => probe13.busy), false); await seite.keyboard.press('Escape'); await seite.waitForFunction(() => mode === 'help');
+    // Sehr langsame Bilder zaehlen mit ihrer echten Dauer, nicht mit der begrenzten des Spiels.
+    assert.deepEqual(await seite.evaluate(() => { back(); back(); bild(1); const t = run15.time, n = run15.ms[125]; bild(8, 250); return [Math.round(10 * (run15.time - t)), run15.ms[125] - n]; }), [20, 8]);
   });
 });
 
@@ -226,6 +231,8 @@ test('Geraetetest: Finger, Controller und Ton pruefen, auch ohne Stadt, das Erge
     } else await seite.evaluate(folge => { for (const [art, liste] of folge) for (const p of liste) $('pad15').dispatchEvent(new PointerEvent(art, { pointerId: 20 + p.id, pointerType: 'touch', clientX: p.x, clientY: p.y, bubbles: true, cancelable: true })); }, [['pointerdown', punkte(0)], ...Array.from({ length: 11 }, (_, k) => ['pointermove', punkte(k + 1)]), ['pointerup', punkte(11)]]);
     await seite.waitForFunction(() => /Finger: 3 gleichzeitig/.test($('probeText13').textContent)); assert.match(await seite.textContent('#probeNow13'), /3 gleichzeitig\. Das genügt/);
     assert.equal(await seite.evaluate(() => fingers.size), 0, 'das Spiel dahinter merkt nichts'); assert.equal(await seite.evaluate(() => $('sheet').scrollTop), 0, 'das Fenster rollt mit');
+    // Bleibt beim Wechseln ein Finger liegen, zaehlt er danach nicht weiter.
+    assert.equal(await seite.evaluate(() => { const e = id => $('pad15').dispatchEvent(new PointerEvent('pointerdown', { pointerId: id, pointerType: 'pen', pressure: .5, bubbles: true, cancelable: true })); e(50); $('check15').children[0].click(); $('check15').children[1].click(); e(51); const n = check15.touch.pen.most; delete check15.touch.pen; return n; }), 1, 'liegen gebliebener Finger');
     // Controller: Tasten werden gezaehlt, B schliesst nichts, Start geht zurueck.
     await seite.evaluate(() => { const g = window.pad = { id: 'Pruefpad', mapping: 'standard', connected: true, axes: [.03, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) }; navigator.getGamepads = () => [g]; document.hasFocus = () => true; $('check15').children[2].click(); bild(3); });
     await seite.waitForFunction(() => check15.pad?.rest > .02); assert.equal(await seite.evaluate(() => { pad.buttons[1].pressed = pad.buttons[0].pressed = true; pad.axes = [1, 0, 0, 0]; bild(5); return mode; }), 'probe', 'B schliesst den Test'); await seite.waitForFunction(() => check15.pad.down.size === 2);

@@ -127,7 +127,7 @@ function drawMural15(g,{mask,fields},wide=2048,high=512){
   g.fillStyle='#8d80a8';g.textAlign='center';g.textBaseline='middle';g.font='118px Display,"Arial Narrow",sans-serif';g.fillText('FREIE WAND',W/2,H15/2-24);
   g.font='46px Display,"Arial Narrow",sans-serif';g.fillText('Nachts mit Nia und Leo',W/2,H15/2+64)
  }
- if(fields===7){g.fillStyle='#fff';g.strokeStyle=ink;g.lineWidth=6;g.textAlign='right';g.textBaseline='alphabetic';g.font='30px Display,"Arial Narrow",sans-serif';for(const f of ['strokeText','fillText'])g[f]('NIA + LEO + DU',W-22,H15-14)}
+ if(fields===7){g.fillStyle='#fff';g.strokeStyle=ink;g.lineWidth=6;g.textAlign='center';g.textBaseline='alphabetic';g.font='30px Display,"Arial Narrow",sans-serif';for(const f of ['strokeText','fillText'])g[f]('NIA + LEO + DU',1012,H15-20)}
  g.restore()
 }
 /** Brings the wall up to date. Called whenever stars were read or a field is finished. */

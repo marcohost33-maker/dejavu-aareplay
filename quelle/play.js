@@ -336,7 +336,7 @@ function settle15(dt){
  s.time=yaw===s.yaw&&pitch===s.pitch&&P.k==='idle'&&!P.mode&&!i.x&&!i.z&&!i.jump&&!night&&!writing&&P.show<=0?s.time+dt:0;s.yaw=yaw;s.pitch=pitch
 }
 function frame(ms){
- requestAnimationFrame(frame);if(!due13(ms))return;let dt=last?clamp((ms-last)/1000,0,.125):0;last=ms;
+ requestAnimationFrame(frame);if(!due13(ms))return;const gap=last?(ms-last)/1000:0;let dt=clamp(gap,0,.125);last=ms;
  if(inkQueue.length&&!document.hidden)drawQueue(8);
  let pad=padInput(dt);if(mode==='game'&&!writing){aimStick(dt);followStep13(dt)}if(!['studio','game','home'].includes(mode)||document.hidden){rest13(dt);return}
  if(mode==='game'){
@@ -356,7 +356,7 @@ function frame(ms){
   }
  }
  if(mode==='studio'){at+=dt*(half?.5:1);if(spin)look+=dt*.73}
- if(mode==='game')settle15(dt);const skip=adapt(dt);if(mode==='game'&&free&&!night&&!P.race&&!writing)learnTick13(dt);
+ if(mode==='game'){settle15(dt);if(gap>0&&gap<1)tally15(gap)}const skip=adapt(dt);if(mode==='game'&&free&&!night&&!P.race&&!writing)learnTick13(dt);
  clock+=dt;
  if(mode!=='game'){draw(dt);return}
  foley12();if(skip)return;

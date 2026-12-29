@@ -28,7 +28,11 @@ test('Lichterkette: das Licht holt die naechste freie Streife an den Ort und nur
  const vorher=gesagt.length;advance14(n);assert.equal(gesagt.length,vorher);
  stell(-60,160);let nah=99,zurueck=null;for(let k=0;k<60*20;k++){for(const g of n.guards)sense10(g,P,.05);radio14(n,.05);nah=min(nah,hypot(n.guards[0].x-q.lure.x,n.guards[0].z-q.lure.z));if(zurueck===null&&!n.guards[0].order&&!n.guards[0].path&&!n.guards[0].watch)zurueck=k*.05}
  assert(nah<3,'kommt nicht: '+nah);assert(zurueck&&zurueck<45,'geht nicht zurueck: '+zurueck);assert.equal(n.calls,0,'ein Licht ist kein Funkruf');
- // Wer gerade etwas verfolgt, ruft oder unterwegs ist, laesst sich nicht ablenken.
+ // Ist die Streife noch zu einem Licht unterwegs, kehrt sie fuer das naechste um. Wo niemand kommt, steht das auch nicht da.
+ n=nacht('licht',1);n.guards=[n.guards[0]];n.guards[0].x=-120;n.guards[0].z=100;stell(q.x,q.z);advance14(n);assert.match(gesagt.at(-1),/Licht an · Streife kommt · Noch 3/);
+ const strasse=licht.spots.find(s=>s.name==='Strasse');stell(strasse.x,strasse.z);advance14(n);assert.deepEqual([n.guards[0].order.x,n.guards[0].order.z],[strasse.lure.x,strasse.lure.z],'kehrt nicht um');assert.match(gesagt.at(-1),/Streife kommt · Noch 2/);
+ n=nacht('licht',1);n.guards.forEach(g=>g.watch=9);stell(q.x,q.z);advance14(n);assert.equal(gesagt.at(-1),'Licht an · Noch 3');
+ // Wer gerade etwas verfolgt, ruft oder auf einen Funkruf hin unterwegs ist, laesst sich nicht ablenken.
  n=nacht('licht',1);n.guards[0].watch=1;n.guards[1].call={t:0};stell(q.x,q.z);advance14(n);assert(!n.guards[0].order&&!n.guards[1].order,'beschaeftigte Streife abgelenkt');
  // Alle vier Lichter fuehren zu Nia, in jeder Reihenfolge.
  n=nacht('licht',1);n.guards=[];for(const i of [3,1,0,2]){const s=licht.spots[i],g=townSurface(s.x,s.z,s.roof?100:map.ground(s.x,s.z)+1.2);P={...blank(),x:s.x,s:-s.z,y:g.y,wallT:0,surface:g.type,ground:true};assert.equal(n.step,1);advance14(n)}assert.equal(n.step,2)
@@ -50,8 +54,8 @@ test('Morgenbild: Spruehen nur im Stehen, laut, und was gemalt ist, bleibt', () 
 
 test('Letzter Blick: laeuft zu Ende, auch wenn jemand wegläuft, und keine Streife stoert', () => pruefe(() => {
  const q=posts14.find(p=>p.key==='morgen').steps[3].spots[0],n=nacht('morgen',3),g=townSurface(q.x,q.z,100);P={...blank(),x:q.x,s:-q.z,y:g.y,wallT:0,surface:'Dach',ground:true};
- n.guards.forEach(w=>{w.x=q.x+3;w.z=q.z+9;w.angle=PI;w.level=.5});lauf(20);assert(n.view>0);const [x,z]=[P.x,P.s];P.x-=6;P.y=map.ground(P.x,-P.s);let k=0;while(night&&k++<900){const g=n.guards[0];g.x=P.x+2;g.z=-P.s;g.angle=-PI/2;lauf(1)}
- assert(fertig&&fertig*H>3.2&&fertig*H<4,'Dauer '+fertig*H);assert.equal(n.caught,0)
+ n.guards.forEach(w=>{w.x=q.x+3;w.z=q.z+9;w.angle=PI;w.level=.5});n.guards[0].call={t:.1,gap:0,to:1};lauf(20);assert(n.view>0);const [x,z]=[P.x,P.s];P.x-=6;P.y=map.ground(P.x,-P.s);let k=0;while(night&&k++<900){const g=n.guards[0];g.x=P.x+2;g.z=-P.s;g.angle=-PI/2;lauf(1)}
+ assert(fertig&&fertig*H>3.2&&fertig*H<4,'Dauer '+fertig*H);assert.equal(n.caught,0);assert.equal(n.broken+n.calls,0,'ein Funkruf stoert');assert(!gesagt.some(t=>/Funk/.test(t)),gesagt.join())
 }));
 
 test('Freie Wand: fest, erreichbar, nicht im Weg', () => pruefe(() => {

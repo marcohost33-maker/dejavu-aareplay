@@ -16,13 +16,13 @@ Eine Geschichte über fünf Nächte, eine Figur mit Gewicht und Blick, Stiftneig
 
 ### Geändert
 
-- Bewegung: Die Figur lehnt sich beim Anlaufen und Bremsen, legt sich in die Kurve und tritt beim Anhalten nach, statt in den Stand zu rutschen. Dabei drehen die Gelenke höchstens 540 statt 1690 Grad je Sekunde. Wege und Tempo sind gleich geblieben.
+- Bewegung: Die Figur lehnt sich beim Anlaufen und Bremsen, legt sich in die Kurve und tritt beim Anhalten nach, statt in den Stand zu rutschen. Bei einer Wende aus dem Sprint dreht der Rumpf nicht einmal halb so schnell wie vorher, der Ruck ist weg. Wege und Tempo sind gleich geblieben.
 - Aus der *Nachtpost* mit der Mappe ist die *Skizzenpost* geworden, die erste der fünf Nächte. Ihre Sterne und Bestzeiten bleiben.
 - Nach dem Stromsparen kommt das flüssige Bild schneller zurück: im Mittel nach 26 statt 184 Sekunden, im schlimmsten Fall nach 36 statt 466. Gemessen an nachgestellten Geräten.
 
 ### Behoben
 
-- Beim Klettern an Hausecken tauchten die Hände bis 19 cm in die Wand. Jetzt bleiben sie davor.
+- Beim Klettern an Hausecken und beim Sprung an die Wand tauchten die Hände ein, im schlimmsten gemessenen Fall 28 cm tief. Jetzt bleiben sie davor.
 - Die Bauprüfung lehnt Funktionsnamen ab, die in zwei Modulen vorkommen. Der zweite hätte den ersten still ersetzt.
 
 ## R14 · 2026-12-29

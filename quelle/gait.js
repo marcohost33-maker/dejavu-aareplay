@@ -5,7 +5,7 @@
 // push: how strongly a change of speed tips the body, stiff and damp: how it swings back. lean, bank: limits forward and sideways.
 // turn, trunk: how fast hips and chest follow the direction. reach, gap: a foot stands at most that far off, and steps from that far.
 const gait15={push:.66,stiff:10.5,damp:.56,lean:.36,bank:.24,turn:24,trunk:12,reach:.42,gap:.055,fall:26};
-const state15=()=>({p:null,vx:0,vz:0,lx:0,lz:0,wx:0,wz:0,face:0,trunk:0,stand:0,feet:null,last:null,yaw:0,pitch:0,ex:0,ey:0,eye:null,since:0,calm:0,free:0,see:0});
+const state15=()=>({p:null,vx:0,vz:0,lx:0,lz:0,wx:0,wz:0,face:0,trunk:0,stand:0,back:0,feet:null,last:null,yaw:0,pitch:0,ex:0,ey:0,eye:null,since:0,calm:0,free:0,see:0});
 const wrap15=a=>Math.atan2(sin(a),cos(a));
 const ease15=(dt,k)=>dt?1-Math.exp(-dt*k):1;
 /** Whoever holds on to a wall or a bar is placed by climb.js and course.js. */
@@ -68,7 +68,7 @@ function stand15(a,p,dt,lean){
  });
  if(!rest||!dt)s.feet=null;
  s.stand=s.feet?1:mix(s.stand,0,ease15(dt,g.fall));if(s.stand<.01)s.stand=0;
- let put=null;
+ let put=null;if(!s.stand)s.back=0;
  if(s.feet){
   const off=s.feet.map((f,i)=>{const [x,z]=world(goal[i].x,goal[i].z);return hypot(f.x-x,f.z-z)+.22*abs(wrap15(face-f.turn))+(f.h>.03?1:0)});
   if(!s.feet.some(f=>f.from)){const i=off[1]>off[0]?1:0,f=s.feet[i];if(off[i]>g.gap){f.from={x:f.x,z:f.z,h:f.h,turn:f.turn};f.go=0;f.time=clamp(.13+.26*min(1,hypot(f.x-root.x,f.z-root.z)),.14,.24)}}
@@ -78,13 +78,14 @@ function stand15(a,p,dt,lean){
     f.x=mix(q.x,x,u);f.z=mix(q.z,z,u);f.turn=q.turn+wrap15(face-q.turn)*u;f.h=q.h*(1-u)+sin(PI*f.go)*(.022+.17*wide);
     if(f.go===1){f.from=null;f.h=0}
    }else f.h*=Math.exp(-dt*40);
-   const [x,z]=local(f.x,f.z);return {at:V(x,goal[i].y+f.h,z),turn:wrap15(f.turn-face)}
+   const [x,z]=local(f.x,f.z);// The pose may lift a heel by itself, as when crouching. Only the higher of the two counts.
+   return {at:V(x,max(goal[i].y,.154+f.h),z),turn:wrap15(f.turn-face)}
   });
   s.off=put.map((q,i)=>({d:q.at.clone().sub(goal[i]),turn:q.turn}))
  }else if(s.stand&&s.off)put=goal.map((q,i)=>({at:q.clone().addScaledVector(s.off[i].d,s.stand),turn:s.off[i].turn*s.stand}));
  if(put){
   // Leaning back over planted feet moves the hips a little, too.
-  hip.position.z+=.12*lean*s.stand;hip.updateMatrix();
+  s.back=mix(s.back,.12*lean,ease15(dt,14));hip.position.z+=s.back*s.stand;hip.updateMatrix();
   const back=hip.matrix.clone().invert();let drop=0;
   sides.forEach((f,i)=>{const t=put[i].at.clone().applyMatrix4(back).sub(f.thigh.position),L=.9985*(abs(f.shin.position.y)+abs(f.foot.position.y));drop=max(drop,-t.y-sqrt(max(0,L*L-t.x*t.x-t.z*t.z)))});
   hip.position.y-=min(.3,max(0,drop));

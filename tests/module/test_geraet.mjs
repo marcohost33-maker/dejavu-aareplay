@@ -2,7 +2,7 @@ import test from 'node:test';
 import { rechne } from './laden.mjs';
 
 const rohr = `let sound=true,audioCtx=null,free=false,town=null,dyn=1,built15={ms:0,long:0},pace13={now:0},rung13=0,stufe=2;const PI=Math.PI,TAU=2*PI,max=Math.max,min=Math.min,abs=Math.abs,hypot=Math.hypot,document={title:'Deja Vu Aareplay R15 · Test'},navigator={userAgent:'Mozilla/5.0 (Probe)',maxTouchPoints:5};
- const lightNames13=['Ohne','Schatten','Leuchten'],mid13=a=>a.slice().sort((x,y)=>x-y)[a.length>>1],level13=()=>stufe,advice13=()=>1,innerWidth=800,innerHeight=360,devicePixelRatio=2.75,fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')+'.00',lean15=e=>e.altitudeAngle??null;
+ const lightNames13=['Ohne','Schatten','Leuchten'],mid13=a=>a.slice().sort((x,y)=>x-y)[a.length>>1],level13=()=>stufe,advice13=()=>1,innerWidth=800,innerHeight=360,devicePixelRatio=2.75,fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')+'.00',lean15=e=>e.altitudeAngle??null,cos15=Math.cos,performance={now:()=>0};
  const run15={ms:new Uint32Array(126),time:0,level:[0,0,0],moves:0,rung:-1};`;
 const ALLE = { vorspann: rohr };
 const pruefe = f => rechne(['bench'], `()=>(${f})()`, ALLE);
@@ -23,8 +23,11 @@ test('Geraetetest: Finger zaehlen, Takt aus den echten Zeitpunkten, Druck und Wi
 
 test('Geraetetest: Controller in Ruhe und in Bewegung, Wechsel des Controllers beginnt von vorn', () => pruefe(() => {
  const t={},g={id:'A',mapping:'standard',axes:[.05,.02,0,0],buttons:[{pressed:false},{pressed:false}]};
- grip15(t,g);g.axes=[.9,.1,0,0];g.buttons[1].pressed=true;grip15(t,g);g.axes=[0,0,0,.12];g.buttons[1].pressed=false;grip15(t,g);
- assert(t.std&&t.down.size===1&&abs(t.rest-.12)<1e-9&&t.reach>.9);
+ // Ein Stick ohne Drift, langsam einmal ganz herum gedreht: Unterwegs hat er jeden Wert, in Ruhe nur seinen.
+ let ms=0;const bild=(axes,druck=false,n=1)=>{while(n--){g.axes=axes;g.buttons[1].pressed=druck;grip15(t,g,ms+=16)}};
+ bild([.05,.02,0,0],false,60);for(let k=0;k<=40;k++)bild([.05+.95*k/40,.02,0,0],k===20);for(let k=0;k<60;k++)bild([cos15(k/60*TAU),Math.sin(k/60*TAU),0,0]);for(let k=40;k>=0;k--)bild([.05+.95*k/40,.02,0,0]);bild([.05,.02,0,0],false,60);
+ assert(t.std&&t.down.size===1&&abs(t.rest-hypot(.05,.02))<1e-9&&t.reach>=1,'Ruhe '+t.rest);
+ bild([0,0,0,.12],false,60);assert(abs(t.rest-.12)<1e-9,'Drift nicht erkannt: '+t.rest);
  grip15(t,{id:'B',mapping:'',axes:[1,0,0,0],buttons:[]});assert.deepEqual([t.std,t.down.size,t.rest],[false,0,null]);check15.pad=t;assert.match(report13().join('|'),/Controller: B · Belegung unbekannt · 0 von 0 Tasten gedrückt · Stick bis 1,00, in Ruhe –/)
 }));
 

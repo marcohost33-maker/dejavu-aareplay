@@ -28,11 +28,14 @@ function feel15(t,e,now){
 }
 const rate15=s=>s.steps?Math.round(1000*s.steps/s.span):0;
 /** One look at a controller. Drift is what the sticks report while nobody touches them. */
-function grip15(t,g){
- if(t.id!==g.id)Object.assign(t,{id:g.id,std:g.mapping==='standard',axes:g.axes.length,keys:g.buttons.length,rest:null,reach:0,down:new Set(),rumble:!!g.vibrationActuator});
+function grip15(t,g,now=performance.now()){
+ if(t.id!==g.id)Object.assign(t,{id:g.id,std:g.mapping==='standard',axes:g.axes.length,keys:g.buttons.length,rest:null,reach:0,now:null,down:new Set()});
  g.buttons.forEach((b,i)=>{if(b.pressed)t.down.add(i)});
- const out=[0,2].map(i=>hypot(g.axes[i]||0,g.axes[i+1]||0));t.reach=max(t.reach,...out);t.now=out;
- if(max(...out)<.3)t.rest=max(t.rest??0,...out);
+ const out=[0,2].map(i=>hypot(g.axes[i]||0,g.axes[i+1]||0));t.reach=max(t.reach,...out);
+ // On its way out and back a stick passes every value. It rests where it stays the same for a while.
+ if(!t.now||max(...out.map((v,i)=>abs(v-t.now[i])))>.02||max(...out)>=.4){t.now=out;t.since=now}
+ else if(now-t.since>400)t.rest=max(t.rest??0,...out);
+ t.live=out;
  return t
 }
 const tones15=[['Tief',120],['Halbtief',300],['Mitte',800],['Hoch',2500],['Schritte',0],['Funkruf',0]];
@@ -95,13 +98,15 @@ function deviceTest13(){
   if(!inTown){tell('Hier gibt es noch nichts zu messen.');return}
   if(c.pic){tell(report13().find(l=>l.startsWith('Empfehlung')));again.disabled=false;return}
   tell('Startet …');
-  measure13(s=>{if(c.part===0&&note.isConnected)tell(s)}).then(r=>{
-   if(!note.isConnected)return;if(r)c.pic=r;if(c.part===0){again.disabled=false;tell(r?report13().find(l=>l.startsWith('Empfehlung')):'Messung abgebrochen.')}
+  // Coming back to this page starts a new run and ends the old one, which then has nothing to say any more.
+  const run=(probe13.run||0)+1;
+  measure13(s=>{if(c.part===0&&note.isConnected&&run===probe13.run)tell(s)}).then(r=>{
+   if(!note.isConnected)return;if(run!==probe13.run)return;if(r)c.pic=r;if(c.part===0){again.disabled=false;tell(r?report13().find(l=>l.startsWith('Empfehlung')):'Messung abgebrochen.')}
    sum();if(r&&c.part===0)copy.focus({preventScroll:true})
   },e=>{console.warn(e);if(note.isConnected&&c.part===0){tell('Messung nicht möglich.');again.disabled=false}})
  },()=>{
   pane.innerHTML='<canvas id="pad15" width="1200" height="420" role="img" aria-label="Feld zum Ausprobieren"></canvas>';again.disabled=false;
-  const cv=$('pad15'),g=cv.getContext('2d'),t=c.touch??={},at=new Map(),tones=['#6ffff6','#ff7fb0','#daff61','#ffd23a','#a99cff'];g.fillStyle='#130e27';g.fillRect(0,0,1200,420);g.lineCap='round';
+  const cv=$('pad15'),g=cv.getContext('2d'),t=c.touch??={},at=new Map(),tones=['#6ffff6','#ff7fb0','#daff61','#ffd23a','#a99cff'];for(const s of Object.values(t))s.on.clear();g.fillStyle='#130e27';g.fillRect(0,0,1200,420);g.lineCap='round';
   const words=()=>{const f=t.touch,p=t.pen;tell(p?'Stift erkannt'+(p.press.size>2?', Druck auch':'')+(p.flat!==null&&p.steep-p.flat>.1?', Neigung auch':'')+'. Drück fest und leicht, halt ihn steil und flach.':!f?'Leg drei Finger gleichzeitig auf und zieh. Mit Stift: fest, leicht, steil und flach.':f.most<3?f.most+' gleichzeitig. Leg drei Finger auf.':f.most+' gleichzeitig. Das genügt für Laufen, Blick und Sprung.')};
   const on=e=>{
    if(e.type==='pointermove'&&!at.has(e.pointerId))return;e.preventDefault();if(e.type==='pointerdown')try{cv.setPointerCapture(e.pointerId)}catch{}
@@ -118,7 +123,7 @@ function deviceTest13(){
    let g;try{g=[...navigator.getGamepads?.()||[]].find(v=>v?.connected)}catch{}
    if(g)grip15(t,g);if(n++%12===0){
     tell(!g?'Verbinde einen Controller und drück eine Taste.':!t.std?'Erkannt, aber mit unbekannter Belegung. Das Spiel kann ihn nicht lesen.':(t.rest??0)>.17?'Erkannt. Ein Stick meldet in Ruhe mehr, als das Spiel überhört.':'Erkannt. Drück alle Tasten und dreh beide Sticks einmal ganz herum.');
-    live.textContent=g?t.down.size+' von '+t.keys+' Tasten · Sticks '+t.now.map(v=>de15(v,2)).join(' und ')+' · Start-Taste geht zurück':'';sum()
+    live.textContent=g?t.down.size+' von '+t.keys+' Tasten · Sticks '+t.live.map(v=>de15(v,2)).join(' und ')+' · Start-Taste geht zurück':'';sum()
    }
    requestAnimationFrame(look)
   })()

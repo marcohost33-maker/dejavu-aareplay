@@ -66,6 +66,25 @@ test('Gewicht: eine Wende dreht den Koerper in Bildern statt in einem Ruck, der 
  assert.ok(r.hinten > .04, 'bremst nicht vor der Wende'); assert.ok(r.bank > .04 && r.bank < .3, 'legt sich nicht in die Kurve: ' + r.bank);
 });
 
+test('Gewicht: beim Anhalten springt kein Knie, weder aus dem Sprint noch aus der Hocke auf dem Dach', t => {
+ const r = los(() => {
+  const aus={};let seed=9;const R=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+  for(const [art,x0,z0,bild] of [['sprint',240,-262,1],['hocke Doppelgiebel',-130.43,149,2],['hocke Kiosk',-118,83,2]]){
+   const a=aus[art]={n:0,knie:0};
+   for(let n=0;n<50;n++){
+    stelle(x0+R()*3,z0+R()*3);const w=R()*TAU,lang=(art==='sprint'?90:20)+(R()*50|0)*2,low=art!=='sprint';let vor=null;
+    for(let i=0;i<lang+80;i++){
+     exploreStep(i<lang?{x:cos(w),z:sin(w),low,sprint:!low}:{low});if(i%bild)continue;zeichne(bild*H);if(!P.ground||P.mode){vor=null;continue}
+     const k=actor.body14.sides.map(s=>b.worldToLocal(s.shin.getWorldPosition(V())));if(vor&&i>=lang){a.n++;a.knie=max(a.knie,...k.map((v,j)=>v.distanceTo(vor[j])))}vor=k
+    }
+   }
+  }
+  return aus
+ });
+ t.diagnostic(JSON.stringify(r));
+ for (const [art, a] of Object.entries(r)) { assert.ok(a.n > 500, art + ': Proben ' + a.n); assert.ok(a.knie < .055, art + ': ein Knie springt ' + (100 * a.knie).toFixed(1) + ' cm in einem Bild'); }
+});
+
 test('Gewicht: im Stand bleibt die Haltung die alte, auf Daechern stehen beide Sohlen auf', t => {
  const r = los(() => {
   // Ohne Bewegung und ohne Blick aendert die Schicht nichts, auch nach vielen Bildern.

@@ -150,17 +150,21 @@ test('Geschichte: gesperrte Naechte, Wandbild waechst, Felder spruehen, letzter 
     const felder = await seite.evaluate(() => {
       const hin = q => { const g = base14(q); P = { ...blank(), x: q.x, s: -q.z, y: g.y, wallT: 0, ground: true, surface: g.type, safe: P.safe }; };
       const p = post14(); night.grace = 99; hin(p.steps[0].spots[0]); exploreStep({}); tick10(); const aus = [night.step];
-      hin(p.steps[1].spots[0]); for (let i = 0; i < 180; i++) { exploreStep({}); tick10(); } bild(2); aus.push(working15(P), /%/.test($('goal10').textContent));
-      for (let f = 0; f < 3; f++) { hin(p.steps[1].spots[f]); for (let i = 0; i < 500 && !(night.got >> f & 1) && night.step === 1; i++) { exploreStep({}); tick10(); } }
-      aus.push(night.step); hin(p.steps[2].spots[0]); exploreStep({}); tick10(); aus.push(night.step); hin(p.steps[3].spots[0]); for (let i = 0; i < 4; i++) { exploreStep({}); tick10(); } bild(2);
+      hin(p.steps[1].spots[0]); for (let i = 0; i < 180; i++) { exploreStep({}); tick10(); } bild(2); aus.push(working15(P), /%/.test($('goal10').textContent), mural15.key);
+      for (let f = 0; f < 3; f++) { hin(p.steps[1].spots[f]); for (let i = 0; i < 500 && !(night.got >> f & 1) && night.step === 1; i++) { exploreStep({}); tick10(); } if (f === 0) { const k = mural15.key; aus.push(k); } }
+      aus.push(night.step, mural15.key); hin(p.steps[2].spots[0]); exploreStep({}); tick10(); aus.push(night.step); hin(p.steps[3].spots[0]); for (let i = 0; i < 4; i++) { exploreStep({}); tick10(); } bild(2);
       aus.push(night.view > 0, $('hud').classList.contains('view15'), getComputedStyle($('touch')).visibility === 'hidden' || getComputedStyle($('touch')).display === 'none' || getComputedStyle($('touch')).opacity === '0'); return aus;
     });
-    assert.deepEqual(felder, [1, true, true, 2, 3, true, true, true]);
+    assert.deepEqual(felder, [1, true, true, '15.0', '15.1', 2, '15.7', 3, true, true, true], 'die Wand waechst mit jedem Feld');
     // Waehrend des Blicks tut keine Taste etwas. Danach kommt der Schluss von selbst.
     const ort = await seite.evaluate(() => [P.x, P.s]); await seite.keyboard.down('w'); assert.equal(await seite.evaluate(() => { for (let k = 0; k < 400 && mode === 'game'; k++) bild(1, 1000 / 30); return mode; }), 'finish'); await seite.keyboard.up('w');
     assert(await seite.evaluate(([x, s]) => Math.hypot(P.x - x, P.s - s), ort) < .3, 'laeuft waehrend des Blicks');
     assert.equal(await seite.evaluate(() => $('hud').classList.contains('view15')), false); assert.equal(await seite.locator('.choices .major').textContent(), 'Freilauf');
     assert.deepEqual(await seite.evaluate(() => { const b = done15(); return [b.mask, count15()]; }), [31, 5]);
+    // Wer die Nacht verlaesst oder neu beginnt, laesst nichts Halbes an der Wand zurueck.
+    const danach = await seite.evaluate(() => { delete nights14.morgen; localStorage.setItem(nightKey14, JSON.stringify(nights14)); const aus = [], male = () => { start10('morgen'); night.grace = 99; night.step = 1; const q = post14().steps[1].spots[1], g = base14(q); P = { ...blank(), x: q.x, s: -q.z, y: g.y, wallT: 0, ground: true, surface: g.type, safe: P.safe }; for (let i = 0; i < 500 && !night.got; i++) { exploreStep({}); tick10(); } aus.push(mural15.key); };
+      male(); leave10(); aus.push(mural15.key); male(); start10('morgen'); aus.push(mural15.key); change('home'); return aus; });
+    assert.deepEqual(danach, ['15.2', '15.0', '15.2', '15.0']);
   });
 });
 
