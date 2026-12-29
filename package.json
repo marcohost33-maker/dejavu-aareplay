@@ -1,0 +1,10 @@
+{
+  "name": "dejavu-aareplay",
+  "private": true,
+  "description": "Nur Werkzeuge fuer die Pruefungen. Das Spiel selbst braucht keine Pakete.",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "devDependencies": {
+    "axe-core": "4.12.1",
+    "playwright": "1.63.0"
+  }
+}

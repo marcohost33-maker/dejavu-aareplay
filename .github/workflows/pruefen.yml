@@ -1,0 +1,105 @@
+name: Prüfen
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+# Bewusst ohne concurrency: bricht ein neuer Push den alten Lauf ab, meldet der Sammeljob dort einen Fehler, den es
+# nicht gab. So bekommt jeder Stand sein eigenes, echtes Ergebnis.
+jobs:
+  pruefen:
+    name: pruefen
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
+      - name: Neubau bytegleich
+        run: python3 -B quelle/build.py --pruefen
+      - name: CSP-Hashes und Prüfsumme
+        run: |
+          node tools/pruefen.mjs
+          sha256sum --check --strict SHA256SUMS.txt
+      - name: Rechenmodule
+        run: |
+          # Ohne passende Dateien meldet node --test Erfolg mit null Tests. Deshalb zuerst zaehlen.
+          test "$(ls tests/module/test_*.mjs | wc -l)" -ge 15
+          node --test "tests/module/test_*.mjs"
+      - name: Rauchtest in Chromium
+        env:
+          DVA_WEBGL: pflicht
+        run: |
+          npm ci --ignore-scripts
+          npx playwright install --with-deps --only-shell chromium
+          node --test tests/browser.test.mjs
+      - name: Härtung (Spielstände, Speicher, Eingaben)
+        run: node --test tests/haertung.test.mjs
+  browser:
+    name: Rauchtest ${{ matrix.browser }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
+    env:
+      DVA_BROWSER: ${{ matrix.browser }}
+      DVA_WEBGL: pflicht
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
+      # Mit Bildschirm aus dem Speicher, weil beide Browser ohne Bildschirm kein WebGL anbieten.
+      - name: Spieldatei pruefen
+        run: |
+          npm ci --ignore-scripts
+          npx playwright install --with-deps "$DVA_BROWSER"
+          xvfb-run -a node --test tests/browser.test.mjs
+  # Prueft die Pruefungen: jeder eingebaute Fehler muss genau den Test rot machen, der ihn finden soll.
+  gegenprobe:
+    name: Gegenprobe ${{ matrix.teil }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        teil: ['1/2', '2/2']
+    env:
+      DVA_TEIL: ${{ matrix.teil }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
+      - name: Eingebaute Fehler finden
+        run: |
+          npm ci --ignore-scripts
+          npx playwright install --with-deps --only-shell chromium
+          node tests/gegenprobe.mjs
+  # Ein einziger Name fuer den Schutz von main, auch wenn sich die Liste der Laeufe aendert. always() statt !cancelled():
+  # ein uebersprungener Lauf gaelte beim Schutz als bestanden.
+  ergebnis:
+    name: Alles geprüft
+    if: always()
+    needs: [pruefen, browser, gegenprobe]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - name: Alle Läufe grün
+        env:
+          LAEUFE: ${{ toJSON(needs) }}
+        run: |
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<< "$LAEUFE"
+          schlecht=$(jq -r 'to_entries | map(select(.value.result != "success") | "\(.key) \(.value.result)") | join(", ")' <<< "$LAEUFE")
+          if [ -n "$schlecht" ]; then echo "::error::Nicht bestanden: $schlecht (cancelled = abgebrochen, kein Testfehler)"; exit 1; fi

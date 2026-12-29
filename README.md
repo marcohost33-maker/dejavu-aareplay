@@ -1,0 +1,117 @@
+<h1 align="center">DÉJÀ VU · Aareplay</h1>
+
+<p align="center"><b><a href="https://github.com/marcohost33-maker/dejavu-aareplay/blob/main/DEJA_VU_Aareplay_R11_1.html">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version R11.1 · Vorschau</p>
+<p align="center"><sub>Eine Datei · läuft offline · ohne Konto · sendet keine Daten</sub></p>
+
+<p align="center"><img src="docs/titel.webp" alt="Hauptmenü: Déjà Vu mit blauer Cap und Sprühdose vor der nächtlichen Stadt am Fluss" width="860"></p>
+
+Es ist Nacht an der Aare, und die Stadt gehört dir. Du bist **Déjà Vu**, Writer mit blauer Cap: Du kletterst an Fassaden hoch, hangelst an der Dachkante entlang, springst über die Gassen und lässt Rolltore in Farbe aufgehen. Nia wartet am Kiosk mit einem Auftrag, Leo ein paar Gassen weiter auf die Skizzen. Dazwischen drehen Wachen ihre Runden. Hier gewinnt, wer leise ist und gute Wege findet. Gekämpft wird nicht.
+
+<p align="center"><img src="docs/nachtpost.webp" alt="Nachtpost: Déjà Vu hängt an der Dachkante, das Radar zeigt noch 8 Meter bis zum Kioskdach" width="860"></p>
+
+## Was dich erwartet
+
+| | |
+|---|---|
+| 🌙 **Nachtpost** | Sprich mit Nia, hol die Mappe vom Dach und bring sie Leo. Die Wachen sehen und hören dich, suchen dort, wo sie dich zuletzt bemerkt haben, und kehren dann auf ihre Runde zurück. Nias Funk zeigt dir einen Weg, du kannst ihn abschalten. |
+| 🎨 **Spraytour** | Vier Rolltore, zwei Originalgraffiti, freie Reihenfolge. Das Radar führt dich hin. Am Ende sicherst du ein Plakat mit den gesprühten Motiven als Bild. |
+| 🏙️ **Freie Stadt** | 145 Häuser und zwei Brücken am Fluss. Lauf, klettere und erkunde ohne Zeitdruck. |
+| ✏️ **Atelier** | Zeichne eigene Tags mit vier Ebenen, Gruppen, Rückgängig und sechs Projektplätzen und setze sie im Spiel auf Wand, Dach oder Boden. |
+| ⏱️ **Uferlauf und Giebelsprung** | Zwei kurze Läufe gegen die Uhr, einer über den Steg zur Insel, einer über die Dächer. |
+| 🧗 **Dachtraining und Nachtlauf** | Eine Strecke mit acht Abschnitten zum Üben, mit Lernstopps oder am Stück auf Zeit. |
+
+<p align="center"><img src="docs/spraytour.webp" alt="Spraytour: Ein Rolltor ist zu 80 Prozent mit einem Originalgraffiti besprüht" width="860"></p>
+
+<p align="center"><img src="docs/uferstadt.webp" alt="Freie Stadt: Déjà Vu sprintet nachts den Uferweg entlang" width="860"></p>
+
+*English summary:* A night by the river Aare. You are Déjà Vu, a graffiti writer with a blue cap: climb façades, shimmy along roof edges, leap across alleys and paint roller shutters with two original pieces. Deliver Nia's sketches past patrolling guards by staying quiet; there is no combat. Free roaming among 145 houses, a painting tour, a layered sketchbook for your own tags and timed runs round it off. A single HTML file that runs offline, needs no account and sends no data. The game texts are in German. **The source is visible but not open source, see [LICENSE.md](LICENSE.md).**
+
+## So startest du
+
+1. *HTML herunterladen* öffnen und dort den Knopf *Download raw file* drücken.
+2. Die Datei mit einem aktuellen Browser öffnen. Es ist keine Installation nötig, nur JavaScript muss aktiv sein. Der erste Aufbau der Stadt dauert ein paar Sekunden.
+   - Auf iPhone und iPad zeigt die Vorschau der Dateien-App kein JavaScript. Dort braucht es eine App, die HTML-Dateien mit JavaScript ausführt. Am einfachsten spielst du am Computer oder auf einem Android-Gerät.
+3. Für den Einstieg **Nachtpost** wählen. Wer zuerst üben will, nimmt **Dachtraining**.
+
+## Steuerung
+
+<p align="center"><img src="docs/handy.webp" alt="Auf dem Telefon: zwei Steuersticks und sechs Tasten um das Spielbild" width="720"></p>
+
+| Aktion | Tastatur und Maus | Touch | Gamepad |
+|---|---|---|---|
+| Laufen | **W A S D** oder Pfeile | linker Stick | linker Stick |
+| Schleichen | **C** halten | linken Stick nur leicht schieben oder *Leise* | **B** halten |
+| Sprinten | **Umschalt** | linken Stick bis zum Rand | **RT** halten |
+| Umsehen | im Bild ziehen | rechter Stick | rechter Stick |
+| Kamera ausrichten | **F** | in Nachtpost und Spraytour auf das Radar tippen | rechten Stick drücken |
+| Springen, Wandkick | **Leertaste** | *Sprung* | **A** |
+| Klettern | vorwärts an die Wand springen | ebenso | ebenso |
+| An der Kante | seitwärts hangeln, vorwärts hochziehen, **C** lässt los | ebenso, *Tief* lässt los | ebenso, **B** lässt los |
+| Weich landen | kurz vor dem Boden **C** | kurz vorher *Tief* | kurz vorher **B** |
+| Sprühen, benutzen | **E** | *Spray* | **X** |
+| Atelier öffnen | **T** | *Stift* | **RB** |
+| Seitenschritt | **Q** | *Schritt* | **LB** |
+| Stadtkarte | **M** | *Karte* | – |
+| Zur letzten sicheren Stelle (nicht in der Nachtpost) | **R** | über *Pause* | **Y** |
+| Pause | **Esc** oder **P** | Pausenknopf | **Start** |
+
+Unter *Optionen* spiegelst du die beiden Sticks, änderst Blicktempo und Deckkraft, schaltest Klangeffekte, Balancierhilfe und die ruhige Kamera und wechselst ins Vollbild. Dort wählst du auch die Grafikstufe und siehst, ob gerade die Grafikkarte oder der Prozessor zeichnet.
+
+## Leise durch die Nacht
+
+- Schleichen macht am wenigsten Lärm, Sprinten am meisten. Eine Landung hört man weit, eine abgefederte kaum.
+- Über dem Kopf einer Wache siehst du, ob sie aufmerksam wird. Dann um eine Hausecke oder aufs Dach (über die niedrigen Gartenmauern sieht sie hinweg): Sie kennt nur den Ort, an dem sie dich zuletzt gesehen oder gehört hat.
+- Vom Hören allein wirst du nicht erwischt, aber sie kommt nachsehen.
+- Wirst du entdeckt, geht es an der letzten Zwischenstation weiter.
+
+## Dein Atelier
+
+<p align="center"><img src="docs/atelier.webp" alt="Atelier: ein Tag aus vier Ebenen mit den Buchstaben DV" width="860"></p>
+
+Mit dem Stift öffnest du das Blatt: Tag-Stift, Pinsel, Sprühdose und Radierer, vier Ebenen, Auswahl zum Drehen, Vergrössern und Umfärben, auch für mehrere Striche zugleich. *Vorschau im Spiel* zeigt dein Motiv auf der Wand, bevor du es setzt. *PNG* sichert ein transparentes Bild, *Datei sichern* die bearbeitbare Zeichnung. **Was du zeichnest, gehört dir.**
+
+Das Spiel malt auf virtuelle Tore. Echte Wände bitte nur mit Erlaubnis.
+
+## Spielstand und Datenschutz
+
+Das Spiel schickt nichts ins Netz. Eine Sicherheitsrichtlinie in der Datei untersagt dem Browser zusätzlich, etwas nachzuladen oder per Skript abzurufen. Es gibt weder Konto noch Werbung noch Zählung. Fortschritt, Zeichnungen und Bestzeiten liegen nur im Speicher deines Browsers.
+
+Eine neue Version ist für den Browser oft eine neue Datei mit eigenem Speicher. Sichere deshalb vor einem Wechsel in der Stadt unter *Pause → Spielstand* eine Datei und öffne sie in der neuen Version wieder.
+
+## Stand und Grenzen
+
+Dies ist eine Vorschau. Ehrlich gesagt gehört dazu:
+
+- Geprüft wird automatisch in Browsern ohne echte Grafikkarte. **Auf echten Telefonen, mit echten Controllern und Druckstiften ist das Spiel noch nicht abgenommen.**
+- Auf schwachen Geräten kann es ruckeln. In der letzten Messung der Fassung R11 brauchte ein Bild bei reiner Prozessorgrafik und 800 × 456 Bildpunkten im Median 41 ms, etwa jedes zwanzigste 229 ms oder mehr.
+- Der Ton besteht erst aus kurzen Klangeffekten, Musik und Stadtgeräusche fehlen.
+- Das Atelier braucht Maus, Finger oder Stift und lässt sich nicht nur mit der Tastatur bedienen.
+
+Was als Nächstes kommt, steht in der [ROADMAP](ROADMAP.md), was sich geändert hat, im [CHANGELOG](CHANGELOG.md).
+
+## Echtheit prüfen
+
+Die Prüfsumme der Spieldatei steht in [SHA256SUMS.txt](SHA256SUMS.txt).
+
+```sh
+sha256sum --check SHA256SUMS.txt                                   # Linux, Git Bash
+```
+
+```powershell
+Get-FileHash DEJA_VU_Aareplay_R11_1.html -Algorithm SHA256          # Windows
+```
+
+## Aufbau des Repositorys
+
+| Ordner oder Datei | Inhalt |
+|---|---|
+| `DEJA_VU_Aareplay_R11_1.html` | das fertige Spiel |
+| `quelle/` | Quelltext, Bilder und das Bauskript, das daraus bytegleich die Spieldatei erzeugt |
+| `tests/` | Rechentests, Härtungs- und Browsertests und eine Gegenprobe mit eingebauten Fehlern |
+| `tools/pruefen.mjs` | prüft Sicherheitsrichtlinie, Netzadressen, Version und Prüfsummen |
+
+## Rechte
+
+Copyright © 2026 Coworker Research / Coworkerz. **Alle Rechte vorbehalten.** Herunterladen und privat spielen ist erlaubt, alles andere nur mit schriftlicher Zustimmung. Das gilt auch für Code, Bilder, Figuren und Namen sowie für das Training von KI-Systemen. Massgebend ist [LICENSE.md](LICENSE.md).
+
+Die Graffiti und die Spielfigur stammen von Kollegen und werden mit ihrer Erlaubnis nur in diesem Projekt verwendet, siehe [NOTICE.md](NOTICE.md). three.js (MIT) und Barlow Condensed (OFL) behalten ihre eigenen Lizenzen, siehe [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
