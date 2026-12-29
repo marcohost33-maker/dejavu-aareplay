@@ -105,6 +105,7 @@ test('Menue zeigt den Stand und setzt am letzten Ort fort', async () => {
 test('Kamera folgt nach einer Sekunde, haelt beim Umsehen und beim Laufen zur Kamera still', async () => {
   await mit({}, async seite => {
     const r = await seite.evaluate(() => {
+      paint13 = () => {}; // hier zaehlt nur die Rechnung, nicht das Bild
       const los = (taste, f = 170) => { enterTown(3); P.show = 0; const m = [232, -262], g = townSurface(...m, 9); P = { ...blank(), x: m[0], s: -m[1], y: g.y, wallT: 0, safe: [m[0], g.y, -m[1]], surface: g.type }; yaw = 0; pitch = .22; follow13.idle = 0; keys.add(taste); bild(20); const frueh = yaw; bild(f); keys.clear(); return [frueh, yaw]; };
       const aus = {}; aus.seite = los('KeyD'); aus.vor = los('KeyW', 80); aus.zurueck = los('KeyS', 120);
       followCam = false; aus.ohne = los('KeyD'); followCam = true;
@@ -119,6 +120,7 @@ test('Kamera folgt nach einer Sekunde, haelt beim Umsehen und beim Laufen zur Ka
 test('Giebelsprung gelingt nach Anleitung auch mit folgender Kamera', async () => {
   await mit({ breite: 480, hoehe: 270 }, async seite => {
     const r = await seite.evaluate(() => {
+      paint13 = () => {};
       const lauf = folgt => {
         followCam = folgt; startRace(1); bild(1); const h = town.map.homes[35]; let n = 0;
         keys.add('KeyW'); while (n++ < 900 && !(P.ground && P.surface === 'Dach')) { if (!P.mode && P.ground && n > 30 && n % 30 === 0) pressed.add('jump'); keys.add('Space'); bild(1); } keys.clear(); bild(60);
@@ -149,7 +151,7 @@ test('Halbe Drehung: goldene Dosen ueberstehen Menue, Neuladen und Sicherung', a
 const schirme = [[320, 568, 1], [360, 640, 1], [390, 844, 1], [568, 320, 1], [667, 375, 1], [844, 390, 1], [911, 420, 1], [768, 1024, 1], [800, 400, 0], [1366, 768, 0], [1920, 1080, 0]];
 for (const lage of ['frei', 'tour', 'nacht']) test(`Anzeige ueberlappt sich in keiner Groesse: ${lage}`, async () => {
   await mit({ breite: 320, hoehe: 568, touch: true }, async seite => {
-    await seite.evaluate(() => { prefQuality = '0.75'; }); const funde = [];
+    await seite.evaluate(() => { paint13 = () => {}; }); const funde = [];
     for (const [breite, hoehe, finger] of schirme) {
       await seite.setViewportSize({ width: breite, height: hoehe });
       for (const gross of [false, true]) for (const meldung of [false, true]) {
