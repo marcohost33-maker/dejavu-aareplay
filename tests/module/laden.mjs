@@ -9,7 +9,7 @@ const THREE = createRequire(import.meta.url)('../../quelle/three.min.js');
 
 export const quelle = name => readFileSync(new URL(name, QUELLE), 'utf8');
 export const weg = name => JSON.parse(quelle(name + '.json'));
-export const STADT = ['hero', 'climb', 'gait', 'course', 'pieces', 'aare', 'banks', 'roam', 'ink'];
+export const STADT = ['shade', 'hero', 'climb', 'gait', 'course', 'pieces', 'aare', 'banks', 'roam', 'ink'];
 
 /** module: Namen aus quelle/ oder {text}. vorspann: was sonst play.js bereitstellt. werte: Eingaben. */
 export function rechne(module, pruefung, { vorspann = '', werte = {} } = {}) {

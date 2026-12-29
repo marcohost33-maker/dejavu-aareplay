@@ -439,7 +439,7 @@ test('Hauptmenue: der Balken ist erst voll, wenn wirklich alles gefunden ist', a
   await mit({ breite: 844, hoehe: 390 }, async seite => {
     const r = await seite.evaluate(() => { enterTown(3); bild(1); const lies = () => { change('home'); const b = $('meter13').getBoundingClientRect(), p = $('meter13').parentElement.getBoundingClientRect(), v = b.width / p.width; enterTown(3); return v; };
       deeds.cans = 4095; for (let i = 0; i < 4; i++) marks.push({ ...sitePos(i), pic: 0 }); found16.slice(0, 6).forEach(v => visits.add(v)); const fast = lies(); found16.forEach(v => visits.add(v)); return { fast, voll: lies(), n: found16.length }; });
-    assert.equal(r.n, 8); assert.ok(r.fast < .96 && r.voll > r.fast + .05 && r.voll < 1.01, JSON.stringify(r));
+    assert.equal(r.n, 11); assert.ok(r.fast < .96 && r.voll > r.fast + .05 && r.voll < 1.01, JSON.stringify(r));
   });
 });
 
@@ -456,17 +456,63 @@ test('Kamera: beim Eintauchen bleibt sie ueber Wasser, am Seil gehoert der Blick
   });
 });
 
+test('Schatten: Radar, Pfeil und Zeile zeigen ihn, der Auftrag erklaert ihn, wer rennt verliert ihn', async t => {
+  await mit({ breite: 844, hoehe: 390, touch: true }, async seite => {
+    const r = await seite.evaluate(() => {
+      start10('farben'); briefing10(); const brief = $('sheet').textContent; change('game');
+      const hin = (x, z, v = 0) => { const g = townSurface(x, z, town.map.ground(x, z) + 1); P = { ...blank(), x, s: -z, y: g.y, wallT: 0, ground: true, safe: [x, g.y, -z], surface: g.type }; for (const q of night.guards) Object.assign(q, { x: -60, z: -60, level: 0, seen: false }); for (let k = 0; k < 4; k++) dusk17(P); P.vx = v; hud10(); radar10(); return [$('notice10').textContent, $('job10').dataset.dark, getComputedStyle($('scope10')).borderTopColor]; };
+      const farbe = (x, z) => { const c = $('scope10'), k = c.width / 256, d = c.getContext('2d').getImageData(Math.round(x * k), Math.round(z * k), 1, 1).data; return d[0] + d[1] + d[2]; };
+      const dunkel = hin(-120.5, 95), innen = farbe(150, 128), hell = hin(-131, 96), aussen = farbe(128, 150), rennt = hin(-120.5, 95, 8.9); return { brief, dunkel, hell, rennt, innen, aussen };
+    });
+    t.diagnostic(JSON.stringify({ ...r, brief: r.brief.length })); assert.match(r.brief, /Schatten der H\u00e4user/);
+    assert.match(r.dunkel[0], /^Im Schatten/); assert.equal(r.dunkel[1], '1'); assert.doesNotMatch(r.hell[0], /Schatten/); assert.equal(r.hell[1], ''); assert.notEqual(r.dunkel[2], r.hell[2]); assert.doesNotMatch(r.rennt[0], /Schatten/);
+    assert.ok(r.innen < 80 && r.aussen > 140, 'Radar zeigt den Schatten nicht dunkler: ' + r.innen + ' / ' + r.aussen);
+  });
+});
+
+test('Rohr, Stange, Markise: Hinweis am Ort, Zeichen auf der Karte, Hilfe unter Optionen', async t => {
+  await mit({ breite: 390, hoehe: 844, touch: true }, async seite => {
+    const r = await seite.evaluate(() => {
+      enterTown(1); learn13.mask = -1; learn13.ok = 9; bild(2); const aus = {}, q = pipes17.find(q => q.h.id === 143), setz = (x, z, y, mehr = {}) => { P = { ...blank(), x, s: -z, y, wallT: 0, ground: true, safe: [x, y, -z], surface: 'Weg', time: 60, ticks: 7200, ...mehr }; bild(4); const h = $('hint').getBoundingClientRect(); return [$('hint').textContent, h.left >= 0 && h.right <= innerWidth && h.width > 0]; };
+      const [x, z] = placeWall(q.w, q.w.u, 1.2); yaw = -q.w.ang; aus.rohr = setz(x, z, townSurface(x, z, q.h.Y + 1.3).y);
+      const [a, c] = placeWall(q.w, q.w.u, -.5); aus.kopf = setz(a, c, roofY(q.h, a), { surface: 'Dach' });
+      const b = bars17[3]; yaw = PI / 2; aus.stange = setz(b.x0 - 3, (b.z0 + b.z1) / 2, town.map.ground(b.x0 - 3, (b.z0 + b.z1) / 2));
+      aus.hilfe = (() => { help(); const s = $('sheet').textContent; change('game'); return /Regenrohr/.test(s) && /Schwungstangen/.test(s) && /Markisen/.test(s); })();
+      P.x = -300; townMap(); const g = $('plan').getContext('2d'), k = $('plan').width / 720, punkt = (X, Z) => [...g.getImageData(Math.round((360 + .89 * X) * k), Math.round((340 + .89 * Z) * k), 1, 1).data].slice(0, 3); aus.karte = [punkt((bars17[4].x0 + bars17[4].x1) / 2, (bars17[4].z0 + bars17[4].z1) / 2), punkt(cloths17[10].x, cloths17[10].z)]; aus.legende = $('legend13').textContent; back(); return aus;
+    });
+    t.diagnostic(JSON.stringify(r)); assert.deepEqual(r.rohr, ['Zum Regenrohr + Sprung', true]); assert.deepEqual(r.kopf, ['Tief: am Regenrohr hinunter', true]); assert.deepEqual(r.stange, ['Zur Stange springen', true]);
+    assert.equal(r.hilfe, true); assert.match(r.legende, /Stange.*Markise/); assert.deepEqual(r.karte, [[255, 154, 208], [127, 240, 224]]);
+  });
+});
+
+test('Kamera: schwenkt zur Wand und zum Dach statt zu springen, und wer den Stick haelt, klettert weiter', async t => {
+  await mit({ breite: 420, hoehe: 260 }, async seite => {
+    const r = await seite.evaluate(() => {
+      prefQuality = '1'; enterTown(1); bild(2); renderer.render = () => {}; const q = pipes17.find(q => q.h.id === 143), w = q.w, aus = {}, blick = () => { const d = new THREE.Vector3(); camera.getWorldDirection(d); return Math.atan2(d.x, -d.z); };
+      const lauf = (n, i) => { let alt = blick(), m = 0; for (let k = 0; k < n; k++) { exploreStep(i(k)); if (k % 2) { draw(1 / 60); const a = blick(); m = Math.max(m, Math.abs(turn13(a - alt))); alt = a; } } return m; };
+      const [x, z] = placeWall(w, w.u, 1.35), g = townSurface(x, z, q.h.Y + 1.3); P = { ...blank(), x, s: -z, y: g.y, wallT: 0, ground: true, safe: [x, g.y, -z], surface: g.type, face: w.ang + PI }; yaw = -w.ang + 1.4; draw(0);
+      aus.hinauf = lauf(120, k => ({ x: -w.nx, jump: k === 4, hold: true })); aus.hoch = P.y - g.y; for (let k = 0; k < 100; k++) exploreStep({ x: -w.nx });
+      const [a, c] = placeWall(w, w.u, -.4); P = { ...blank(), x: a, s: -c, y: roofY(q.h, a), wallT: 0, ground: true, safe: [a, 9, -c], surface: 'Dach', face: w.ang }; yaw = Math.atan2(w.nx, 0); for (let k = 0; k < 30; k++) draw(1 / 60); aus.hinunter = lauf(80, () => ({ low: true })); aus.modus = P.mode; return aus;
+    });
+    t.diagnostic(JSON.stringify(r)); assert.ok(r.hoch > 2.5, 'kommt nicht hoch ' + r.hoch); assert.equal(r.modus, 'pipe'); assert.ok(r.hinauf < .3 && r.hinunter < .5, 'springt: ' + JSON.stringify(r));
+  });
+});
+
 test('Zufallsspieler: jedes Bild entsteht ohne Fehler, durch alle Zustaende hindurch', async t => {
   await mit({ breite: 420, hoehe: 260 }, async seite => {
     const r = await seite.evaluate(() => {
       let q = 21; const z = () => (q = (q * 1664525 + 1013904223) % 4294967296) / 4294967296, fehler = {}, zust = {}, tasten = { KeyW: .75, KeyA: .18, KeyS: .15, KeyD: .18, ShiftLeft: .6, KeyC: .15 };
       prefQuality = '1'; effects = '0'; enterTown(1); bild(2); renderer.render = () => {}; // Hier zaehlt die Rechnung vor dem Zeichnen.
-      for (let lauf = 0; lauf < 40; lauf++) {
-        const art = lauf % 4, w = cables16[lauf % cables16.length], Z = z() * 300 - 150; keys.clear(); if (night && art !== 3) leave10?.();
+      for (let lauf = 0; lauf < 63; lauf++) {
+        const art = lauf % 7, w = cables16[lauf % cables16.length], Z = z() * 300 - 150; keys.clear(); if (night && art !== 3) leave10?.();
         if (art === 0) { const X = w.a[0] - w.dx * .7, V = w.a[2] - w.dz * .7, g = townSurface(X, V, w.a[1] + 1); P = { ...blank(), x: X, s: -V, y: g.y, wallT: 0, ground: true, safe: [X, g.y, -V], surface: g.type }; yaw = Math.atan2(w.dx, -w.dz); }
         else if (art === 1) P = { ...blank(), x: town.map.flow(Z) + (z() < .5 ? -1 : 1) * (town.map.half(Z) - 4), s: -Z, y: 5, vy: -5, wallT: 0, safe: P.safe };
         else if (art === 2) enterTown(Math.floor(z() * 8) + 1);
-        else start10('post');
+        else if (art === 3) start10('post');
+        else if (art === 4) { const q = pipes17[Math.floor(z() * pipes17.length)], [X, V] = placeWall(q.w, q.w.u, 1.2), g = townSurface(X, V, q.h.Y + 1.3); P = { ...blank(), x: X, s: -V, y: g.y, wallT: 0, ground: true, safe: [X, g.y, -V], surface: g.type }; yaw = -q.w.ang; }
+        else if (art === 5) { const b = bars17[lauf % 6], X = (b.x0 + b.x1) / 2 - b.az * 1.3, V = (b.z0 + b.z1) / 2 + b.ax * 1.3; P = { ...blank(), x: X, s: -V, y: b.y - 1.6, vx: b.az * 6, v: b.ax * 6, ground: false, wallT: 0, safe: [X, 9, -V], face: Math.atan2(b.az, -b.ax) }; yaw = Math.atan2(b.az, b.ax); }
+        else if (lauf % 2) { const c = cloths17[lauf % cloths17.length]; P = { ...blank(), x: c.x, s: -c.z, y: c.h.Y + 7, ground: false, wallT: 0, safe: [c.x + c.n * 3, c.h.Y, -c.z] }; }
+        else { const o = town.map.tops.find(o => o.cap10), y = townSurface(o.x - 3, o.z, o.y + .3).y; P = { ...blank(), x: o.x - 1.4, s: -o.z, y, wallT: 0, safe: [o.x - 3, y, -o.z], ground: true, vx: 8.9 }; exploreStep({ x: 1, sprint: true, jump: true }); }
         for (let a = 0; a < 26; a++) {
           for (const [k, p] of Object.entries(tasten)) z() < p ? keys.add(k) : keys.delete(k); if (z() < .3) yaw += (z() - .5) * 2; if (z() < .5) { pressed.add('jump'); keys.add('Space'); } else keys.delete('Space');
           if (P.mode === 'swim' && a > 6) { keys.clear(); keys.add('KeyW'); keys.add('ShiftLeft'); yaw = P.x > town.map.flow(-P.s) ? PI / 2 : -PI / 2; } // Einmal soll der Ausstieg drankommen.
@@ -476,7 +522,7 @@ test('Zufallsspieler: jedes Bild entsteht ohne Fehler, durch alle Zustaende hind
       }
       return { fehler, zust };
     });
-    t.diagnostic(JSON.stringify(r.zust)); assert.deepEqual(r.fehler, {}); for (const n of ['swim', 'shore', 'wire', 'vault', 'climb', 'pull', 'boden', 'luft']) assert.ok(r.zust[n] > 0, 'nie erreicht: ' + n);
+    t.diagnostic(JSON.stringify(r.zust)); assert.deepEqual(r.fehler, {}); for (const n of ['swim', 'shore', 'wire', 'vault', 'climb', 'pull', 'pipe', 'bar', 'boden', 'luft']) assert.ok(r.zust[n] > 0, 'nie erreicht: ' + n);
   });
 });
 

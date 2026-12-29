@@ -105,6 +105,9 @@ function flowStep13(p){
  if(f.mode==='vault'&&!p.mode)link13(p,hopNames16[p.hopped16]??'Flanke',30,'Überwinden');
  if(f.mode==='pull'&&!p.mode)link13(p,'Hochzug',40);
  if(p.ride16){p.ride16='';link13(p,'Drahtseil',50)}
+ if(p.pipe17){if(p.pipe17>2.2)link13(p,'Regenrohr',35);p.pipe17=0}
+ if(p.swung17){link13(p,p.swung17>1?'Voller Schwung':'Schwungstange',p.swung17>1?60:35,'Schwungstange');p.swung17=0}
+ if(p.cloth17){p.cloth17=false;link13(p,'Markise',30)}
  if(p.dive16){p.dive16=false;link13(p,'Kopfsprung',60)}
  if(p.k==='kick'&&f.k!=='kick')link13(p,'Wandkick',50);
  if(p.slide>0&&!f.slide)link13(p,p.hush?'Weiche Landung':'Rutschen',p.hush?40:15);

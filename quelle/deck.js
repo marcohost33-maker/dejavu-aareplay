@@ -8,7 +8,7 @@ function buzz13(k){
 function name13(v){const e=$('way9');if(e.getAttribute('aria-label')!==v)e.setAttribute('aria-label',v)}
 function set13(id,v){const e=$(id);if(e.textContent!==v)e.textContent=v}
 /** Text with key caps. Built from nodes, never from markup. */
-const caps13=new Set(['WASD','Shift','Leertaste',...'ECMFTR']),padCaps13=new Set(['RT','A','X']);
+const caps13=new Set(['WASD','Shift','Leertaste',...'ECMFTR']),padCaps13=new Set(['RT','A','B','X']);
 /** The name of a control on whatever is in use: finger, keyboard or gamepad. */
 function key13(touch,key,pad){return padTalk13?pad:mobile?touch:key}
 function hint13(msg){
@@ -125,6 +125,9 @@ function drawMap13(){
  g.fillStyle='#fff2c2';for(let h of m.spans13)g.fillRect(h.a,h.z-3,h.b-h.a,6);
  // Cables, thick at the upper end.
  for(const w of cables16){g.strokeStyle='#ffd23a';g.lineWidth=2.4;g.setLineDash([7,4]);g.beginPath();g.moveTo(w.a[0],w.a[2]);g.lineTo(w.b[0],w.b[2]);g.stroke();g.setLineDash([]);g.fillStyle='#0e0a24';g.beginPath();g.arc(w.a[0],w.a[2],6,0,TAU);g.fill();g.fillStyle='#ffd23a';g.beginPath();g.arc(w.a[0],w.a[2],3.6,0,TAU);g.fill()}
+ // Bars and awnings, larger than they are so that they can be found.
+ g.lineCap='round';for(const b of bars17){const x=(b.x0+b.x1)/2,z=(b.z0+b.z1)/2;g.beginPath();g.moveTo(x-b.ax*7,z-b.az*7);g.lineTo(x+b.ax*7,z+b.az*7);g.strokeStyle='#0e0a24';g.lineWidth=7;g.stroke();g.strokeStyle='#ff9ad0';g.lineWidth=3.6;g.stroke()}
+ for(const c of cloths17){g.fillStyle='#0e0a24';g.fillRect(c.x-5.5,c.z-5.5,11,11);g.fillStyle='#7ff0e0';g.fillRect(c.x-4,c.z-4,8,8)}
  for(let a of marks){if(a.site!=null)continue;g.fillStyle=a.color;g.fillRect(a.x-4,a.z-4,8,8)}
  g.textAlign='center';g.textBaseline='middle';
  const pin=(x,z,r,fill,text,ink)=>{g.fillStyle='#0e0a24';g.beginPath();g.arc(x,z,r+3,0,TAU);g.fill();g.fillStyle=fill;g.beginPath();g.arc(x,z,r,0,TAU);g.fill();g.fillStyle=ink;g.font=r*1.45+'px Display';g.fillText(text,x,z+1)};

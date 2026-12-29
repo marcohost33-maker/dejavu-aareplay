@@ -1,7 +1,7 @@
 // Evening light for the WebGL picture: sun shadows, street lamps, haze, sky, water and glow.
 // Everything here works on display colours after the encoding step, the palette of the city stays the same.
 // The CPU renderer never sees this file's shaders. Nothing in here changes a rule of the game.
-const sunLow13=V(.236,.253,-1).normalize(),sunKey13=V(.30,.62,-1).normalize();
+const sunLow13=V(.236,.253,-1).normalize(),sunKey13=V(...sun17).normalize();
 let effects='auto';
 const light13={
  // three only sends its own cameraPosition to lit materials, a basic material would read 0,0,0.
