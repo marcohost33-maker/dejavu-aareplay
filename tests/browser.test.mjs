@@ -122,6 +122,7 @@ for (const [name, breite, hoehe] of groessen) test(`Bildschirm ${name} ${breite}
     }), wahl);
     assert.deepEqual(await messe('#home button'), [], 'Menue');
     await seite.evaluate(() => info()); assert.deepEqual(await messe('#sheet button'), [], 'Info');
+    await seite.evaluate(() => document.querySelectorAll('#sheet p').forEach(p => { p.style.letterSpacing = '.12em'; })); assert.deepEqual(await messe('#sheet button'), [], 'Info mit breiterer Systemschrift');
     await seite.evaluate(() => { change('home'); mobile = innerWidth < 1000; enterTown(3); bild(2); });
     assert.deepEqual(await messe('#hud button, #hud .disc'), [], 'Spiel');
     if (breite < 1000) assert.deepEqual(await seite.evaluate(() => ['leap', 'use', 'pen', 'dash', 'down', 'quiet'].filter(i => $(i).getBoundingClientRect().height < (innerHeight < 356 ? 42 : 44))), [], 'Spieltasten');

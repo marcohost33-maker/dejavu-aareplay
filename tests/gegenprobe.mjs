@@ -46,6 +46,7 @@ const BROWSER = [
   ['Bewegungswunsch ignoriert', 'play.js', "calm=matchMedia('(prefers-reduced-motion: reduce)').matches", 'calm=false', B, 'Reduzierte Bewegung des Systems schaltet die ruhige Kamera ein', 'Vollbildknopf nur, wenn der Browser es kann'],
   ['Vollbildknopf ohne Merkmalstest', 'play.js', "$('voll').hidden=!canFullscreen", "$('voll').hidden=false", B, 'Vollbildknopf nur, wenn der Browser es kann', 'Reduzierte Bewegung des Systems schaltet die ruhige Kamera ein'],
   ['Zu kleine Menuetasten', 'index.html', 'padding:.4em .3em;min-height:34px;', 'padding:0;min-height:0;height:18px;overflow:hidden;', B, 'Bildschirm quer 844x390: alles im Bild und gross genug', 'Reduzierte Bewegung des Systems schaltet die ruhige Kamera ein'],
+  ['Zurueck haftet nicht am Rand', 'index.html', '.choices{position:sticky;bottom:0;background:#0d0b23}', '.choices{background:#0d0b23}', B, 'Bildschirm klein quer 568x320: alles im Bild und gross genug', 'Reduzierte Bewegung des Systems schaltet die ruhige Kamera ein'],
   ['Regler ohne Namen', 'play.js', 'role="region" aria-label="Lizenztexte"', 'role="img"', B, 'Barrierefreiheit: axe in allen Ansichten', 'Reduzierte Bewegung des Systems schaltet die ruhige Kamera ein'],
 ];
 
