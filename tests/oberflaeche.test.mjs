@@ -400,6 +400,16 @@ test('Sicherungsdatei traegt die Sterne der Nachtauftraege, aeltere Dateien lade
       const boese = [{ post: [1, 9] }, { fremd: [1, 1] }, [], 'x'].map(nights => { try { checkSave9({ ...save, nights }); return 'angenommen'; } catch { return 'abgelehnt'; } });
       return { hin: hin.out.get(nightKey14), info: hin.info, her: her.out.get(nightKey14), infoAlt: her.info, leer: checkSave9({ ...save, nights: {} }).out.get(nightKey14), boese };
     });
-    assert.deepEqual(JSON.parse(r.hin), { post: [5000, 7], dach: [9000, 1] }); assert.match(r.info, /4 \/ 9 Sterne/); assert.equal(r.her, null); assert.doesNotMatch(r.infoAlt, /Sterne/); assert.equal(r.leer, null); assert.deepEqual(r.boese, ['abgelehnt', 'abgelehnt', 'abgelehnt', 'abgelehnt']);
+    // Speicher voll: Die Sterne gelten weiter und kommen in die Datei. Ist wieder Platz, werden sie mit dem naechsten Auftrag gespeichert.
+    const voll = await seite.evaluate(() => {
+      localStorage.removeItem(nightKey14); const echt = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === nightKey14) throw new DOMException('voll', 'QuotaExceededError'); return echt.call(this, k, v); };
+      start10('farben'); night.ticks = 4000; finish10(); const rang = $('sheet').querySelector('.rank10').textContent; [...$('sheet').querySelectorAll('.choices button')].find(b => b.textContent === 'Aufträge').click();
+      const karte = $('posts14').querySelector('[value=farben]').closest('label').querySelector('i').textContent; change('home'); const menue = $('nightNote14').textContent; enterTown(3); const datei = snapshot9().save.nights;
+      start10('farben'); night.ticks = 9000; night.caught = 1; finish10(); const danach = JSON.stringify(snapshot9().save.nights); Storage.prototype.setItem = echt;
+      start10('post'); night.ticks = 5000; finish10(); return { rang, karte, menue, datei, danach, gespeichert: localStorage.getItem(nightKey14) };
+    });
+    assert.match(voll.rang, /gilt nur jetzt/); assert.equal(voll.karte, '★★★'); assert.equal(voll.menue, '3 von 9 Sternen'); assert.deepEqual(voll.datei, { farben: [4000, 7] }); assert.equal(voll.danach, '{"farben":[4000,7]}');
+    assert.deepEqual(JSON.parse(voll.gespeichert), { farben: [4000, 7], post: [5000, 7] });
+    assert.deepEqual(JSON.parse(r.hin), { post: [5000, 7], dach: [9000, 1] }); assert.match(r.info, /4 \/ 9 Sterne/); assert.equal(r.her, null); assert.match(r.infoAlt, /0 \/ 9 Sterne/, 'dass die Sterne gehen, steht nicht da'); assert.equal(r.leer, null); assert.deepEqual(r.boese, ['abgelehnt', 'abgelehnt', 'abgelehnt', 'abgelehnt']);
   });
 });

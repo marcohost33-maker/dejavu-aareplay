@@ -78,7 +78,7 @@ function play14(b,m,[voice,,note,len,loud],t){
 }
 /** What the figure does decides how much of the band plays. It goes up with the next bar and comes down over two. */
 function heat14(p){
- if(night)return night.guards.some(g=>g.watch&&g.level>.19||g.mode==='search')?2:0;
+ if(night)return night.guards.some(g=>g.watch&&g.level>.19||g.state==='search')?2:0;
  if(p.mode==='ink'||p.mode==='spray'||typeof writing!=='undefined'&&writing)return 0;
  const v=hypot(p.vx,p.v);return p.flow?.n>=3||p.race?3:v>6||!p.ground?2:v>1?1:0
 }

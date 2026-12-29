@@ -13,7 +13,7 @@ Es ist Nacht an der Aare, und die Stadt gehört dir. Du bist **Déjà Vu**, Writ
 
 | | |
 |---|---|
-| 🌙 **Nachtaufträge** | *Nachtpost*: Sprich mit Nia, hol die Mappe vom Dach und bring sie Leo. *Farbrunde*: drei Dosen einsammeln. *Dachpost*: zwei Briefkästen über die Dächer. Die Wachen sehen und hören dich, rufen sich per Funk, suchen dort, wo sie dich zuletzt bemerkt haben, und kehren dann auf ihre Runde zurück. Je Auftrag gibt es bis zu drei Sterne. |
+| 🌙 **Nachtaufträge** | *Nachtpost*: Sprich mit Nia, hol die Mappe vom Dach und bring sie Leo. *Farbrunde*: drei Dosen einsammeln. *Dachpost*: vier Briefkästen über die Dächer. Die Wachen sehen und hören dich, rufen sich per Funk, suchen dort, wo sie dich zuletzt bemerkt haben, und kehren dann auf ihre Runde zurück. Je Auftrag gibt es bis zu drei Sterne. |
 | 🎨 **Spraytour** | Vier Rolltore, zwei Originalgraffiti, freie Reihenfolge. Das Radar führt dich hin. Am Ende sicherst du ein Plakat mit den gesprühten Motiven als Bild. |
 | 🏙️ **Freie Stadt** | 145 Häuser und zwei Brücken am Fluss. Lauf, klettere und erkunde ohne Zeitdruck. Zwölf goldene Dosen liegen auf Dächern, Stapeln und Inseln, der Kompass zeigt zur nächsten. |
 | 🔗 **Flow** | Reihe verschiedene Manöver aneinander: rutschen, weit springen, hochziehen, von Dach zu Dach. Drei in Folge bringen Farbe, fünf Leben, sieben Energy. |

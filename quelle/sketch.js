@@ -235,9 +235,9 @@ function openSketch(tool='pen'){
 const feel14={pen:1,hand:0,last:'hand'},penWords14=['weich','normal','fest'],handWords14=['gleich','lebendig'];
 const penPress14=p=>Math.round(30+110*clamp(p)**[.55,1,1.7][feel14.pen]);
 /** Percentage for the next point; before = the one before it, or undefined at the start. */
-function press14(e,gap,before,since){
+function press14(e,gap,before,since,even){
  if(e.pointerType==='pen'){if(!(e.pressure>0))return before??100;let v=penPress14(e.pressure);return before===undefined?v:Math.round(mix(before,v,.6))}
- if(!feel14.hand||e.pointerType==='keys')return 100;
+ if(!feel14.hand||even||e.pointerType==='keys')return 100;
  // Slow is thick, quick is thin; the change is spread over a few points, so no steps are seen.
  let v=mix(134,56,clamp((gap/max(1,since)-.1)/1.2)**.7);return before===undefined?78:Math.round(mix(before,v,.22))
 }
@@ -495,14 +495,14 @@ function showSketch(){
    if((dx||dy)&&!active.changed){prepare7(a);active.changed=true}
    if(active.changed)put8(active.ids,transformGroup8(active.original,dx,dy))
   }else{
-   let v=active.line.v,pts=e.getCoalescedEvents?.()||[];
+   let v=active.line.v,even=active.line.tool==='rub',pts=e.getCoalescedEvents?.()||[];
    for(let p of pts.length?pts:[e]){
     if(v.length>=2304||total>=12288){hintArt(total>=12288?'Blatt voll · Merken oder platzieren.':'Strich voll · neu ansetzen.');break}
     let [x,y]=pos(p,b);
     let gap=v.length?hypot(x-v.at(-3),y-v.at(-2)):0;
     // A pen touches lightly and presses then: while it rests, the point grows with the pressure.
     if(v.length&&gap<1.65/zoom){if(p.pointerType==='pen'&&p.pressure>0)v[v.length-1]=max(v.at(-1),penPress14(p.pressure));continue}
-    v.push(x,y,press14(p,gap,v.length?v.at(-1):undefined,p.timeStamp-active.time));active.time=p.timeStamp;total+=3
+    v.push(x,y,press14(p,gap,v.length?v.at(-1):undefined,p.timeStamp-active.time,even));active.time=p.timeStamp;total+=3
    }
   }
   if(!pending){pending=true;requestAnimationFrame(flush)}
@@ -510,7 +510,7 @@ function showSketch(){
  function end(e){
   if(!active||active.id!==e.pointerId)return;
   if(e.type==='pointerup')trace(e);
-  if(active.kind==='ink'&&feel14.hand&&!['pen','keys'].includes(e.pointerType)&&active.id!=='keys')lift14(active.line.v);
+  if(active.kind==='ink'&&feel14.hand&&active.line.tool!=='rub'&&!['pen','keys'].includes(active.by))lift14(active.line.v);
   active=null;a.busy=false;refresh();storeDraft()
  }
  a.finishStroke=()=>{if(active)end({pointerId:active.id,type:'blur'})};
@@ -565,7 +565,7 @@ function showSketch(){
   }
   if(a.lines.length>=72||total>=12288){hintArt('Blatt voll · Merken oder platzieren.');return}
   cacheInk();prepare7(a);let line={tool:a.tool,color:a.color,w:a.width,v:[],layer:a.current};
-  a.lines.push(line);active={id,kind:'ink',line,time:e.timeStamp};a.busy=true;feelWith14(e.pointerType);trace(e)
+  a.lines.push(line);active={id,kind:'ink',line,time:e.timeStamp,by:e.pointerType};a.busy=true;feelWith14(e.pointerType);trace(e)
  }
  pointer(c,press,trace,end);
  view();refresh()

@@ -102,6 +102,10 @@ test('Auftraege: waehlen, Wache ruft per Funk, Dosen einsammeln, Sterne bleiben 
     await seite.click('#courier'); assert.equal(await seite.locator('#posts14 input').count(), 3);
     assert.equal(await seite.evaluate(() => document.activeElement.value), 'post', 'Tastatur beginnt bei der Auswahl');
     await seite.keyboard.press('ArrowRight'); assert.equal(await seite.isChecked('[value=farben]'), true); assert.match(await seite.textContent('#brief10'), /Gässchen/); assert.match(await seite.textContent('#aim14'), /Unter 1:30/);
+    // Umschalt+Tab bleibt im Fenster, und wer mit einem anderen Auftrag wiederkommt, steht auf diesem.
+    await seite.keyboard.press('Shift+Tab'); assert.equal(await seite.evaluate(() => document.activeElement.closest('#sheet button')?.textContent), 'Zurück', 'Umschalt+Tab verlaesst das Fenster'); await seite.keyboard.press('Tab');
+    assert.equal(await seite.evaluate(() => document.activeElement.value), 'farben'); assert.equal(await seite.evaluate(() => { briefing10('dach'); return document.activeElement.value; }), 'dach', 'Fokus nicht auf dem gewaehlten Auftrag');
+    await seite.keyboard.press('ArrowLeft'); assert.equal(await seite.isChecked('[value=farben]'), true);
     await seite.getByRole('button', { name: 'Auftrag starten' }).click();
     assert.deepEqual(await seite.evaluate(() => { bild(2); return [mode, night.post, night.step, bag.hp, $('goal10').textContent.startsWith('1/3 · Leo')]; }), ['game', 'farben', 0, 100, true]);
     // Eine Wache sieht die Figur: Anzeige, Hinweis, Funkzeichen und Radar sagen es, die Gerufene kommt.
@@ -153,6 +157,19 @@ test('Wer sofort spielen will, sieht den Fortschritt; im Spiel wird nicht gebaut
       $('play').click(); const gesperrt = $('play').disabled; for (let n = 0; n < 2000 && mode !== 'game'; n++) await new Promise(r => setTimeout(r, 10)); m.disconnect(); return { gesperrt, frei: !$('play').disabled, mode, free, zahlen: [...s].map(t => +(/(\d+) %/.exec(t) || [])[1]).filter(Number.isFinite) };
     });
     assert.deepEqual([texte.gesperrt, texte.frei, texte.mode, texte.free], [true, true, 'game', true]); assert.ok(texte.zahlen.length >= 4 && texte.zahlen.every((v, i, l) => !i || v > l[i - 1]) && texte.zahlen.at(-1) > 60, 'Fortschritt ' + texte.zahlen);
+    // Wer nach dem Klick etwas anderes oeffnet, hat sich umentschieden: der Aufbau ruht im Lauf, und zurueck im Menue bleibt es beim Menue.
+    const dritte = await oeffne(browser, { kontext });
+    const u = await dritte.seite.evaluate(async () => {
+      const warte = ms => new Promise(r => setTimeout(r, ms)), aus = []; for (let n = 0; n < 300 && !(ahead14?.n > 5); n++) await warte(5);
+      // Der Aufbau bleibt unfertig, egal wie schnell der Rechner ist.
+      const echt = slice14; let frei = false; slice14 = ms => frei ? echt(ms) : (ahead14.n++, false);
+      for (const weg of ['watch', 'help']) {
+        $('play').click(); await warte(60); const zaehlt = / %$/.test($('playName13').textContent); $(weg).click(); const da = mode; await warte(80); const n = ahead14.n; await warte(200); const ruht = ahead14.n === n;
+        change('home'); await warte(120); aus.push([zaehlt, da !== 'home', weg === 'watch' ? ruht : true, mode, !$('play').disabled, / %$/.test($('playName13').textContent)]);
+      }
+      frei = true; slice14(Infinity); await warte(150); aus.push(mode); $('play').click(); for (let n = 0; n < 300 && mode !== 'game'; n++) await warte(10); aus.push(mode); return aus;
+    });
+    assert.deepEqual(u, [[true, true, true, 'home', true, false], [true, true, true, 'home', true, false], 'home', 'game']); assert.deepEqual(dritte.probleme, []); await dritte.schliesse();
     const zweite = await oeffne(browser, { kontext });
     const r = await zweite.seite.evaluate(async () => {
       const warte = ms => new Promise(r => setTimeout(r, ms)); for (let n = 0; n < 300 && !(ahead14?.n > 20); n++) await warte(10); begin(); await warte(30); const a = [mode, ahead14.n]; await warte(900); const b = ahead14.n; change('home');
@@ -178,12 +195,16 @@ test('Atelier: Stift ansetzen und nachdruecken, Kennlinie waehlen, lebendige Lin
       // Finger: erst gleichmaessig, dann lebendig.
       const finger = async () => { ereignis('pointerdown', 40, 260, .5, 'touch'); for (let i = 1; i < 14; i++) { await warte(i < 7 ? 40 : 3); ereignis('pointermove', 40 + (i < 7 ? i * 3 : 21 + (i - 7) * 45), 260, .5, 'touch'); } ereignis('pointerup', 310, 260, 0, 'touch'); return letzte().filter((_, i) => i % 3 === 2); };
       aus.gleich = await finger(); aus.fingerText = $('feel14').textContent; $('feel14').click(); aus.lebendig = await finger(); aus.gemerkt = JSON.parse(localStorage.getItem(prefsKey)); aus.vor = artBoard.lines.length;
+      // Das Fenster verliert mitten im Strich den Fokus: der Stift behaelt seine Breite. Der Radierer bleibt mit dem Finger gleich breit.
+      ereignis('pointerdown', 40, 230, .7, 'pen'); for (let i = 1; i < 24; i++) ereignis('pointermove', 40 + i * 9, 230, .7, 'pen'); artBoard.finishStroke(); aus.blur = letzte().filter((_, i) => i % 3 === 2);
+      artBoard.tool = 'rub'; aus.radierer = await finger(); artBoard.tool = 'pen'; aus.vor = artBoard.lines.length;
       $('projects').click(); $('more14').click(); await warte(400); const kacheln = [...$('stencils14').children]; aus.kacheln = kacheln.map(b => [b.textContent, b.querySelector('canvas').getContext('2d').getImageData(0, 0, 256, 160).data.some(x => x)]);
       kacheln[3].click(); aus.name = artBoard.name; aus.striche = artBoard.lines.length; aus.gueltig = !!parseProject(readArt('draft')); $('undo').click(); aus.nach = artBoard.lines.length; return aus;
     });
     assert.match(r.hinweis, /Vorlage/); assert.equal(r.anfang, 'Linie: gleich'); assert.deepEqual(r.punkt, [100, 100, 129], 'Punkt waechst nicht mit dem Druck'); assert.equal(r.stift, 'Druck: normal');
     assert.ok(r.normal.every(v => v === 63), 'Klecks beim Abheben: ' + r.normal); assert.equal(r.festText, 'Druck: fest'); assert.ok(r.fest.every(v => v === 44) && r.weich.every(v => v === 87), r.fest + ' / ' + r.weich);
     assert.ok(r.gleich.every(v => v === 100)); assert.equal(r.fingerText, 'Linie: gleich'); assert.ok(Math.max(...r.lebendig.slice(0, 7)) > 95 && r.lebendig.at(-1) < 50 && Math.min(...r.lebendig) >= 28, 'lebendig ' + r.lebendig);
+    assert.ok(new Set(r.blur).size === 1 && r.blur[0] > 100, 'Stift nach dem Unterbrechen ' + r.blur); assert.ok(r.radierer.every(v => v === 100), 'Radierer ' + r.radierer);
     assert.deepEqual([r.gemerkt.penFeel14, r.gemerkt.handFeel14], [0, 1]);
     assert.equal(r.kacheln.length, 8); assert.ok(r.kacheln.every(k => k[0] && k[1]), JSON.stringify(r.kacheln)); assert.deepEqual([r.name, r.striche, r.gueltig, r.nach], ['Krone', 38, true, r.vor]);
     const zweite = await oeffne(browser, { kontext }); assert.deepEqual(await zweite.seite.evaluate(() => [feel14.pen, feel14.hand]), [0, 1]); await zweite.schliesse();

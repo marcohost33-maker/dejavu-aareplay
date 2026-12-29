@@ -74,10 +74,12 @@ $('take').onclick=takeOver;$('watch').onclick=()=>begin();
 function begin(j=-1,watch=false,index=0,teach=false){
  free=false;waitFor='';lessonIndex=0;pathIndex=index;guide=index?roofPath:demoPath;lessons=watch&&teach;
  heldInput={};unlock();demo=watch;frameNo=0;practice=j>=0;startAt(max(0,j));yaw=rush=0;pitch=.315;runLatch=false;change('game');tellRescue();ping(310,.16,690)}
+/** Of a group of choices only the chosen one is a stop for the keyboard, as the browser does it. */
+const stop14=a=>!a.disabled&&a.getClientRects().length>0&&!(a.type==='radio'&&!a.checked);
 function dialog(m,title,html,buttons){
  change(m);$('sheet').innerHTML='<h1 id="heading">'+title+'</h1>'+html+'<div class="choices"></div>';
  for(let [str,fn] of buttons){let a=document.createElement('button');a.textContent=str;if(!$('sheet').lastChild.children.length)a.className='major';a.onclick=fn;$('sheet').lastChild.appendChild(a)}
- $('sheet').scrollTop=0;[...$('sheet').querySelectorAll('button,input,select')].find(a=>!a.disabled&&a.getClientRects().length)?.focus({preventScroll:true})
+ $('sheet').scrollTop=0;[...$('sheet').querySelectorAll('button,input,select')].find(stop14)?.focus({preventScroll:true})
 }
 function pause(){if(mode!=='game'&&mode!=='help')return;
  if(writing){endWriting(false)}
@@ -159,7 +161,7 @@ function enterCity13(){
 }
 $('play').onclick=()=>{unlock();if(town){enterCity13();return}
  const show=n=>set13('playName13','Stadt wird aufgebaut … '+n+' %'),open=()=>{$('play').disabled=false;menu13()};
- show(0);$('play').disabled=true;setTimeout(()=>hurry14(show,()=>{try{if(mode==='home')enterCity13()}finally{open()}}),20)};
+ show(0);$('play').disabled=true;setTimeout(()=>hurry14(show,()=>{try{enterCity13()}finally{open()}},open),20)};
 $('atlas').onclick=()=>{if(!writing)townMap()};
  $('way9').onclick=tapTour9;$('job10').onclick=align10;$('courier').onclick=()=>{unlock();briefing10()};
  $('badge').onclick=()=>{unlock();$('badge').disabled=true;setTimeout(()=>{try{if(mode==='home'){enterTown(10,true);draw(0);openTour()}}finally{$('badge').disabled=false}},32)};
@@ -171,7 +173,7 @@ window.addEventListener('keydown',e=>{
  if(mode==='sketch'&&artBoard.inShelf&&e.code!=='Escape'&&e.code!=='Tab')return;
  if(((e.metaKey||e.ctrlKey)&&mode!=='sketch')||e.altKey)return;let c=e.code;
  if(mode==='sketch'&&(e.metaKey||e.ctrlKey)&&['KeyY','KeyZ'].includes(c)){e.preventDefault();$(c==='KeyY'||e.shiftKey?'redo':'undo').click();return}
- if(c==='Tab'&&!$('overlay').hidden){let items=[...$('sheet').querySelectorAll('button,input,select,summary,[tabindex]')].filter(b=>!b.disabled&&b.getClientRects().length);let idx=items.indexOf(document.activeElement);if(idx<0||idx===0&&e.shiftKey||idx===items.length-1&&!e.shiftKey){e.preventDefault();items[e.shiftKey?items.length-1:0]?.focus()}return}
+ if(c==='Tab'&&!$('overlay').hidden){let items=[...$('sheet').querySelectorAll('button,input,select,summary,[tabindex]')].filter(stop14);let idx=items.indexOf(document.activeElement);if(idx<0||idx===0&&e.shiftKey||idx===items.length-1&&!e.shiftKey){e.preventDefault();items[e.shiftKey?items.length-1:0]?.focus()}return}
  if((c==='ArrowUp'||c==='ArrowDown')&&!['game','studio','sketch','place'].includes(mode)&&!e.target.matches?.('select,input:not([type=checkbox]),[tabindex]')){e.preventDefault();moveFocus(c==='ArrowUp'?-1:1);return}
  if(c==='Space'&&e.target.tagName==='BUTTON'&&mode==='game'&&e.target.matches('#pause,#take'))return;
  if(c==='Escape'||c==='KeyP'){if(!e.repeat)back();e.preventDefault();return}

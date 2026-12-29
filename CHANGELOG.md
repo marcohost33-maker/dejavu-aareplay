@@ -8,7 +8,7 @@ Neue Aufträge, Wachen, die sich absprechen, Klettern mit festen Griffen, ein At
 
 ### Neu
 
-- Zwei neue Nachtaufträge neben der Nachtpost: In der *Farbrunde* sammelst du drei Dosen ein, bei der *Dachpost* trägst du Post über die Dächer in zwei Briefkästen. Jeder Auftrag gibt bis zu drei Sterne: zugestellt, nie entdeckt, in der Zielzeit. Sterne und Bestzeiten bleiben.
+- Zwei neue Nachtaufträge neben der Nachtpost: In der *Farbrunde* sammelst du drei Dosen ein, bei der *Dachpost* trägst du Post über die Dächer in vier Briefkästen. Jeder Auftrag gibt bis zu drei Sterne: zugestellt, nie entdeckt, in der Zielzeit. Sterne und Bestzeiten bleiben.
 - Wachen rufen sich. Eine Wache, die dich sicher gesehen hat, greift zum Funk. Das siehst du als Wellen über ihr, du hörst es, und du kannst den Ruf abwenden, indem du aus ihrem Blick verschwindest. Es kommt höchstens eine zweite Wache, nur aus der Nähe und nur bis zur Stelle, an der du zuletzt gesehen wurdest. Danach ist eine Weile Ruhe.
 - Acht Vorlagen im Atelier unter *Projekte → Vorlagen*: Aareblitz, Aare, Aarewelle, Krone, Dose, Dachkatze, Reiher und Dächer. Jede besteht aus gewöhnlichen Strichen auf vier Ebenen.
 - Stiftdruck in drei Kennlinien: weich, normal, fest. *Normal* entspricht genau der bisherigen. Für Finger und Maus gibt es die Linie *lebendig*: Langsam wird dick, schnell wird dünn, am Ende läuft der Strich aus.
@@ -19,6 +19,7 @@ Neue Aufträge, Wachen, die sich absprechen, Klettern mit festen Griffen, ein At
 - Klettern: Hände und Füsse greifen feste Punkte an Wand, Balkon und Dachkante und bleiben dort, bis sie nachfassen. Vorher glitten sie über die Wand. Das gilt auch beim Hangeln und beim Hochziehen. Wege und Tempo sind gleich geblieben.
 - Die Stadt entsteht schon im Menü, in Schritten von wenigen Millisekunden. *Stadt erkunden* dauert auf dem Prüfrechner danach rund 25 ms statt knapp einer Sekunde. Wer sofort klickt, sieht einen echten Fortschritt statt eines eingefrorenen Bildes. Die Geometrie ist bis auf die letzte Zahl dieselbe wie in R13.1.
 - Klang neu abgestimmt, nach Messung: Alles ist rund 10 dB lauter. Sprung, Ausweichen und Zurücksetzen lagen so tief, dass kleine Lautsprecher sie kaum wiedergeben, jetzt haben sie Obertöne. Die Sprühdose übertönt die Schritte nicht mehr, der Warnton der Wachen geht am Ufer nicht mehr im Fluss unter.
+- Lädst du eine ältere Sicherungsdatei, die noch keine goldenen Dosen oder Sterne kennt, steht vor dem Ersetzen *0 / 12* und *0 / 9* da. Vorher fehlte die Angabe einfach.
 
 ### Behoben
 

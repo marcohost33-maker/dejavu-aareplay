@@ -101,22 +101,27 @@ function send14(g,x,z){
 }
 
 // Best runs: the shortest time and up to three stars for each job. Saved like everything else, and part of the backup file.
-const nightKey14='dv.aareplay.r14.night',nights14=Object.create(null);
+// What could not be written counts as long as the page is open, and goes into a backup file.
+const nightKey14='dv.aareplay.r14.night',nights14=Object.create(null),loose14=Object.create(null);
+/** The better of two runs, star by star. */
+const best14=(a,b)=>a&&b?[min(a[0],b[0]),a[1]|b[1]]:a||b;
 const nightsOk14=v=>!!v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).every(k=>posts14.some(p=>p.key===k)&&Array.isArray(v[k])&&v[k].length===2&&
  Number.isSafeInteger(v[k][0])&&v[k][0]>0&&v[k][0]<86400/H&&Number.isInteger(v[k][1])&&v[k][1]>=1&&v[k][1]<=7&&!!(v[k][1]&1));
 function readNights14(){
  for(const k in nights14)delete nights14[k];
- const raw=rawSave(nightKey14);if(raw===null)return;
- try{const v=JSON.parse(raw);if(!nightsOk14(v))throw Error('Format');Object.assign(nights14,v)}catch{rescue(nightKey14,raw)}
+ const raw=rawSave(nightKey14);
+ if(raw!==null)try{const v=JSON.parse(raw);if(!nightsOk14(v))throw Error('Format');Object.assign(nights14,v)}catch{rescue(nightKey14,raw)}
+ for(const k in loose14)nights14[k]=best14(nights14[k],loose14[k])
 }
 /** Stars of a run: 1 delivered, 2 never caught, 4 within the time. */
 const stars14=(p,ticks,caught)=>1|(caught?0:2)|(ticks*H<=p.goal?4:0);
-/** Keeps the better of both runs, star by star. Another tab may have saved in the meantime, so read first. */
+/** Keeps the better of both runs. Another tab may have saved in the meantime, so read first. */
 function keep14(p,ticks,stars){
- readNights14();const old=nights14[p.key];
- nights14[p.key]=[old?min(old[0],ticks):ticks,(old?.[1]||0)|stars];
+ loose14[p.key]=best14(loose14[p.key],[ticks,stars]);readNights14();
  if(!mayWrite(nightKey14))return false;
- try{localStorage.setItem(nightKey14,JSON.stringify(nights14));return true}catch{return false}
+ try{localStorage.setItem(nightKey14,JSON.stringify(nights14))}catch{return false}
+ for(const k in loose14)delete loose14[k];
+ return true
 }
 const row14=n=>[1,2,4].map(b=>n&b?'★':'☆').join('');
 const count14=()=>posts14.reduce((n,p)=>n+bits(nights14[p.key]?.[1]||0),0);

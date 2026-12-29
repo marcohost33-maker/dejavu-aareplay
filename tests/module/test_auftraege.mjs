@@ -6,7 +6,7 @@ const MIT = { vorspann: SPEICHER + BLICK };
 const alle = [...STADT, 'trail', 'watch', 'jobs'];
 
 test('Funkruf: braucht Sicht und Zeit, bricht ab, nennt nur den letzten Ort, macht niemanden schneller sicher', t => {
- t.diagnostic(JSON.stringify(rechne(alle, () => {
+ t.diagnostic(JSON.stringify(rechne([...alle, 'beat'], () => {
   const map=aareSource(()=>{});town={map,lampPosts:[]};townIndex(map);bench10.y=map.ground(-118,70.5);const dt=.05;
   const neu=()=>{night={post:'post',step:1,got:0,ticks:0,caught:0,guards:officers10(),hush14:0,calls:0,broken:0};night.guards[0].x=-127;night.guards[0].wait=9;P={...blank(),x:-118.2,s:-73,wallT:0,ground:true};P.y=map.ground(P.x,73);P.v=P.vx=0;return night};
   const denk=()=>{for(const g of night.guards)sense10(g,P,dt);radio14(night,dt)};
@@ -22,9 +22,9 @@ test('Funkruf: braucht Sicht und Zeit, bricht ab, nennt nur den letzten Ort, mac
   // Die Gerufene kennt nur den genannten Ort. Wo die Figur inzwischen ist, aendert nichts, solange niemand sie bemerkt.
   const spuren=[];
   for(const ort of [weg,{x:-190,s:100}]){
-   n=neu();for(let k=0;k<60&&!n.calls;k++)denk();hin(ort);let spur='',nah=1e9,hoch=0,ruhig=null;
-   for(let k=0;k<20*60;k++){denk();const g=n.guards[1];spur+=g.x.toFixed(4)+g.z.toFixed(4);nah=min(nah,hypot(g.x+118.2,g.z-73));hoch=max(hoch,g.level);assert(!g.call,'Gerufene ruft weiter');if(!g.order&&!g.path&&!g.watch&&ruhig===null)ruhig=k*dt}
-   assert.equal(n.calls,1);assert.equal(hoch,0,'Gerufene ist sicher, ohne etwas gesehen zu haben');assert(nah<3,'kommt nicht nachsehen: '+nah);assert(ruhig&&ruhig<40,'geht nicht zurueck: '+ruhig);
+   n=neu();for(let k=0;k<60&&!n.calls;k++)denk();hin(ort);let spur='',nah=1e9,hoch=0,ruhig=null;let sucht=0;
+   for(let k=0;k<20*60;k++){denk();const g=n.guards[1];spur+=g.x.toFixed(4)+g.z.toFixed(4);nah=min(nah,hypot(g.x+118.2,g.z-73));hoch=max(hoch,g.level);assert(!g.call,'Gerufene ruft weiter');if(g.state==='search'){sucht++;assert.equal(heat14(P),2,'Musik merkt die Suche nicht')}if(!g.order&&!g.path&&!g.watch&&ruhig===null)ruhig=k*dt}
+   assert.equal(n.calls,1);assert.equal(hoch,0,'Gerufene ist sicher, ohne etwas gesehen zu haben');assert(nah<3,'kommt nicht nachsehen: '+nah);assert(ruhig&&ruhig<40,'geht nicht zurueck: '+ruhig);assert(sucht>20);assert.equal(heat14(P),0,'Musik bleibt aufgeregt');
    const g=n.guards[1];assert(abs(g.x+105.8)<.05&&g.z>=62.9&&g.z<=73.1,'nicht auf der Runde: '+[g.x,g.z]);spuren.push(spur);fremd=[nah,ruhig]
   }
   assert.equal(spuren[0],spuren[1],'Gerufene weiss, wo die Figur wirklich ist');
@@ -109,7 +109,10 @@ test('Sterne: bleiben je Auftrag die besten, auch neben einem anderen Fenster, u
  // Ein anderes Fenster war schneller.
  laden.set(nightKey14,JSON.stringify({post:[sek(30),7],farben:[sek(80),5]}));keep14(farben,sek(85),3);
  assert.deepEqual(JSON.parse(laden.get(nightKey14)),{post:[sek(30),7],farben:[sek(80),7]});assert.equal(count14(),6);
- voll14=true;assert.equal(keep14(post,sek(20),7),false);voll14=false;assert.deepEqual(nights14.post,[sek(20),7],'gilt noch in dieser Sitzung');
+ voll14=true;assert.equal(keep14(post,sek(20),7),false);assert.deepEqual(nights14.post,[sek(20),7]);
+ // Es gilt auch nach dem naechsten Lesen noch, und sobald wieder Platz ist, wird es mitgespeichert.
+ readNights14();assert.deepEqual(nights14.post,[sek(20),7],'gilt noch in dieser Sitzung');assert.equal(keep14(post,sek(50),1),false);readNights14();assert.deepEqual(nights14.post,[sek(20),7],'schlechterer Lauf ohne Speicher');voll14=false;
+ assert(keep14(farben,sek(70),1));assert.deepEqual(JSON.parse(laden.get(nightKey14)),{post:[sek(20),7],farben:[sek(70),7]});assert.equal(Object.keys(loose14).length,0,'Merkzettel bleibt liegen');
  for(const boese of ['[','null','[]','7','{"post":[1]}','{"post":[0,1]}','{"post":[5,8]}','{"post":[5,2]}','{"post":[5.5,1]}','{"nix":[5,1]}','{"__proto__":[5,1]}','{"post":[99999999999,1]}','{"post":["5",1]}']){
   kept.clear();locked.clear();laden.clear();laden.set(nightKey14,boese);readNights14();assert.equal(count14(),0,boese);assert.equal(laden.get(nightKey14+rescueMark),boese,'aufgehoben '+boese)
  }

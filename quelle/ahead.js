@@ -35,10 +35,12 @@ function idle14(){
  else try{slice14(8)}catch{drop14();return}
  setTimeout(idle14,pause)
 }
-/** Somebody wants in already: longer slices, and the button counts along. */
-function hurry14(show,enter){
+/** Somebody wants in already: longer slices, and the button counts along. Who opens something else meanwhile has changed
+ * their mind: the rest is built beside the menu again, and nobody is thrown into the city later. */
+function hurry14(show,enter,quit){
+ if(mode!=='home'){quit();return}
  let ready=!!town;
  if(!ready)try{ready=slice14(30)}catch{drop14();ready=true}// then entering tries once more in one go
  if(ready){enter();return}
- show(min(99,Math.floor(100*ahead14.n/steps14)));setTimeout(()=>hurry14(show,enter),0)
+ show(min(99,Math.floor(100*ahead14.n/steps14)));setTimeout(()=>hurry14(show,enter,quit),0)
 }
