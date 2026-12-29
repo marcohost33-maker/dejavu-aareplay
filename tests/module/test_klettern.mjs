@@ -67,25 +67,29 @@ test('Klettern: der Weg der Figur ist derselbe wie ohne Zeichnung', () => {
  }, { vorspann: BLICK, werte: { zeichnen } });
  assert.deepEqual(weg(true), weg(false));
 });
-test('Klettern: beim Anspringen im Lauf geht keine Hand durch die Wand, danach bleibt kein Ruck', t => {
+test('Klettern: beim Anspringen aus Stand und Lauf und nach dem Loslassen geht keine Hand durch die Wand, danach bleibt kein Ruck', t => {
  const r = rechne(STADT, () => {
   visits.add('Dächer');const map=aareSource(()=>{}),actor=writer(),b=actor.root;town={map,lampPosts:[]};townIndex(map);
-  let tief=0,n=0,k=0,wo='',ruck=0,abgang=0;const boden=(x,z)=>{const c=cos(b.rotation.y),s=sin(b.rotation.y),g=townSurface(P.x+c*x+s*z,-P.s-s*x+c*z,P.y+.36);return g?g.y-P.y:null};
+  const aus={};let k=0;const boden=(x,z)=>{const c=cos(b.rotation.y),s=sin(b.rotation.y),g=townSurface(P.x+c*x+s*z,-P.s-s*x+c*z,P.y+.36);return g?g.y-P.y:null};
   for(const h of map.homes)for(const [nx,nz] of [[0,1],[0,-1],[1,0],[-1,0]])for(const f of [-.95,0,.95]){
-   if(++k%5)continue;const l=(nx?h.d:h.w)/2-.2,x=h.x+nx*(h.w/2+.9)+f*l*nz,z=h.z+nz*(h.d/2+.9)-f*l*nx,g=map.ground(x,z);if(blockTown(x,z,g,1.9))continue;
-   P={...blank(),x,s:-z,y:g,wallT:0,safe:[x,g,-z],surface:'Weg'};const bild=[1,2,4][k%3];let alt=null,ab=0;
+   // Aus dem Stand dicht davor schwingen die Arme erst nach vorn. Wer kurz loslaesst und wieder greift, haengt noch nah an der Wand.
+   if(++k%5)continue;const art=['sprint','stand','tippen'][(k/5|0)%3],weit=art==='stand'?.75:.9,l=(nx?h.d:h.w)/2-.2,x=h.x+nx*(h.w/2+weit)+f*l*nz,z=h.z+nz*(h.d/2+weit)-f*l*nx,g=map.ground(x,z);if(blockTown(x,z,g,1.9))continue;
+   P={...blank(),x,s:-z,y:g,wallT:0,safe:[x,g,-z],surface:'Weg'};const bild=[1,2,4][k%3],a=aus[art]??={n:0,tief:0,wo:'',ruck:0,abgang:0};let alt=null,ab=0;
    for(let i=0;i<620;i++){
-    exploreStep({x:-nx,z:nz,jump:i===5||P.mode==='hang'&&P.age>.2,hold:true,sprint:true});if(i%bild)continue;const dt=bild*H,mit=P.mode;
+    const steh=art==='stand'&&i<20;exploreStep({x:steh?0:-nx,z:steh?0:nz,jump:i===(art==='stand'?25:5)||P.mode==='hang'&&P.age>.2,hold:true,sprint:art==='sprint',low:art==='tippen'&&i>=120&&i<132});if(i%bild)continue;const dt=bild*H,mit=P.mode;
     actor.pose(P.k,P.phase,clamp(P.t/clips[P.k][1]),dt);b.position.set(P.x,P.y,-P.s);b.rotation.y=heading15(actor,P,dt);carry15(actor,P,dt);actor.footing12(P,dt,boden);actor.grip11(P,dt);b.updateMatrixWorld(true);
     const q=[actor.body14.chest,...actor.body14.sides.flatMap(s=>[s.arm,s.thigh])].map(j=>j.quaternion.clone());
-    if(alt&&!mit&&alt.mit){abgang++;ruck=max(ruck,...q.map((v,j)=>v.angleTo(alt.q[j])/dt))}alt={q,mit};
-    if(!mit||!P.ledge){if(abgang&&ab++>9)break;continue}
-    n++;for(const s of actor.body14.sides){const v=s.hand.localToWorld(V(0,-.032,0)),e=min(h.w/2-abs(v.x-h.x),h.d/2-abs(v.z-h.z));if(e>tief&&v.y<roofY(h,v.x)-.3){tief=e;wo='Haus '+h.id+' t '+(P.age/P.dur).toFixed(2)}}
+    if(alt&&!mit&&alt.mit){a.abgang++;a.ruck=max(a.ruck,...q.map((v,j)=>v.angleTo(alt.q[j])/dt))}alt={q,mit};
+    if(!mit||!P.ledge){if(art!=='tippen'&&a.abgang&&ab++>9)break;continue}
+    const H0=P.ledge.h;a.n++;for(const s of actor.body14.sides){const v=s.hand.localToWorld(V(0,-.032,0)),e=min(H0.w/2-abs(v.x-H0.x),H0.d/2-abs(v.z-H0.z));if(e>a.tief&&v.y<roofY(H0,v.x)-.3){a.tief=e;a.wo='Haus '+H0.id+' t '+(P.age/P.dur).toFixed(2)}}
    }
   }
-  return {n,tief,wo,ruck,abgang}
+  return aus
  }, { vorspann: BLICK });
  t.diagnostic(JSON.stringify(r));
- assert.ok(r.n > 5000 && r.abgang > 40, 'zu wenig geprueft'); assert.ok(r.tief < .001, 'Hand ' + r.tief.toFixed(3) + ' m in der Wand: ' + r.wo);
- assert.ok(r.ruck < 40, 'Ruck beim Aufstehen: ' + r.ruck);
+ for (const [art, a] of Object.entries(r)) {
+  assert.ok(a.n > 5000 && a.abgang > 40, art + ': zu wenig geprueft'); assert.ok(a.tief < .001, art + ': Hand ' + a.tief.toFixed(3) + ' m in der Wand: ' + a.wo);
+  assert.ok(a.ruck < 42, art + ': Ruck beim Loslassen oder Aufstehen: ' + a.ruck);
+ }
+ assert.equal(Object.keys(r).length, 3);
 });

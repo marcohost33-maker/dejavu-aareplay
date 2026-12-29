@@ -1,5 +1,6 @@
 // Das Pruefwerkzeug selbst: die echte Datei besteht, jede eingebaute Abweichung faellt auf.
 import { cpSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -19,6 +20,17 @@ test('Startseite und Begleittexte sind vollstaendig', () => {
   const erg = pruefe().filter(([name]) => TEXTE.includes(name));
   assert.equal(erg.length, 2);
   for (const [name, fehler] of erg) assert.deepEqual(fehler, [], name);
+});
+
+test('Bau: ein Funktionsname in zwei Modulen wird abgelehnt, statt dass der zweite den ersten still ersetzt', () => {
+  const ordner = mkdtempSync(join(tmpdir(), 'dva-bau-')), [programm, ...vorab] = process.env.PYTHON ? [process.env.PYTHON] : process.platform === 'win32' ? ['py', '-3.12'] : ['python3'];
+  try {
+    cpSync(join(WURZEL, 'quelle'), join(ordner, 'quelle'), { recursive: true });
+    const baue = () => spawnSync(programm, [...vorab, '-B', join(ordner, 'quelle', 'build.py')], { encoding: 'utf8', input: '' });
+    const heil = baue(); assert.equal(heil.status, 0, heil.stderr);
+    writeFileSync(join(ordner, 'quelle', 'dawn.js'), readFileSync(join(ordner, 'quelle', 'dawn.js'), 'utf8') + 'function look15(){}\n');
+    const doppelt = baue(); assert.notEqual(doppelt.status, 0, 'baut trotzdem'); assert.match(doppelt.stderr, /look15 \(gait, dawn\)/);
+  } finally { rmSync(ordner, { recursive: true, force: true }); }
 });
 
 const faelle = {
