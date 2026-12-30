@@ -13,8 +13,9 @@ export function dosenLauf({ luftlinie = false, takte = 26000, ziel = 12 } = {}) 
     const a = performance.now(); if (!compass13()) throw Error('Kompass aus'); ms.push(performance.now() - a);
     return { a: yaw + parseFloat($('needle9').style.transform.slice(7)), note: $('navNote9').textContent, von: P.surface };
   };
-  const ende = (ok, more) => { ms.sort((a, b) => a - b); return { ok, dosen: count13(), legs, metres: Math.round(metres), sekunden: Math.round((P.ticks - start) / 120), leben: bag.hp, p95: +ms[Math.floor(ms.length * .95)].toFixed(2), max: +ms.at(-1).toFixed(2), ...more }; };
-  while (count13() < ziel) {
+  const ende = (ok, more) => { ms.sort((a, b) => a - b); if (!ms.length) ms.push(0); return { ok, dosen: count13(), legs, metres: Math.round(metres), sekunden: Math.round((P.ticks - start) / 120), leben: bag.hp, p95: +ms[Math.floor(ms.length * .95)].toFixed(2), max: +ms.at(-1).toFixed(2), ...more }; };
+  // Wer nicht weiterkommt, meldet das als Ergebnis mit Grund. Eine Ausnahme saehe aus wie ein Fehler im Test.
+  try { while (count13() < ziel) {
     const had = deeds.cans, from = metres, t0 = P.ticks; let wait = 0, best = 1e9, since = t0;
     while (deeds.cans === had) {
       const c = read(), can = pick23.c || gold23({ x: P.x, z: -P.s, y: P.y }), dx = can.x - P.x, dz = -(can.z + P.s), d = hypot(dx, dz), wo = { ziel: can.name, at: [P.x, P.y, -P.s].map(v => +v.toFixed(2)), flaeche: P.surface, art: P.mode, note: c.note };
@@ -42,6 +43,6 @@ export function dosenLauf({ luftlinie = false, takte = 26000, ziel = 12 } = {}) 
       for (let k = 0; k < 3; k++) step(d < 1.2 ? { x: u.x * .5, z: u.z * .5 } : u);
     }
     legs.push([cans13.find(c => (deeds.cans ^ had) & 1 << c.i).name, Math.round(metres - from), P.ticks - t0]);
-  }
+  } } catch (f) { return ende(false, { fehler: f.message }); }
   return ende(true);
 }

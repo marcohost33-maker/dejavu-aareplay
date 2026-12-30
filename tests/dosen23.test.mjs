@@ -16,7 +16,7 @@ test('Kompass allein fuehrt zu allen zwoelf Dosen, ueber beide Bruecken und auf 
  t.diagnostic(JSON.stringify(r));assert.ok(r.ok&&r.dosen===12,'stehen geblieben: '+JSON.stringify(r));assert.equal(r.leben,100,'Weg kostet Leben: '+r.leben);assert.ok(r.metres>2000)
 }))
 test('Luftlinie allein bleibt an der ersten Hauswand stehen',async()=>run(async s=>{
- await still(s);const r=await s.evaluate(dosenLauf,{luftlinie:true});assert.equal(r.ok,false);assert.equal(r.dosen,0)
+ await still(s);const r=await s.evaluate(dosenLauf,{luftlinie:true});assert.equal(r.fehler,undefined);assert.equal(r.ok,false);assert.equal(r.dosen,0)
 }))
 test('Aus dem Wasser, von Daechern, Balkonen, Ballen und Gelaendern findet der Kompass einen Weg',async t=>run(async s=>{
  await still(s)
