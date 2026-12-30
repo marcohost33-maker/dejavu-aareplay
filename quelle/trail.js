@@ -11,8 +11,9 @@ function segment9(a,b,r=.44){
  return true
 }
 // Yield on a fixed expansion budget. A changed target discards the entire search.
+// visit: true for the people of Sechs Farben, or the rules of lane.js, where the line check itself finds the floor.
 function* street9(from,to,visit=false){
- const walk=visit?walk20:walk9,segment=visit?segment20:segment9;
+ const lane=visit&&visit!==true?visit:null,walk=lane?()=>true:visit?walk20:walk9,segment=lane?lane.segment:visit?segment20:segment9;
  if(visit){
   if(!walk(from.x,from.z,.28))return null
  }else{
@@ -39,10 +40,10 @@ function* street9(from,to,visit=false){
   let k=key(x,z),prior=seen.get(k);
   if(prior===null||prior&&prior.g<=g)return;
   if(!prior&&!walk(x,z)){seen.set(k,null);return}
-  if(!segment(p,{x,z},p===from?.28:.41))return;
+  const cell={x,z};if(!segment(p,cell,p===from?lane?.brush??.28:.41))return;
   // For long walks favour progress on the eight-neighbour grid. No shortest-path guarantee.
   const dx=abs(x-to.x),dz=abs(z-to.z);
-  let q={x,z,p,g,f:g+(visit?1.12*(max(dx,dz)+(Math.SQRT2-1)*min(dx,dz)):hypot(dx,dz))};seen.set(k,q);push(q)
+  let q={x,z,y:cell.y,p,g,f:g+(visit?1.12*(max(dx,dz)+(Math.SQRT2-1)*min(dx,dz)):hypot(dx,dz))};seen.set(k,q);push(q)
  }
  for(let x=Math.floor(from.x)-1;x<=Math.ceil(from.x)+1;x++)
   for(let z=Math.floor(from.z)-1;z<=Math.ceil(from.z)+1;z++)offer(x,z,from,hypot(x-from.x,z-from.z));
@@ -51,8 +52,9 @@ function* street9(from,to,visit=false){
   if(seen.get(key(q.x,q.z))!==q)continue;
   if(visit)seen.set(key(q.x,q.z),null); // Close once. Weighted priorities can otherwise reopen the same cell repeatedly.
   if(++steps%(visit?12:48)===0)yield;
-  if(visit?dist9(q,to)<1.68&&abs(floor20(q.x,q.z)-to.y)<.85:dist9(q,to)<2.1&&segment(q,to,.35)){
-   let pts=visit?[]:[to];while(q){pts.push({x:q.x,z:q.z});q=q.p}
+  if(lane?dist9(q,to)<to.near&&abs(q.y-to.y)<to.high:visit?dist9(q,to)<1.68&&abs(floor20(q.x,q.z)-to.y)<.85:dist9(q,to)<2.1&&segment(q,to,.35)){
+   let pts=visit?[]:[to];const last={x:to.x,z:to.z};if(lane&&to.exact&&dist9(q,to)>.05&&segment(q,last,.28))pts.push(last);
+   while(q){pts.push(lane?{x:q.x,z:q.z,y:q.y}:{x:q.x,z:q.z});q=q.p}
    pts.reverse();
    let line=[from];
    for(let i=0,k;i<pts.length-1;i=k){
@@ -261,18 +263,24 @@ let nav20=null;
 function current20(pos,q){
  return q&&nav20?.who===q&&nav20.player===P&&dist9(nav20.checked,pos)<.85?nav20:null
 }
-function route20(pos,q){
- if(!q||P.mode||!P.ground||P.surface==='Dach'||aim18===q)return nav20=null;
+const rule20={
+ segment:segment20,brush:.28,floor:pos=>floor20(pos.x,pos.z,.28),search:(pos,q)=>street9(pos,q,true),again:()=>.85
+};
+/** The way to a person, or with the rules of lane.js to a golden can. pos needs its height y for those. */
+function route20(pos,q,rule=rule20){
+ if(!q||P.mode||P.surface==='Dach'||aim18===q)return nav20=null;
  let n=nav20;
- if(!n||n.who!==q||n.player!==P||dist9(n.checked,pos)>3||n.failed&&dist9(n.start,pos)>.85)n=null;
+ // A jump on the way keeps the way. After the landing it is checked again.
+ if(!P.ground){if(n?.who!==q||n.player!==P)return nav20=null;n.checked=pos;return n}
+ if(!n||n.who!==q||n.player!==P||dist9(n.checked,pos)>3||n.failed&&dist9(n.start,pos)>rule.again(n))n=null;
  if(!n){
-  const y=floor20(pos.x,pos.z,.28);
+  const y=rule.floor(pos);
   if(y===null||abs(y-P.y)>.36)return nav20=null;
-  n=nav20={who:q,player:P,start:pos,checked:pos,path:[],search:street9(pos,q,true)}
+  n=nav20={who:q,player:P,start:pos,checked:pos,path:[],work:0};n.search=rule.search(pos,q,n)
  }
  if(n.search){
   // Never exhaust the generator in one frame. The time target is soft, the iteration cap is hard.
-  const end=performance.now()+1.65;
+  const end=performance.now()+1.65;n.work++;
   for(let k=0;k<10;k++){
    const step=n.search.next();
    if(step.done){
@@ -287,8 +295,8 @@ function route20(pos,q){
  if(path.length&&(n.checkNow||dist9(n.checked,pos)>.32||dist9(pos,path[0])<.52)){
   n.checkNow=false;
   // Check the join from the actual position, including when motion continued during search.
-  while(path.length>1&&dist9(pos,path[0])<1.1&&segment20(pos,path[1],.39))path.shift();
-  if(dist9(pos,path[0])>24||!segment20(pos,path[0],.28))return nav20=null;
+  while(path.length>1&&dist9(pos,path[0])<1.1&&rule.segment(pos,path[1],.39))path.shift();
+  if(dist9(pos,path[0])>24||!rule.segment(pos,path[0],rule.brush))return nav20=null;
 
  }
  if(!path.length||dist9(n.checked,pos)>.32)n.checked=pos;

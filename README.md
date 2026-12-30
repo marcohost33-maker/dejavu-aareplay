@@ -1,6 +1,6 @@
 <h1 align="center">DÉJÀ VU · Aareplay</h1>
 
-<p align="center"><b><a href="https://github.com/marcohost33-maker/dejavu-aareplay/blob/main/DEJA_VU_Aareplay_R22.html">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version R22 · Vorschau</p>
+<p align="center"><b><a href="https://github.com/marcohost33-maker/dejavu-aareplay/blob/main/DEJA_VU_Aareplay_R23.html">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version R23 · Vorschau</p>
 <p align="center"><sub>Eine Datei · läuft offline · ohne Konto · sendet keine Daten</sub></p>
 
 <p align="center"><img src="docs/titel.webp" alt="Hauptmenü: Déjà Vu mit blauer Cap und Sprühdose vor der nächtlichen Stadt am Fluss" width="860"></p>
@@ -167,14 +167,14 @@ sha256sum --check SHA256SUMS.txt                                   # Linux, Git 
 ```
 
 ```powershell
-Get-FileHash DEJA_VU_Aareplay_R22.html -Algorithm SHA256          # Windows
+Get-FileHash DEJA_VU_Aareplay_R23.html -Algorithm SHA256          # Windows
 ```
 
 ## Aufbau des Repositorys
 
 | Ordner oder Datei | Inhalt |
 |---|---|
-| `DEJA_VU_Aareplay_R22.html` | das fertige Spiel |
+| `DEJA_VU_Aareplay_R23.html` | das fertige Spiel |
 | `quelle/` | Quelltext, Bilder und das Bauskript, das daraus bytegleich die Spieldatei erzeugt |
 | `app/` | Icons und Angaben für die installierbare Webfassung |
 | `tests/` | Rechentests, Härtungs-, Browser- und Oberflächentests zu Inselschwung und Sechs Farben und eine Gegenprobe mit eingebauten Fehlern |

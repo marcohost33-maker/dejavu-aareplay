@@ -373,7 +373,7 @@ function ease17(p,angle,tilt,dist,dt){
 }
 function townCam(dt){
  let p=P,tilt=pitch,angle=yaw,dist=camera.aspect<.86?5:4.28;
- let f=V(p.x,p.y+(p.low?.82:1.12)+(typeof sway16==='function'?sway16(p):0),-p.s);
+ let f=V(p.x,p.y+(typeof eyes23==='function'?eyes23(p,dt):p.low?.82:1.12)+(typeof sway16==='function'?sway16(p):0),-p.s);
  if(typeof barView17==='function')barView17(f,dt);
  if(p.mark?.site!=null&&(p.mode==='ink'||!p.mode&&p.after>0)){
   let a=p.mark,t=p.mode==='ink'?smooth(clamp(p.age/.39)):smooth(clamp(p.after/.6));

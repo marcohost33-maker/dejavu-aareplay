@@ -406,7 +406,7 @@ function frame(ms){
    heldInput=demo?guide[frameNo++]:night?.view?{}:sample(pad);
    if(free&&P.race?.id===2&&!manual22(P.race))heldInput=drive21(P.race,heldInput);
    if(writing){glide.at=null;if(!free&&P.moving)P.time=++P.ticks*H;acc-=H;if(heldInput.low&&!heldInput.softLow||heldInput.jump){endWriting(false);break}if(night)tick10();if(!writing)break;writeTick(H);if(!writing)break;continue}
-   mark12();let ox=P.x,oy=P.y,os=P.s;if(free){let from=P.launch;exploreStep(heldInput);raceStep(heldInput,from);tick10()}else step(heldInput);if(mode!=='game'){acc=0;return}visualSpeed=hypot(P.x-ox,P.y-oy,P.s-os)/H;acc-=H;
+   mark12();let ox=P.x,oy=P.y,os=P.s;if(free){let from=P.launch;exploreStep(heldInput);jolt23();raceStep(heldInput,from);tick10()}else step(heldInput);if(mode!=='game'){acc=0;return}visualSpeed=hypot(P.x-ox,P.y-oy,P.s-os)/H;acc-=H;
    if(P.done){draw(dt);finish();return}
    if(checkGate())break
   }
@@ -416,7 +416,7 @@ function frame(ms){
  clock+=dt;
  if(mode!=='game'){draw(dt);return}
  foley12();if(skip)return;
- if(writing)draw(dt);else between12(acc,()=>draw(dt))
+ if(writing)draw(dt);else between12(acc,()=>draw(dt),dt)
 }
 
 let gpu,cpu,soft=false,lost=false,graphics='auto';

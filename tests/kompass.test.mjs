@@ -56,8 +56,9 @@ test('Kamera, Karte, neue Position, Dach, andere Aufgabe und Suche mit geändert
   let cyan=0;for(let j=0;j<data.length;j+=4)if(data[j]===51&&data[j+1]===249&&data[j+2]===255)cyan++
   change('game');P.surface='Dach';compass13();const roof=!nav20&&$('navNote9').textContent==='Luftlinie'
   enterTown(11);for(let k=0;k<8;k++)exploreStep({});const b=route()
-  print19.on=false;compass13()
-  return {delta,cyan,roof,replan:a!==b&&b.player===P,clear:!nav20}
+  const wer=b.who;print19.on=false;compass13()
+  // Ohne Sechs Farben fuehrt der Weg zur naechsten Dose, nicht mehr zu der Person.
+  return {delta,cyan,roof,replan:a!==b&&b.player===P,clear:nav20?.who!==wer&&nav20?.who===pick23.c&&!!pick23.c}
  })
  t.diagnostic(JSON.stringify(r));assert.ok(r.delta<1e-7&&r.cyan>0&&r.roof&&r.replan&&r.clear)
 }))

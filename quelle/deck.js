@@ -52,26 +52,29 @@ function vitals13(){
  set13('flowGift13',live?(f.gift||f.points+' Punkte'):f.sum+' Punkte');
  $('flowBar13').style.transform='scaleX('+(live?clamp(f.t/flowTime13):0)+')'
 }
-/** Without a tour the compass leads to the nearest golden can. */
+/** Without a tour the compass leads to the next golden can, on foot as far as feet go. From there on it says what to do. */
 function compass13(){
- const pos={x:P.x,z:-P.s},who=target19(),c=who?{x:who.x,z:who.z,y:who.y,d:dist9(who,pos)}:nextGold13(pos.x,pos.z),on=!!c&&!night&&!tour.active&&!P.race&&!writing&&mode==='game'&&P.mode!=='ink';
+ const pos={x:P.x,z:-P.s,y:P.y},who=target19(),free19=!night&&!tour.active&&!P.race&&!writing&&mode==='game'&&P.mode!=='ink',c=who||(free19?gold23(pos):null),on=!!c&&free19;
  $('hud').classList.toggle('gold13',on);if(!on){nav20=null;return false}
- const n=route20(pos,who),path=n?.path||[],turn=path[0],dir=turn||c;
- const d=turn?path.reduce((sum,p,i)=>sum+dist9(i?path[i-1]:pos,p),0):c.d;
- const note=who&&aim18===who?'Farbe holen':turn?'Weg · '+(print19.n+1)+'/6':n?.search?'Suche …':'Luftlinie';
- $('way9').hidden=false;name13(who?who.name+', '+note+', '+Math.ceil(d)+' Meter. Blick ausrichten':'Kamera zur nächsten goldenen Dose drehen');
+ const n=who?route20(pos,who):route20(pos,c,rule23),there=!who&&there23(pos,n),path=n?.path||[],turn=there?null:path[0],wet=bank23(pos,c),down=wet||(!n||n.failed?down23(pos,c,n):null),dir=turn||down||c,air=dist9(c,pos);
+ const left=turn?path.reduce((sum,p,i)=>sum+dist9(i?path[i-1]:pos,p),0):0,d=left||air;
+ if(!who&&!n?.search)keep23(pos,left);
+ const get=down&&(wet?'Ans Ufer':down.tip?tips23[down.tip]():down.pipe&&headPipe17(P)?tips23.kopf():'Erst hinunter');
+ const note=who?aim18===who?'Farbe holen':down?get:turn?'Weg · '+(print19.n+1)+'/6':n?.search?'Suche …':'Luftlinie':
+  there&&n.goal.tip?tips23[n.goal.tip]():turn?'Weg · '+count13()+' von 12':down?get:n?.search?'Suche …':c.y-P.y>1.6&&air<30?'Weiter oben':count13()+' von 12';
+ $('way9').hidden=false;name13(who?who.name+', '+note+', '+Math.ceil(d)+' Meter. Blick ausrichten':'Goldene Dose, '+note+', '+Math.ceil(d)+' Meter. Blick ausrichten');
  set13('navName9',(who?who.name:'Goldene Dose')+'   '+Math.ceil(d)+' m');
- set13('navNote9',who?note:c.y-P.y>1.6&&c.d<30?'Weiter oben':count13()+' von 12');
- $('needle9').hidden=c.d<1.5||!!n?.search;$('needle9').style.transform='rotate('+(Math.atan2(dir.x-pos.x,pos.z-dir.z)-yaw)+'rad)';
- const h=compass13;if(h.at==null||P.time-h.at>.07||P.time<h.at||h.yaw!==yaw||h.turn!==turn||h.who!==who){
-  map9(pos,{path,goal:c});h.at=P.time;h.yaw=yaw;h.turn=turn;h.who=who
+ set13('navNote9',note);
+ $('needle9').hidden=air<1.5||!!n?.search;$('needle9').style.transform='rotate('+(Math.atan2(dir.x-pos.x,pos.z-dir.z)-yaw)+'rad)';
+ const h=compass13;if(h.at==null||P.time-h.at>.07||P.time<h.at||h.yaw!==yaw||h.turn!==turn||h.who!==c){
+  map9(pos,{path,goal:c});h.at=P.time;h.yaw=yaw;h.turn=turn;h.who=c
  }
  return true
 }
 function lookGold13(){
- const who=target19(),n=current20({x:P.x,z:-P.s},who);
+ const pos={x:P.x,z:-P.s,y:P.y},who=target19()||gold23(pos),n=current20(pos,who);
  if(n?.search){say('Weg wird gesucht …',1);return true}
- const c=n?.path[0]||who||nextGold13(P.x,-P.s);if(!c||tour.active||night||P.mode)return false;
+ const c=!there23(pos,n)&&n?.path[0]||who;if(!c||tour.active||night||P.mode)return false;
  yaw=Math.atan2(c.x-P.x,-P.s-c.z);pitch=.2;return true
 }
 
@@ -143,15 +146,15 @@ function drawMap13(){
  for(let c of cans13)if(!(deeds.cans&1<<c.i)){g.fillStyle='#0e0a24';g.beginPath();g.arc(c.x,c.z,8,0,TAU);g.fill();g.fillStyle='#ffd23a';g.beginPath();g.arc(c.x,c.z,5.5,0,TAU);g.fill()}
  for(let [i,[n,x,z]] of districts.entries())pin(x,z,13,'#ffe341',String(i+1),'#130b23');
  for(let i=0;i<4;i++){const a=sitePos(i),ok=marks.some(k=>k.site===i);pin(a.x+a.n*20,a.z,11,ok?'#8dffb4':'#ff6cb0',ok?'✓':'T','#130b23')}
- const who=target19();
- if(who){
-  const path=current20({x:P.x,z:-P.s},who)?.path;
+ const who=target19(),can=who||night||tour.active?null:gold23({x:P.x,z:-P.s,y:P.y});
+ if(who||can){
+  const path=current20({x:P.x,z:-P.s},who||can)?.path;
   g.save();g.lineJoin='round';g.beginPath();g.moveTo(P.x,-P.s);
   if(path?.length){
    for(const p of path)g.lineTo(p.x,p.z);
    g.strokeStyle='#110e2d';g.lineWidth=8;g.stroke();g.strokeStyle='#33f9ff';g.lineWidth=4
-  }else{g.strokeStyle='#fff';g.lineWidth=2;g.setLineDash([4,6]);g.lineTo(who.x,who.z)}
-  g.stroke();g.restore();pin(who.x,who.z,12,'#80ffe0',who.name[0],'#130b23')
+  }else{const to=who||can;g.strokeStyle='#fff';g.lineWidth=2;g.setLineDash([4,6]);g.lineTo(to.x,to.z)}
+  g.stroke();g.restore();if(who)pin(who.x,who.z,12,'#80ffe0',who.name[0],'#130b23')
  }
  g.save();g.translate(P.x,-P.s);g.rotate(yaw);g.beginPath();g.moveTo(0,-19);g.lineTo(-12,13);g.lineTo(0,7);g.lineTo(12,13);g.closePath();g.fillStyle='#19f4ff';g.strokeStyle='#130b23';g.lineWidth=5;g.stroke();g.fill();g.restore()
 }
