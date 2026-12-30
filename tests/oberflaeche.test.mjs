@@ -549,7 +549,10 @@ test('Spielstand: der Browser wird erst auf Tipp um Schutz gebeten, der Text sag
 test('Karte: scharf, antippbar, zeigt fehlende Dosen; Kompass fuehrt zur naechsten', async () => {
   await mit({ breite: 1280, hoehe: 720, optionen: { deviceScaleFactor: 2 } }, async seite => {
     await stadt(seite); assert.match(await seite.textContent('#navName9'), /^Goldene Dose +\d+ m$/);
-    await seite.click('#way9'); const blick = await seite.evaluate(() => { bild(1); const c = nextGold13(P.x, -P.s); return Math.abs(turn13(Math.atan2(c.x - P.x, -P.s - c.z) - yaw)); }); assert.ok(blick < .01, 'Tipp auf den Kompass richtet den Blick aus');
+    // Seit R23 zeigt der Pfeil den Fussweg. Der Tipp dreht den Blick dorthin, danach steht die gezeichnete Nadel gerade nach oben.
+    const nadel = () => seite.evaluate(() => { for (let k = 0; k < 60 && nav20?.search; k++) bild(1); bild(1); return [Math.abs(turn13(parseFloat($('needle9').style.transform.slice(7)))), !!nav20?.path.length, $('needle9').hidden]; });
+    await seite.evaluate(() => { yaw += 2; }); const vorher = await nadel(); assert.ok(vorher[0] > .1 && vorher[1] && !vorher[2], 'Ausgangslage ' + vorher);
+    await seite.click('#way9'); const blick = await nadel(); assert.ok(blick[0] < .01 && blick[1], 'Tipp auf den Kompass richtet den Blick aus ' + blick);
     await seite.keyboard.press('m');
     const r = await seite.evaluate(() => { const c = $('plan'), b = c.getBoundingClientRect(); return { dicht: c.width / b.width, kreuz: [districts[7][1], districts[7][2]], box: [b.x, b.y, b.width, b.height] }; });
     assert.ok(r.dicht >= 1.9, 'Bildpunkte je Punkt ' + r.dicht);
