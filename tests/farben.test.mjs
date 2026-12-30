@@ -103,5 +103,5 @@ test('Sechs Farben am Stück mit Laufrichtung und Aktion, ohne Versetzen',async 
 test('Beschädigter lokaler Zusatz bleibt gesichert, übrige Stadt lädt',async()=>run(async s=>{
  await s.evaluate(()=>{bag.paint=7;saveInk();change("home");const d=JSON.parse(localStorage.getItem(book));d.print19={n:99,on:true};localStorage.setItem(book,JSON.stringify(d))})
  await s.reload();await s.waitForFunction(()=>typeof world==='object'&&!!world)
- assert.deepEqual(await s.evaluate(()=>{enterTown(10);return [bag.paint,print19,JSON.parse(localStorage.getItem(book+'.sicherung')).print19.n]}),[7,{n:0,on:false},99])
+ assert.deepEqual(await s.evaluate(()=>{enterTown(10);return [bag.paint,print19,JSON.parse(localStorage.getItem(book+'.sicherung'))?.print19.n]}),[7,{n:0,on:false},99])
 }))
