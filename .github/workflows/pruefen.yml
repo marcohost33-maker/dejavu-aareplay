@@ -85,7 +85,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        teil: ['1/2', '2/2']
+        teil: ['1/3', '2/3', '3/3']
     env:
       DVA_TEIL: ${{ matrix.teil }}
     steps:

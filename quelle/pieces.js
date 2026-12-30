@@ -96,7 +96,7 @@ function setupSupply(){
  }
 }
 /** What the pause menu lists as discoveries. */
-const found16=['Farbe','Dächer','Einblick','Steg','Insel','Dachsprung','Aareschwumm','Drahtseil','Regenrohr','Schwungstange','Markise'];
+const found16=['Farbe','Dächer','Einblick','Steg','Insel','Dachsprung','Aareschwumm','Drahtseil','Regenrohr','Schwungstange','Markise','Volltreffer'];
 function supplyStep(p){
  if(p.race||!supply.length)return;
  bag.boost=max(0,bag.boost-H);

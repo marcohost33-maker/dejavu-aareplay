@@ -136,13 +136,16 @@ function guidance11(){
  if(q===legs11[0]&&-P.s<78){
   let a=night.guards[0];return a.x> -124?'Nia · Warte auf dem Dach':'Nia · Wache weiter weg · Landung mit Tief'
  }
+ if(P.toss18)return word18();
  if(g.level>.56)return g.seen?'Sichtkontakt · Hinter die Ecke!':'Leise bleiben · Streife sucht';
+ // Standing still beside something says what the key would do.
+ if(aim18&&hypot(P.vx,P.v)<.8)return word18();
  if(q.roof&&P.surface==='Dach')return hypot(q.x-P.x,q.z+P.s)<14?q.name+' · Auf den First':q.tip;
  return q.tip||step.tip
 }
 function start10(key){
  const p=posts14.find(p=>p.key===key&&open15(p))||posts14.find(p=>p.key===night?.post)||posts14[0],s=p.start;
- leave10();enterTown(10,true);clearTrail();
+ leave10();enterTown(10,true);clearTrail();resetCans18();allLamps18();aim18=offer18=null;
  night={post:p.key,step:0,got:0,ticks:0,caught:0,guards:p.guards(),vaults:0,peak:0,soft:0,grace:0,check:null,calls:0,broken:0,hush14:0};
  wallNow15();
  // Whoever takes a job sets out rested. Otherwise an old fall would decide over a star.
@@ -152,7 +155,7 @@ function start10(key){
 }
 function leave10(){
  if(!night)return;
- night=null;wallNow15();nightSet.root.visible=false;
+ night=null;wallNow15();nightSet.root.visible=false;resetCans18();allLamps18();aim18=offer18=null;
  $('job10').hidden=true;$('hud').classList.remove('on10','view15');$('atlas').lastChild.textContent=' Karte'
 }
 function align10(){
@@ -235,36 +238,7 @@ function scene10(){
  const root=group(town.root,'Nachtpost'),mat=new T.MeshBasicMaterial({vertexColors:true});
  const ink=0x15132e,white=0xfff2ce;
  function citizen(id,color,skin,hair){
-  const g=group(root,'Figur'+id),body=group(g,'Jacke',0,.8),hands=[],legs=[],guard=id>1;
-  let m=batch(body,mat);
-  function oval(c,x,y,z,w,h,d){m.part(new T.SphereGeometry(1,12,8).scale(w,h,d),c,x,y,z,0,.011)}
-  m.part(new T.CylinderGeometry(.242,.203,.54,10),guard?ink:color,0,.27,0,0,.017);
-  m.box(0,.21,-.01,.463,.126,.432,guard?color:ink);
-  m.box(0,.31,.232,.027,.46,.028,white);
-  m.box(.127,.406,.209,.104,.084,.06,id===3?0xffda55:white);
-  m.box(0,.23,-.24,.37,.38,.14,guard?ink:0x473064);
-  m.box(0,.4,-.307,.32,.055,.028,color);m.box(0,.024,0,.46,.087,.44,ink);
-  oval(skin,0,.785,.021,.26,.272,.245);oval(hair,0,.867,-.042,.274,.233,.249);
-  for(let s of [-1,1]){
-   oval(skin,s*.24,.75,.04,.071,.08,.062);
-   oval(white,s*.10,.789,.244,.062,.061,.03);oval(ink,s*.1,.79,.274,.03,.043,.014);
-   m.box(.096*s,.867,.257,.113,.021,.024,s*.1);m.box(.039*s,.664,.241,.083,.015,.016,guard?0:s*.20)
-  }
-  if(!id){
-   oval(hair,-.172,1.04,-.14,.149,.154,.15);m.box(0,.958,.034,.527,.083,.426,color);
-   for(let s of [-1,1])oval(color,s*.284,.792,.01,.052,.113,.09)
-  }else{
-   m.part(new T.CylinderGeometry(.235,.294,.169,14),guard?ink:color,0,1,.01,0,.011);
-   m.box(0,.936,.224,.51,.029,.282,color);m.box(0,1,.284,.103,.076,.041,white)
-  }
-  m.finish();
-  for(let s of [-1,1]){
-   let leg=group(g,'Bein',s*.116,.82),arm=group(body,'Arm',s*.285,.46);hands.push(arm);legs.push(leg);
-   m=batch(leg,mat);m.part(new T.CylinderGeometry(.109,.09,.66,8),0x253454,0,-.343,0,0,.016);
-   m.box(0,-.734,.058,.207,.135,.35,ink);m.box(0,-.787,.059,.21,.055,.354,white);m.box(0,-.715,.17,.202,.042,.13,color);m.finish();
-   m=batch(arm,mat);m.part(new T.CylinderGeometry(.087,.072,.434,9),guard?0x273453:color,0,-.18,0,0,.013);
-   m.box(0,-.32,0,.17,.067,.166,guard?color:white);oval(skin,0,-.46,.037,.084,.096,.084);m.finish()
-  }
+  const guard=id>1,art=citizen18(root,mat,'Figur'+id,{color,skin,hair,wear:id?'cap':'dutt',guard,badge:id===3?0xffda55:white}),{g,hands}=art;
   let alert,radio,waves;
   if(guard){
    alert=group(g,'Aufmerksamkeit',0,2.18);
@@ -275,7 +249,7 @@ function scene10(){
    sign=batch(radio,mat);sign.part(new T.SphereGeometry(.07,8,6),white,0,.1,0,0,.012);sign.finish();
    sign=batch(hands[1],mat);sign.box(0,-.52,.09,.09,.2,.07,ink);sign.box(.028,-.66,.09,.018,.13,.018,ink);sign.finish()
   }
-  return {g,body,legs,hands,alert,radio,waves}
+  return {...art,alert,radio,waves}
  }
  const crew=[citizen(0,0xff4284,0xa96040,0x361945),citizen(1,0x45f7b6,0xffc285,0x432631),citizen(2,0xffac32,0xf8b480,0x30202a),citizen(3,0x438bff,0xb8774c,0x252441)];
  let a=bench10;a.y=town.map.ground(a.x,a.z);
@@ -345,8 +319,9 @@ function radar10(){
  c.translate(128,128);c.scale(4,4);c.rotate(-yaw);c.translate(-p.x,-p.z);
  // Dark ground is the shade of the houses at the height of the street. There they see less far.
  c.fillStyle='#0b0820';for(const s of shadows17(p.x,p.z,town.map.ground(p.x,p.z)+shade17.high,46)){c.beginPath();for(const q of s)c.lineTo(...q);c.fill()}
+ for(const [x,z,,off] of town.lampPosts)if(off&&hypot(x-p.x,z-p.z)<46+shade17.gone){c.beginPath();c.arc(x,z,shade17.gone,0,TAU);c.fill()}
  // Around a lamp nobody hides.
- c.fillStyle='#2d2757';for(const [x,z] of town.lampPosts)if(hypot(x-p.x,z-p.z)<46+shade17.lamp){c.beginPath();c.arc(x,z,shade17.lamp,0,TAU);c.fill()}
+ c.fillStyle='#2d2757';for(const [x,z,,off] of town.lampPosts)if(!off&&hypot(x-p.x,z-p.z)<46+shade17.lamp){c.beginPath();c.arc(x,z,shade17.lamp,0,TAU);c.fill()}
  for(let h of town.map.homes)if(dist9(h,p)<56){c.fillStyle='#6a5a96';c.fillRect(h.x-h.w/2,h.z-h.d/2,h.w,h.d);c.strokeStyle='#948cbe';c.lineWidth=.32;c.strokeRect(h.x-h.w/2,h.z-h.d/2,h.w,h.d)}
  c.fillStyle='#ffc973';c.fillRect(bench10.x-2.15,bench10.z-.4,4.3,.8);
  function dot(q,r,color){c.beginPath();c.arc(q.x,q.z,r,0,TAU);c.fillStyle=color;c.fill()}

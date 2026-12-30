@@ -48,7 +48,8 @@ function townIndex(m){
  if(typeof wires16==='function')wires16(m,put);
  if(typeof layPipes17==='function')layPipes17(m);
  if(typeof layBars17==='function')layBars17(m,put);
- if(typeof layCloths17==='function')layCloths17(m,put)
+ if(typeof layCloths17==='function')layCloths17(m,put);
+ if(typeof layDeals18==='function')layDeals18(m,put)
 }
 function roofY(h,x){return h.edgeY+h.rise*(1-abs(x-h.x)/(h.w/2))}
 function inProp(o,dx,dz,margin=0){return abs(dx*o.c+dz*o.s)<o.a+margin&&abs(dz*o.c-dx*o.s)<o.b+margin}
@@ -99,7 +100,7 @@ function blockTown(x,z,y,height,r=.28,cam=false,ignoreBench=false){
    if(!h.annex&&abs(x-h.x-h.w*.24)<.48+r&&abs(z-h.z+h.d*.205)<.47+r&&y<h.edgeY+h.rise+.6&&y>h.edgeY-.7)return true
   }else if(h.cloth){if(cloth17in(h,x,z,y,height,r*.5))return true}
   else if(h.box&&(cam||!h.view)&&dx<h.w/2+r&&dz<h.d/2+r&&y<h.hi-.16&&y+height>h.lo+.04)return true;
-  else if(h.r&&dx*dx+dz*dz<(r+h.r)**2&&y<town.map.ground(x,z)+4.4)return true;
+  else if(h.r&&dx*dx+dz*dz<(r+h.r)**2&&y<town.map.ground(x,z)+(h.tall??4.4)&&!(h.folk&&(cam||typeof night!=='undefined'&&night)))return true;
   else if(h.prop&&y<h.y-.26&&y+height>(h.lo??h.y-1)&&inProp(h,x-h.x,z-h.z,r*.6))return true
  }
  let q=town.map.spanAt13(x,z);
@@ -145,10 +146,15 @@ function canPull11(w){
  }
  return true
 }
+/** An awning between the figure and the edge of the roof. */
+function covered17(w,p){
+ const [X,Z]=placeWall(w,clamp(w.u,-w.l+.55,w.l-.55),1.09);
+ return town.near(X,Z).some(c=>c.cloth&&abs(X-c.x)<c.a+.2&&abs(Z-c.z)<c.b+.2&&p.y<clothY17(c,X))
+}
 function roofGrip(w){
  let p=P;w.u=clamp(w.u,-w.l+.55,w.l-.55);
  if(!canHang11(w,w.u))return false;
- const [X,Z]=placeWall(w,w.u,1.09);if(town.near(X,Z).some(c=>c.cloth&&abs(X-c.x)<c.a+.2&&abs(Z-c.z)<c.b+.2&&p.y<clothY17(c,X)))return false;
+ if(covered17(w,p))return false;
  p.ledge=w;p.shimmy11=false;
  const [x,z]=placeWall(w,w.u,1.09);
  action('climb',max(.45,(roofY(w.h,x)-1.58-p.y)/3.66),x,roofY(w.h,x)-1.58,-z);
@@ -165,6 +171,8 @@ function handleTownAction(i){
   brushStep(p);if(p.age>=p.dur){commitPaint();move('idle')}return
  }
  if(p.mode==='vault'){hopStep16(p);return}
+ if(p.mode==='mantle'){mantleStep18(p);return}
+ if(p.mode==='sit'){sitStep18(p,i);return}
  if(p.mode==='wire'){wireStep16(p,i);return}
  if(p.mode==='pipe'){pipeStep17(p,i);return}
  if(p.mode==='bar'){barStep17(p,i);return}
@@ -188,7 +196,7 @@ function handleTownAction(i){
   p.shimmy11=next!==w.u&&canHang11(w,next);
   if(p.shimmy11)w.u=next;
   let [x,z]=placeWall(w,w.u,1.09);p.x=x;p.s=-z;p.y=roofY(w.h,x)-1.58;if(p.shimmy11)p.phase+=abs(d)*H/.63;
-  if(i.jump||i.act||away<-.33&&p.age>.17){
+  if(i.jump||i.act||i.grip||(away<-.33||i.gripHold)&&p.age>.17){
    if(!canPull11(w)){say('Dach blockiert · Seitlich hangeln',.5);return}
    let [X,Z]=placeWall(w,w.u,-.13);action('pull',.54,X,roofY(w.h,X),-Z)
   }
@@ -204,18 +212,30 @@ function edge16(p,X,Z){
  const g=townSurface(X,Z,p.y+.31);if(!g||g.y<=p.y+lip16(g))return false;
  const h=townSurface(p.x,-p.s,p.y+.31);return !h||g.y-h.y>.12
 }
+/** Nothing solid holds the figure. Whoever comes down into a chimney, a post or a person slides out to the nearest free side. */
+function loose18(p){
+ if(!p.ground||!blockTown(p.x,-p.s,p.y,1.4,0)){p.out18=null;return}
+ if(!p.out18&&p.ticks%6===0)for(let r=.12;r<1.5&&!p.out18;r+=.12)for(let k=0;k<12;k++){
+  const a=p.face+k*PI/6,x=p.x+sin(a)*r,z=-p.s+cos(a)*r;if(townSurface(x,z,p.y+.31)&&!blockTown(x,z,p.y,1.4,.02)){p.out18={x,z};break}
+ }
+ if(!p.out18)return;const dx=p.out18.x-p.x,dz=p.out18.z+p.s,d=hypot(dx,dz),f=min(1,.04/max(d,.001));p.x+=dx*f;p.s-=dz*f;if(f===1)p.out18=null
+}
 function exploreStep(i={}){
  let p=P;p.after=max(0,(p.after||0)-H);p.t+=H;p.time=++p.ticks*H;
  for(let k of ['block','coy','show','dash','slide','hush','land','cool','buffer','lock','wall'])p[k]=max(0,p[k]-H);
- supplyStep(p);if(typeof flowStep13==='function')flowStep13(p);if(p.mode){handleTownAction(i);return}
+ if(typeof cansStep18==='function')cansStep18();
+ supplyStep(p);if(typeof flowStep13==='function')flowStep13(p);if(p.mode){if(typeof busy18==='function')busy18(p);handleTownAction(i);return}
+ loose18(p);
  let {x=0,z=0,sprint=false,low=false,jump=false,hold=false,act=false,dodge=false}=i;
  let mag=hypot(x,z);if(mag>1){x/=mag;z/=mag}
  let w=wallAt(p.x,-p.s,p.y),into=w?-x*w.nx+z*w.nz:0;
+ if(typeof dealStep18==='function'&&dealStep18(p,i))return;
  if(act&&p.ground&&!p.race){openPaint();return}
  p.wish16=jump?.5:max(0,(p.wish16||0)-H);if(jump)p.buffer=.13;
  if(!p.ground&&p.vy< -2&&low&&!i.softLow&&!p.wasLow10)p.cushion10=.38;
  const fresh=!!low&&!i.softLow&&!p.wasLow10;p.wasLow10=!!low&&!i.softLow;p.cushion10=max(0,(p.cushion10||0)-H);
  if(p.ground&&p.buffer&&sprint&&!low&&!p.race&&typeof vault16==='function'&&vault16(p,x,z))return;
+ if(typeof gripStep18==='function'&&gripStep18(p,i,x,z))return;
  if(w&&typeof grabPipe17==='function'&&grabPipe17(p,w,into,low))return;
  if(fresh&&!p.block&&hypot(p.vx,p.v)<6.2&&typeof leaveRoof17==='function'&&leaveRoof17(p))return;
  if(w&&!p.block&&w.dist<1.57&&p.y<roofY(w.h,p.x)-1.37&&!low&&

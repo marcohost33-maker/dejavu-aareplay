@@ -1,7 +1,8 @@
 // Shade. Behind a house the sun does not reach, and the patrols see less far. It is the shadow of the picture, worked out from the
 // same houses and the same sun, so it holds on every graphics level, also where no shadows are drawn. Trees and lamp posts are too thin to hide anybody.
 // near: share of the usual reach that is left. fast: whoever is quicker shows in the shade as well. lamp: metres of light around a lamp.
-const sun17=[.30,.62,-1],shade17={near:.58,fast:6.2,high:1.1,lamp:6};
+// gone: metres of darkness around a lamp somebody has switched off.
+const sun17=[.30,.62,-1],shade17={near:.58,fast:6.2,high:1.1,lamp:6,gone:5};
 /** Everything that throws a shadow worth hiding in: the houses, the big blocks and the open wall. */
 function casters17(){
  return town.casters17??=[...town.map.homes,...(town.annex17||[]),...(typeof wall15==='object'&&wall15.y!=null?[{wall:true,x:wall15.x,z:wall15.z,w:2*wall15.half,d:2*wall15.half}]:[])]
@@ -40,7 +41,8 @@ function shadows17(x,z,Y,reach=0){
 const inside17=(s,x,z)=>s.every(([a,b],i)=>{const [c,d]=s[(i+1)%s.length];return (c-a)*(z-b)-(d-b)*(x-a)>=0});
 /** Whether somebody who stands here is in the shade. A lamp close by takes it away. */
 function dark17(x,z,y){
- return !town.lampPosts.some(([X,Z])=>hypot(X-x,Z-z)<shade17.lamp)&&shadows17(x,z,y+shade17.high).some(s=>inside17(s,x,z))
+ const o=shade17,near=(r,out)=>town.lampPosts.some(([X,Z,,off])=>!!off===out&&hypot(X-x,Z-z)<r&&y<town.map.ground(X,Z)+2.6);
+ return !near(o.lamp,false)&&(near(o.gone,true)||shadows17(x,z,y+o.high).some(s=>inside17(s,x,z)))
 }
 /** Looks where the figure stands, at every thought of the patrols. A step on the border does not flicker: three thoughts have to agree. */
 function dusk17(p){

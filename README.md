@@ -1,6 +1,6 @@
 <h1 align="center">DÉJÀ VU · Aareplay</h1>
 
-<p align="center"><b><a href="https://github.com/marcohost33-maker/dejavu-aareplay/blob/main/DEJA_VU_Aareplay_R17.html">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version R17 · Vorschau</p>
+<p align="center"><b><a href="https://github.com/marcohost33-maker/dejavu-aareplay/blob/main/DEJA_VU_Aareplay_R18.html">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version R18 · Vorschau</p>
 <p align="center"><sub>Eine Datei · läuft offline · ohne Konto · sendet keine Daten</sub></p>
 
 <p align="center"><img src="docs/titel.webp" alt="Hauptmenü: Déjà Vu mit blauer Cap und Sprühdose vor der nächtlichen Stadt am Fluss" width="860"></p>
@@ -15,7 +15,7 @@ Es ist Nacht an der Aare, und die Stadt gehört dir. Du bist **Déjà Vu**, Writ
 |---|---|
 | 🌙 **Nachtpost, eine Geschichte in fünf Nächten** | Nia hat eine Wand bekommen, mit Erlaubnis, und Leo die Skizzen dafür. Du bringst die Mappe, sammelst Farbe ein, trägst Post über die Dächer, zündest Laternen an und sprühst am Ende selbst. Nach jeder Nacht ist das Bild an der Wand ein Stück weiter, auch in der freien Stadt. Die Wachen sehen und hören dich, rufen sich per Funk und rennen dir nach, wenn sie dich entdecken. Hängst du sie ab, suchen sie getrennt an den Hausecken rund um deine letzte Spur und kehren dann auf ihre Runde zurück. Je Nacht gibt es bis zu drei Sterne. |
 | 🎨 **Spraytour** | Vier Rolltore, zwei Originalgraffiti, freie Reihenfolge. Das Radar führt dich hin. Am Ende sicherst du ein Plakat mit den gesprühten Motiven als Bild. |
-| 🏙️ **Freie Stadt** | 145 Häuser und zwei Brücken am Fluss. Lauf, klettere und erkunde ohne Zeitdruck. An jedem Haus führt ein Regenrohr aufs Dach, Schwungstangen und vier Drahtseile bringen dich über Gassen und Aare, Markisen fangen dich auf, und wer ins Wasser fällt oder springt, schwimmt. Zwölf goldene Dosen liegen auf Dächern, Stapeln und Inseln, der Kompass zeigt zur nächsten. |
+| 🏙️ **Freie Stadt** | 145 Häuser und zwei Brücken am Fluss. Lauf, klettere und erkunde ohne Zeitdruck. An jedem Haus führt ein Regenrohr aufs Dach, Schwungstangen und vier Drahtseile bringen dich über Gassen und Aare, Markisen fangen dich auf, und wer ins Wasser fällt oder springt, schwimmt. Zwölf goldene Dosen liegen auf Dächern, Stapeln und Inseln, der Kompass zeigt zur nächsten. Du triffst sechs Leute, klingelst an Türen, löschst Laternen und machst Pause auf einer Bank. |
 | 🔗 **Flow** | Reihe verschiedene Manöver aneinander: rutschen, über Mauern flanken, weit springen, hochziehen, am Drahtseil fahren, an der Stange schwingen, von Dach zu Dach. Drei in Folge bringen Farbe, fünf Leben, sieben Energy. |
 | ✏️ **Atelier** | Beginne leer oder mit einer von acht Vorlagen und zeichne eigene Tags mit vier Ebenen, Gruppen, Rückgängig und sechs Projektplätzen und setze sie im Spiel auf Wand, Dach oder Boden. |
 | ⏱️ **Uferlauf und Giebelsprung** | Zwei kurze Läufe gegen die Uhr, einer über den Steg zur Insel, einer über die Dächer. |
@@ -33,6 +33,8 @@ Es ist Nacht an der Aare, und die Stadt gehört dir. Du bist **Déjà Vu**, Writ
 
 <p align="center"><img src="docs/stange.webp" alt="An der Schwungstange: Déjà Vu schwingt hoch über der Gasse von einem Dach zum nächsten" width="860"></p>
 
+<p align="center"><img src="docs/leute.webp" alt="Mira mit der Stoppuhr am Doppelgiebel: Déjà Vu grüsst, darunter steht ihr Satz zum Zeitlauf" width="860"></p>
+
 <p align="center"><img src="docs/aare.webp" alt="In der Aare: Déjà Vu krault bei Abendrot, Ringe laufen über das Wasser" width="860"></p>
 
 <p align="center"><img src="docs/uferstadt.webp" alt="Freie Stadt: Déjà Vu läuft bei Dämmerung am Ufer entlang, Bäume und Häuser werfen Schatten" width="860"></p>
@@ -48,7 +50,7 @@ Es ist Nacht an der Aare, und die Stadt gehört dir. Du bist **Déjà Vu**, Writ
 
 ## Steuerung
 
-<p align="center"><img src="docs/handy.webp" alt="Auf dem Telefon: zwei gleich grosse Sticks, links laufen, rechts umsehen, die Tasten im Bogen darum" width="720"></p>
+<p align="center"><img src="docs/handy.webp" alt="Auf dem Telefon: zwei gleich grosse Sticks, links laufen, rechts umsehen, darüber vier Tasten wie auf einem Würfel" width="720"></p>
 
 | Aktion | Tastatur und Maus | Touch | Gamepad |
 |---|---|---|---|
@@ -59,7 +61,8 @@ Es ist Nacht an der Aare, und die Stadt gehört dir. Du bist **Déjà Vu**, Writ
 | Kamera ausrichten | **F** | auf den Kompass tippen | rechten Stick drücken |
 | Springen, Wandkick | **Leertaste** | *Sprung* | **A** |
 | Über Mauern, Stämme, Kisten | im Sprint springen | ebenso | ebenso |
-| Klettern | vorwärts an die Wand springen | ebenso | ebenso |
+| Klettern, halten | **V**: tippen greift und hält, halten steigt bis hinauf; oder vorwärts an die Wand springen | *Klettern* | **LT** |
+| Auf Kisten, Mauern, ans Ufer | davor **V** | *Klettern* | **LT** |
 | Regenrohr | dagegen springen, vorwärts hoch, **C** rutscht hinunter, Sprung stösst ab; vom Dach mit **C** über das Rohr | ebenso, *Tief* rutscht | ebenso, **B** rutscht |
 | Schwungstange | hineinspringen, Richtung halten, vorn mit Sprung loslassen | ebenso | ebenso |
 | Markise | darauf springen, für mehr Höhe Sprung halten, **C** bleibt liegen | ebenso, *Tief* bleibt liegen | ebenso, **B** bleibt liegen |
@@ -67,7 +70,10 @@ Es ist Nacht an der Aare, und die Stadt gehört dir. Du bist **Déjà Vu**, Writ
 | Schwimmen | in Richtung Ufer steigst du aus, mit **Umschalt** kraulst du | Stick bis zum Rand krault | **RT** krault |
 | An der Kante | seitwärts hangeln, vorwärts hochziehen, **C** lässt los | ebenso, *Tief* lässt los | ebenso, **B** lässt los |
 | Weich landen | kurz vor dem Boden **C** | kurz vorher *Tief* | kurz vorher **B** |
-| Sprühen, benutzen | **E** | *Spray* | **X** |
+| Reden, klingeln, Licht, setzen, aufheben | **G** | *Aktion* | Steuerkreuz |
+| Leere Dose werfen | **G** halten, mit der Maus zielen, loslassen | *Aktion* halten, wegrutschen, loslassen | Steuerkreuz halten, zielen, loslassen |
+| Rutschen, ducken | **C**, im Sprint rutschst du | *Bücken* oder *Tief* | **B** |
+| Sprühen | **E** | *Spray* | **X** |
 | Atelier öffnen | **T** | *Stift* | **RB** |
 | Seitenschritt | **Q** | *Schritt* | **LB** |
 | Stadtkarte | **M** | *Karte* | – |
@@ -85,7 +91,8 @@ Unter *Optionen* wählst du Auflösung, Licht und Effekte, eine grosse Anzeige, 
 - Schleichen macht am wenigsten Lärm, Sprinten am meisten. Eine Landung hört man weit, eine abgefederte kaum. Mit Ton hörst du es selbst: Deine Schritte klingen so laut, wie die Wachen sie hören. Alles Wichtige siehst du auch ohne Ton.
 - Über dem Kopf einer Wache siehst du, ob sie aufmerksam wird. Dann um eine Hausecke oder aufs Dach (über die niedrigen Gartenmauern sieht sie hinweg): Sie kennt nur den Ort, an dem sie dich zuletzt gesehen oder gehört hat. Steht etwas im Weg, geht sie aussen herum.
 - Im Schatten der Häuser sieht sie dich erst ab gut der halben Weite, solange du nicht rennst und nicht neben einer Laterne stehst. Auf dem Radar ist er dunkel, und die Zeile daneben sagt *Im Schatten*.
-- Vom Hören allein wirst du nicht erwischt, aber sie kommt nachsehen.
+- Vom Hören allein wirst du nicht erwischt, aber sie kommt nachsehen. Das kannst du nutzen: Wirf eine leere Dose, klingle an einer Tür oder lösch eine Laterne, und wer es bemerkt, geht dorthin. Jede Klingel und jede Laterne wirkt einmal pro Nacht. Wer dich sieht oder jagt, lässt sich nicht ablenken.
+- Rund um eine gelöschte Laterne ist es dunkel genug zum Verstecken.
 - Hat dich eine Wache sicher gesehen, ruft sie eine zweite. Wellen über ihrem Kopf zeigen den Funkruf an. Verschwindest du rechtzeitig aus ihrem Blick, bricht sie ab. Die Gerufene kennt nur die Stelle, an der du zuletzt gesehen wurdest.
 - Hat sie dich entdeckt, rennt sie dir nach. Sie ist schneller als dein Laufen und langsamer als dein Sprint, und sie klettert, springt und schwimmt nicht. Bleibst du ein paar Sekunden ausser Sicht, gibt sie auf und sucht noch die nächsten Hausecken ab. Sind es zwei, teilen sie sich auf. Solange sie dir im Nacken sitzt, übergibst du nichts.
 - Erst wenn sie dich fasst, geht es an der letzten Zwischenstation weiter. Den Stern für *nie entdeckt* kostet schon die Verfolgung.
@@ -130,14 +137,14 @@ sha256sum --check SHA256SUMS.txt                                   # Linux, Git 
 ```
 
 ```powershell
-Get-FileHash DEJA_VU_Aareplay_R17.html -Algorithm SHA256          # Windows
+Get-FileHash DEJA_VU_Aareplay_R18.html -Algorithm SHA256          # Windows
 ```
 
 ## Aufbau des Repositorys
 
 | Ordner oder Datei | Inhalt |
 |---|---|
-| `DEJA_VU_Aareplay_R17.html` | das fertige Spiel |
+| `DEJA_VU_Aareplay_R18.html` | das fertige Spiel |
 | `quelle/` | Quelltext, Bilder und das Bauskript, das daraus bytegleich die Spieldatei erzeugt |
 | `tests/` | Rechentests, Härtungs-, Browser- und Oberflächentests und eine Gegenprobe mit eingebauten Fehlern |
 | `tools/pruefen.mjs` | prüft Sicherheitsrichtlinie, Netzadressen, Version und Prüfsummen |

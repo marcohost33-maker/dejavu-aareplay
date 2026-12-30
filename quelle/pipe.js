@@ -70,7 +70,7 @@ function pipeStep17(p,i){
   const along=abs(i.z||0)>.5?Math.sign(i.z):0,out=along?3.1:6.1;
   Object.assign(p,{mode:'',pipe:null,block:.4,lock:.18,coy:0,buffer:0,vx:w.nx*out,v:along*6.4,vy:8.1});move('takeoff');events('jump');return
  }
- const want=i.low&&!i.softLow?-o.slide:away<-.2?o.up*min(1,-away*1.2):away>.35?-o.down:0,fast=want<-o.down?17:want?46:60;
+ const rise=away<-.2||!!i.gripHold,want=i.low&&!i.softLow?-o.slide:rise?o.up*(i.gripHold?1:min(1,-away*1.2)):away>.35?-o.down:0,fast=want<-o.down?17:want?46:60;
  c.v+=clamp(want-c.v,-fast*H,fast*H);
  const top=headY17(q),old=p.y,at=y=>{const k=Math.exp(-p.age*13),[x,z]=placeWall(w,w.u,bodyD17(q,y));return [x+c.dx*k,z+c.dz*k]};
  // A slide brakes on the last two metres and ends as quietly as a step.
@@ -84,7 +84,7 @@ function pipeStep17(p,i){
  c.way+=abs(y-old);p.x=x;p.s=-z;p.y=y;p.face=w.ang+PI;p.phase+=(y-old)/.96;
  if(y>=top){
   c.v=min(0,c.v);
-  if(away<-.2){
+  if(rise){
    c.wait+=H;if(!canPull11(w)){if(c.wait>.2){c.wait=0;say('Dach blockiert · Mit Sprung weg',.6)}return}
    const [X,Z]=placeWall(w,w.u,-.13);p.pipe17=c.way;p.pipe=null;action('pull',.46,X,roofY(w.h,X),-Z)
   }

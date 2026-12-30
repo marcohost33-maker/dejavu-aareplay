@@ -50,6 +50,13 @@ function cue14(k){
  else if(k==='bounce'){ping(165,.2,430,.06);ping(495,.16,1290,.04);air(620,.3,.2)}
  else if(k==='grab'){ping(1480,.07,1175,.045);air(3200,.12,.09)}
  else if(k==='drop')air(1300,.06,.08);
+ else if(k==='throw')air(1900,.10,.16);
+ else if(k==='clank'){ping(1870,.16,1720,.05);ping(2790,.11,2640,.028);air(4200,.22,.05)}
+ else if(k==='tick'){ping(2350,.07,2240,.026);air(4600,.09,.03)}
+ else if(k==='bin'){ping(410,.22,360,.06);ping(1240,.16,1130,.035);air(1500,.26,.10)}
+ else if(k==='bell'){ping(784,.42,784,.055);ping(1568,.2,1568,.012);ping(622,.6,622,.055,.32);ping(1244,.3,1244,.012,.32)}
+ else if(k==='switch'){air(3400,.16,.025);ping(1250,.04,900,.03)}
+ else if(k==='talk'){for(const [i,f] of [330,415,370].entries())ping(f,.07,f*1.12,.030,i*.085)}
  else if(k==='cp'||k==='spray'){ping(495,.19,880,.06);ping(990,.16,1760,.016)}
 }
 /** One footfall: the ground's own band and a dull body. */

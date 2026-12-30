@@ -208,7 +208,7 @@ function shadows13(){
  }
  s.lit=mix(s.lit??s.want,s.want,.08);light13.uBody.value.set(mix(.80,1.10,s.lit),mix(.80,1.0,s.lit),mix(.96,.94,s.lit),1);
  // The six nearest lamps.
- let list=town.lampPosts.map(([x,z])=>[hypot(x-P.x,z+P.s),x,z]).sort((a,b)=>a[0]-b[0]);
+ let list=town.lampPosts.filter(l=>!l[3]).map(([x,z])=>[hypot(x-P.x,z+P.s),x,z]).sort((a,b)=>a[0]-b[0]);
  light13.uLamp.value.forEach((v,i)=>{let l=list[i];if(!l)return;v.set(l[1],town.map.ground(l[1],l[2])+3.75,l[2],clamp((58-l[0])/14))})
 }
 

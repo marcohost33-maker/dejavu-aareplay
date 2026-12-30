@@ -8,7 +8,7 @@ function buzz13(k){
 function name13(v){const e=$('way9');if(e.getAttribute('aria-label')!==v)e.setAttribute('aria-label',v)}
 function set13(id,v){const e=$(id);if(e.textContent!==v)e.textContent=v}
 /** Text with key caps. Built from nodes, never from markup. */
-const caps13=new Set(['WASD','Shift','Leertaste',...'ECMFTR']),padCaps13=new Set(['RT','A','B','X']);
+const caps13=new Set(['WASD','Shift','Leertaste',...'ECMFTRGV']),padCaps13=new Set(['RT','LT','A','B','X','Kreuz']);
 /** The name of a control on whatever is in use: finger, keyboard or gamepad. */
 function key13(touch,key,pad){return padTalk13?pad:mobile?touch:key}
 function hint13(msg){

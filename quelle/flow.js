@@ -107,6 +107,7 @@ function flowStep13(p){
  if(p.ride16){p.ride16='';link13(p,'Drahtseil',50)}
  if(p.pipe17){if(p.pipe17>2.2)link13(p,'Regenrohr',35);p.pipe17=0}
  if(p.swung17){link13(p,p.swung17>1?'Voller Schwung':'Schwungstange',p.swung17>1?60:35,'Schwungstange');p.swung17=0}
+ if(p.bin18){p.bin18=false;link13(p,'Volltreffer',45)}
  if(p.cloth17){p.cloth17=false;link13(p,'Markise',30)}
  if(p.dive16){p.dive16=false;link13(p,'Kopfsprung',60)}
  if(p.k==='kick'&&f.k!=='kick')link13(p,'Wandkick',50);
@@ -124,5 +125,5 @@ function flowStep13(p){
   if(house!=null&&f.house!=null&&house!==f.house)link13(p,'Dachsprung',80);else if(far>4.6)link13(p,'Weitsprung',20)
  }
  f.ground=p.ground;f.mode=p.mode;f.k=p.k;f.slide=p.slide;
- if(f.n&&(p.ground&&!p.mode||p.mode==='swim')){f.t-=H;if(f.t<=0)breakFlow13(f)}
+ if(f.n&&(p.ground&&!p.mode||p.mode==='swim'||p.mode==='sit')){f.t-=H;if(f.t<=0)breakFlow13(f)}
 }

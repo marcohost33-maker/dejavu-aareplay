@@ -2,6 +2,34 @@
 
 Die Form folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Die neuste Version steht zuoberst.
 
+## R18 · 2026-12-30
+
+Eine Taste für Menschen und Dinge, eine fürs Klettern und Halten. Auf dem Telefon liegen Spray, Aktion, Klettern und Bücken wie auf einem Würfel über dem rechten Joystick. Beide Joysticks, *Sprung*, *Leise* und *Tief* bleiben genau, wo sie waren. Spielstände, Sicherungsdateien, Sterne und Zeichnungen aus R17 und früher passen unverändert.
+
+### Neu
+
+- *Aktion* (Tastatur **G**, Gamepad Steuerkreuz): Die Taste nennt, was sie gerade tut, und leuchtet, wenn etwas in Reichweite ist. Über dem Ziel steht eine türkise Marke.
+  - Sechs Leute sind am Tag unterwegs. Nia weiss, wie weit die Wand ist, Leo zeigt zur nächsten goldenen Dose, Rosa hat Gipfeli, Beat und Mira stoppen die Zeitläufe, Toni verrät, was du noch nicht entdeckt hast. Ein zweiter Druck nimmt ihr Angebot an.
+  - An 143 Haustüren kannst du klingeln, 56 Laternen aus- und einschalten und auf Bänken sitzen, bis das Leben wieder voll ist. Am Ufer stehen dafür acht neue Bänke mit Kübel.
+  - Ist nichts in Reichweite, wirfst du eine leere Dose. Halten zielt, wegrutschen dreht den Blick, loslassen wirft. Drei Dosen hast du dabei, liegende hebst du wieder auf. Ein Treffer in den Kübel bringt Farbe.
+- Nachtpost: Lärm lockt Wachen an. Wer eine Dose oder eine Klingel hört oder eine Laterne ausgehen sieht, geht nachsehen und kehrt danach auf seine Runde zurück. Jede Klingel und jede Laterne wirkt einmal pro Nacht. Rund um eine gelöschte Laterne ist es dunkel genug, um dich zu verstecken.
+- *Klettern* (Tastatur **V**, Gamepad **LT**): Tippen greift, was vor dir liegt, und hält. Halten steigt bis ganz hinauf. Das gilt für Hauswände, Regenrohre, Stangen und Drahtseile. Auf Kisten, Mauern, Stämme und Bänke kommst du jetzt auch aus dem Stand, und aus der Aare ziehst du dich ans Ufer. Mit *Sprung* geht alles wie bisher.
+- *Bücken* über dem rechten Joystick macht dasselbe wie *Tief* links und heisst im Sprint *Rutschen*, an der Wand *Los*, am Rohr *Runter*.
+- Volltreffer zählt für Flow und Entdeckungen. Die Ersten Schritte zeigen die Aktionstaste einmal, auch wenn du die anderen schon kennst.
+
+### Geändert
+
+- *Stift* und *Schritt* stehen auf dem Telefon links neben dem Würfel.
+- Im Nachtlauf heisst die alte Taste *Aktion* jetzt *Spray*. Sie sprüht und nimmt Leiter und Zug wie bisher, die neue *Aktion* daneben kann dasselbe.
+- In den zwei Zeitläufen ist *Aktion* aus, und *Klettern* greift nur Hauswände, damit alte Bestzeiten vergleichbar bleiben.
+- Der Hinweis an der Wand verspricht das Klettern erst, wenn die Hände wirklich hinreichen. Vorher sagt er *Näher an die Wand*.
+- Mit *Links und rechts tauschen* stehen Leben, Farbe und Meldungen auf quer gehaltenen Telefonen in einer Zeile, damit die Tasten nichts verdecken.
+
+### Behoben
+
+- Wer von oben auf einem Kamin landete, steckte darin fest und kam nur mit *Zur letzten sicheren Stelle* wieder frei. Jetzt rutschst du zur nächsten freien Seite hinaus.
+- Zündetest du in der Nacht eine zweite Laterne an, während eine Wache noch zur ersten ging oder zurücklief, konnte sie den Rückweg verlieren und den Rest der Nacht an einer Hauswand stehen.
+
 ## R17 · 2026-12-29
 
 Neue Wege nach oben, quer und hinunter: Regenrohre, Schwungstangen und Markisen. Dazu Wachen, die nach einer Verfolgung getrennt suchen, und Hausschatten, in denen sie dich schlechter sehen. Spielstände, Sicherungsdateien, Sterne und Zeichnungen aus R16 und früher passen unverändert.

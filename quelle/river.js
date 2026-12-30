@@ -109,7 +109,7 @@ function endRace(){
  if(P)delete P.race;
  if(hoop)hoop.visible=false;
  $('hud').classList.remove('racing');$('trial').hidden=true;
- $('pen').disabled=$('use').disabled=false
+ $('pen').disabled=$('use').disabled=$('do18').disabled=false
 }
 const trialKey=id=>'dv.aareplay.r8.trial.'+id;
 function trialBest(id){
@@ -123,7 +123,7 @@ function startRace(id){
   for(let [r,d,c] of [[1.94,.052,0x201239],[1.85,.053,0xffdf32],[1.76,.025,0x5effff]])mesh(hoop,new T.TorusGeometry(r,d,5,64),new T.MeshBasicMaterial({color:c,side:T.DoubleSide}));
  }
  P.race={id,ticks:0,splits:[],best:trialBest(id)};
- $('hud').classList.add('racing');$('trial').hidden=false;$('pen').disabled=$('use').disabled=true;
+ $('hud').classList.add('racing');$('trial').hidden=false;$('pen').disabled=$('use').disabled=$('do18').disabled=true;
  P.show=0;acc=last=0;raceHud()
 }
 function raceHud(){
