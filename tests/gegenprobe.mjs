@@ -440,6 +440,8 @@ const BROWSER = [
   ["Statuszeile laeuft im Querformat in die Combo", 'face.css', "max-width:calc(100vw - var(--safe) - 176px);", "", O, 'Anzeige ueberlappt sich in keiner Groesse: frei', 'Anzeige ueberlappt sich in keiner Groesse: lauf'],
   ["Statuszeile ragt im Hochformat aus dem Bild", 'face.css', "max-width:calc(100vw - 2*var(--safe));left:var(--safe);", "left:var(--safe);", O, 'Anzeige ueberlappt sich in keiner Groesse: frei', 'Anzeige ueberlappt sich in keiner Groesse: lauf'],
   ["Begradigen ohne Sichtlinie", 'trail.js', "if(j<k||segment(pts[i],pts[j],.42))", "if(true)", D, 'Jeder Weg ist begehbar, quert die Aare nur auf den Bruecken und kostet je Bild wenig', 'Taste F und rechter Stick: zuerst hinter die Figur, dann zum Pfeil, im Wasser sofort'],
+  ["Statuszeile ragt gespiegelt aus dem Bild", 'face.css', "max-width:calc(100vw - 2*var(--safe) - 226px);", "", O, 'Anzeige ueberlappt sich in keiner Groesse: frei', 'Anzeige ueberlappt sich in keiner Groesse: lauf'],
+  ["Statuszeile laeuft auf breiten Telefonen in den Stift", 'face.css', "#side13{max-width:calc(100vw - var(--safe) - 250px)}", "", O, 'Anzeige ueberlappt sich in keiner Groesse: frei', 'Anzeige ueberlappt sich in keiner Groesse: lauf'],
 ];
 
 const ordner = mkdtempSync(join(tmpdir(), 'dva-gegenprobe-'));
