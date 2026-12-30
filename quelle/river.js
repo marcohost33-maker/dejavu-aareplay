@@ -166,7 +166,7 @@ function raceStep(input,launch){
  if(r.splits.length<(r.id?2:3))return;
  r.best=trialBest(r.id)||r.best;let win=!r.best||r.ticks<r.best,recorded=true;const ref=lap24(r.id,r.best),names=r.id?['Erster First','Landung']:['Westufer','Flussmitte','Insel'];
  if(win||loose16[trialKey(r.id)]===r.best)recorded=storeBest16(trialKey(r.id),win?r.ticks:r.best);
- keepLap24(r.id,r.splits,ref,win,recorded);
+ keepLap25(r.id,r.splits,win?r.ticks:r.best,recorded);
  endRace();P.show=0;
  dialog('finish',races[r.id]+' · Ziel','<h2>'+fmt(r.ticks*H)+(win?'　Bestzeit':'')+'</h2>'+r.splits.map((t,j)=>row23(names[j],t,ref?.[j])).join('')+'<p>'+(r.best?'Bisherige Bestzeit '+fmt(r.best*H):'Erster Lauf')+(recorded?'':' · Nur Sitzung')+'</p><p id="words24">'+words24(r.splits,ref,r.best,names)+'</p>',[['Weiter in der Stadt',()=>change('game')],['Noch einmal',()=>startRace(r.id)],['Stadtkarte',townMap]])
 }

@@ -2,6 +2,12 @@
 
 Die Form folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Die neuste Version steht zuoberst.
 
+## R25 · 2026-12-30 · Vergleichslauf bei zwei offenen Tabs
+
+### Behoben
+
+- Lief das Spiel in zwei Tabs, konnte ein langsamerer Lauf den schnelleren Vergleichslauf im Speicher überschreiben, auch die Zwischenzeiten der Bestzeit. Das geschah, wenn der Browserspeicher zuvor voll war oder der andere Tab während des Laufs einen schnelleren ablegte. Jetzt sieht das Spiel am Ziel noch einmal nach, und nur der schnellste Lauf bleibt.
+
 ## R24 · 2026-12-30 · Kompass ohne Aussetzer, Vergleichslauf
 
 ### Neu

@@ -127,6 +127,9 @@ test('Vergleichslauf: Bestzeit ohne Zwischenzeiten, benannter Vergleich, groesst
   localStorage.removeItem(trialKey(0));localStorage.removeItem(splitKey23);delete loose23[0];const setze=Storage.prototype.setItem;Storage.prototype.setItem=()=>{throw Error('voll')}
   const voll=lauf(()=>true);out.voll=[localStorage.getItem(trialKey(0)),localStorage.getItem(splitKey23)];Storage.prototype.setItem=setze;lauf(()=>false)
   out.wieder=[localStorage.getItem(trialKey(0))===String(voll.ticks),JSON.stringify(readSplits23()[0])===JSON.stringify(voll.splits),Object.keys(loose23).length]
+  // Zwei Tabs: Hier liegt ein Lauf, der sich nicht speichern liess, der andere Tab hat inzwischen einen schnelleren abgelegt. Der schnellere bleibt.
+  const zwei=(best,dort,lose,waehrend)=>{const legt=l=>localStorage.setItem(splitKey23,JSON.stringify({0:l}));localStorage.setItem(trialKey(0),String(best));legt(dort);if(lose)loose23[0]=lose;let n=0;const l=lauf(()=>{if(waehrend&&++n===60)legt(waehrend);return false});return [l.ref,readSplits23()[0],Object.keys(loose23).length,l.ticks]}
+  out.zwei=[zwei(600,[300,600,900],[350,700,1000]),zwei(600,[200,400,600],[350,700,1000]),zwei(600,[350,700,1000],[300,600,900]),zwei(600,[700,1400,86000],null,[300,600,900])]
   // Ein kaputter Eintrag nimmt die anderen nicht mit.
   localStorage.setItem(splitKey23,JSON.stringify({0:voll.splits,1:[5,3],7:[1]}));out.einzeln=JSON.stringify(readSplits23())===JSON.stringify({0:voll.splits});return out
  })
@@ -138,6 +141,7 @@ test('Vergleichslauf: Bestzeit ohne Zwischenzeiten, benannter Vergleich, groesst
  assert.ok(r.langsam.satz.endsWith('Am meisten verloren bis '+['Westufer','Flussmitte','Insel'][verlust.indexOf(gross)]+': '+(gross/120).toFixed(2)+' s.'),r.langsam.satz)
  assert.deepEqual(r.datei,[{},{0:r.mitte.splits}]);assert.deepEqual(JSON.parse(r.neu),{0:r.mitte.splits});assert.equal(r.r23,null);assert.equal(r.r22,false);assert.deepEqual([r.falsch,r.doppelt],[0,0])
  assert.deepEqual([r.fremd,r.ohne],[null,null]);assert.ok(r.sieg.titel.includes('Bestzeit'));assert.match(r.danach.vor,/ zurück$/);assert.ok(!r.danach.satz.startsWith('Verglichen'))
+ const l9=[300,600,900],l6=[200,400,600];assert.ok(r.zwei.every(z=>z[3]>1000&&z[3]<86000));assert.deepEqual(r.zwei.map(z=>z.slice(0,3)),[[l9,l9,0],[l6,l6,0],[l9,l9,0],[[700,1400,86000],l9,0]],'schnellster Lauf bleibt')
  assert.deepEqual(r.voll,[null,null]);assert.deepEqual(r.wieder,[true,true,0]);assert.equal(r.einzeln,true)
 }))
 test('Freier Lauf auf langsamem Geraet: Pfeil immer da, Weg schliesst an, Ecke und andere Ufer',async t=>run(async s=>{

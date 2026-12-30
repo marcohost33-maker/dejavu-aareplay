@@ -1,6 +1,6 @@
 # Wohin es geht
 
-## Nächste Prüfungen nach R24
+## Nächste Prüfungen nach R25
 
 1. **Geräte.** Den eingebauten Gerätetest auf kleinem Telefon, Tablet und Laptop ausführen. Den Stift bei zwei Neigungen, den Ton an Lautsprechern und die Steuerung mit zwei baugleichen Controllern prüfen. Bei Trennung während des Zielens müssen Pause und Wurfabbruch greifen. Ein erneuter Anschluss mit ausgelenktem Stick darf keine Bewegung auslösen.
 2. **Wegfindung.** Die sechs Orte liegen im erweiterten Suchbereich des Farbwegs. In Spielrunden die engen Kurven und die Rückrichtung Rosa → Beat beobachten. Insbesondere Abweichungen beim Sprint, das Wiederfinden nach einer Dachpassage und die Lesbarkeit bei 30 Bildern pro Sekunde messen. Seit R23 führt der Kompass auch zu den zwölf goldenen Dosen, über beide Brücken, von Dächern hinunter und aus der Aare ans Ufer. Ein Testläufer, der nur dem Kompass folgt, sammelt alle zwölf ein. Seit R24 steht der Pfeil auch während der Suche, und wer die Linie verlässt, wird weiter vorne wieder angeschlossen. Der Farbweg nutzt dieselbe Suche. Offen: ob Menschen die kurzen Hinweise am Ende des Wegs sofort verstehen, und wie lange die erste Suche auf echten alten Telefonen dauert. Mit sechsfach gebremstem Prozessor waren es im Median 0,7 und im ungünstigsten Fall 7 Sekunden, in denen der Pfeil nur die grobe Richtung kennt.

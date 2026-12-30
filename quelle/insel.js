@@ -73,7 +73,7 @@ function finish21(r,ok){
  const old=trialBest(2),win=ranked&&(!old||r.ticks<old),ref=ranked?lap24(2,old):null;
  let saved=true;
  if(win||ranked&&loose16[trialKey(2)]===old)saved=storeBest16(trialKey(2),win?r.ticks:old);
- if(ranked)keepLap24(2,r.splits,ref,win,saved);
+ if(ranked)keepLap25(2,r.splits,win?r.ticks:old,saved);
  endRace();if(!ok)enterTown(10);P.show=0;
  const result=!ok?'Versuch beendet · '+r.splits.length+' / 5':ranked?fmt(r.ticks*H)+(win?' · Bestzeit':''):'Alle fünf Stationen';
  dialog('finish','Inselschwung · '+(ok?'Ziel':'Neuer Versuch'),'<h2>'+result+'</h2>'+stops21.map((s,i)=>ranked?row23(s,r.splits[i],ref?.[i]):'<div class="row">'+s+'<b>'+(r.splits[i]?'✓':'–')+'</b></div>').join('')+'<p>'+(!ok?'Nächste Station war '+stops21[r.splits.length]+'.':ranked?(old?'Bisher '+fmt(old*H):'Erster Lauf')+(saved?'':' · Nur Sitzung'):paths21[r.style]+' · Ohne Wertung')+'</p>'+(ranked?'<p id="words24">'+words24(r.splits,ref,old,stops21)+'</p>':''),

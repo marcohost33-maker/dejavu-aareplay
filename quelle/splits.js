@@ -36,13 +36,14 @@ function delta23(d,other){return '<em class="delta23 '+(d<0?'vorn':d>0?'nach':'g
 /** After a gate the difference stays for two and a half seconds of running time. */
 function gate23(r){const l=r.ref,at=l?.[r.splits.length-1];if(at)r.gap={d:r.ticks-at,to:r.ticks+300,other:l[l.length-1]>r.best}}
 const gap23=r=>r.gap&&r.ticks<r.gap.to?delta23(r.gap.d,r.gap.other):'';
-/** After a finished run: keeps its split times if it is the fastest one that has any. Returns whether it is. */
-function keepLap24(id,list,ref,win,stored){
- if(!win&&ref&&list[list.length-1]>=ref[ref.length-1]){
-  // The storage was full during the best run and works again. The best time has just been written, its split times follow.
-  if(stored&&loose23[id])keepSplits23(id,loose23[id],true);return false
- }
- keepSplits23(id,list,!win||stored);return true
+/**
+ * After a finished run: only the fastest run with split times stays. best: the best time, this run included. stored: whether it could be written.
+ * Looked up again here, not taken from the start of the run: meanwhile another tab may have stored a faster one. If the storage was full
+ * during the fastest run and works again, its split times follow now.
+ */
+function keepLap25(id,list,best,stored){
+ const kept=lap24(id,best),own=!kept||list[list.length-1]<kept[kept.length-1];
+ if(own||kept===loose23[id])keepSplits23(id,own?list:kept,stored);else delete loose23[id]
 }
 /** Two short sentences for the result: what it was compared with, and which part cost most. names: the gates. */
 function words24(list,ref,best,names){
