@@ -69,9 +69,13 @@ Bei einem Versionswechsel sichere in der bisherigen Datei unter **Pause → Spie
 
 ## So startest du
 
+**Im Browser oder als App:** [dejavu-aareplay.pages.dev](https://dejavu-aareplay.pages.dev/) öffnen. Auf Android in Chrome über das Menü *App installieren* wählen, auf iPhone und iPad in Safari über *Teilen* und *Zum Home-Bildschirm*. Nach dem ersten vollständigen Laden startet das Spiel auch ohne Netz. Die Webfassung ist die Spieldatei von hier, ergänzt um Icon (Ordner `app/`), App-Angaben und Offline-Speicher.
+
+**Als einzelne Datei:**
+
 1. *HTML herunterladen* öffnen und dort den Knopf *Download raw file* drücken.
 2. Die Datei mit einem aktuellen Browser öffnen. Es ist keine Installation nötig, nur JavaScript muss aktiv sein. Die Stadt entsteht im Hintergrund, während du im Menü bist.
-   - Auf iPhone und iPad zeigt die Vorschau der Dateien-App kein JavaScript. Dort braucht es eine App, die HTML-Dateien mit JavaScript ausführt. Am einfachsten spielst du am Computer oder auf einem Android-Gerät.
+   - Auf iPhone und iPad zeigt die Vorschau der Dateien-App kein JavaScript. Dort nimmst du am einfachsten die Webfassung von oben.
 3. Für den Einstieg **Nachtpost** oder **Stadt erkunden** wählen. In der Stadt zeigt dir eine Zeile am Bildrand einen Griff nach dem andern und verschwindet, sobald du ihn kannst. Wer lange üben will, nimmt **Training**. Beim nächsten Mal bringt dich **Weiterspielen** dorthin zurück, wo du aufgehört hast.
 
 ## Steuerung
@@ -172,6 +176,7 @@ Get-FileHash DEJA_VU_Aareplay_R22.html -Algorithm SHA256          # Windows
 |---|---|
 | `DEJA_VU_Aareplay_R22.html` | das fertige Spiel |
 | `quelle/` | Quelltext, Bilder und das Bauskript, das daraus bytegleich die Spieldatei erzeugt |
+| `app/` | Icons und Angaben für die installierbare Webfassung |
 | `tests/` | Rechentests, Härtungs-, Browser- und Oberflächentests zu Inselschwung und Sechs Farben und eine Gegenprobe mit eingebauten Fehlern |
 | `tools/pruefen.mjs` | prüft Sicherheitsrichtlinie, Netzadressen, Version und Prüfsummen |
 
