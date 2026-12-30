@@ -116,6 +116,7 @@ test('R21-Sicherung mit Zeit exportieren, älteren Stand laden, Sitzungsrekord, 
   }finally{Storage.prototype.setItem=set}
  })
  assert.deepEqual(initial,['saved',3381,3101,true,'3381'])
+ assert.equal(await p.evaluate(()=>snapshot9().save.island21),3101,'Inselzeit in der Sicherung')
  await p.evaluate(()=>{enterTown(10);backup9()})
  const down=p.waitForEvent('download');await p.getByRole('button',{name:'Datei sichern'}).click()
  const buffer=readFileSync(await(await down).path())
