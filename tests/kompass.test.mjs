@@ -49,7 +49,7 @@ test('Kamera, Karte, neue Position, Dach, andere Aufgabe und Suche mit geändert
    throw Error('Suche ohne Ergebnis '+[P.x,-P.s,P.surface])
   }
   const a=route(),p=a.path[0]
-  if(!a.path.every((v,i)=>segment20(i?a.path[i-1]:{x:P.x,z:-P.s},v,.28)))throw Error('Weg durch Hindernis')
+  if(!a.path.every((v,i)=>segment23(i?{...a.path[i-1]}:{x:P.x,z:-P.s,y:P.y},{...v},.28)))throw Error('Weg durch Hindernis')
   yaw=-.4;tapTour9()
   const delta=abs(turn13(yaw-Math.atan2(p.x-P.x,-P.s-p.z)))
   townMap();const cv=$('plan'),data=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data

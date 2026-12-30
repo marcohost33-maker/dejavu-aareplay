@@ -56,16 +56,17 @@ function vitals13(){
 function compass13(){
  const pos={x:P.x,z:-P.s,y:P.y},who=target19(),free19=!night&&!tour.active&&!P.race&&!writing&&mode==='game'&&P.mode!=='ink',c=who||(free19?gold23(pos):null),on=!!c&&free19;
  $('hud').classList.toggle('gold13',on);if(!on){nav20=null;return false}
- const n=who?route20(pos,who):route20(pos,c,rule23),there=!who&&there23(pos,n),path=n?.path||[],turn=there?null:path[0],wet=bank23(pos,c),down=wet||(!n||n.failed?down23(pos,c,n):null),dir=turn||down||c,air=dist9(c,pos);
+ const n=route20(pos,c),there=!who&&there23(pos,n),path=n?.path||[],turn=there?null:path[0],wet=bank23(pos,c),down=wet||(!n||n.failed?down23(pos,c,n):null),gate=turn||down||there?null:gates23(part23(P.x,-P.s,P.y),part23(c.x,c.z,c.y)).find(g=>dist9(g,pos)>3),dir=turn||down||gate||c,air=dist9(c,pos);
  const left=turn?path.reduce((sum,p,i)=>sum+dist9(i?path[i-1]:pos,p),0):0,d=left||air;
  if(!who&&!n?.search)keep23(pos,left);
  const get=down&&(wet?'Ans Ufer':down.tip?tips23[down.tip]():down.pipe&&headPipe17(P)?tips23.kopf():'Erst hinunter');
- const note=who?aim18===who?'Farbe holen':down?get:turn?'Weg · '+(print19.n+1)+'/6':n?.search?'Suche …':'Luftlinie':
-  there&&n.goal.tip?tips23[n.goal.tip]():turn?'Weg · '+count13()+' von 12':down?get:n?.search?'Suche …':c.y-P.y>1.6&&air<30?'Weiter oben':count13()+' von 12';
- $('way9').hidden=false;name13(who?who.name+', '+note+', '+Math.ceil(d)+' Meter. Blick ausrichten':'Goldene Dose, '+note+', '+Math.ceil(d)+' Meter. Blick ausrichten');
+ const note=who?aim18===who?'Farbe holen':down?get:turn?'Weg · '+(print19.n+1)+'/6':n?.search?'Suche …':gate?'Zur Brücke':'Luftlinie':
+  there&&n.goal.tip?tips23[n.goal.tip]():turn?'Weg · '+count13()+' von 12':down?get:n?.search?'Suche …':n?.failed?gate?'Zur Brücke':'Luftlinie':c.y-P.y>1.6&&air<30?'Weiter oben':count13()+' von 12';
+ $('way9').hidden=false;name13((who?who.name:'Goldene Dose')+', '+note+', '+(d<10?Math.ceil(d):'rund '+Math.round(d/10)*10)+' Meter. Blick ausrichten');
  set13('navName9',(who?who.name:'Goldene Dose')+'   '+Math.ceil(d)+' m');
  set13('navNote9',note);
- $('needle9').hidden=air<1.5||!!n?.search;$('needle9').style.transform='rotate('+(Math.atan2(dir.x-pos.x,pos.z-dir.z)-yaw)+'rad)';
+ // The arrow is always there. While the way is searched it shows the next bridge or straight to the goal.
+ $('needle9').hidden=air<1.5;$('needle9').style.transform='rotate('+(Math.atan2(dir.x-pos.x,pos.z-dir.z)-yaw)+'rad)';
  const h=compass13;h.dir=dir;h.p=P;h.to=c;if(h.at==null||P.time-h.at>.07||P.time<h.at||h.yaw!==yaw||h.turn!==turn||h.who!==c){
   map9(pos,{path,goal:c});h.at=P.time;h.yaw=yaw;h.turn=turn;h.who=c
  }
@@ -74,7 +75,6 @@ function compass13(){
 /** Turns the view to where the arrow points. */
 function lookGold13(){
  const pos={x:P.x,z:-P.s,y:P.y},who=target19()||gold23(pos),n=current20(pos,who);
- if(n?.search){say('Weg wird gesucht …',1);return true}
  const h=compass13,c=h.p===P&&h.to===who?h.dir:n?.path[0]||who;if(!c||tour.active||night||P.mode&&P.mode!=='swim')return false;
  yaw=Math.atan2(c.x-P.x,-P.s-c.z);pitch=.2;return true
 }

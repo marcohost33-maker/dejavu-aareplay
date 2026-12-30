@@ -13,7 +13,7 @@ const still=s=>s.evaluate(()=>{draw=()=>{};map9=()=>{}})
 
 test('Kompass allein fuehrt zu allen zwoelf Dosen, ueber beide Bruecken und auf drei Daecher',async t=>run(async s=>{
  await still(s);const r=await s.evaluate(dosenLauf,{})
- t.diagnostic(JSON.stringify(r));assert.ok(r.ok&&r.dosen===12,'stehen geblieben: '+JSON.stringify(r));assert.ok(r.leben>=66,'Weg kostet Leben: '+r.leben);assert.ok(r.metres>2000)
+ t.diagnostic(JSON.stringify(r));assert.ok(r.ok&&r.dosen===12,'stehen geblieben: '+JSON.stringify(r));assert.equal(r.leben,100,'Weg kostet Leben: '+r.leben);assert.ok(r.metres>2000)
 }))
 test('Luftlinie allein bleibt an der ersten Hauswand stehen',async()=>run(async s=>{
  await still(s);const r=await s.evaluate(dosenLauf,{luftlinie:true});assert.equal(r.ok,false);assert.equal(r.dosen,0)
@@ -90,9 +90,9 @@ test('Zwischenzeiten: Vergleich je Tor, nur zur passenden Bestzeit, Sicherung un
   // Nach zweieinhalb Sekunden ist der Vergleich wieder weg.
   const l=uferlauf(true,1),z=P.race;z.ticks=z.splits[0]+299;raceHud();out.da=!!$('trial').querySelector('.delta23');z.ticks++;raceHud();out.weg=!$('trial').querySelector('.delta23');endRace()
   const v=snapshot9().save;out.datei=v.splits23;out.neu=checkSave9(JSON.parse(JSON.stringify(v))).out.get(splitKey23)
-  const alt=JSON.parse(JSON.stringify(v));delete alt.splits23;out.alt=checkSave9(alt).out.has(splitKey23)
+  const alt=JSON.parse(JSON.stringify(v));delete alt.splits23;delete alt.laps24;out.alt=checkSave9(alt).out.has(splitKey23)
   out.falsch=[[],null,{0:[1,2]},{0:[3,2,1]},{0:[1,2,3]},{3:[1,2,3]},{0:[1,2,'3']},{0:[0,1,v.times[1]]},{2:[1,2,3,4,5]}].filter(q=>{try{checkSave9({...v,splits23:q});return true}catch{return false}}).length
-  // Eine fremde Bestzeit hat keinen Vergleich, auch kaputter Text schadet nicht.
+  // Eine fremde Bestzeit gibt keine Zwischenzeiten als ihre eigenen aus, auch kaputter Text schadet nicht.
   localStorage.setItem(trialKey(0),String(v.times[1]-5));out.fremd=[best23(0,trialBest(0)),Object.keys(snapshot9().save.splits23).length]
   localStorage.setItem(splitKey23,'{"0":[');out.kaputt=[JSON.stringify(readSplits23()),uferlauf(true,1).vor];endRace()
   localStorage.setItem(trialKey(0),String(v.times[1]));localStorage.setItem(splitKey23,out.neu);return out
@@ -107,6 +107,84 @@ test('Zwischenzeiten: Vergleich je Tor, nur zur passenden Bestzeit, Sicherung un
  await s.reload();await s.waitForFunction(()=>typeof world==='object'&&!!world)
  assert.deepEqual(await s.evaluate(()=>best23(0,trialBest(0))),r.schneller.splits)
 }))
+test('Vergleichslauf: Bestzeit ohne Zwischenzeiten, benannter Vergleich, groesster Verlust, Sicherung',async(t)=>run(async(s,a)=>{
+ const r=await s.evaluate(()=>{
+  // tempo: ab welcher Stelle gesprintet wird. So verliert ein Lauf nur auf einem Abschnitt.
+  const lauf=tempo=>{startRace(0);let n=0,vor='';const r=P.race;while(mode==='game'&&n++<4000){const i={x:1,z:clamp((54+P.s)*2,-1,1),sprint:tempo(P.x)};exploreStep(i);raceStep(i);if(P.race){raceHud();vor=$('trial').querySelector('.delta23')?.textContent||vor}}return {ticks:r.ticks,splits:r.splits,vor,ref:r.ref,satz:$('words24')?.textContent,titel:$('sheet').querySelector('h2').textContent}}
+  const out={};localStorage.setItem(trialKey(0),'600')
+  out.erster=lauf(()=>false);out.best=trialBest(0);out.eigene=best23(0,600)
+  out.gleich=lauf(()=>false);out.mitte=lauf(x=>x<-39||x>-9);out.langsam=lauf(()=>false)
+  const v=snapshot9().save;out.datei=[v.splits23,v.laps24];const neu=q=>checkSave9(JSON.parse(JSON.stringify(q))).out.get(splitKey23);out.neu=neu(v)
+  // Eine Datei aus R23 kennt laps24 nicht, eine aelteste kennt beides nicht.
+  const alt={...v};delete alt.laps24;out.r23=neu(alt);delete alt.splits23;out.r22=checkSave9(alt).out.has(splitKey23)
+  const l=out.mitte.splits;out.falsch=[[],null,{0:[1,2,600]},{0:[1,2,599]},{0:[1,2]},{1:[900,1000]},{0:l,1:[900,1000]}].filter(q=>{try{checkSave9({...v,laps24:q});return true}catch{return false}}).length
+  const doppelt={...v,times:[...v.times]};doppelt.times[1]=l[2];doppelt.splits23={0:l};out.doppelt=0;try{checkSave9(doppelt);out.doppelt=1}catch{}
+  // Schneller als die Bestzeit: gehoert zu etwas anderem und zaehlt nie.
+  out.fremd=lap24(0,l[2]+1);out.ohne=lap24(0,0)
+  // Jetzt die Bestzeit schlagen: Ab da ist sie selbst der Vergleich.
+  localStorage.setItem(trialKey(0),String(l[2]-1));out.sieg=lauf(()=>true);out.danach=lauf(()=>false)
+  // Voller Speicher beim besten Lauf, danach geht er wieder: Bestzeit und Zwischenzeiten kommen zusammen nach.
+  localStorage.removeItem(trialKey(0));localStorage.removeItem(splitKey23);delete loose23[0];const setze=Storage.prototype.setItem;Storage.prototype.setItem=()=>{throw Error('voll')}
+  const voll=lauf(()=>true);out.voll=[localStorage.getItem(trialKey(0)),localStorage.getItem(splitKey23)];Storage.prototype.setItem=setze;lauf(()=>false)
+  out.wieder=[localStorage.getItem(trialKey(0))===String(voll.ticks),JSON.stringify(readSplits23()[0])===JSON.stringify(voll.splits),Object.keys(loose23).length]
+  // Ein kaputter Eintrag nimmt die anderen nicht mit.
+  localStorage.setItem(splitKey23,JSON.stringify({0:voll.splits,1:[5,3],7:[1]}));out.einzeln=JSON.stringify(readSplits23())===JSON.stringify({0:voll.splits});return out
+ })
+ t.diagnostic(JSON.stringify(r))
+ assert.equal(r.best,600);assert.equal(r.eigene,null);assert.equal(r.erster.ref,null);assert.equal(r.erster.vor,'');assert.match(r.erster.satz,/^Ab jetzt zeigt jedes Tor/);assert.ok(!r.erster.titel.includes('Bestzeit'))
+ assert.deepEqual(r.gleich.ref,r.erster.splits);assert.equal(r.gleich.vor,'±0.00 zum Vergleichslauf');assert.match(r.gleich.satz,/^Verglichen mit deinem schnellsten Lauf mit Zwischenzeiten, 0:\d\d\.\d\d\.$/)
+ assert.match(r.mitte.vor,/^−\d+\.\d\d zum Vergleichslauf$/);assert.deepEqual(r.langsam.ref,r.mitte.splits,'schnellster Lauf ist der Vergleich')
+ const teil=(l,i)=>l[i]-(l[i-1]||0),verlust=[0,1,2].map(i=>teil(r.langsam.splits,i)-teil(r.mitte.splits,i)),gross=Math.max(...verlust)
+ assert.ok(r.langsam.satz.endsWith('Am meisten verloren bis '+['Westufer','Flussmitte','Insel'][verlust.indexOf(gross)]+': '+(gross/120).toFixed(2)+' s.'),r.langsam.satz)
+ assert.deepEqual(r.datei,[{},{0:r.mitte.splits}]);assert.deepEqual(JSON.parse(r.neu),{0:r.mitte.splits});assert.equal(r.r23,null);assert.equal(r.r22,false);assert.deepEqual([r.falsch,r.doppelt],[0,0])
+ assert.deepEqual([r.fremd,r.ohne],[null,null]);assert.ok(r.sieg.titel.includes('Bestzeit'));assert.match(r.danach.vor,/ zurück$/);assert.ok(!r.danach.satz.startsWith('Verglichen'))
+ assert.deepEqual(r.voll,[null,null]);assert.deepEqual(r.wieder,[true,true,0]);assert.equal(r.einzeln,true)
+}))
+test('Freier Lauf auf langsamem Geraet: Pfeil immer da, Weg schliesst an, Ecke und andere Ufer',async t=>run(async s=>{
+ await still(s);const r=await s.evaluate(()=>{
+  // Jede Abfrage der Uhr kostet zwei Millisekunden. So bekommt die Suche je Bild genau zwoelf Schritte, auf jedem Rechner gleich viele.
+  const uhr=performance.now.bind(performance);let mehr=0;performance.now=()=>uhr()+(mehr+=2)
+  let seed=5;const rnd=()=>(seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296
+  const len=(p,l)=>l.reduce((s,q,i)=>s+dist9(i?l[i-1]:p,q),0),frisch=(pos,c)=>{const it=foot23(pos,goal23(c,pos));let r;do r=it.next();while(!r.done);return r.value},hier=()=>({x:P.x,z:-P.s,y:P.y})
+  const zeigt=()=>yaw+parseFloat($('needle9').style.transform.slice(7)),out={bilder:0,ohne:0,weg:0,danach:0,umweg:[],bruecke:[],ecke:[],leute:null}
+  for(const [ort,c] of [[2,6],[10,5],[10,0],[5,5],[3,5]]){
+   enterTown(ort);learn13.mask=allSteps13;deeds.cans=4095&~(1<<c);pick23.c=null;nav20=null;let u=rnd()*6.28,da=false
+   for(let k=0;k<330;k++){
+    compass13();const w=!!nav20?.path.length;if(dist9(cans13[c],hier())>1.6){out.bilder++;if($('needle9').hidden)out.ohne++}
+    if(k===1&&nav20?.search&&part23(P.x,-P.s,P.y)!==part23(cans13[c].x,cans13[c].z,cans13[c].y)){const g=gates23(part23(P.x,-P.s,P.y),part23(cans13[c].x,cans13[c].z,cans13[c].y)).find(g=>dist9(g,hier())>3);out.bruecke.push(+abs(turn13(zeigt()-Math.atan2(g.x-P.x,-P.s-g.z))).toFixed(4))}
+    da||=w;if(da){out.danach++;if(w)out.weg++}
+    const x0=P.x,s0=P.s;for(let j=0;j<4;j++)exploreStep({x:sin(u),z:cos(u),sprint:true});if(P.mode)break;if(hypot(P.x-x0,P.s-s0)<.08)u+=1+rnd()*2
+   }
+   // Stehen bleiben: Nach kurzer Zeit ist der gezeigte Weg so kurz wie einer, der hier neu beginnt.
+   if(P.mode)continue;for(let k=0;k<30;k++){compass13();for(let j=0;j<4;j++)exploreStep({})}
+   for(let k=0;k<900&&(nav20?.search||nav20?.fresh);k++)compass13();const neu=frisch(hier(),cans13[c]);if(neu&&nav20?.path.length)out.umweg.push(+(len(hier(),nav20.path)/len(hier(),neu.slice(1))).toFixed(3))
+  }
+  // Wer in weitem Bogen woandershin geht, bekommt unterwegs den besseren Weg. Sonst fuehrte die alte Linie im Bogen zurueck.
+  enterTown(10);learn13.mask=allSteps13;deeds.cans=4095&~(1<<10);pick23.c=null;nav20=null;const bogen=frisch(hier(),cans13[3]);for(let k=0;k<900;k++){compass13();if(!nav20?.search)break}
+  let at=hier();for(const q of bogen.slice(1)){const n=Math.ceil(dist9(at,q)/.3);for(let j=1;j<=n;j++){const x=mix(at.x,q.x,j/n),z=mix(at.z,q.z,j/n),g=townSurface(x,z,P.y+.3);P.x=x;P.s=-z;P.y=g.y;P.surface=g.type;P.ground=true;compass13()}at=q}
+  for(let k=0;k<900&&(nav20?.search||nav20?.fresh);k++)compass13();out.bogen=+(len(hier(),nav20.path)/len(hier(),frisch(hier(),cans13[10]).slice(1))).toFixed(3)
+  const hin=(x,z)=>{const g=townSurface(x,z,town.map.ground(x,z)+.3);nav20=null;pick23.c=null;P={...blank(),x,s:-z,y:g.y,wallT:0,safe:[x,g.y,-z],surface:g.type,ground:true}}
+  for(const [x,z,c] of [[-163,-305,7],[-315,-262,6]]){hin(x,z);deeds.cans=4095&~(1<<c);for(let k=0;k<3000;k++){compass13();if(!nav20?.search)break}out.ecke.push(nav20?.path.length>5&&!nav20.failed)}
+  // Der Farbweg nimmt denselben Weg, auch vom anderen Ufer.
+  hin(100,150);print19={...print19,on:true,n:0};for(let k=0;k<3000;k++){compass13();if(!nav20?.search)break}out.leute=[nav20?.who===target19(),nav20.path.some(q=>town.map.spanAt13(q.x,q.z)),dist9(nav20.path.at(-1),target19())<1.7]
+  // Die Meter im Namen des Knopfs sind gerundet. Sonst liest eine Sprachausgabe jeden Schritt vor.
+  out.name=$('way9').getAttribute('aria-label');print19={...print19,on:false};performance.now=uhr;return out
+ })
+ t.diagnostic(JSON.stringify(r))
+ assert.ok(r.bilder>1200);assert.equal(r.ohne,0,'Pfeil fehlt');assert.ok(r.weg/r.danach>.93,'Weg fehlt nach der ersten Suche zu oft: '+r.weg+' von '+r.danach);assert.ok(r.bruecke.length>=3&&r.bruecke.every(v=>v<.01),'waehrend der Suche nicht zur Bruecke')
+ assert.ok(r.umweg.length>=3&&r.umweg.every(v=>v<1.12),'Umweg '+r.umweg);assert.ok(r.bogen<1.1,'Umweg nach dem Bogen '+r.bogen);assert.deepEqual(r.ecke,[true,true]);assert.deepEqual(r.leute,[true,true,true]);assert.match(r.name,/^Nia, Weg · 1\/6, rund \d+0 Meter\. Blick ausrichten$/)
+}))
+test('Taste F und rechter Stick: zuerst hinter die Figur, dann zum Pfeil, im Wasser sofort',async t=>run(async s=>{
+ const pfeil=()=>s.evaluate(()=>{for(let k=0;k<4000&&(!k||nav20?.search);k++)compass13();return +Math.abs(turn13(parseFloat($('needle9').style.transform.slice(7)))).toFixed(5)}),hinten=()=>s.evaluate(()=>+Math.abs(turn13(yaw-Math.PI+P.face)).toFixed(5))
+ await still(s);await s.evaluate(()=>{const g=townSurface(-60,150,3);P={...blank(),x:-60,s:-150,y:g.y,wallT:0,face:2.2,safe:[-60,g.y,-150],surface:g.type,ground:true};yaw=1.9});const r={}
+ r.vorher=[await pfeil(),await hinten()];await s.keyboard.press('f');r.eins=[await pfeil(),await hinten()];await s.keyboard.press('f');r.zwei=[await pfeil(),await hinten()];await s.keyboard.press('f');r.drei=[await pfeil(),await hinten()]
+ await s.evaluate(()=>{window.pad={id:'P',index:0,mapping:'standard',connected:true,axes:[0,0,0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};navigator.getGamepads=()=>[window.pad];document.hasFocus=()=>true;padInput(1/60);padInput(1/60);window.pad.buttons[11]={pressed:true,value:1};padInput(1/60)});r.stick=[await pfeil(),await hinten()]
+ await s.evaluate(()=>{navigator.getGamepads=()=>[];padInput(1/60);change('game');P={...blank(),x:-20,s:-100,y:0,wallT:0,safe:[-20,0,-100]};dive16(P);nav20=null;yaw=2});r.nass=await pfeil();await s.keyboard.press('f');r.wasser=await pfeil()
+ // Ohne offene Dose bleibt es beim alten Verhalten.
+ await s.evaluate(()=>{const g=townSurface(-60,150,3);P={...blank(),x:-60,s:-150,y:g.y,wallT:0,face:2.2,safe:[-60,g.y,-150],surface:g.type,ground:true};deeds.cans=4095;pick23.c=null;yaw=Math.PI-2.2});await s.keyboard.press('f');r.fertig=await hinten()
+ t.diagnostic(JSON.stringify(r))
+ assert.ok(r.vorher[0]>.2&&r.vorher[1]>.2,'Ausgangslage');assert.equal(r.eins[1],0);assert.ok(r.eins[0]>.05);assert.equal(r.zwei[0],0);assert.equal(r.drei[1],0);assert.equal(r.stick[0],0);assert.ok(r.nass>.05);assert.equal(r.wasser,0);assert.equal(r.fertig,0)
+}))
 test('Kamera und Figur bleiben ruhig: Buecken, Rampe und Aufstehen von der Bank',async t=>run(async s=>{
  const r=await s.evaluate(()=>{
   paint13=()=>{};music=false;const out={},taste=(c,an)=>an?keys.add(c):keys.delete(c)
@@ -116,9 +194,13 @@ test('Kamera und Figur bleiben ruhig: Buecken, Rampe und Aufstehen von der Bank'
   hin(-126,90,0);const oben=camera.position.y;out.buecken=messe(40,k=>k===5&&taste('KeyC',true));out.tiefer=+(oben-camera.position.y).toFixed(2);out.aufrichten=messe(40,k=>k===5&&taste('KeyC',false))
   hin(-150.2,-83.8,PI/2);const y=P.y;out.rampe=messe(60,k=>!k&&taste('KeyW',true));out.gestiegen=+(P.y-y).toFixed(2);keys.clear()
   const q=deals18.find(q=>q.kind==='bank'&&q.i<16);hin(q.seat.ox,q.z,0);P.face=0;aim18=q;act18(P,q);bild(50);out.sitzt=P.mode;out.aufstehen=messe(40,k=>{if(k===8)taste('KeyW',true)});out.steht=P.mode;keys.clear()
+  // In der Pause steht das Bild. Danach geht die Bewegung dort weiter, wo sie war. Das Malen an der Wand dagegen ist ein Schnitt.
+  hin(-126,90,0);mark12();P.x+=.6;jolt23();const rest=soft23.x;pause();bild(30);change('game');out.rest=[soft23.p===P&&soft23.x===rest];writing=true;try{bild(1)}catch{}writing=false;out.rest.push(soft23.p===null)
+  // Der Kompass rechnet mit dem wirklichen Ort, nicht mit dem weichen Bild.
+  hin(-126,90,0);const anzeige=trailHud9;let ort=null;trailHud9=()=>{ort=[P.x,P.y]};mark12();P.x+=.4;jolt23();const gleitet=soft23.p===P;bild(1);trailHud9=anzeige;out.rest.push(gleitet&&ort[0]===P.x&&ort[1]===P.y)
   return out
  })
- t.diagnostic(JSON.stringify(r))
+ t.diagnostic(JSON.stringify(r));assert.deepEqual(r.rest,[true,true,true])
  assert.ok(r.tiefer>.2,'Blick bleibt oben');for(const k of ['buecken','aufrichten'])assert.ok(r[k][0]<.1,k+' ruckt um '+r[k][0])
  assert.ok(r.gestiegen>.3,'Rampe verfehlt');assert.ok(r.rampe[0]<.2&&r.rampe[1]<.2,'Rampe ruckt um '+r.rampe)
  assert.equal(r.sitzt,'sit');assert.equal(r.steht,'');assert.ok(r.aufstehen[2]>.05&&r.aufstehen[2]<.25,'Aufstehen ruckt um '+r.aufstehen)

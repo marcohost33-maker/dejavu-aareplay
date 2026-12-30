@@ -2,6 +2,32 @@
 
 Die Form folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Die neuste Version steht zuoberst.
 
+## R24 · 2026-12-30 · Kompass ohne Aussetzer, Vergleichslauf
+
+### Neu
+
+- Fehlen zur Bestzeit die Zwischenzeiten, etwa weil sie aus einer älteren Fassung stammt, vergleicht der Zeitlauf mit deinem schnellsten Lauf, der welche hat. Die Anzeige nennt ihn «Vergleichslauf». Bisher blieb der Vergleich leer, bis du die Bestzeit geschlagen hast.
+- Am Ziel steht, auf welchem Abschnitt du am meisten verloren hast.
+- Führt der Weg mehr als 3,1 m hinunter, nennt der Kompass die Taste für eine weiche Landung. Vom Kraftwerkblock kostete der Sprung sonst 17 Leben.
+- F oder der Druck auf den rechten Stick dreht die Kamera zuerst hinter die Figur und beim zweiten Mal zum Pfeil des Kompasses, auch beim Schwimmen. Bisher ging das bei goldenen Dosen nur mit einem Tipp auf den Kompass.
+- Der Farbweg findet auch von der Insel und vom anderen Ufer zu Fuss zur nächsten Person.
+
+### Behoben
+
+- Der Kompass zeigte während der Wegsuche keinen Pfeil. Wer rannte und die Linie verliess, sah ihn auf langsamen Geräten über viele Sekunden nicht, bei goldenen Dosen seit R23, beim Farbweg seit R20. Jetzt steht er immer da. Während der Suche zeigt er zur nächsten Brücke oder geradeaus zum Ziel.
+- Wer die Linie verlässt, wird mit einer kurzen Suche weiter vorne wieder angeschlossen. Eine ganze neue Suche läuft nur noch nebenher, und der bessere Weg gewinnt.
+- Aus der Südwestecke der Stadt fand der Kompass keinen Weg. Die Suche geht nun zielstrebiger vor und braucht bei weiten Wegen nur noch ein Achtel bis ein Viertel der Schritte.
+- War der Browserspeicher beim besten Lauf voll und danach wieder frei, kam nur die Bestzeit nach. Jetzt folgen auch die Zwischenzeiten. Ein beschädigter Eintrag löscht die der anderen Strecken nicht mehr.
+- Auf der Stadtkarte sind die Zeitläufe und *Zurück* in jeder Fenstergrösse ohne Rollen erreichbar. Bei 1280 × 720 war *Zurück* angeschnitten.
+- Auf kleinen Telefonen mit grosser Schrift ragte die Zwischenzeit aus dem Bild, und einzelne Anzeigen überlappten sich, sobald der Browser die Schrift etwas breiter setzt.
+- Nach dem Malen an der Wand gleitet die Figur nicht mehr nach.
+- Leo zeigt auf dieselbe goldene Dose wie der Kompass.
+
+### Geändert
+
+- Die Sicherungsdatei enthält auch den Vergleichslauf. R22 und R23 lesen die Datei weiterhin.
+- Der Name der Kompasstaste nennt die Entfernung gerundet, damit eine Sprachausgabe nicht jeden Schritt vorliest.
+
 ## R23 · 2026-12-30 · Fussweg, Zwischenzeiten, ruhiges Bild
 
 ### Neu

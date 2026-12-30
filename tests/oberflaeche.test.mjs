@@ -333,27 +333,45 @@ test('Halbe Drehung: goldene Dosen ueberstehen Menue, Neuladen und Sicherung', a
 });
 
 const schirme = [[320, 568, 1], [360, 640, 1], [390, 844, 1], [568, 320, 1], [667, 375, 1], [844, 390, 1], [911, 420, 1], [768, 1024, 1], [800, 400, 0], [1366, 768, 0], [1920, 1080, 0], [280, 653, 1], [932, 430, 1], [568, 320, 1, 1], [667, 375, 1, 1], [740, 360, 1, 1], [844, 390, 1, 1], [896, 414, 1, 1], [915, 412, 1, 1], [932, 430, 1, 1], [360, 640, 1, 1]];
-for (const lage of ['frei', 'tour', 'nacht']) test(`Anzeige ueberlappt sich in keiner Groesse: ${lage}`, async () => {
+test('Stadtkarte: Zeitlaeufe und Zurueck sind in jeder Groesse ohne Rollen erreichbar', async () => {
+  const { seite, probleme, schliesse } = await oeffne(browser, { breite: 1280, hoehe: 720 });
+  try {
+    const funde = [];
+    for (const [width, height] of [[1280, 720], [1366, 768], [1920, 1080], [1024, 768], [1280, 600], [844, 390], [740, 360], [667, 375], [568, 320], [768, 1024], [390, 844], [320, 568]]) {
+      await seite.setViewportSize({ width, height });
+      funde.push(...await seite.evaluate(() => {
+        if (mode !== 'game') enterTown(10); bild(1); townMap(); const s = $('sheet'), q = s.getBoundingClientRect(), k = [...s.querySelectorAll('.choices button')], f = [];
+        for (const e of k) { const r = e.getBoundingClientRect(); if (r.bottom > Math.min(q.bottom, innerHeight) + 1 || r.top < q.top) f.push(e.textContent + ' verdeckt'); if (e.scrollWidth > e.clientWidth + 1) f.push(e.textContent + ' zu breit'); }
+        if (k.length !== 4 || s.scrollTop) f.push('Aufbau'); change('game'); return f.map(x => innerWidth + 'x' + innerHeight + ': ' + x);
+      }));
+    }
+    assert.deepEqual(funde, []); assert.deepEqual(probleme, []);
+  } finally { await schliesse(); }
+});
+// weit: Jeder Browser setzt dieselbe Schrift etwas anders. Drei Hundertstel mehr Laufweite decken das in Chromium auf, bevor es Firefox tut.
+for (const lage of ['frei', 'tour', 'nacht', 'lauf']) test(`Anzeige ueberlappt sich in keiner Groesse: ${lage}`, async () => {
   await mit({ breite: 320, hoehe: 568, touch: true }, async seite => {
-    await seite.evaluate(() => { paint13 = () => {}; }); const funde = [];
-    for (const [breite, hoehe, finger, links] of schirme) {
-      await seite.setViewportSize({ width: breite, height: hoehe });
-      for (const gross of [false, true]) for (const meldung of [false, true]) {
-        const f = await seite.evaluate(([lage, finger, gross, meldung, links]) => {
+    await seite.evaluate(() => { paint13 = () => {}; const weit = globalThis.weit24 = new CSSStyleSheet(); weit.replaceSync('#hud *{letter-spacing:.03em!important}'); }); const funde = [];
+    for (const weit of [false, true]) for (const [breite, hoehe, finger, links] of schirme) {
+      await seite.setViewportSize({ width: breite, height: hoehe }); await seite.evaluate(w => { document.adoptedStyleSheets = w ? [weit24] : []; }, weit);
+      for (const gross of [false, true]) for (const meldung of [false, true]) for (const lauf of lage === 'lauf' ? [0, 1, 2] : [0]) {
+        const f = await seite.evaluate(([lage, finger, gross, meldung, links, lauf]) => {
           mobile = !!finger; mirror = !!links; bigUi = gross; showRate13 = true; leave10(); endRace(); tour.active = false; change('home'); if (lage === 'nacht') start10(); else { enterTown(10); if (lage === 'tour') goal9(1); }
           bild(3); bag.boost = 9; townSaved = false; for (const n of ['Weiche Landung', 'Weitsprung', 'Dachsprung']) link13(P, n, 400); P.flow.hp = bag.hp;
           if (meldung) say('Goldene Dose  ·  10 von 12  ·  Holzstoss auf der Insel', 9); else P.show = 0; bild(1); if (!meldung) { hint13(lage === 'frei' ? steps13.map(s => s[2]()).sort((a, b) => b.length - a.length)[0] : mobile ? 'Näher an die Wand  ·  Spray: sprayen' : 'Seitwärts hangeln  ·  Vorwärts hoch'); $('hint').hidden = false; }
           // Der Kompass sagt am Ende des Wegs, was zu tun ist. Der breiteste dieser Hinweise und eine dreistellige Entfernung muessen Platz haben.
           if (lage === 'frei') { const n = $('navNote9'), m = document.createElement('canvas').getContext('2d'); m.font = getComputedStyle(n).font; n.textContent = Object.values(tips23).map(f => f()).sort((a, b) => m.measureText(b).width - m.measureText(a).width)[0]; $('navName9').textContent = 'Goldene Dose   888 m'; }
-          const teile = ['district', 'vitals13', 'state', 'way9', 'job10', 'stats', 'flow13', 'hint', 'flash'].map(i => $(i)).concat(...document.querySelectorAll('#touch button, #touch .disc')).filter(e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden');
-          const v = teile.map(e => { const b = e.getBoundingClientRect(); return { n: e.id, x: b.x, y: b.y, r: b.right, b: b.bottom, taste: !!e.closest('#touch'), rund: !!e.closest('#touch') && getComputedStyle(e).borderRadius.startsWith('50%') }; }), aus = [];
+          // Im Zeitlauf: volle Uhr, Zwischenzeit gegen einen Vergleichslauf, das ist der laengste Text.
+          if (lage === 'lauf') { startRace(lauf); if (meldung) say('Sprung verpasst · Neuer Versuch über Karte', 9); bild(1); const z = P.race; z.ticks = 9000; z.splits = lauf === 1 ? [7000] : [4000, 7000]; z.gap = { d: 1234, to: 1e9, other: true }; raceHud(); if (mode !== 'game' || !$('trial').querySelector('.delta23')?.getClientRects().length) return ['Zwischenzeit fehlt']; }
+          const teile = ['district', 'vitals13', 'state', 'way9', 'job10', 'stats', 'flow13', 'hint', 'flash', 'trial'].map(i => $(i)).concat([...document.querySelectorAll('#trial .delta23')], ...document.querySelectorAll('#touch button, #touch .disc')).filter(e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden');
+          const v = teile.map(e => { const b = e.getBoundingClientRect(); return { n: e.id, x: b.x, y: b.y, r: b.right, b: b.bottom, taste: !!e.closest('#touch'), uhr: !!e.closest('#trial'), rund: !!e.closest('#touch') && getComputedStyle(e).borderRadius.startsWith('50%') }; }), aus = [];
           v.forEach((a, i) => { if (a.x < -1 || a.y < -1 || a.r > innerWidth + 1 || a.b > innerHeight + 1) aus.push(a.n + ' ausserhalb');
-            for (const c of v.slice(i + 1)) { if (a.taste && c.taste) continue; const w = Math.min(a.r, c.r) - Math.max(a.x, c.x), h = Math.min(a.b, c.b) - Math.max(a.y, c.y); if (w <= 2 || h <= 2) continue;
+            for (const c of v.slice(i + 1)) { if (a.taste && c.taste || a.uhr && c.uhr) continue; const w = Math.min(a.r, c.r) - Math.max(a.x, c.x), h = Math.min(a.b, c.b) - Math.max(a.y, c.y); if (w <= 2 || h <= 2) continue;
               const k = a.rund ? a : c.rund ? c : null, q = k === a ? c : a; if (k) { const X = (k.x + k.r) / 2, Y = (k.y + k.b) / 2; if (Math.hypot(Math.max(q.x - X, 0, X - q.r), Math.max(q.y - Y, 0, Y - q.b)) > (k.r - k.x) / 2 - 2) continue; }
               aus.push(`${a.n} auf ${c.n} ${Math.round(w)}x${Math.round(h)}`); } });
           return aus;
-        }, [lage, finger, gross, meldung, links]);
-        funde.push(...f.map(x => `${breite}x${hoehe}${links ? ' gespiegelt' : ''}${gross ? ' gross' : ''}${meldung ? ' Meldung' : ''}: ${x}`));
+        }, [lage, finger, gross, meldung, links, lauf]);
+        funde.push(...f.map(x => `${lage === 'lauf' ? 'Lauf ' + lauf + ' ' : ''}${weit ? 'weit ' : ''}${breite}x${hoehe}${links ? ' gespiegelt' : ''}${gross ? ' gross' : ''}${meldung ? ' Meldung' : ''}: ${x}`));
       }
     }
     assert.deepEqual(funde, []);

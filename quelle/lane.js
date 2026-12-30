@@ -1,5 +1,5 @@
-// On foot to the golden cans. The city is three pieces of land in a row, joined by two footbridges: west bank, bridge, island, bridge,
-// east bank. The search goes from one end of a bridge to the next, so a place across the river never floods a whole bank with cells.
+// On foot to the golden cans and to the people of Sechs Farben. The city is three pieces of land in a row, joined by two footbridges:
+// west bank, bridge, island, bridge, east bank. The search goes from one end of a bridge to the next, so a place across the river never floods a whole bank with cells.
 // Heights follow the feet: every cell keeps the floor it was reached on. So a way leads over a bridge, never through it.
 /** Which piece a place lies on: 0 west bank, 1 first bridge, 2 island, 3 second bridge, 4 east bank. Below a bridge counts as land. */
 function part23(x,z,y=town.map.ground(x,z)){
@@ -32,6 +32,8 @@ const by23={
  3:{near:2.6,tip:'rauf'},4:{near:1.7,tip:'rauf'},7:{x:69,z:174.9,near:.8,tip:'rand'},8:{x:-52,z:52.4,near:.8,tip:'satz'},10:{near:1.7,tip:'rauf'}
 };
 function goal23(c,pos){
+ // A person is a solid cylinder. The way ends beside it, close enough to talk.
+ if(people18.includes(c))return {x:c.x,z:c.z,y:c.y,near:1.66,high:.85,tip:''};
  const q=by23[c.i],roof=!q&&c.y-town.map.ground(c.x,c.z)>3?townSurface(c.x,c.z,60)?.house:null;
  if(roof?.pipes17?.length){
   // The downpipe of the house, on the side the figure comes from.
@@ -50,9 +52,42 @@ function* foot23(from,to){
  }
  to.close=dist9(line.at(-1),to)<.1?.6:to.near+.25;return line
 }
+/**
+ * The last whole way to a can. Hardly anybody runs along a line, and a whole search takes long on a slow phone. So whoever leaves it
+ * is led back onto it by a short search, further on rather than back to the same place. best: the least that was left of it so far.
+ */
+const trace24={p:null,c:null,goal:null,path:[],best:1/0};
+const length24=(pos,path)=>path.reduce((sum,p,i)=>sum+dist9(i?path[i-1]:pos,p),0);
+/** Where to meet a way again, not further than 45 m from here: [index or -1, metres to go, roughly]. */
+function join24(pos,path){
+ let rest=0,k=-1,most=1/0;
+ for(let i=path.length-1;i>=0;i--){if(path[i+1])rest+=dist9(path[i],path[i+1]);const d=dist9(pos,path[i]),v=1.4*d+rest;if(d<45&&v<most){most=v;k=i}}
+ return [k,most]
+}
+function meet24(pos,c,n){
+ const t=trace24;if(t.p!==P||t.c!==c||!t.path.length)return false;
+ const [k]=join24(pos,t.path);if(k<0)return false;const q=t.path[k],on=t.path.slice(k+1);
+ n.goal=t.goal;n.back=true;n.failed=false;n.path=[q,...on];
+ n.search=(function*(){const part=yield* street9(pos,{x:q.x,z:q.z,y:q.y,near:.8,high:.6,exact:true,most:900},rule23);return part&&dist9(part.at(-1),q)<.1?[...part,...on]:null})();
+ return true
+}
+/** The way grows by more than eight metres: somebody goes another way. Then a whole search runs beside it, and the better way wins. */
+function watch24(pos,c,n){
+ const t=trace24,left=length24(pos,n.path);if(t.p!==P||t.c!==c)return;
+ t.best=min(t.best,left);
+ if(!n.fresh){if(left<=t.best+8)return;n.next=goal23(c,pos);n.fresh=foot23(pos,n.next)}
+ const end=performance.now()+1.65;
+ for(let k=0;k<10;k++){
+  const step=n.fresh.next();if(!step.done){if(performance.now()>=end)return;continue}
+  n.fresh=null;t.best=left;
+  if(step.value&&join24(pos,step.value)[1]<left+1){t.path=step.value;t.goal=n.next;t.best=1/0;meet24(pos,c,n)}
+  return
+ }
+}
+function keep24(c,n,line){Object.assign(trace24,{p:P,c,goal:n.goal,path:line,best:n.back?trace24.best:1/0})}
 /** Rules of this search for street9() and route20(). A search that took long and found nothing is not repeated at every step. */
 const rule23={
- segment:segment23,brush:.28,
+ segment:segment23,
  floor(pos){const g=townSurface(pos.x,pos.z,P.y+.3);return g&&!g.house&&!blockTown(pos.x,pos.z,g.y,1.91,.24)?g.y:null},
  search(pos,c,n){n.goal=goal23(c,pos);return foot23(pos,n.goal)},
  again:n=>n.work>30?12:.85
@@ -66,7 +101,7 @@ function roof23(pos,c){
 /**
  * From a roof, a crate, a railing or a wall no way starts, they are higher than a stride. Then the compass first shows where to get
  * down: the head of the downpipe on a roof, otherwise a floor close by, better on the side of the goal and not so deep that it hurts.
- * Looked for again after every half metre. What lies as high as the figure and near is a jump away and needs no way down.
+ * From 3.1 m on a landing hurts, there it names the key for a soft one. Looked for again after every half metre. What lies as high as the figure and near is a jump away and needs no way down.
  * The same for a gap between crates or bales, where no way starts either: n has failed at once, or there was no room to begin.
  */
 const off23={p:null,c:null,x:0,z:0,to:null},high23=['Absatz','Mauer','Geländer','Bank','Markise','Balkon'];
@@ -92,7 +127,7 @@ function down23(pos,c,n){
   for(let r=.5;r<=8;r+=.5){
    const x=pos.x+r*sin(k*PI/8),z=pos.z+r*cos(k*PI/8),g=townSurface(x,z,pos.y+.3),drop=g&&pos.y-g.y;if(blockTown(x,z,pos.y,1.8)){if(blockTown(x,z,pos.y+1.5,.4))break;over=6}
    if(!g||g.house||high23.includes(g.type)||drop>5)continue;
-   const v=r+over+.2*reckon23({x,z,y:g.y},c)+(drop>3.2?9:0);if(v<most&&!blockTown(x,z,g.y,1.91,.9)){most=v;o.to={x,z,y:g.y,tip:!high?'raus':over||drop<.25?'satz':''}}
+   const v=r+over+.2*reckon23({x,z,y:g.y},c)+(drop>3.2?9:0);if(v<most&&!blockTown(x,z,g.y,1.91,.9)){most=v;o.to={x,z,y:g.y,tip:!high?'raus':over||drop<.25?'satz':drop>3.1?'weich':''}}
   }
  }
  return o.to
@@ -165,9 +200,9 @@ function keep23(pos,left){
  const n=nextGold13(pos.x,pos.z);if(n&&n.i!==o.c.i&&n.d<dist9(pos,o.c)*.5){o.c=cans13[n.i];o.best=1/0}
 }
 /** What to do at the end of the way. */
-const tips23={rohr:()=>key13('Klettern','V','LT')+' · Regenrohr',rauf:()=>key13('Sprung','Leertaste','A')+' · hinauf',rand:()=>key13('Sprung','Leertaste','A')+' · Geländer',satz:()=>key13('Sprung','Leertaste','A')+' · hinüber',raus:()=>key13('Sprung','Leertaste','A')+' · heraus',kopf:()=>key13('Bücken','C','B')+' · Rohr hinunter'};
+const tips23={rohr:()=>key13('Klettern','V','LT')+' · Regenrohr',rauf:()=>key13('Sprung','Leertaste','A')+' · hinauf',rand:()=>key13('Sprung','Leertaste','A')+' · Geländer',satz:()=>key13('Sprung','Leertaste','A')+' · hinüber',raus:()=>key13('Sprung','Leertaste','A')+' · heraus',kopf:()=>key13('Bücken','C','B')+' · Rohr hinunter',weich:()=>key13('Tief','C','B')+' · weich landen'};
 /** At the end of the way, until somebody walks off again: the step towards the wall or the crate belongs to it. */
 function there23(pos,n){
- const g=n?.goal;if(!g||n.failed||n.search)return false;
+ const g=n?.goal;if(!g||n.failed||n.search&&!n.back)return false;
  return n.there=dist9(pos,g)<(n.there?3:g.close)&&abs(pos.y-g.y)<(n.there?3:g.high)
 }

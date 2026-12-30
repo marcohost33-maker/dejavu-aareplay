@@ -1,6 +1,6 @@
 <h1 align="center">DÉJÀ VU · Aareplay</h1>
 
-<p align="center"><b><a href="https://github.com/marcohost33-maker/dejavu-aareplay/blob/main/DEJA_VU_Aareplay_R23.html">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version R23 · Vorschau</p>
+<p align="center"><b><a href="https://github.com/marcohost33-maker/dejavu-aareplay/blob/main/DEJA_VU_Aareplay_R24.html">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version R24 · Vorschau</p>
 <p align="center"><sub>Eine Datei · läuft offline · ohne Konto · sendet keine Daten</sub></p>
 
 <p align="center"><img src="docs/titel.webp" alt="Hauptmenü: Déjà Vu mit blauer Cap und Sprühdose vor der nächtlichen Stadt am Fluss" width="860"></p>
@@ -29,7 +29,7 @@ Nur der Zeitlauf speichert die Bestzeit. Nutze zum Wechseln **Pause → Spielsta
 
 ## Sechs Farben
 
-Wähle **Stadt erkunden → Karte → Sechs Farben → Farbweg starten**. Auf der Tastatur öffnet M die Stadtkarte. Nia wartet als Erste. Die türkise Linie auf Radar und Karte zeigt den Fussweg. Der Pfeil weist zum nächsten Wegpunkt, die Meter zählen bis zum Gesprächsbereich. F, ein Tipp auf den Kompass oder ein Druck auf den rechten Stick richten die Kamera entlang des Wegs aus. Während der Suche blendet sich der Pfeil aus. Auf Dächern, im Wasser oder ohne berechnete Route steht «Luftlinie». Die gestrichelte Verbindung auf der Karte kann dann durch Häuser führen. Bei der nächsten Person steht auf der Aktionstaste **Farbe**. Drücke sie, G oder das Steuerkreuz. Danach kannst du wieder normal mit der Person reden.
+Wähle **Stadt erkunden → Karte → Sechs Farben → Farbweg starten**. Auf der Tastatur öffnet M die Stadtkarte. Nia wartet als Erste. Die türkise Linie auf Radar und Karte zeigt den Fussweg. Der Pfeil weist zum nächsten Wegpunkt, die Meter zählen bis zum Gesprächsbereich. F, ein Tipp auf den Kompass oder ein Druck auf den rechten Stick richten die Kamera entlang des Wegs aus. Der Pfeil steht immer da: Solange der Weg gesucht wird, zeigt er zur nächsten Brücke oder geradeaus zum Ziel. Von Dächern zeigt er hinunter, im Wasser zum Ufer. Steht «Luftlinie», gibt es von hier keinen Fussweg, und die gestrichelte Verbindung auf der Karte kann durch Häuser führen. Bei der nächsten Person steht auf der Aktionstaste **Farbe**. Drücke sie, G oder das Steuerkreuz. Danach kannst du wieder normal mit der Person reden.
 
 Nia gibt dir den Abendhimmel, Leo den Mond, Beat die Brücke, Rosa das Licht in den Fenstern, Mira die Spiegelung und Toni den Reiher. Du kannst das Bild jederzeit auf der Stadtkarte ansehen und den Weg dort pausieren. Nach dem sechsten Beitrag kannst du das Plakat im selben Fenster beliebig oft als PNG speichern. Der Weg hat kein Zeitlimit. Die Spraytour hat Vorrang, in den Zeitläufen und bei der Nachtpost ruht die Aufgabe.
 
@@ -88,7 +88,7 @@ Bei einem Versionswechsel sichere in der bisherigen Datei unter **Pause → Spie
 | Schleichen | **C** halten | linken Stick nur leicht schieben oder *Leise* | **B** halten |
 | Sprinten | **Umschalt** | linken Stick bis zum Rand | **RT** halten |
 | Umsehen | im Bild ziehen | rechter Stick, im Bild ziehen oder vom Knopf wegrutschen | rechter Stick |
-| Kamera ausrichten | **F** | auf den Kompass tippen | rechten Stick drücken |
+| Kamera ausrichten | **F** hinter die Figur, nochmals **F** zum Pfeil des Kompasses | auf den Kompass tippen | rechten Stick drücken, nochmals zum Pfeil |
 | Springen, Wandkick | **Leertaste** | *Sprung* | **A** |
 | Über Mauern, Stämme, Kisten | im Sprint springen | ebenso | ebenso |
 | Klettern, halten | **V**: tippen greift und hält, halten steigt bis hinauf; oder vorwärts an die Wand springen | *Klettern* | **LT** |
@@ -112,9 +112,13 @@ Bei einem Versionswechsel sichere in der bisherigen Datei unter **Pause → Spie
 
 Siehst du dich eine gute Sekunde lang nicht um, schwenkt die Kamera hinter dich. Auf Dächern und in Zeitläufen bleibt sie ruhig, damit du die Richtung hältst. Auf der Stadtkarte bringt dich ein Klick zu jedem Ort.
 
-Ohne Spraytour und Farbweg führt der Kompass zur nächsten goldenen Dose, zu Fuss und über die Brücken. Radar und Karte zeigen den Weg als Linie. Am Ende sagt er, was zu tun ist, etwa *Regenrohr* oder *Geländer*. Stehst du auf einem Dach oder einer Kiste, zeigt er zuerst den Weg hinunter, in der Aare zum Ufer. Unterwegs bleibt er bei seiner Dose, bis du deutlich davon weggehst.
+Ohne Spraytour und Farbweg führt der Kompass zur nächsten goldenen Dose, zu Fuss und über die Brücken. Radar und Karte zeigen den Weg als Linie. Am Ende sagt er, was zu tun ist, etwa *Regenrohr* oder *Geländer*. Stehst du auf einem Dach oder einer Kiste, zeigt er zuerst den Weg hinunter, in der Aare zum Ufer. Unterwegs bleibt er bei seiner Dose, bis du deutlich davon weggehst. Du musst der Linie nicht folgen: Wer eigene Wege läuft, wird weiter vorne wieder angeschlossen.
 
-<p align="center"><img src="docs/karte.webp" alt="Stadtkarte mit Orten, Toren, Drahtseilen, Stangen, Markisen und den noch fehlenden goldenen Dosen" width="720"></p>
+In den Zeitläufen zeigt jedes Tor den Abstand zu deinem besten Lauf. Hat die Bestzeit keine Zwischenzeiten, etwa aus einer älteren Fassung, vergleicht das Spiel mit deinem schnellsten Lauf, der welche hat, und sagt das dazu. Am Ziel steht, auf welchem Abschnitt du am meisten verloren hast.
+
+<p align="center"><img src="docs/zwischenzeit.webp" alt="Uferlauf auf der Brücke: Unter der Uhr steht, dass der Lauf am ersten Tor 0,09 Sekunden vor dem besten liegt" width="720"></p>
+
+<p align="center"><img src="docs/karte.webp" alt="Stadtkarte mit Orten, Toren, Drahtseilen, Stangen, Markisen, den noch fehlenden goldenen Dosen und dem Fussweg zur nächsten" width="720"></p>
 
 Unter *Optionen* wählst du Auflösung, Licht und Effekte, eine grosse Anzeige, Blicktempo, ruhige Kamera, Deckkraft, Lautstärke und Musik, tauschst links und rechts und schaltest den rechten Stick, die folgende Kamera oder die Vibration aus. Dort siehst du auch, ob gerade die Grafikkarte oder der Prozessor zeichnet. Schatten, Laternenlicht und Leuchten gibt es nur mit Grafikkarte.
 
@@ -169,14 +173,14 @@ sha256sum --check SHA256SUMS.txt                                   # Linux, Git 
 ```
 
 ```powershell
-Get-FileHash DEJA_VU_Aareplay_R23.html -Algorithm SHA256          # Windows
+Get-FileHash DEJA_VU_Aareplay_R24.html -Algorithm SHA256          # Windows
 ```
 
 ## Aufbau des Repositorys
 
 | Ordner oder Datei | Inhalt |
 |---|---|
-| `DEJA_VU_Aareplay_R23.html` | das fertige Spiel |
+| `DEJA_VU_Aareplay_R24.html` | das fertige Spiel |
 | `quelle/` | Quelltext, Bilder und das Bauskript, das daraus bytegleich die Spieldatei erzeugt |
 | `app/` | Icons und Angaben für die installierbare Webfassung |
 | `tests/` | Rechentests, Härtungs-, Browser- und Oberflächentests zu Inselschwung, Sechs Farben, Kompass und Zwischenzeiten und eine Gegenprobe mit eingebauten Fehlern |

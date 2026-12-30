@@ -57,7 +57,7 @@ test('Selbst gesteuert über Tasteneingaben, neue Bestzeit, Speicherung und Gege
   localStorage.setItem(trialKey(0),'944');localStorage.setItem(trialKey(1),'766')
   const first=attempt(),later=attempt(45),again=trialBest(2)
   enterTown(10)
-  const v=snapshot9().save,valid=checkSave9(v).out.get(trialKey(2)),teile=v.splits23;delete v.island21;delete v.splits23
+  const v=snapshot9().save,valid=checkSave9(v).out.get(trialKey(2)),teile=v.splits23;delete v.island21;delete v.splits23;delete v.laps24
   const old=checkSave9(v).out.has(trialKey(2))
   let invalid=0;for(const n of [-1,1.5,null,86400/H,'30',true,{},[]]){v.island21=n;try{checkSave9(v)}catch{invalid++}}
   return {first,later,again,valid,old,invalid,teile,others:[trialBest(0),trialBest(1)]}

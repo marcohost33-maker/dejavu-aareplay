@@ -105,6 +105,7 @@ button svg{flex:none}
 @media(max-width:910px) and (min-width:791px){#hud.on10.roam #side13{top:calc(max(12px,env(safe-area-inset-top)) + 82px)}}
 @media(max-width:470px){#hud.roam #stats #atlas{font-size:0;gap:0;padding:0;width:44px}#hud.roam #stats #atlas svg{display:block;width:22px;height:22px}.discover{font-size:.86em}.discover span{white-space:nowrap}#way9{max-width:calc(100vw - 142px)}#job10{max-width:calc(100vw - 142px)}}
 @media(max-height:420px) and (orientation:landscape){#hud.roam{font-size:14px}.gross13 #hud.roam{font-size:16px}#side13{flex-direction:row;top:calc(max(10px,env(safe-area-inset-top)) + 2.9em)}#hud.gold13 #side13,#hud.tour9 #side13{top:calc(max(10px,env(safe-area-inset-top)) + 70px)}#hud.on10.roam #side13{top:calc(max(10px,env(safe-area-inset-top)) + 80px)}#stats button{min-height:40px}}
+@media(max-height:420px) and (max-width:600px) and (orientation:landscape){.gross13 #hud.roam{font-size:15px}}
 @media(max-height:420px) and (min-width:791px){#side13{flex-direction:column}#hud.gold13 #side13,#hud.tour9 #side13{top:calc(max(14px,env(safe-area-inset-top)) + 3em)}}
 /* Keys on the left as well: life, paint and news share one line above them. */
 @media(max-height:450px) and (min-width:720px) and (orientation:landscape){#hud.roam.mobile:has(#touch.mirror) #side13{flex-direction:row;align-items:center;top:calc(max(14px,env(safe-area-inset-top)) + 80px);max-width:calc(100vw - 260px)}#hud.roam.mobile:has(#touch.mirror) #vitals13{display:flex;gap:1em;flex:none}#hud.roam.mobile:has(#touch.mirror) #side13 #state{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#hud.mobile #flow13{top:17.5%}}
@@ -250,3 +251,10 @@ input[role=switch]:checked{background:#12a9c4;border-color:#8bf6ff}input[role=sw
  #sheet:has(#plan) .choices{grid-template-columns:repeat(2,minmax(0,1fr))}
  #sheet:has(#plan) .choices button{min-height:36px;line-height:1.05}
 }
+/* Three trials and the way back stay in reach on wide, low windows. */
+@media(orientation:landscape){
+ #sheet:has(#plan) .choices{grid-template-columns:repeat(3,minmax(0,1fr));position:sticky;bottom:calc(-1*clamp(12px,2.4vh,26px));margin-bottom:0;padding:6px 0 4px;background:#17112d;z-index:1}
+ #sheet:has(#plan) .choices button{font-size:clamp(13px,1.35vw,18px);white-space:nowrap}
+}
+@media(max-height:480px) and (orientation:landscape){#sheet:has(#plan) .choices{grid-template-columns:repeat(4,minmax(0,1fr));bottom:-10px;padding:5px 0}}
+@media(max-height:480px) and (max-width:760px) and (orientation:landscape){#sheet:has(#plan) .choices{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}}

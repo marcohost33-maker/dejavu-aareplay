@@ -42,7 +42,7 @@ function start21(style,drill){
  const c=cloths17[0],x=c.x,z=c.z,y=clothY17(c,x);
  Object.assign(P,{x,y,s:-z,surface:'Markise',face:0,show:0,ground:true,race:{id:2,style,ticks:0,splits:[],best:trialBest(2),phase:0,wait:0}});
  yaw=PI;pitch=.27;acc=last=0;
- if(style==='time'&&drill===undefined)P.race.ref=best23(2,P.race.best);
+ if(style==='time'&&drill===undefined)P.race.ref=lap24(2,P.race.best);
  if(drill!==undefined){
   const [,phase,X,Z,a]=drills22[drill];
   if(drill>0){
@@ -70,13 +70,13 @@ function finish21(r,ok){
  if(r.drill!==undefined){done22(r,ok);return}
  const ranked=r.style==='time'&&ok&&r.splits.length===5&&r.splits[4]===r.ticks&&
   r.splits.every((t,k)=>Number.isSafeInteger(t)&&t>(r.splits[k-1]??0));
- const old=trialBest(2),win=ranked&&(!old||r.ticks<old),ref=ranked?best23(2,old):null;
+ const old=trialBest(2),win=ranked&&(!old||r.ticks<old),ref=ranked?lap24(2,old):null;
  let saved=true;
  if(win||ranked&&loose16[trialKey(2)]===old)saved=storeBest16(trialKey(2),win?r.ticks:old);
- if(win)keepSplits23(2,r.splits,saved);
+ if(ranked)keepLap24(2,r.splits,ref,win,saved);
  endRace();if(!ok)enterTown(10);P.show=0;
  const result=!ok?'Versuch beendet · '+r.splits.length+' / 5':ranked?fmt(r.ticks*H)+(win?' · Bestzeit':''):'Alle fünf Stationen';
- dialog('finish','Inselschwung · '+(ok?'Ziel':'Neuer Versuch'),'<h2>'+result+'</h2>'+stops21.map((s,i)=>ranked?row23(s,r.splits[i],ref?.[i]):'<div class="row">'+s+'<b>'+(r.splits[i]?'✓':'–')+'</b></div>').join('')+'<p>'+(!ok?'Nächste Station war '+stops21[r.splits.length]+'.':ranked?(old?'Bisher '+fmt(old*H):'Erster Lauf')+(saved?'':' · Nur Sitzung'):paths21[r.style]+' · Ohne Wertung')+'</p>',
+ dialog('finish','Inselschwung · '+(ok?'Ziel':'Neuer Versuch'),'<h2>'+result+'</h2>'+stops21.map((s,i)=>ranked?row23(s,r.splits[i],ref?.[i]):'<div class="row">'+s+'<b>'+(r.splits[i]?'✓':'–')+'</b></div>').join('')+'<p>'+(!ok?'Nächste Station war '+stops21[r.splits.length]+'.':ranked?(old?'Bisher '+fmt(old*H):'Erster Lauf')+(saved?'':' · Nur Sitzung'):paths21[r.style]+' · Ohne Wertung')+'</p>'+(ranked?'<p id="words24">'+words24(r.splits,ref,old,stops21)+'</p>':''),
  [[ok&&!ranked?'Selbst auf Zeit':'Noch einmal',()=>startRace(2,ok&&!ranked?'time':r.style)],['Spielarten',brief21],['Stadtkarte',townMap],['Freilauf',()=>change('game')]])
 }
 function step21(r,i){

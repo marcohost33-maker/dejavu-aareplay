@@ -124,7 +124,7 @@ function trialBest(id){
 function startRace(id,style='time'){
  if(id===2){start21(style);return}
  enterTown(id?9:3);hoop21();hoop.scale.setScalar(1);hoop.rotation.set(0,0,0);
- P.race={id,ticks:0,splits:[],best:trialBest(id)};P.race.ref=best23(id,P.race.best);
+ P.race={id,ticks:0,splits:[],best:trialBest(id)};P.race.ref=lap24(id,P.race.best);
  $('hud').classList.add('racing');$('trial').hidden=false;$('pen').disabled=$('use').disabled=$('do18').disabled=true;
  P.show=0;acc=last=0;raceHud()
 }
@@ -164,11 +164,11 @@ function raceStep(input,launch){
  }
  r.splits.push(r.ticks);events('cp');gate23(r);
  if(r.splits.length<(r.id?2:3))return;
- r.best=trialBest(r.id)||r.best;let win=!r.best||r.ticks<r.best,recorded=true;const ref=best23(r.id,r.best);
+ r.best=trialBest(r.id)||r.best;let win=!r.best||r.ticks<r.best,recorded=true;const ref=lap24(r.id,r.best),names=r.id?['Erster First','Landung']:['Westufer','Flussmitte','Insel'];
  if(win||loose16[trialKey(r.id)]===r.best)recorded=storeBest16(trialKey(r.id),win?r.ticks:r.best);
- if(win)keepSplits23(r.id,r.splits,recorded);
+ keepLap24(r.id,r.splits,ref,win,recorded);
  endRace();P.show=0;
- dialog('finish',races[r.id]+' · Ziel','<h2>'+fmt(r.ticks*H)+(win?'　Bestzeit':'')+'</h2>'+r.splits.map((t,j)=>row23(r.id?['Erster First','Landung'][j]:['Westufer','Flussmitte','Insel'][j],t,ref?.[j])).join('')+'<p>'+(r.best?'Bisherige Bestzeit '+fmt(r.best*H):'Erster Lauf')+(recorded?'':' · Nur Sitzung')+'</p>',[['Weiter in der Stadt',()=>change('game')],['Noch einmal',()=>startRace(r.id)],['Stadtkarte',townMap]])
+ dialog('finish',races[r.id]+' · Ziel','<h2>'+fmt(r.ticks*H)+(win?'　Bestzeit':'')+'</h2>'+r.splits.map((t,j)=>row23(names[j],t,ref?.[j])).join('')+'<p>'+(r.best?'Bisherige Bestzeit '+fmt(r.best*H):'Erster Lauf')+(recorded?'':' · Nur Sitzung')+'</p><p id="words24">'+words24(r.splits,ref,r.best,names)+'</p>',[['Weiter in der Stadt',()=>change('game')],['Noch einmal',()=>startRace(r.id)],['Stadtkarte',townMap]])
 }
 function pauseTown8(){
  const r=P.race;

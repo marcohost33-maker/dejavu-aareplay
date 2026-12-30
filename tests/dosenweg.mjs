@@ -11,7 +11,7 @@ export function dosenLauf({ luftlinie = false, takte = 26000, ziel = 12 } = {}) 
   };
   const read = () => {
     const a = performance.now(); if (!compass13()) throw Error('Kompass aus'); ms.push(performance.now() - a);
-    return { a: yaw + parseFloat($('needle9').style.transform.slice(7)), note: $('navNote9').textContent };
+    return { a: yaw + parseFloat($('needle9').style.transform.slice(7)), note: $('navNote9').textContent, von: P.surface };
   };
   const ende = (ok, more) => { ms.sort((a, b) => a - b); return { ok, dosen: count13(), legs, metres: Math.round(metres), sekunden: Math.round((P.ticks - start) / 120), leben: bag.hp, p95: +ms[Math.floor(ms.length * .95)].toFixed(2), max: +ms.at(-1).toFixed(2), ...more }; };
   while (count13() < ziel) {
@@ -37,6 +37,7 @@ export function dosenLauf({ luftlinie = false, takte = 26000, ziel = 12 } = {}) 
         const kante = P.ground && !townSurface(P.x + u.x * .3, -P.s - u.z * .3, P.y + .3)?.house;
         step({ ...u, sprint: true, jump: kante, hold: true, gripHold: !P.ground || kante }); continue;
       }
+      if (/weich landen/.test(c.note)) { for (let k = 0; k < 160; k++) { step({ x: u.x, z: u.z, low: !P.ground && P.vy < 0 && P.y - (townSurface(P.x, -P.s, P.y)?.y ?? P.y) < 1 }); if (P.ground && k > 20 && P.surface !== c.von) break; } continue; }
       if (/Geländer|hinüber/.test(c.note)) { const w = /Gel/.test(c.note) ? .3 : 1, i = { x: u.x * w, z: u.z * w, hold: true }; step({ ...i, jump: P.ground }); for (let k = 0; k < 90 && !P.ground && !P.mode; k++) step(i); continue; }
       for (let k = 0; k < 3; k++) step(d < 1.2 ? { x: u.x * .5, z: u.z * .5 } : u);
     }
