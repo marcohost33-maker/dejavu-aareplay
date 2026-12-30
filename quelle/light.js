@@ -252,9 +252,9 @@ function hide13(){
 }
 /** One picture of the world. The only place that calls the renderer for the game view. */
 function paint13(){
- hide13();
+ repaint=false;hide13();
  if(renderer.isCPU){renderer.render(scene,camera);return}
- const play=mode==='game'||mode==='place'||probe13.busy,level=probe13.busy?probe13.level:level13();
+ const play=seen26||probe13.busy,level=probe13.busy?probe13.level:level13();
  shadows13();renderer.render(scene,camera);
  if(level>1&&play)glowPass13()
 }

@@ -52,7 +52,8 @@ function clear(){
  usingPad=false;ready20.clear();
  keys.clear();pressed.clear();slip16.clear();drag=null;sneakLock=false;releasePad(true);releasePad(false);fingers.clear();$('stick').firstChild.style.transform='';for(let id of ['leap','use','dash','down','do18','grip18','duck18'])$(id).classList.remove('on');if(P?.toss18)P.toss18=null;padPrev=[];neutral=true;acc=0;last=0;glide.at=null
 }
-let repaint=true,opener=null;
+// repaint: the canvas is empty or belongs to another size. Only paint13() takes it back. seen26: the last picture shows the world, not a menu figure.
+let repaint=true,seen26=false,opener=null;
 function focusables(){return [...document.querySelectorAll(mode==='place'?'#target button':mode==='home'?'#home button':'#sheet button,#sheet input,#sheet select,#sheet [tabindex]')].filter(e=>!e.disabled&&e.getClientRects().length)}
 function moveFocus(d){let list=focusables(),j=list.indexOf(document.activeElement);list[j<0?(d>0?0:list.length-1):(j+d+list.length)%list.length]?.focus()}
 function resize(){
@@ -200,7 +201,7 @@ window.addEventListener('storage',e=>{
 function unfocus(){artBoard?.finishStroke?.();if(artBoard)storeDraft();if(free){if(P.mode==='ink')recordDraft();keepSpot13();saveInk()}clear();if(mode==='game')pause()}
 for(let e of ['pointerup','keydown'])window.addEventListener(e,rouse12,true);
 for(let e of ['pointerdown','keydown'])window.addEventListener(e,()=>{padTalk13=false},true);
-window.addEventListener('pagehide',unfocus);window.addEventListener('blur',unfocus);document.addEventListener('visibilitychange',()=>{if(document.hidden)unfocus();last=0});
+window.addEventListener('pagehide',unfocus);window.addEventListener('blur',unfocus);document.addEventListener('visibilitychange',()=>{if(document.hidden)unfocus();else repaint=true;last=0});
 function pointer(el,down,update,up){
  el.addEventListener('pointerdown',e=>{if(e.button!==0)return;e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch{return}down(e)});
  el.addEventListener('pointermove',update);for(let a of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(a,up);
@@ -366,7 +367,7 @@ function ground12(x,z){
 }
 function draw(dt=0){
  let play=mode==='game'||mode==='place',studio=mode==='studio',k=play?P.k:studio?$('anim').value:'pose',portrait=camera.aspect<=1;
- actor.root.visible=true;world.env.visible=play&&!free;if(town)town.root.visible=free;
+ seen26=play;actor.root.visible=true;world.env.visible=play&&!free;if(town)town.root.visible=free;
  if(free&&play){
   // Spraying a field of the open wall: the simulation only knows that the figure stands there.
   const work=night&&working15(P);if(work)k='spray';
@@ -390,13 +391,18 @@ function settle15(dt){
  const s=calm15,i=heldInput||{};
  s.time=yaw===s.yaw&&pitch===s.pitch&&P.k==='idle'&&!P.mode&&!i.x&&!i.z&&!i.jump&&!night&&!writing&&P.show<=0?s.time+dt:0;s.yaw=yaw;s.pitch=pitch
 }
+/** Behind a dialog the picture stands still. A new size empties the canvas, so the same view is painted once more: no time, no step, no new pose. */
+function still26(){
+ if(!repaint||document.hidden||probe13.busy)return;
+ if(seen26)paint13();else draw(0)
+}
 function frame(ms){
- requestAnimationFrame(frame);if(!due13(ms))return;const gap=last?(ms-last)/1000:0;let dt=clamp(gap,0,.125);last=ms;
+ requestAnimationFrame(frame);if(!due13(ms)&&!repaint)return;const gap=last?(ms-last)/1000:0;let dt=clamp(gap,0,.125);last=ms;
  if(inkQueue.length&&!document.hidden)drawQueue(8);
- let pad=padInput(dt);if(mode==='game'&&!writing){aimStick(dt);followStep13(dt);if(free)view21(dt)}if(!['studio','game','home'].includes(mode)||document.hidden){rest13(dt);return}
+ let pad=padInput(dt);if(mode==='game'&&!writing){aimStick(dt);followStep13(dt);if(free)view21(dt)}if(!['studio','game','home'].includes(mode)||document.hidden){rest13(dt);still26();return}
  if(mode==='game'){
   if(!free&&(waitFor||checkGate())){
-   if(repaint){draw(0);repaint=false}
+   if(repaint)draw(0);
    return
   }
   acc+=dt;
@@ -415,7 +421,7 @@ function frame(ms){
  if(mode==='game'){settle15(dt);if(gap>0&&gap<1)tally15(gap)}const skip=adapt(dt);if(mode==='game'&&free&&!night&&!P.race&&!writing)learnTick13(dt);
  clock+=dt;
  if(mode!=='game'){draw(dt);return}
- foley12();if(skip)return;
+ foley12();if(skip&&!repaint)return;
  if(writing){soft23.p=null;draw(dt)}else between12(acc,()=>draw(dt),dt)
 }
 

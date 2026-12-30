@@ -190,7 +190,7 @@ function inkRenderer(canvas){
   scene.updateMatrixWorld();c.updateMatrixWorld();view.copy(c.matrixWorldInverse);frustum.setFromProjectionMatrix(matrix.multiplyMatrices(c.projectionMatrix,view));
   fx=c.projectionMatrix.elements[0]*W*.5;fy=c.projectionMatrix.elements[5]*Ht*.5;
   zbuf.fill(0);info.render.frame++;info.render.calls=info.render.triangles=0;
-  if(mode==="home"||mode==="studio")pixels.fill(0);else background(c);list.length=0;
+  if(!seen26&&!probe13.busy)pixels.fill(0);else background(c);list.length=0;
   scene.traverseVisible(o=>{if(o.isMesh){if(o.material.transparent)list.push(o);else drawObject(o)}});
   for(let o of list)drawObject(o);
   ctx.putImageData(image,0,0)
