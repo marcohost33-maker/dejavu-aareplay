@@ -233,6 +233,8 @@ function writer(){
  }
  // Stand on sloping ground: every foot keeps the height over the ground that pose() gave it over a level floor.
  // height(x,z) is the ground at a point beside the figure, relative to its root, or null. The hip gives way until both legs reach.
+ // Corners of the sole, seen from the ankle.
+ const sole26=[-.085,.085].flatMap(x=>[-.1,.2].map(z=>V(x,-.143,z)));
  const up12=V(0,1,0),bed12=new T.Quaternion();let lying=0;
  // Rise from side a over the middle to side b. A kerb or a ridge lies on one side only and is no slope. A side without ground does not count.
  function rise12(a,y,b){
@@ -241,7 +243,8 @@ function writer(){
  }
  function footing12(p,dt,height){
   if(!height)return;
-  let able=p.ground&&!p.mode&&stands.has(p.k),fade=dt?1-Math.exp(-dt*16):1,any=false,slide=p.k==='slide'&&p.ground&&!p.mode;
+  // In the air a foot only gives way to a slope it would sink into, so it is in place when the figure lands.
+  let able=p.ground&&!p.mode&&stands.has(p.k),near=able||!p.ground&&!p.mode,base=able?0:near?height(0,0):null,fade=dt?1-Math.exp(-dt*16):1,any=false,slide=p.k==='slide'&&p.ground&&!p.mode;
   // Sliding is one rigid pose: the whole figure turns into the slope.
   if(slide){
    let side=rise12(height(-.2,0),0,height(.2,0))||0,front=rise12(height(0,-.4),0,height(0,.4))||0;
@@ -255,12 +258,16 @@ function writer(){
    // The knee keeps the direction it has in the pose.
    let knee=V(0,shin.position.y,0).applyQuaternion(thigh.quaternion).multiplyScalar(.5).add(V(0,-foot.position.y*.5,0).applyQuaternion(thigh.quaternion.clone().multiply(shin.quaternion)));
    let at=V().setFromMatrixPosition(m),turn=new T.Quaternion().setFromRotationMatrix(m),{x,z}=at;
-   let y=able?height(x,z):null,half=able?height(x*.5,z*.5):null,a=able?height(x+.1,z):null,b=able?height(x-.1,z):null,c=able?height(x,z+.1):null,d=able?height(x,z-.1):null;
+   let y=near?height(x,z):null,half=near?height(x*.5,z*.5):null,a=near?height(x+.1,z):null,b=near?height(x-.1,z):null,c=near?height(x,z+.1):null,d=near?height(x,z-.1):null;
    // Over an edge the foot stays level.
-   let ok=[y,half].every(v=>v!=null&&abs(v)<.36)&&abs(y-2*half)<.1,side=ok?rise12(b,y,a):null,front=ok?rise12(d,y,c):null;
+   let ok=base!=null&&[y,half].every(v=>v!=null&&abs(v-base)<.36)&&abs(y-2*half+base)<.1,side=ok?rise12(b,y,a):null,front=ok?rise12(d,y,c):null;
    ok=side!=null&&front!=null;
-   if(ok)s.ground12={y,tilt:V(-side*10,1,-front*10)};
-   s.hold12=mix(s.hold12||0,Number(ok),fade);
+   // need: the share of the way up that this foot has to take at once. The rest follows softly.
+   let need=0;if(ok){
+    for(const c of sole26){const q=c.clone().applyQuaternion(turn),up=y+side*10*q.x+front*10*q.z;if(up>.01)need=max(need,clamp((up-.01-at.y-q.y)/up))}
+    if(able||need)s.ground12={y,tilt:V(-side*10,1,-front*10)}
+   }
+   ok&&=able;s.hold12=max(need,mix(s.hold12||0,Number(ok),fade));
    if(!s.ground12||s.hold12<.004){s.hold12=ok?s.hold12:0;return {at,turn,knee}}
    let g=s.ground12,n=g.tilt.clone(),steep=n.length();n.multiplyScalar(1/steep);
    at.y+=s.hold12*(g.y+.143*(steep-1));

@@ -92,3 +92,29 @@ test('Bordsteine kippen keinen Fuss, am Dachrand liegt er an', t => {
   return {proben:n,kippGrad:+(kipp*180/PI).toFixed(1),traufe:proben,tieferAls10cm:tief}
  }, { vorspann: BLICK })));
 });
+
+test('Landung auf der Schraege: keine Sohle steckt beim Aufsetzen im Dach, eben bleibt die Haltung', t => {
+ t.diagnostic(JSON.stringify(rechne(STADT, () => {
+  const map=aareSource(()=>{}),a=writer();town={map,lampPosts:[]};townIndex(map);
+  const sohlen=['R','L'].map(n=>a.root.getObjectByName('S_FOOT_'+n)),bericht={};
+  // Sinkflug bis aufs Dach, danach Stand oder Lauf. Gemessen ab vier Bildern vor dem Aufsetzen.
+  for(const hz of [30,60,120])for(const fall of [3,9])for(const tempo of [0,7])for(const flach of [true,false]){
+   let tief=0,weg=0,n=0;
+   for(const h of map.homes.filter(h=>h.id%24===0))for(const seite of [-1,1])for(let q=0;q<8;q++){
+    const face=q*PI/4,x0=h.x+seite*h.w*.27,z0=h.z+h.d*.2,e=roofY(h,x0);if(blockTown(x0,z0,e,1.9))continue;n++;
+    const dach=x=>flach?e:roofY(h,x),boden=(x,z)=>dach(P.x+cos(face)*x+sin(face)*z)-P.y;let alt=null;
+    P={...blank(),face,k:'air',ground:false,surface:'Dach',mode:''};a.root.rotation.y=face;a.pose('idle',.2,0);a.footing12({ground:true,mode:'',k:'idle'},0,()=>0);
+    for(let i=-20;i<10;i++){
+     const s=i/hz;P.x=x0+sin(face)*tempo*s;P.s=-(z0+cos(face)*tempo*s);P.ground=i>=0;P.y=P.ground?dach(P.x):dach(x0)-fall*s;P.k=i<0?'air':s<.145?'land':tempo?'run':'idle';
+     a.pose(P.k,P.k==='land'?0:.2+s*2,clamp(s/.145),1/hz);a.footing12(P,1/hz,boden);a.root.position.set(P.x,P.y,-P.s);a.root.updateMatrixWorld(true);
+     const ort=sohlen.map(f=>f.getWorldPosition(V()).sub(V(P.x,0,-P.s)));
+     if(i>=-4)sohlen.forEach((f,k)=>{const g=f.children[0].geometry.attributes.position;for(let j=0;j<16;j++){const v=f.localToWorld(V(g.getX(j),g.getY(j),g.getZ(j)));tief=max(tief,dach(v.x)-v.y)}if(!tempo)weg=max(weg,ort[k].distanceTo(alt[k]))});
+     alt=ort
+    }
+   }
+   assert(n>=100);const name=hz+' Hz, '+fall+' m/s, '+(tempo?'Lauf':'Stand');(bericht[name]??={})[flach?'eben':'dach']=[+tief.toFixed(3),+weg.toFixed(3)]
+  }
+  for(const [name,{eben,dach}] of Object.entries(bericht)){assert(eben[0]<.03,name+' eben: '+eben);assert(dach[0]<.065,name+': Sohle '+Math.round(dach[0]*100)+' cm im Dach');assert(dach[1]<eben[1]+.07,name+': Fuss springt '+dach)}
+  return bericht
+ }, { vorspann: BLICK })));
+});

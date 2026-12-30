@@ -183,7 +183,7 @@ Get-FileHash DEJA_VU_Aareplay_R26.html -Algorithm SHA256          # Windows
 | `DEJA_VU_Aareplay_R26.html` | das fertige Spiel |
 | `quelle/` | Quelltext, Bilder und das Bauskript, das daraus bytegleich die Spieldatei erzeugt |
 | `app/` | Icons und Angaben für die installierbare Webfassung |
-| `tests/` | Rechentests, Härtungs-, Browser- und Oberflächentests zu Inselschwung, Sechs Farben, Kompass und Zwischenzeiten und eine Gegenprobe mit eingebauten Fehlern |
+| `tests/` | Rechentests, Härtungs-, Browser- und Oberflächentests zu Inselschwung, Sechs Farben, Kompass, Zwischenzeiten, Bild und Eingaben und eine Gegenprobe mit eingebauten Fehlern |
 | `tools/pruefen.mjs` | prüft Sicherheitsrichtlinie, Netzadressen, Version und Prüfsummen |
 
 ## Rechte

@@ -2,6 +2,15 @@
 
 Die Form folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Die neuste Version steht zuoberst.
 
+## R26 · 2026-12-31 · Ruhiges Bild in der Pause, Füsse auf dem Dach
+
+### Behoben
+
+- Wer das Telefon in der Pause drehte oder die Fenstergrösse änderte, sah danach einen leeren Hintergrund, auch hinter der Stadtkarte, den Optionen und am Ziel. Dasselbe geschah beim Wechsel von Auflösung oder Grafik in den Optionen. Jetzt zeichnet das Spiel dieselbe Ansicht einmal nach. Zeit und Figur bleiben stehen.
+- Im Spiel konnte nach einer neuen Fenstergrösse ein leeres Bild aufblitzen, etwa mit 30 Bildern je Sekunde.
+- Bei der Landung auf einem Schrägdach steckte ein Fuss kurz bis zu 18 cm im Dach. Er weicht jetzt schon vor dem Aufsetzen aus.
+- Mit weiter gesetzter Schrift rollten die Pause und die Stadtkarte auf kleinen Telefonen seitlich.
+
 ## R25 · 2026-12-30 · Vergleichslauf bei zwei offenen Tabs
 
 ### Behoben
