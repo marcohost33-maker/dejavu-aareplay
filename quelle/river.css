@@ -33,6 +33,11 @@
 #hud.racing #hint,#hud.racing #flash,#hud.racing #state,#hud.racing #art,#hud.racing #atlas{display:none}
 #hud.racing #district{min-width:0}
 #hud.racing #trial{display:block}
+/* Ahead or behind the best run, right below the clock. */
+.delta23{font-style:normal;font-variant-numeric:tabular-nums;white-space:nowrap;color:#fff6be}.delta23.vorn{color:#8dffb4}.delta23.nach{color:#ffb59e}
+#words24:empty{display:none}
+#trial .delta23{position:absolute;top:calc(100% + 7px);left:50%;transform:translateX(-50%);padding:3px 11px;background:#0e0c27f2;border:1px solid currentColor;border-radius:7px;font-weight:700}
+.time23{display:flex;align-items:baseline;gap:.9em}.time23 .delta23{font-size:.86em}
 #sheet:has(#plan) .choices{grid-template-columns:1fr 1fr;margin-top:8px;gap:6px}
 #sheet:has(#plan) .choices button{padding:.41em .14em}
 #sheet:has(#plan) .choices .major{grid-column:1/-1;order:2}
@@ -51,7 +56,7 @@
  #sheet:has(.discover){padding:13px}#sheet:has(.discover) .choices{margin-top:6px}#sheet:has(.discover) .choices button{padding:6px}
 }
 @media(max-height:730px) and (orientation:portrait){#brand{width:min(58vw,26vh)}}
-@media(max-width:480px){#atlas svg{display:none}#hud.racing #district{display:none}#trial{left:var(--safe);transform:skew(-5deg)}#sheet:has(#plan) button{font-size:15px}#stats{gap:5px}#sheet:has(.discover) button{font-size:16px;padding:9px 4px}}
+@media(max-width:480px){#atlas svg{display:none}#hud.racing #district{display:none}#trial{left:var(--safe);transform:skew(-5deg)}#trial .delta23{left:0;transform:none}#hud.racing:not(.island21) #trial{max-width:calc(100vw - 122px);box-sizing:border-box;min-width:0}#sheet:has(#plan) button{font-size:15px}#stats{gap:5px}#sheet:has(.discover) button{font-size:16px;padding:9px 4px}}
 @media(min-width:920px) and (min-height:560px){
  #sheet:has(#plan){display:grid;width:min(1050px,95vw);grid-template-columns:1fr 1.1fr;column-gap:24px;align-items:center}
  #sheet:has(#plan) #plan{grid-row:1/6;grid-column:1;max-height:74dvh}

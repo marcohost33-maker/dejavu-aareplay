@@ -49,3 +49,30 @@ test('Zwischenbilder: Wachen gehen gleichmaessig statt in 20 Spruengen je Sekund
  assert(spanne(roh)>.05&&spanne(bild)<1e-6,'roh '+spanne(roh)+', Bild '+spanne(bild));
  return {roh:spanne(roh),bild:spanne(bild)}
 }));
+
+test('Weiche Hoehen: ein Ruck wird zum Weg, die Rechnung bleibt, Reisen bleiben Schnitte', lauf(() => {
+ const map=aareSource(()=>{});town={map,lampPosts:[]};townIndex(map);
+ const bericht={};
+ // Ein Takt hebt die Figur um dy oder schiebt sie um dx. Kein gezeichneter Schritt darf das auf einmal zeigen.
+ for(const [name,dx,dy] of [['Bank',0,-.69],['Rampe',0,.47],['Kante',.3,.26]]){
+  P={...blank(),x:0,s:0,y:0,wallT:0};soft23.p=null;let orte=[];
+  for(let i=0;i<60;i++){
+   for(let k=0;k<2;k++){mark12();if(i===10&&!k){P.x+=dx;P.y+=dy}const echt=[P.x,P.y,P.s];jolt23();assert.deepEqual([P.x,P.y,P.s],echt,'Rechnung veraendert')}
+   const echt=JSON.stringify(P);between12(0,()=>orte.push([P.x,P.y]),1/60);assert.equal(JSON.stringify(P),echt,'Zeichnen veraendert den Lauf')
+  }
+  const schritt=max(...orte.map((o,i)=>i?hypot(o[0]-orte[i-1][0],o[1]-orte[i-1][1]):0)),ruck=hypot(dx,dy);
+  assert(schritt<ruck*.24,name+': Ruck von '+schritt);assert(schritt>ruck*.1,name+': zu traege');
+  assert.deepEqual(orte.at(-1),[dx,dy],name+': Ziel verfehlt');bericht[name]=+schritt.toFixed(3)
+ }
+ // Gewoehnlicher Lauf, freier Fall und Treppenstufe gelten nicht als Ruck.
+ P={...blank(),x:0,s:0,y:9,vy:-16,wallT:0};soft23.p=null;mark12();P.y-=16*H;P.x+=9*H;jolt23();assert.equal(soft23.p,null,'Fall als Ruck');
+ mark12();P.vy=0;P.y+=.1;jolt23();assert.equal(soft23.p,null,'Stufe als Ruck');
+ // Weiter als einen Meter: ein Schnitt, ebenso eine neue Figur.
+ mark12();P.x+=40;jolt23();between12(0,()=>assert.equal(P.x,40+9*H,'Reise gleitet'),1/60);
+ mark12();P.y+=.6;jolt23();assert.equal(soft23.p,P);P={...blank(),x:3,s:4,y:1};mark12();between12(0,()=>assert.equal(P.y,1,'neue Figur erbt den Ruck'),1/60);
+ // Der Blick beim Buecken: hinunter und wieder hinauf in weichen Schritten, eine neue Figur sofort richtig.
+ P={...blank()};eyes23(P,0);let h=eyes23(P,1/60),weit=0;assert(abs(h-1.12)<1e-9);
+ for(const low of [true,false]){P.low=low;for(let i=0;i<60;i++){const n=eyes23(P,1/60);weit=max(weit,abs(n-h));h=n}assert(abs(h-(low?.82:1.12))<.001)}
+ assert(weit<.065&&weit>.03,'Blickhoehe springt um '+weit);assert.equal(eyes23({low:true},1/60),.82);bericht.blick=+weit.toFixed(3);
+ return bericht
+}));

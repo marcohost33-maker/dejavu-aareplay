@@ -2,6 +2,57 @@
 
 Die Form folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Die neuste Version steht zuoberst.
 
+## R25 · 2026-12-30 · Vergleichslauf bei zwei offenen Tabs
+
+### Behoben
+
+- Lief das Spiel in zwei Tabs, konnte ein langsamerer Lauf den schnelleren Vergleichslauf im Speicher überschreiben, auch die Zwischenzeiten der Bestzeit. Das geschah, wenn der Browserspeicher zuvor voll war oder der andere Tab während des Laufs einen schnelleren ablegte. Jetzt sieht das Spiel am Ziel noch einmal nach, und nur der schnellste Lauf bleibt.
+
+## R24 · 2026-12-30 · Kompass ohne Aussetzer, Vergleichslauf
+
+### Neu
+
+- Fehlen zur Bestzeit die Zwischenzeiten, etwa weil sie aus einer älteren Fassung stammt, vergleicht der Zeitlauf mit deinem schnellsten Lauf, der welche hat. Die Anzeige nennt ihn «Vergleichslauf». Bisher blieb der Vergleich leer, bis du die Bestzeit geschlagen hast.
+- Am Ziel steht, auf welchem Abschnitt du am meisten verloren hast.
+- Führt der Weg mehr als 3,1 m hinunter, nennt der Kompass die Taste für eine weiche Landung. Vom Kraftwerkblock kostete der Sprung sonst 17 Leben.
+- F oder der Druck auf den rechten Stick dreht die Kamera zuerst hinter die Figur und beim zweiten Mal zum Pfeil des Kompasses, auch beim Schwimmen. Bisher ging das bei goldenen Dosen nur mit einem Tipp auf den Kompass.
+- Der Farbweg findet auch von der Insel und vom anderen Ufer zu Fuss zur nächsten Person.
+
+### Behoben
+
+- Der Kompass zeigte während der Wegsuche keinen Pfeil. Wer rannte und die Linie verliess, sah ihn auf langsamen Geräten über viele Sekunden nicht, bei goldenen Dosen seit R23, beim Farbweg seit R20. Jetzt steht er immer da. Während der Suche zeigt er zur nächsten Brücke oder geradeaus zum Ziel.
+- Wer die Linie verlässt, wird mit einer kurzen Suche weiter vorne wieder angeschlossen. Eine ganze neue Suche läuft nur noch nebenher, und der bessere Weg gewinnt.
+- Aus der Südwestecke der Stadt fand der Kompass keinen Weg. Jetzt kommt sie auch von dort ans Ziel.
+- Die Wegsuche geht zielstrebiger vor und prüft beim Begradigen zuerst die weite Sichtlinie. Auf einem sechsfach gebremsten Prozessor dauert die erste Suche im Median 0,7 statt 1,5 Sekunden und höchstens 7 statt 13. Die Wege bleiben praktisch gleich lang.
+- War der Browserspeicher beim besten Lauf voll und danach wieder frei, kam nur die Bestzeit nach. Jetzt folgen auch die Zwischenzeiten. Ein beschädigter Eintrag löscht die der anderen Strecken nicht mehr.
+- Auf der Stadtkarte sind die Zeitläufe und *Zurück* in jeder Fenstergrösse ohne Rollen erreichbar. Bei 1280 × 720 war *Zurück* angeschnitten.
+- Auf kleinen Telefonen mit grosser Schrift ragte die Zwischenzeit aus dem Bild, und einzelne Anzeigen überlappten sich, sobald der Browser die Schrift etwas breiter setzt.
+- Mit eingeblendeter Bildrate lief die Statuszeile auf kleinen Telefonen in die Combo-Anzeige und in Hinweise. Sie bleibt jetzt einzeilig, und nur die Bildrate wird gekürzt, wenn alles gleichzeitig kommt.
+- Nach dem Malen an der Wand gleitet die Figur nicht mehr nach.
+- Leo zeigt auf dieselbe goldene Dose wie der Kompass.
+
+### Geändert
+
+- Die Sicherungsdatei enthält auch den Vergleichslauf. R22 und R23 lesen die Datei weiterhin.
+- Der Name der Kompasstaste nennt die Entfernung gerundet, damit eine Sprachausgabe nicht jeden Schritt vorliest.
+
+## R23 · 2026-12-30 · Fussweg, Zwischenzeiten, ruhiges Bild
+
+### Neu
+
+- Der Kompass führt zu Fuss zur nächsten goldenen Dose, auch über beide Brücken. Radar und Stadtkarte zeigen den Weg. Bisher zeigte er nur die Luftlinie, quer durch Häuser und Aare.
+  - Am Ende nennt er, was zu tun ist: ans Regenrohr, hinauf, aufs Geländer oder hinüber.
+  - Vom Dach zeigt er zum Regenrohr oder, wenn ein Sprung reicht, zum Nachbardach. Von Kisten, Mauern und Balkonen zeigt er zuerst hinunter, in der Aare zu einem Ufer, das du mit der Strömung erreichst.
+  - Unterwegs bleibt er bei seiner Dose. Erst wenn du deutlich davon weggehst, wählt er neu.
+- Zeitläufe zeigen nach jedem Tor, wie weit du vor oder hinter deinem besten Lauf liegst. Am Ziel stehen alle Zwischenzeiten im Vergleich. Der Vergleich beginnt mit deiner nächsten Bestzeit, weil frühere Fassungen die Zwischenzeiten nicht gespeichert haben.
+
+### Geändert
+
+- Ducken, Rutschen, Aufstehen von der Bank und das Betreten von Rampen von der Seite bewegen Bild und Figur in weichen Schritten. Vorher sprang das Bild dabei um 30 bis 69 cm auf einmal. Die Bewegung selbst, alle Zeiten und Sprungweiten bleiben gleich.
+- Auf kleinen Telefonen steht der Hinweis des Kompasses in einer eigenen Zeile unter dem Radar.
+- Ein Tipp auf den Kompass dreht den Blick genau dorthin, wohin der Pfeil zeigt, auch auf Dächern und beim Schwimmen.
+- Die Sicherungsdatei enthält die Zwischenzeiten. Ältere Dateien lassen sich weiter laden und lassen die eigenen Zwischenzeiten stehen. Passen sie nicht zur Bestzeit, gelten sie nicht.
+
 ## R22 · 2026-12-30 · Einzelübungen
 
 - Markise, Regenrohr, Stange und Seil mit Landung lassen sich einzeln starten. Übe geführt oder steuere selbst. Nur der vollständige Zeitlauf zählt für die Bestzeit.

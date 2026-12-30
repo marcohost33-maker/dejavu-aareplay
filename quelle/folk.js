@@ -6,8 +6,8 @@ const folk18=[
   talk(){const n=count15();return n===5?'Das Morgenbild steht. Lauf die Nächte ruhig nochmals.':n?'Nacht '+(posts14.findIndex(p=>open15(p)&&!nights14[p.key])+1||n+1)+' wartet. Die Wand ist erst '+n+' von 5 fertig.':'Nachts tragen wir Skizzen zur Wand. Bist du dabei?'},
   offer:()=>({name:'Los',text:'Nachtpost öffnen',go:()=>briefing10()})},
  {id:'leo',name:'Leo',at:[-128.6,88.6],face:-1.2,color:0x45f7b6,skin:0xffc285,hair:0x432631,wear:'cap',
-  talk(){const c=nextGold13(P.x,-P.s);return c?'Da glänzt etwas: '+c.name+', '+Math.ceil(c.d)+' m.':'Alle zwölf Dosen? Du kennst die Dächer besser als ich.'},
-  offer(){const c=nextGold13(P.x,-P.s);return c&&{name:'Zeigen',text:'zur goldenen Dose schauen',still:true,go(){yaw=Math.atan2(c.x-P.x,-P.s-c.z);pitch=.13;say(c.y-P.y>1.6?'Dort, weiter oben':'Dort drüben',1.4)}}}},
+  talk(){const at={x:P.x,z:-P.s,y:P.y},c=gold23(at);return c?'Da glänzt etwas: '+c.name+', '+Math.ceil(dist9(c,at))+' m.':'Alle zwölf Dosen? Du kennst die Dächer besser als ich.'},
+  offer(){const c=gold23({x:P.x,z:-P.s,y:P.y});return c&&{name:'Zeigen',text:'zur goldenen Dose schauen',still:true,go(){yaw=Math.atan2(c.x-P.x,-P.s-c.z);pitch=.13;say(c.y-P.y>1.6?'Dort, weiter oben':'Dort drüben',1.4)}}}},
  {id:'rosa',name:'Rosa',at:[-132,-60.6],face:1.57,color:0xffc94d,skin:0xf0b48a,hair:0x6b3a26,wear:'haube',holds:'korb',rest:40,
   talk(q){
    if(q.wait>0)return 'Das nächste Blech ist gleich fertig.';

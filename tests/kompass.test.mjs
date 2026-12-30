@@ -49,15 +49,16 @@ test('Kamera, Karte, neue Position, Dach, andere Aufgabe und Suche mit geändert
    throw Error('Suche ohne Ergebnis '+[P.x,-P.s,P.surface])
   }
   const a=route(),p=a.path[0]
-  if(!a.path.every((v,i)=>segment20(i?a.path[i-1]:{x:P.x,z:-P.s},v,.28)))throw Error('Weg durch Hindernis')
+  if(!a.path.every((v,i)=>segment23(i?{...a.path[i-1]}:{x:P.x,z:-P.s,y:P.y},{...v},.28)))throw Error('Weg durch Hindernis')
   yaw=-.4;tapTour9()
   const delta=abs(turn13(yaw-Math.atan2(p.x-P.x,-P.s-p.z)))
   townMap();const cv=$('plan'),data=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data
   let cyan=0;for(let j=0;j<data.length;j+=4)if(data[j]===51&&data[j+1]===249&&data[j+2]===255)cyan++
   change('game');P.surface='Dach';compass13();const roof=!nav20&&$('navNote9').textContent==='Luftlinie'
   enterTown(11);for(let k=0;k<8;k++)exploreStep({});const b=route()
-  print19.on=false;compass13()
-  return {delta,cyan,roof,replan:a!==b&&b.player===P,clear:!nav20}
+  const wer=b.who;print19.on=false;compass13()
+  // Ohne Sechs Farben fuehrt der Weg zur naechsten Dose, nicht mehr zu der Person.
+  return {delta,cyan,roof,replan:a!==b&&b.player===P,clear:nav20?.who!==wer&&nav20?.who===pick23.c&&!!pick23.c}
  })
  t.diagnostic(JSON.stringify(r));assert.ok(r.delta<1e-7&&r.cyan>0&&r.roof&&r.replan&&r.clear)
 }))

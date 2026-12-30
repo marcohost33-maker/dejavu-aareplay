@@ -40,8 +40,8 @@ button svg{flex:none}
 #stats{gap:8px;padding:6px}#stats button{min-height:44px;min-width:44px;padding:0 .8em;border-radius:8px;background:#2c2154;border:1px solid #7c6cb0;color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:.4em}
 #hud:not(.roam) #atlas{display:none}
 #hud:not(.roam) #stats{padding-left:14px}
-#side13{position:absolute;left:var(--safe);top:calc(max(14px,env(safe-area-inset-top)) + 3em);display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}
-#hud #side13 #vitals13,#hud #side13 #state{position:static;max-width:none}#hud #side13 #state{display:block}#hud.racing #side13{display:none}
+#side13{position:absolute;max-width:calc(100vw - 2*var(--safe));left:var(--safe);top:calc(max(14px,env(safe-area-inset-top)) + 3em);display:flex;flex-direction:column;align-items:flex-start;gap:6px;pointer-events:none}
+#hud #side13 #vitals13,#hud #side13 #state{position:static;max-width:none}#hud #side13 #state{display:block;box-sizing:border-box;max-width:100%;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#hud.racing #side13{display:none}
 #vitals13{display:grid;gap:.42em;padding:.55em .8em}
 .v13{display:grid;grid-template-columns:1.15em 7em 1.7em;gap:.5em;align-items:center}.v13 svg{width:1.15em;height:1.15em;fill:#ff5f8d}.v13 b{font-size:.86em;text-align:right;font-variant-numeric:tabular-nums}
 .v13 .bar13{height:.5em}#life13{background:linear-gradient(90deg,#ff3f77,#ff86a8)}#ink13 svg{fill:#5ff3ff}#paint13{background:linear-gradient(90deg,#1fdcf5,#8dfff0)}
@@ -92,7 +92,7 @@ button svg{flex:none}
 @media(orientation:portrait){#flow13{top:max(32%,calc(max(10px,env(safe-area-inset-top)) + 228px))}#hud.mobile #hint{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 226px);top:auto;max-width:90vw}#hud.mobile #flash,#hud.roam.mobile #flash,#hud.roam.mobile #hint{top:calc(max(10px,env(safe-area-inset-top)) + 178px);bottom:auto;max-width:90vw}}
 @media(orientation:landscape){#hud.mobile #hint{max-width:36vw;font-size:14px;bottom:max(14px,env(safe-area-inset-bottom))}#hud.roam.mobile #flash{max-width:40vw;bottom:max(14px,env(safe-area-inset-bottom))}#hud.mobile #flow13{top:18.5%}}
 @media(max-height:380px) and (orientation:landscape){#touch{--stick:104px;--jump:64px;--key:45px;--hit:44px}.hand{gap:5px}#hud.mobile #flow13{top:20%;font-size:13px}}
-@media(max-height:355px) and (orientation:landscape){#hud.roam.mobile #flash{max-width:36vw}#touch{--stick:94px;--jump:60px}#hud.roam.mobile:has(#touch.mirror) #side13{left:calc(var(--safe) + 226px);top:max(10px,env(safe-area-inset-top));flex-direction:column}#hud.mobile:has(#touch.mirror) #flow13{top:98px}}
+@media(max-height:355px) and (orientation:landscape){#hud.roam.mobile #flash{max-width:36vw}#touch{--stick:94px;--jump:60px}#hud.roam.mobile:has(#touch.mirror) #way9{max-width:214px;gap:6px;padding-right:8px}#hud.roam.mobile:has(#touch.mirror) #navName9{font-size:14px}#hud.roam.mobile:has(#touch.mirror) #way9 #navNote9{font-size:12px}#hud.roam.mobile:has(#touch.mirror) #side13{left:calc(var(--safe) + 226px);max-width:calc(100vw - 2*var(--safe) - 226px);top:max(10px,env(safe-area-inset-top));flex-direction:column}#hud.mobile:has(#touch.mirror) #flow13{top:98px}}
 @media(max-width:790px){
  #hud.roam{font-size:15px}.gross13 #hud.roam{font-size:18px}
  #hud.gold13 #district,#hud.tour9 #district{display:none}#way9{top:max(10px,env(safe-area-inset-top));transform:none;left:var(--safe);max-width:calc(100vw - 172px)}
@@ -104,10 +104,11 @@ button svg{flex:none}
 @media(min-width:791px){#hud.on10.roam #side13,#hud.tour9 #side13{top:calc(max(14px,env(safe-area-inset-top)) + 3em)}}
 @media(max-width:910px) and (min-width:791px){#hud.on10.roam #side13{top:calc(max(12px,env(safe-area-inset-top)) + 82px)}}
 @media(max-width:470px){#hud.roam #stats #atlas{font-size:0;gap:0;padding:0;width:44px}#hud.roam #stats #atlas svg{display:block;width:22px;height:22px}.discover{font-size:.86em}.discover span{white-space:nowrap}#way9{max-width:calc(100vw - 142px)}#job10{max-width:calc(100vw - 142px)}}
-@media(max-height:420px) and (orientation:landscape){#hud.roam{font-size:14px}.gross13 #hud.roam{font-size:16px}#side13{flex-direction:row;top:calc(max(10px,env(safe-area-inset-top)) + 2.9em)}#hud.gold13 #side13,#hud.tour9 #side13{top:calc(max(10px,env(safe-area-inset-top)) + 70px)}#hud.on10.roam #side13{top:calc(max(10px,env(safe-area-inset-top)) + 80px)}#stats button{min-height:40px}}
+@media(max-height:420px) and (orientation:landscape){#hud.roam{font-size:14px}.gross13 #hud.roam{font-size:16px}#side13{flex-direction:row;max-width:calc(100vw - var(--safe) - 176px);top:calc(max(10px,env(safe-area-inset-top)) + 2.9em)}#vitals13{flex:none}#hud.gold13 #side13,#hud.tour9 #side13{top:calc(max(10px,env(safe-area-inset-top)) + 70px)}#hud.on10.roam #side13{top:calc(max(10px,env(safe-area-inset-top)) + 80px)}#stats button{min-height:40px}}
+@media(max-height:420px) and (max-width:600px) and (orientation:landscape){.gross13 #hud.roam{font-size:15px}}
 @media(max-height:420px) and (min-width:791px){#side13{flex-direction:column}#hud.gold13 #side13,#hud.tour9 #side13{top:calc(max(14px,env(safe-area-inset-top)) + 3em)}}
 /* Keys on the left as well: life, paint and news share one line above them. */
-@media(max-height:450px) and (min-width:720px) and (orientation:landscape){#hud.roam.mobile:has(#touch.mirror) #side13{flex-direction:row;align-items:center;top:calc(max(14px,env(safe-area-inset-top)) + 80px);max-width:calc(100vw - 260px)}#hud.roam.mobile:has(#touch.mirror) #vitals13{display:flex;gap:1em;flex:none}#hud.roam.mobile:has(#touch.mirror) #side13 #state{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#hud.mobile #flow13{top:17.5%}}
+@media(max-height:450px) and (min-width:720px) and (orientation:landscape){#side13{max-width:calc(100vw - var(--safe) - 250px)}#hud.roam.mobile:has(#touch.mirror) #side13{flex-direction:row;align-items:center;top:calc(max(14px,env(safe-area-inset-top)) + 80px);max-width:calc(100vw - 260px)}#hud.roam.mobile:has(#touch.mirror) #vitals13{display:flex;gap:1em;flex:none}#hud.roam.mobile:has(#touch.mirror) #side13 #state{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#hud.mobile #flow13{top:17.5%}}
 
 /* Windows */
 #overlay{background:#0a0420b8;backdrop-filter:blur(7px)}
@@ -154,6 +155,8 @@ input[role=switch]:checked{background:#12a9c4;border-color:#8bf6ff}input[role=sw
 @media(orientation:portrait) and (max-height:600px){#flowNum13{font-size:1.6em}}
 @media(max-width:319px) and (orientation:portrait){#hud.roam #side13{top:calc(max(10px,env(safe-area-inset-top)) + 88px)}#flow13{top:max(32%,calc(max(10px,env(safe-area-inset-top)) + 256px))}#hud.mobile #flash,#hud.roam.mobile #flash,#hud.roam.mobile #hint{top:calc(max(10px,env(safe-area-inset-top)) + 206px)}}
 @media(max-width:360px){#hud.roam #way9{gap:.3em;padding-right:8px}#hud.roam #navName9{font-size:13.5px;letter-spacing:-.01em}}
+/* Beside the radar a small phone has no room for what to do at the end of the way. There it gets a line of its own below. */
+@media(max-width:374px){#hud.gold13 #way9{display:grid;grid-template-columns:auto auto minmax(0,1fr);column-gap:.3em;row-gap:2px;padding:5px 8px}#hud.gold13 #way9 .nav9{display:contents}#hud.gold13 #radar9{width:40px}#hud.gold13 #navName9{grid-column:3}#hud.gold13 #way9 #navNote9{grid-column:1/-1;line-height:1.15}}
 #probeGo13{min-width:104px}#probeText13{margin:.7em 0;padding:14px;border-radius:10px;background:#0e0a23;color:#eafcff;font:15px/1.6 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}#probeNow13{color:var(--blue);font-size:1.15em}
 @media(max-width:480px){#probeText13{font-size:12.5px;padding:10px}#probeNow13{font-size:1em;margin:.3em 0}}
 #hud[data-learn=lauf] #stick,#hud[data-learn=sprint] #stick,#hud[data-learn=sprung] #touch #leap,#hud[data-learn=spray] #touch #camHand #dice18 #use.ready13,#hud[data-learn=kletter] #touch #camHand #dice18 #grip18,#hud[data-learn=aktion] #touch #camHand #dice18 #do18{box-shadow:0 0 0 4px #ffe14d,0 0 22px #ffe14daa}
@@ -248,3 +251,10 @@ input[role=switch]:checked{background:#12a9c4;border-color:#8bf6ff}input[role=sw
  #sheet:has(#plan) .choices{grid-template-columns:repeat(2,minmax(0,1fr))}
  #sheet:has(#plan) .choices button{min-height:36px;line-height:1.05}
 }
+/* Three trials and the way back stay in reach on wide, low windows. */
+@media(orientation:landscape){
+ #sheet:has(#plan) .choices{grid-template-columns:repeat(3,minmax(0,1fr));position:sticky;bottom:calc(-1*clamp(12px,2.4vh,26px));margin-bottom:0;padding:6px 0 4px;background:#17112d;z-index:1}
+ #sheet:has(#plan) .choices button{font-size:clamp(13px,1.35vw,18px);white-space:nowrap}
+}
+@media(max-height:480px) and (orientation:landscape){#sheet:has(#plan) .choices{grid-template-columns:repeat(4,minmax(0,1fr));bottom:-10px;padding:5px 0}}
+@media(max-height:480px) and (max-width:760px) and (orientation:landscape){#sheet:has(#plan) .choices{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}}

@@ -123,7 +123,7 @@ function help(from){
   toggle('learnBox13','Erste Schritte','Zeigt die Grundgriffe, bis du sie einmal gemacht hast',learn13.mask!==allSteps13)+
   toggle('op0','Landepunkt im Sprung','Ring zeigt die erwartete Landung im Nachtlauf',predict)+toggle('op1','Balancierhilfe','Hält dich auf schmalen Stegen',assist)+
   '</div><div hidden><h2>Tasten</h2>'+
-  [['Laufen','WASD / Pfeile · linker Stick'],['Blick','Maus ziehen · rechter Stick'],['Kamera ausrichten','F · rechter Stick drücken'],['Sprint','Shift · RT · Aussenring'],['Sprung, Wandkick','Leertaste · A'],['Sprühen, Leiter, Zug','E · X'],['Aktion','G · Steuerkreuz'],['Klettern, Halten','V · LT'],['Schleichen, Rutschen','C · B'],['Seitenschritt','Q · LB'],['Tag-Stift','T · RB'],['Karte','M'],['Sicherer Ort','R · Y'],['Pause','Esc / P · Start']].map(line).join('')+
+  [['Laufen','WASD / Pfeile · linker Stick'],['Blick','Maus ziehen · rechter Stick'],['Kamera ausrichten','F · rechter Stick drücken · nochmals: zum Pfeil'],['Sprint','Shift · RT · Aussenring'],['Sprung, Wandkick','Leertaste · A'],['Sprühen, Leiter, Zug','E · X'],['Aktion','G · Steuerkreuz'],['Klettern, Halten','V · LT'],['Schleichen, Rutschen','C · B'],['Seitenschritt','Q · LB'],['Tag-Stift','T · RB'],['Karte','M'],['Sicherer Ort','R · Y'],['Pause','Esc / P · Start']].map(line).join('')+
   '<h2>Touch</h2><p>Zwei Sticks: links laufen, rechts umsehen. Leg den Daumen irgendwo auf die Laufseite, der Stick kommt zu dir. Wenig Weg schleicht, mehr Weg geht, ganz aussen sprintet. Den Blick drehst du auch, indem du im Bild ziehst oder von einer Taste wegrutschst.</p><p>Über dem rechten Stick liegen vier Tasten wie auf einem Würfel: Spray und Aktion, darunter Klettern und Bücken. Jede nennt, was sie gerade tut, und leuchtet, wenn etwas in Reichweite ist.</p>'+
   '<h2>Aktion</h2><p>Sprich mit den Leuten in der Stadt. Drückst du gleich nochmals, nimmst du ihr Angebot an. Klingle an Haustüren, schalte Laternen aus und ein und erhol dich auf Bänken.</p><p>Ist nichts in Reichweite, wirfst du eine leere Dose. Halten und wegrutschen zielt, loslassen wirft. Liegende Dosen hebst du wieder auf. Nachts lockt der Lärm die Streifen an, auch die Klingel, und ohne Laterne bleibt mehr Schatten.</p>'+
   '<h2>Klettern und Halten</h2><p>Tippen greift, was vor dir liegt: Hauswand, Regenrohr, Mauer, Kiste, Stange oder Drahtseil. Halten steigt bis ganz hinauf. Aus der Aare ziehst du dich damit ans Ufer. Bücken lässt los. Mit Sprung geht alles wie bisher.</p>'+
@@ -188,7 +188,7 @@ window.addEventListener('keydown',e=>{
  if(writing&&['KeyM','KeyR'].includes(c))return;
  if(free&&c==='KeyM'&&!e.repeat){townMap();return}
  if(lessons&&mapped[c]){e.preventDefault();if(!e.repeat)answerLesson(mapped[c]);return}
- if(demo&&mapped[c]&&!e.repeat)takeOver();if(c==='KeyR'&&!demo&&!e.repeat&&!night){if(free)returnSafe();else{respawn();yaw=0}}if(c==='KeyF'&&!e.repeat&&!writing&&!P.mode&&!align9()){yaw=free?turn13(PI-P.face):0;pitch=free?.223:.315}
+ if(demo&&mapped[c]&&!e.repeat)takeOver();if(c==='KeyR'&&!demo&&!e.repeat&&!night){if(free)returnSafe();else{respawn();yaw=0}}if(c==='KeyF'&&!e.repeat&&!writing&&(!P.mode||P.mode==='swim')&&!align9()){yaw=free?turn13(PI-P.face):0;pitch=free?.223:.315}
  if(mapped[c]){e.preventDefault();if(!e.repeat){pressed.add(mapped[c]);keys.add(c)}}
 });// macOS sends no keyup for keys released while Meta is held.
 window.addEventListener('keyup',e=>{if(e.key==='Meta')keys.clear();else keys.delete(e.code)});
@@ -372,7 +372,7 @@ function draw(dt=0){
   const work=night&&working15(P);if(work)k='spray';
   let phase=work?night.ticks*H/1.5:writing?writing.t:['idle','hide'].includes(k)?P.t/clips[k][1]:P.mode==='ink'&&k!=='run'?sprayPhase():P.phase;
   actor.pose(k,phase,clamp(P.t/clips[k][1]),dt,k==='spray'&&P.mark?.site!=null?P.mark.dir:0);actor.root.position.set(P.x,P.y,-P.s);actor.root.rotation.y=heading15(actor,P,dt);carry15(actor,P,dt,writing||mode==='place'?null:sight15(P,dt));actor.footing12(P,dt,ground12);actor.grip11(P,dt);hopPose16(actor,P);swimPose16(actor,P);wirePose16(actor,P);pipePose17(actor,P);barPose17(actor,P);mantlePose18(actor,P);dealPose18(actor,P);wireView16(dt);
-  townCam(dt);view15(camera);animateGold13();if(writing||mode==='place')focusArt();else showFinal7(dt);raceHud();townHud();trailHud9();hud10();camera.updateProjectionMatrix();town.update(dt);drawWires16();drawPipes17();drawCloths17(dt);drawDeals18(dt);dealHud18();drawWater16(dt);paint13();return
+  townCam(dt);view15(camera);animateGold13();if(writing||mode==='place')focusArt();else showFinal7(dt);raceHud();townHud();exact12(trailHud9);hud10();camera.updateProjectionMatrix();town.update(dt);drawWires16();drawPipes17();drawCloths17(dt);drawDeals18(dt);dealHud18();drawWater16(dt);paint13();return
  }
  let u=studio?(at/clips[k][1])%1:play?clamp(P.t/clips[k][1]):clock/2.4;
  let phase=writing?writing.t:play?(['idle','hide','spray'].includes(k)?P.t/clips[k][1]:P.phase):u;
@@ -406,7 +406,7 @@ function frame(ms){
    heldInput=demo?guide[frameNo++]:night?.view?{}:sample(pad);
    if(free&&P.race?.id===2&&!manual22(P.race))heldInput=drive21(P.race,heldInput);
    if(writing){glide.at=null;if(!free&&P.moving)P.time=++P.ticks*H;acc-=H;if(heldInput.low&&!heldInput.softLow||heldInput.jump){endWriting(false);break}if(night)tick10();if(!writing)break;writeTick(H);if(!writing)break;continue}
-   mark12();let ox=P.x,oy=P.y,os=P.s;if(free){let from=P.launch;exploreStep(heldInput);raceStep(heldInput,from);tick10()}else step(heldInput);if(mode!=='game'){acc=0;return}visualSpeed=hypot(P.x-ox,P.y-oy,P.s-os)/H;acc-=H;
+   mark12();let ox=P.x,oy=P.y,os=P.s;if(free){let from=P.launch;exploreStep(heldInput);jolt23();raceStep(heldInput,from);tick10()}else step(heldInput);if(mode!=='game'){acc=0;return}visualSpeed=hypot(P.x-ox,P.y-oy,P.s-os)/H;acc-=H;
    if(P.done){draw(dt);finish();return}
    if(checkGate())break
   }
@@ -416,7 +416,7 @@ function frame(ms){
  clock+=dt;
  if(mode!=='game'){draw(dt);return}
  foley12();if(skip)return;
- if(writing)draw(dt);else between12(acc,()=>draw(dt))
+ if(writing){soft23.p=null;draw(dt)}else between12(acc,()=>draw(dt),dt)
 }
 
 let gpu,cpu,soft=false,lost=false,graphics='auto';
