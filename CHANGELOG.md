@@ -15,6 +15,7 @@ Die Form folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Die neu
 ### Geändert
 
 - Ducken, Rutschen, Aufstehen von der Bank und das Betreten von Rampen von der Seite bewegen Bild und Figur in weichen Schritten. Vorher sprang das Bild dabei um 30 bis 69 cm auf einmal. Die Bewegung selbst, alle Zeiten und Sprungweiten bleiben gleich.
+- Auf kleinen Telefonen steht der Hinweis des Kompasses in einer eigenen Zeile unter dem Radar.
 - Ein Tipp auf den Kompass dreht den Blick genau dorthin, wohin der Pfeil zeigt, auch auf Dächern und beim Schwimmen.
 - Die Sicherungsdatei enthält die Zwischenzeiten. Ältere Dateien lassen sich weiter laden und lassen die eigenen Zwischenzeiten stehen. Passen sie nicht zur Bestzeit, gelten sie nicht.
 

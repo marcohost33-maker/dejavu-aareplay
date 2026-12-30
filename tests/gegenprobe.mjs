@@ -413,6 +413,7 @@ const BROWSER = [
   ["Einzeluebung endet nie", 'insel.js', "if(n===4||(r.drill!==undefined&&n<3)){", "if(n===4){", U, 'Vier Übungen mit Führung und vier mit eigener Steuerung, keine falschen Zeiten', null],
   ["Zweiter Controller ohne Neutralstellung", 'play.js', "    if(!r.active)ready20.set(v.index,v.id);", "    ready20.set(v.index,v.id);if(!r.active);", K, 'Zwei baugleiche Controller, Neutralstellung je Anschluss, Kreis und Zeitlücke', 'Kamera, Karte, neue Position, Dach, andere Aufgabe und Suche mit geändertem Ziel'],
   ["Farbweg bleibt auf dem Dach stehen", 'trail.js', " if(!q||P.mode||P.surface==='Dach'||aim18===q)return nav20=null;", " if(!q||P.mode||aim18===q)return nav20=null;", K, 'Kamera, Karte, neue Position, Dach, andere Aufgabe und Suche mit geändertem Ziel', 'Zwei baugleiche Controller, Neutralstellung je Anschluss, Kreis und Zeitlücke'],
+  ["Kompasshinweis bricht auf kleinen Telefonen um", 'face.css', "@media(max-width:374px){#hud.gold13 #way9", "@media(max-width:1px){#hud.gold13 #way9", O, 'Anzeige ueberlappt sich in keiner Groesse: frei', 'Anzeige ueberlappt sich in keiner Groesse: nacht'],
 ];
 
 const ordner = mkdtempSync(join(tmpdir(), 'dva-gegenprobe-'));
