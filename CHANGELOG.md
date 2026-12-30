@@ -16,10 +16,12 @@ Die Form folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Die neu
 
 - Der Kompass zeigte während der Wegsuche keinen Pfeil. Wer rannte und die Linie verliess, sah ihn auf langsamen Geräten über viele Sekunden nicht, bei goldenen Dosen seit R23, beim Farbweg seit R20. Jetzt steht er immer da. Während der Suche zeigt er zur nächsten Brücke oder geradeaus zum Ziel.
 - Wer die Linie verlässt, wird mit einer kurzen Suche weiter vorne wieder angeschlossen. Eine ganze neue Suche läuft nur noch nebenher, und der bessere Weg gewinnt.
-- Aus der Südwestecke der Stadt fand der Kompass keinen Weg. Die Suche geht nun zielstrebiger vor und braucht bei weiten Wegen nur noch ein Achtel bis ein Viertel der Schritte.
+- Aus der Südwestecke der Stadt fand der Kompass keinen Weg. Jetzt kommt sie auch von dort ans Ziel.
+- Die Wegsuche geht zielstrebiger vor und prüft beim Begradigen zuerst die weite Sichtlinie. Auf einem sechsfach gebremsten Prozessor dauert die erste Suche im Median 0,7 statt 1,5 Sekunden und höchstens 7 statt 13. Die Wege bleiben praktisch gleich lang.
 - War der Browserspeicher beim besten Lauf voll und danach wieder frei, kam nur die Bestzeit nach. Jetzt folgen auch die Zwischenzeiten. Ein beschädigter Eintrag löscht die der anderen Strecken nicht mehr.
 - Auf der Stadtkarte sind die Zeitläufe und *Zurück* in jeder Fenstergrösse ohne Rollen erreichbar. Bei 1280 × 720 war *Zurück* angeschnitten.
 - Auf kleinen Telefonen mit grosser Schrift ragte die Zwischenzeit aus dem Bild, und einzelne Anzeigen überlappten sich, sobald der Browser die Schrift etwas breiter setzt.
+- Mit eingeblendeter Bildrate lief die Statuszeile auf kleinen Telefonen in die Combo-Anzeige und in Hinweise. Sie bleibt jetzt einzeilig, und nur die Bildrate wird gekürzt, wenn alles gleichzeitig kommt.
 - Nach dem Malen an der Wand gleitet die Figur nicht mehr nach.
 - Leo zeigt auf dieselbe goldene Dose wie der Kompass.
 

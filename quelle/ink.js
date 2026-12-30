@@ -297,7 +297,8 @@ function townHud(){
  label('area',name);label('art','Farbe '+bag.paint+'/12');label('stars','');label('timer','');if(writing)msg=writing.approach?'Zur Fläche':'Tag-Stift  ·  '+Math.round(100*writing.t)+' %';if(tour.active&&!P.mode&&!w&&!gate&&!aim18&&!P.toss18)msg='';hint13(msg);$('hint').hidden=!msg;
  $('use').classList.toggle('ready13',!!(gate||w)&&!P.mode);
  let near=supply.find(a=>!a.cool&&hypot(a.x-P.x,a.z-z)<1.36);
- const news=[near&&!P.mode?{paint:'Spraydose',burger:'Burger',energy:'Energy'}[near.type]:'',bag.boost?'⚡ '+Math.ceil(bag.boost)+' s':'',showRate13&&pace13.now?Math.round(1/pace13.now)+' B/s · Licht '+level13()+' · '+Math.round(dyn*100)+' %':'',townSaved&&tourSaved&&deedsSaved?'':'Nur Sitzung'].filter(Boolean).join('　');
+ // The frame rate comes last: when the line gets too long, only its end is cut.
+ const news=[near&&!P.mode?{paint:'Spraydose',burger:'Burger',energy:'Energy'}[near.type]:'',bag.boost?'⚡ '+Math.ceil(bag.boost)+' s':'',townSaved&&tourSaved&&deedsSaved?'':'Nur Sitzung',showRate13&&pace13.now?Math.round(1/pace13.now)+' B/s · Licht '+level13()+' · '+Math.round(dyn*100)+' %':''].filter(Boolean).join('　');
  label('state',news);$('state').hidden=!news;vitals13();$('district').classList.toggle('busy13',P.mode==='ink');$('flash').hidden=P.show<=0;label('flash',P.notice);$('alert').hidden=true;
  $('bar').style.transform='scaleX('+(P.mode==='ink'?coverage():scoreWalls()/4)+')';
 }
