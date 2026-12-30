@@ -96,6 +96,7 @@ function breakFlow13(f){
 function endFlow13(){if(free&&P?.flow)breakFlow13(P.flow)}
 /** Runs once per tick before the movement and looks at what the last tick has done. */
 function flowStep13(p){
+ if(p.race?.id===2)return;
  takeGold13(p);
  if(count13()===12&&bag.paint<12&&p.ticks%600===0&&p.mode!=='ink')bag.paint++;
  const f=p.flow??={n:0,t:0,points:0,last:'',past:[],gift:'',end:0,hp:bag.hp,ground:p.ground,x:p.x,s:p.s,from:p.surface,house:null,wall:0,beam:0,hang:0,slide:0,mode:p.mode,k:p.k};
@@ -105,6 +106,10 @@ function flowStep13(p){
  if(f.mode==='vault'&&!p.mode)link13(p,hopNames16[p.hopped16]??'Flanke',30,'Überwinden');
  if(f.mode==='pull'&&!p.mode)link13(p,'Hochzug',40);
  if(p.ride16){p.ride16='';link13(p,'Drahtseil',50)}
+ if(p.pipe17){if(p.pipe17>2.2)link13(p,'Regenrohr',35);p.pipe17=0}
+ if(p.swung17){link13(p,p.swung17>1?'Voller Schwung':'Schwungstange',p.swung17>1?60:35,'Schwungstange');p.swung17=0}
+ if(p.bin18){p.bin18=false;link13(p,'Volltreffer',45)}
+ if(p.cloth17){p.cloth17=false;link13(p,'Markise',30)}
  if(p.dive16){p.dive16=false;link13(p,'Kopfsprung',60)}
  if(p.k==='kick'&&f.k!=='kick')link13(p,'Wandkick',50);
  if(p.slide>0&&!f.slide)link13(p,p.hush?'Weiche Landung':'Rutschen',p.hush?40:15);
@@ -121,5 +126,5 @@ function flowStep13(p){
   if(house!=null&&f.house!=null&&house!==f.house)link13(p,'Dachsprung',80);else if(far>4.6)link13(p,'Weitsprung',20)
  }
  f.ground=p.ground;f.mode=p.mode;f.k=p.k;f.slide=p.slide;
- if(f.n&&(p.ground&&!p.mode||p.mode==='swim')){f.t-=H;if(f.t<=0)breakFlow13(f)}
+ if(f.n&&(p.ground&&!p.mode||p.mode==='swim'||p.mode==='sit')){f.t-=H;if(f.t<=0)breakFlow13(f)}
 }

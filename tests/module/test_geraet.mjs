@@ -1,7 +1,7 @@
 import test from 'node:test';
 import { rechne } from './laden.mjs';
 
-const rohr = `let sound=true,audioCtx=null,free=false,town=null,dyn=1,built15={ms:0,long:0},pace13={now:0},rung13=0,stufe=2;const PI=Math.PI,TAU=2*PI,max=Math.max,min=Math.min,abs=Math.abs,hypot=Math.hypot,document={title:'Deja Vu Aareplay R16 · Test'},navigator={userAgent:'Mozilla/5.0 (Probe)',maxTouchPoints:5};
+const rohr = `let sound=true,audioCtx=null,free=false,town=null,dyn=1,built15={ms:0,long:0},pace13={now:0},rung13=0,stufe=2;const PI=Math.PI,TAU=2*PI,max=Math.max,min=Math.min,abs=Math.abs,hypot=Math.hypot,document={title:'Deja Vu Aareplay R17 · Test'},navigator={userAgent:'Mozilla/5.0 (Probe)',maxTouchPoints:5};
  const lightNames13=['Ohne','Schatten','Leuchten'],mid13=a=>a.slice().sort((x,y)=>x-y)[a.length>>1],level13=()=>stufe,advice13=()=>1,innerWidth=800,innerHeight=360,devicePixelRatio=2.75,fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0')+'.00',lean15=e=>e.altitudeAngle??null,cos15=Math.cos,performance={now:()=>0};
  const run15={ms:new Uint32Array(126),time:0,level:[0,0,0],moves:0,rung:-1};`;
 const ALLE = { vorspann: rohr };

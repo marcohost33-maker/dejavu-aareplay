@@ -93,3 +93,14 @@ test('Klettern: beim Anspringen aus Stand und Lauf und nach dem Loslassen geht k
  }
  assert.equal(Object.keys(r).length, 3);
 });
+
+test('Klettern an der Balkonseite: der Griff versetzt die Figur nicht, egal auf welcher Hoehe', t => {
+  const r = rechne(STADT, () => {
+    events=()=>{};saveInk=()=>{};say=()=>{};const map=aareSource(()=>{});town={map,lampPosts:[]};townIndex(map);let n=0,weit=0;
+    for(const h of map.homes.filter(h=>h.edge))for(const u of [-5,-2,0,2,5])for(const r of [.2,.6,1,2])for(const ab of [.5,1.2]){
+      const x=h.x+u,z=h.z+h.d/2+ab;if(blockTown(x,z,h.Y+r,1.89))continue;P={...blank(),x,s:-z,y:h.Y+r,wallT:0,ground:false,safe:[x,h.Y,-z],face:PI};yaw=0;let griff=0;
+      for(let k=0;k<90;k++){const a=[P.x,P.y,P.s];exploreStep({z:1,jump:k===0,hold:true});if(P.mode==='climb'){griff=1;weit=max(weit,hypot(P.x-a[0],P.y-a[1],P.s-a[2]))}}n+=griff}
+    return { n, weit };
+  }, { vorspann: "let mode='game',writing=null,mobile=false;" + BLICK });
+  t.diagnostic(JSON.stringify(r)); assert.ok(r.n > 200, 'zu wenige Griffe ' + r.n); assert.ok(r.weit < .15, 'springt um ' + r.weit.toFixed(2) + ' m');
+});

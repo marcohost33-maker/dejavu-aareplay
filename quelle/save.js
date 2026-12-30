@@ -11,7 +11,7 @@ function slot9(k,q){
 // Only entries that a later import accepts are written. Everything left out is counted and reported.
 function snapshot9(){
  if(P.mode==='ink')recordDraft();
- let city=decode9({marks,bag,drafts,cool:supply.map(a=>a.cool),visits:[...visits]}),omitted=marks.length-city.marks.length,art={};
+ let city=decode9({marks,print19,bag,drafts,cool:supply.map(a=>a.cool),visits:[...visits]}),omitted=marks.length-city.marks.length,art={};
  city.bag??=bag;
  for(let k of ['Aare','Dach']){
   let l=readArt(k);if(!Array.isArray(l))l=[];
@@ -21,7 +21,7 @@ function snapshot9(){
  let mask=tour.mask&city.marks.reduce((n,m)=>m.site==null?n:n|(1<<m.site),0),target=tour.target;
  while(mask!==15&&mask&(1<<target))target=(target+1)%4;
  readRecord();readNights14();
- return {save:{format:'DV-Aareplay',version:1,city,mission:{...tour,mask,target},art,times:[record,trialBest(0),trialBest(1)],deeds:{...deeds,spot:null},nights:{...nights14}},omitted}
+ return {save:{format:'DV-Aareplay',version:1,city,mission:{...tour,mask,target},art,times:[record,trialBest(0),trialBest(1)],island21:trialBest(2),deeds:{...deeds,spot:null},nights:{...nights14}},omitted}
 }
 function checkSave9(v){
  function need(ok){if(!ok)throw Error('Format')}
@@ -45,13 +45,18 @@ function checkSave9(v){
  }
  need(Array.isArray(t)&&t.length===3&&t.every((x,i)=>Number.isFinite(x)&&x>=0&&(i?Number.isSafeInteger(x)&&x<86400/H:x<86400)));
  t.forEach((x,i)=>out.set(i?'dv.aareplay.r8.trial.'+(i-1):'dv.aareplay.r3.time',String(x)));
+ // R20 and older lack the island record. Such a file must not erase a newer local result.
+ if(Object.hasOwn(v,'island21')){
+  need(Number.isSafeInteger(v.island21)&&v.island21>=0&&v.island21<86400/H);
+  out.set('dv.aareplay.r8.trial.2',String(v.island21))
+ }
  // Files up to R12.3 know no golden cans.
  if(v.deeds!=null)need(deedsOk13(v.deeds));
  out.set(flowKey,v.deeds!=null?JSON.stringify({cans:v.deeds.cans,best:v.deeds.best,spot:v.deeds.spot}):null);
  // Files up to R13.1 know no stars of the night jobs.
  if(v.nights!=null)need(nightsOk14(v.nights));
  out.set(nightKey14,v.nights!=null&&Object.keys(v.nights).length?JSON.stringify(v.nights):null);
- return {out,info:bits(m.mask)+' / 4 Tore · '+bits(v.deeds?.cans||0)+' / 12 goldene Dosen · '+Object.values(v.nights||{}).reduce((n,a)=>n+bits(a[1]),0)+' / '+3*posts14.length+' Sterne · '+'Tags '+(a.Aare.length+a.Dach.length)+' · Skizzen '+slots9.slice(2).filter(k=>a[k]).length+' · '+b.bag.paint+'/12 Farbe'}
+ return {out,info:bits(m.mask)+' / 4 Tore · '+bits(v.deeds?.cans||0)+' / 12 goldene Dosen · '+Object.values(v.nights||{}).reduce((n,a)=>n+bits(a[1]),0)+' / '+3*posts14.length+' Sterne · '+'Tags '+(a.Aare.length+a.Dach.length)+' · Skizzen '+slots9.slice(2).filter(k=>a[k]).length+' · '+b.bag.paint+'/12 Farbe · '+b.print19.n+' / 6 Plakatfarben'+(Object.hasOwn(v,'island21')?' · Inselschwung '+(v.island21?fmt(v.island21*H):'ohne Zeit'):'')}
 }
 // Returns 'saved', 'conflict' (nothing touched), 'restored' (nothing changed) or 'partial' (some old values are not back yet).
 // guarded=false skips the journal. Only for a player who has saved a file because old and new do not fit side by side.

@@ -3,7 +3,8 @@ import test from 'node:test';
 import { rechne, STADT, BLICK } from './laden.mjs';
 const MIT = [...STADT, 'flow', 'trail', 'watch', 'vault', 'wire', 'swim', 'jobs', 'chase'], VOR = { vorspann: "let mode='game',writing=null,mobile=false;" + BLICK };
 const BUEHNE = { text: `
- const buehne=()=>{events=()=>{};saveInk=()=>{};say=()=>{};finish10=()=>{};setNight15=()=>{};align10=()=>{};const m=aareSource(()=>{});town={map:m,lampPosts:[]};townIndex(m);bench10.y=m.ground(-118,70.5);return m};
+ // Ohne Hausschatten: die Startplaetze hier liegen zum Teil darin, und dort saehe die Wache die Figur nicht. Den Schatten prueft test_schatten.mjs.
+ const buehne=()=>{dusk17=()=>{};events=()=>{};saveInk=()=>{};say=()=>{};finish10=()=>{};setNight15=()=>{};align10=()=>{};const m=aareSource(()=>{});town={map:m,lampPosts:[]};townIndex(m);bench10.y=m.ground(-118,70.5);return m};
  const stelle=(m,x,z,wx,wz,blick)=>{
   P={...blank(),x,s:-z,wallT:0,ground:true};P.y=townSurface(x,z,m.ground(x,z)+1).y;P.safe=[P.x,P.y,P.s];bag.hp=100;
   night={post:'dach',step:1,got:0,ticks:0,caught:0,guards:[patrol10('Security',wx,wz,wx,wz,10.8,.86),patrol10('Polizei',-105.8,63,-105.8,73,12,.89)],vaults:0,peak:0,soft:0,grace:0,check:null,calls:0,broken:0,hush14:0};

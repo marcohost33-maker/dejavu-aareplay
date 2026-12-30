@@ -2,6 +2,82 @@
 
 Die Form folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Die neuste Version steht zuoberst.
 
+## R22 · 2026-12-30 · Einzelübungen
+
+- Markise, Regenrohr, Stange und Seil mit Landung lassen sich einzeln starten. Übe geführt oder steuere selbst. Nur der vollständige Zeitlauf zählt für die Bestzeit.
+- Der erste Bodenkontakt nach dem Schwung entscheidet. Die Kletterhöhe wird ab dem Griff ans Rohr gemessen. Nach einer falschen Landung lässt sich ein alter Schwung nicht wiederverwenden.
+- Ein Wurf aus dem Freilauf ruht während des Inselschwungs. Die Spielartwahl löst die Figur aus laufenden Bewegungen und setzt sie sicher am Kiosk ab.
+
+## R21 · 2026-12-30 · Inselschwung
+
+- Neue Strecke vom Kiosk zur Insel mit fünf Stationen. Der Zeitlauf, die interaktive Übung und die Vorführung teilen dieselbe Bewegungsphysik.
+- Die Übung erwartet fünf neue Sprungimpulse. Wer den passenden Schwung verpasst, kann auf die nächste Vorwärtsbewegung warten.
+- Die Bestzeit zählt in Simulationstakten von 1/120 s. Der Import einer älteren Datei ohne Inselschwung lässt die bestehende Inselzeit stehen. Eine Sicherung aus R21 enthält auch diesen Wert.
+- Die Spielarten der neuen Strecke verbrauchen keine Lebenspunkte. Weder die Übung noch die Vorführung sammeln Bestzeiten oder Boni.
+
+## R20 · 2026-12-30 · Lokale Spielfassung
+
+- Sechs Farben zeigt einen Fussweg mit Abbiegungen auf Radar und Stadtkarte. F, Kompasstaste und rechter Stickdruck richten die Kamera am Weg aus. Ohne berechneten Weg bleibt die Luftlinie gekennzeichnet.
+- Der erste aktiv bediente Standardcontroller übernimmt nach einer neutralen Messung. Die Geräteprüfung trennt Kreisbewegungen und Abtastlücken von ruhenden Sticks.
+- Beim Weiterspielen erscheint das aktuelle Farbziel. Auf schmalen Hochformaten mit zwei Sticks bleiben Stift und Schritt seitlich. Das Speicherformat bleibt unverändert.
+
+## R19 · 2026-12-30 · Lokale Spielfassung
+
+- Sechs Farben verbindet die sechs Personen der freien Stadt mit einem gemeinsamen Plakat. Die Stadtkarte zeigt Fortschritt und Ziel, das Radar gibt die Richtung an. Das fertige Bild lässt sich mit 1440 × 810 Pixeln als PNG sichern.
+- Das Stadtbuch und die Dateisicherung enthalten zwei neue Werte für Fortschritt und Aktivierung. Fehlt der Eintrag in einer Altdatei, beginnt der Farbweg bei null. Ein beschädigter lokaler Eintrag wird mit dem alten Stadtbuch gesichert. Eine externe Datei mit ungültigem Eintrag wird abgelehnt.
+- Ein Controllerwechsel setzt eine neutrale Eingabe voraus. Bei Trennung eines aktiven Controllers pausiert das Spiel. Der Gerätetest trennt gleichnamige Anschlüsse und erkennt verlorene Zeigerkontakte. Ein zweiter Finger auf Aktion kann den ersten Wurf nicht übernehmen.
+- Senkrechte Markisensprünge nahe an der Fassade erhalten eine kleine seitliche Bewegung. Eigenes Steuern bricht sie ab. Ein gestoppter Aufstieg und der Wechsel in eine Kletteraktion löschen die Hilfe.
+
+## R18 · 2026-12-30
+
+Eine Taste für Menschen und Dinge, eine fürs Klettern und Halten. Auf dem Telefon liegen Spray, Aktion, Klettern und Bücken wie auf einem Würfel über dem rechten Joystick. Beide Joysticks, *Sprung*, *Leise* und *Tief* bleiben genau, wo sie waren. Spielstände, Sicherungsdateien, Sterne und Zeichnungen aus R17 und früher passen unverändert.
+
+### Neu
+
+- *Aktion* (Tastatur **G**, Gamepad Steuerkreuz): Die Taste nennt, was sie gerade tut, und leuchtet, wenn etwas in Reichweite ist. Über dem Ziel steht eine türkise Marke.
+  - Sechs Leute sind am Tag unterwegs. Nia weiss, wie weit die Wand ist, Leo zeigt zur nächsten goldenen Dose, Rosa hat Gipfeli, Beat und Mira stoppen die Zeitläufe, Toni verrät, was du noch nicht entdeckt hast. Ein zweiter Druck nimmt ihr Angebot an.
+  - An 143 Haustüren kannst du klingeln, 56 Laternen aus- und einschalten und auf Bänken sitzen, bis das Leben wieder voll ist. Am Ufer stehen dafür acht neue Bänke mit Kübel.
+  - Ist nichts in Reichweite, wirfst du eine leere Dose. Halten zielt, wegrutschen dreht den Blick, loslassen wirft. Drei Dosen hast du dabei, liegende hebst du wieder auf. Ein Treffer in den Kübel bringt Farbe.
+- Nachtpost: Lärm lockt Wachen an. Wer eine Dose oder eine Klingel hört oder eine Laterne ausgehen sieht, geht nachsehen und kehrt danach auf seine Runde zurück. Jede Klingel und jede Laterne wirkt einmal pro Nacht. Rund um eine gelöschte Laterne ist es dunkel genug, um dich zu verstecken.
+- *Klettern* (Tastatur **V**, Gamepad **LT**): Tippen greift, was vor dir liegt, und hält. Halten steigt bis ganz hinauf. Das gilt für Hauswände, Regenrohre, Stangen und Drahtseile. Auf Kisten, Mauern, Stämme und Bänke kommst du jetzt auch aus dem Stand, und aus der Aare ziehst du dich ans Ufer. Mit *Sprung* geht alles wie bisher.
+- *Bücken* über dem rechten Joystick macht dasselbe wie *Tief* links und heisst im Sprint *Rutschen*, an der Wand *Los*, am Rohr *Runter*.
+- Volltreffer zählt für Flow und Entdeckungen. Die Ersten Schritte zeigen die Aktionstaste einmal, auch wenn du die anderen schon kennst.
+
+### Geändert
+
+- *Stift* und *Schritt* stehen auf dem Telefon links neben dem Würfel.
+- Im Nachtlauf heisst die alte Taste *Aktion* jetzt *Spray*. Sie sprüht und nimmt Leiter und Zug wie bisher, die neue *Aktion* daneben kann dasselbe.
+- In den zwei Zeitläufen ist *Aktion* aus, und *Klettern* greift nur Hauswände, damit alte Bestzeiten vergleichbar bleiben.
+- Der Hinweis an der Wand verspricht das Klettern erst, wenn die Hände wirklich hinreichen. Vorher sagt er *Näher an die Wand*.
+- Mit *Links und rechts tauschen* stehen Leben, Farbe und Meldungen auf quer gehaltenen Telefonen in einer Zeile, damit die Tasten nichts verdecken.
+
+### Behoben
+
+- Wer von oben auf einem Kamin landete, steckte darin fest und kam nur mit *Zur letzten sicheren Stelle* wieder frei. Jetzt rutschst du zur nächsten freien Seite hinaus.
+- Zündetest du in der Nacht eine zweite Laterne an, während eine Wache noch zur ersten ging oder zurücklief, konnte sie den Rückweg verlieren und den Rest der Nacht an einer Hauswand stehen.
+
+## R17 · 2026-12-29
+
+Neue Wege nach oben, quer und hinunter: Regenrohre, Schwungstangen und Markisen. Dazu Wachen, die nach einer Verfolgung getrennt suchen, und Hausschatten, in denen sie dich schlechter sehen. Spielstände, Sicherungsdateien, Sterne und Zeichnungen aus R16 und früher passen unverändert.
+
+### Neu
+
+- Regenrohre: An jedem Haus läuft mindestens eines mit gelben Schellen zum Dach. Hinauf brauchst du im Median 1,3 statt 2,0 Sekunden an der Wand daneben. Loslassen hält dich, *Tief* rutscht hinunter und bremst vor dem Boden, *Sprung* stösst dich ab, auch zur Seite. Vom Dach steigst du mit *Tief* über das Rohr. Wachen hören Klettern kaum, Rutschen weiter.
+- Schwungstangen: zwei über den Gassen zwischen Gelato, Kiosk und Wohnhaus, vier hintereinander auf dem Sportplatz. Hineinspringen, Richtung halten, vorn mit *Sprung* loslassen. Es ist ein richtiges Pendel, dein Tempo beim Loslassen zählt. Drückst du zu früh, warten die Hände, bis der Schwung trägt. Wer im Fallen *Tief* hält, landet, statt zu greifen.
+- Fünfzehn Markisen an Seitenwänden fangen jeden Sturz auf und werfen dich immer gleich hoch zurück. Mit gehaltenem oder rechtzeitigem *Sprung* geht es höher, bis an die Traufe, mit *Tief* bleibst du leise liegen.
+- Hausschatten: Im Schatten der Häuser sehen dich die Wachen erst ab gut der halben Weite, solange du nicht rennst. Neben einer Laterne gilt er nicht. Das Radar zeigt ihn dunkel, und die Zeile daneben sagt *Im Schatten*. Es ist derselbe Schatten wie im Bild und gilt auch, wenn die Schatten in den Optionen aus sind.
+- Die Karte zeigt Stangen und Markisen. Rohr, Stange und Markise zählen für Flow und Entdeckungen.
+
+### Geändert
+
+- Nach einer Verfolgung suchen die Wachen getrennt: Jede nimmt eine andere Hausecke in der Nähe der letzten Spur, die erste wenn möglich in deiner Laufrichtung. Am Wasser und am Stadtrand, wo keine Ecke steht, nehmen sie verschiedene Orte rund um die Spur. Vorher liefen beide an denselben Ort. Sie wissen weiterhin nur, was sie gesehen und gehört haben, und kehren danach auf ihre Runde zurück.
+- Die Kamera schwenkt zur Wand, aufs Seil und zum Dach hinüber, statt in einem einzigen Bild umzuspringen.
+
+### Behoben
+
+- Wer an der Balkonseite eines Hauses mitten an der Wand zu klettern begann, sprang im ersten Bild um bis zu 86 Zentimeter zur Seite.
+- Beim Klettern und Hangeln schaut die Kamera fest zur Wand. Wer dabei am Bild zog oder den rechten Stick bewegte, verdrehte trotzdem unbemerkt die Richtung des linken Sticks. Jetzt bleibt vorwärts vorwärts.
+
 ## R16 · 2026-12-29
 
 Mehr Schwung: zwei Sticks auf dem Telefon, Flanken ohne Tempoverlust, Drahtseile, Schwimmen in der Aare und Wachen, denen du davonlaufen kannst. Spielstände, Sicherungsdateien, Sterne und Zeichnungen aus R15 und früher passen unverändert.

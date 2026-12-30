@@ -172,7 +172,7 @@ test('Die Stadt entsteht im Menue: in kleinen Schritten, unsichtbar, ohne den Sp
   await mit({}, async (seite, { kontext }) => {
     // Im Hintergrund fertig, waehrend das Menue offen bleibt.
     await seite.waitForFunction(() => ahead14?.town, null, { timeout: 60_000 });
-    const vor = await seite.evaluate(() => [mode, town, scene.getObjectByName('Aare').visible, ahead14.n, steps14]);
+    const vor = await seite.evaluate(() => [mode, town, scene.getObjectByName('Aare').visible, ahead14.n, steps14, ahead14.town.root.getObjectByName('Rohre')?.children.length > 3]); assert.ok(vor[5], 'Rohre nicht vorab gebaut');
     assert.deepEqual(vor.slice(0, 3), ['home', null, false]); assert.ok(Math.abs(vor[3] / vor[4] - 1) < .02, 'Schrittzahl fuer die Anzeige stimmt nicht: ' + vor[3]);
     // Ein anderes Fenster hat inzwischen gespielt. Gelesen wird erst beim Betreten.
     const abdruck = () => { let h = 0, n = 0; const f = new Float32Array(1), u = new Uint32Array(f.buffer); town.root.traverse(o => { if (!o.isMesh || o.name === 'Fleck') return; n++; for (const k of ['position', 'color', 'foot']) { const a = o.geometry.attributes[k]?.array; if (a) for (let i = 0; i < a.length; i += 5) { f[0] = a[i]; h = Math.imul(h ^ u[0], 16777619) >>> 0; } } }); return [n, h]; };

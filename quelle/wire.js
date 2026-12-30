@@ -45,7 +45,7 @@ function reachWire16(p){
 }
 function grabWire16(p){
  // A short tap on the steep roof is over before the frame. The wish to jump still counts for half a second.
- if(p.ground&&!p.wish16||p.race||p.mode||p.block||p.low||p.vy>7)return false;
+ if(p.ground&&!p.wish16||p.race&&p.race.id!==2||p.mode||p.block||p.low||p.vy>7)return false;
  const r=reachWire16(p);if(!r)return false;
  const {w,d}=r,v=p.vx*w.dx-p.v*w.dz;
  Object.assign(p,{mode:'wire',cable:{w,d,v:max(glide16.start,v),from:d,x:p.x-w.a[0]-w.dx*d,z:-p.s-w.a[2]-w.dz*d,y:p.y+glide16.grip+glide16.drop-lineY16(w,d),swing:0,rock:0},age:0,dur:1,vy:0,buffer:0,wall:0,launch:null,ground:false});

@@ -175,6 +175,8 @@ test('Erste Schritte: Haken auch nach dem Sprayen und Klettern, Taste leuchtet, 
     assert.match(await tu(() => { mobile = true; visualSetup(); const a = getComputedStyle($('leap')).boxShadow; $('hud').dataset.learn = 'spray'; $('use').classList.add('ready13'); const b = getComputedStyle($('use')).boxShadow; $('hud').dataset.learn = 'sprung'; return a + b; }), /255, 225, 77.*255, 225, 77.*255, 225, 77/, 'Sprungtaste und Spraytaste leuchten'); await tu(() => { mobile = false; visualSetup(); });
     // Klettern und Sprayen haben eigene Zeilen. Der Haken wartet, bis sie weg sind.
     await tu(() => { learn13.mask = 31; P.mode = 'climb'; learnTick13(.02); for (let i = 0; i < 200; i++) learnTick13(.02); }); assert.equal(await tu(() => [learnLine13(), P.mode = '', learnLine13()].filter(Boolean).join()), '✓  Klettern');
+    // Ein Regenrohr hinauf ist auch Klettern, hinunter nicht.
+    assert.deepEqual(await tu(() => [-2, 5].map(v => { learn13.mask = 31; P.mode = 'pipe'; P.pipe = { v }; learnTick13(.02); const m = learn13.mask; P.mode = ''; P.pipe = null; return m; })), [31, await tu(() => { learn13.mask = 31; P.mode = 'climb'; learnTick13(.02); P.mode = ''; return learn13.mask; })]);
     // Mit dem Gamepad.
     await tu(() => { learn13.mask = 0; learn13.ok = 0; learn13.x = P.x; learn13.s = P.s; window.pad = { connected: true, mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false })) }; navigator.getGamepads = () => [window.pad]; document.hasFocus = () => true; padInput(.02); padInput(.02); window.pad.axes[2] = .9; padInput(.02); window.pad.axes[2] = 0; padInput(.02); bild(2); });
     assert.equal(await zeile(), 'Linker Stick: laufen'); assert.equal(await tu(() => { learn13.mask = 3 | 4; P.time = 20; bild(2); return $('hint').innerHTML; }), '<kbd>A</kbd>: halten für mehr Höhe');
@@ -330,7 +332,7 @@ test('Halbe Drehung: goldene Dosen ueberstehen Menue, Neuladen und Sicherung', a
   });
 });
 
-const schirme = [[320, 568, 1], [360, 640, 1], [390, 844, 1], [568, 320, 1], [667, 375, 1], [844, 390, 1], [911, 420, 1], [768, 1024, 1], [800, 400, 0], [1366, 768, 0], [1920, 1080, 0], [280, 653, 1], [568, 320, 1, 1], [360, 640, 1, 1]];
+const schirme = [[320, 568, 1], [360, 640, 1], [390, 844, 1], [568, 320, 1], [667, 375, 1], [844, 390, 1], [911, 420, 1], [768, 1024, 1], [800, 400, 0], [1366, 768, 0], [1920, 1080, 0], [280, 653, 1], [932, 430, 1], [568, 320, 1, 1], [667, 375, 1, 1], [740, 360, 1, 1], [844, 390, 1, 1], [896, 414, 1, 1], [915, 412, 1, 1], [932, 430, 1, 1], [360, 640, 1, 1]];
 for (const lage of ['frei', 'tour', 'nacht']) test(`Anzeige ueberlappt sich in keiner Groesse: ${lage}`, async () => {
   await mit({ breite: 320, hoehe: 568, touch: true }, async seite => {
     await seite.evaluate(() => { paint13 = () => {}; }); const funde = [];
@@ -340,7 +342,7 @@ for (const lage of ['frei', 'tour', 'nacht']) test(`Anzeige ueberlappt sich in k
         const f = await seite.evaluate(([lage, finger, gross, meldung, links]) => {
           mobile = !!finger; mirror = !!links; bigUi = gross; showRate13 = true; leave10(); endRace(); tour.active = false; change('home'); if (lage === 'nacht') start10(); else { enterTown(10); if (lage === 'tour') goal9(1); }
           bild(3); bag.boost = 9; townSaved = false; for (const n of ['Weiche Landung', 'Weitsprung', 'Dachsprung']) link13(P, n, 400); P.flow.hp = bag.hp;
-          if (meldung) say('Goldene Dose  ·  10 von 12  ·  Holzstoss auf der Insel', 9); else P.show = 0; bild(1); if (!meldung) { hint13(lage === 'frei' ? steps13.map(s => s[2]()).sort((a, b) => b.length - a.length)[0] : mobile ? 'Zur Wand + Sprung  ·  Spray' : 'Zur Wand + Sprung  ·  E zum Sprayen'); $('hint').hidden = false; }
+          if (meldung) say('Goldene Dose  ·  10 von 12  ·  Holzstoss auf der Insel', 9); else P.show = 0; bild(1); if (!meldung) { hint13(lage === 'frei' ? steps13.map(s => s[2]()).sort((a, b) => b.length - a.length)[0] : mobile ? 'Näher an die Wand  ·  Spray: sprayen' : 'Seitwärts hangeln  ·  Vorwärts hoch'); $('hint').hidden = false; }
           const teile = ['district', 'vitals13', 'state', 'way9', 'job10', 'stats', 'flow13', 'hint', 'flash'].map(i => $(i)).concat(...document.querySelectorAll('#touch button, #touch .disc')).filter(e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden');
           const v = teile.map(e => { const b = e.getBoundingClientRect(); return { n: e.id, x: b.x, y: b.y, r: b.right, b: b.bottom, taste: !!e.closest('#touch'), rund: !!e.closest('#touch') && getComputedStyle(e).borderRadius.startsWith('50%') }; }), aus = [];
           v.forEach((a, i) => { if (a.x < -1 || a.y < -1 || a.r > innerWidth + 1 || a.b > innerHeight + 1) aus.push(a.n + ' ausserhalb');
@@ -388,7 +390,7 @@ test('Zwei Sticks: von Anfang an da, gleich gross und gleich hoch, nichts ueberd
       await seite.setViewportSize({ width, height });
       const r = await seite.evaluate(m => {
         mirror = m; visualSetup(); bild(1);
-        const l = ['stick', 'viewStick', 'leap', 'use', 'pen', 'dash', 'quiet', 'down'].map(e => { const b = $(e).getBoundingClientRect(); return { e, b, x: b.x + b.width / 2, y: b.y + b.height / 2, r: Math.min(b.width, b.height) / 2 }; }), eng = [];
+        const l = ['stick', 'viewStick', 'leap', 'use', 'do18', 'grip18', 'duck18', 'pen', 'dash', 'quiet', 'down'].map(e => { const b = $(e).getBoundingClientRect(); return { e, b, x: b.x + b.width / 2, y: b.y + b.height / 2, r: Math.min(b.width, b.height) / 2 }; }), eng = [];
         l.forEach((a, i) => { if (a.b.x < 0 || a.b.y < 0 || a.b.right > innerWidth || a.b.bottom > innerHeight) eng.push(a.e + ' ausserhalb'); for (const c of l.slice(0, i)) if (Math.hypot(a.x - c.x, a.y - c.y) < a.r + c.r && !(a.e === 'down' && c.e === 'quiet')) eng.push(a.e + ' auf ' + c.e); });
         return { eng, dy: Math.abs(l[0].y - l[1].y), dr: Math.abs(l[0].r - l[1].r), klein: Math.min(...l.map(a => a.r * 2)), seite: Math.sign(l[1].x - l[0].x) };
       }, spiegel), wo = width + 'x' + height + (spiegel ? ' gespiegelt' : '');
@@ -439,7 +441,7 @@ test('Hauptmenue: der Balken ist erst voll, wenn wirklich alles gefunden ist', a
   await mit({ breite: 844, hoehe: 390 }, async seite => {
     const r = await seite.evaluate(() => { enterTown(3); bild(1); const lies = () => { change('home'); const b = $('meter13').getBoundingClientRect(), p = $('meter13').parentElement.getBoundingClientRect(), v = b.width / p.width; enterTown(3); return v; };
       deeds.cans = 4095; for (let i = 0; i < 4; i++) marks.push({ ...sitePos(i), pic: 0 }); found16.slice(0, 6).forEach(v => visits.add(v)); const fast = lies(); found16.forEach(v => visits.add(v)); return { fast, voll: lies(), n: found16.length }; });
-    assert.equal(r.n, 8); assert.ok(r.fast < .96 && r.voll > r.fast + .05 && r.voll < 1.01, JSON.stringify(r));
+    assert.equal(r.n, 12); assert.ok(r.fast < .96 && r.voll > r.fast + .05 && r.voll < 1.01, JSON.stringify(r));
   });
 });
 
@@ -456,17 +458,65 @@ test('Kamera: beim Eintauchen bleibt sie ueber Wasser, am Seil gehoert der Blick
   });
 });
 
+test('Schatten: Radar, Pfeil und Zeile zeigen ihn, der Auftrag erklaert ihn, wer rennt verliert ihn', async t => {
+  await mit({ breite: 844, hoehe: 390, touch: true }, async seite => {
+    const r = await seite.evaluate(() => {
+      start10('farben'); briefing10(); const brief = $('sheet').textContent; change('game');
+      const hin = (x, z, v = 0) => { const g = townSurface(x, z, town.map.ground(x, z) + 1); P = { ...blank(), x, s: -z, y: g.y, wallT: 0, ground: true, safe: [x, g.y, -z], surface: g.type }; for (const q of night.guards) Object.assign(q, { x: -60, z: -60, level: 0, seen: false }); for (let k = 0; k < 4; k++) dusk17(P); P.vx = v; hud10(); radar10(); return [$('notice10').textContent, $('job10').dataset.dark, getComputedStyle($('scope10')).borderTopColor]; };
+      const farbe = (x, z) => { const c = $('scope10'), k = c.width / 256, d = c.getContext('2d').getImageData(Math.round(x * k), Math.round(z * k), 1, 1).data; return d[0] + d[1] + d[2]; };
+      const dunkel = hin(-120.5, 95), innen = farbe(150, 128), hell = hin(-131, 96), aussen = farbe(128, 150), rennt = hin(-120.5, 95, 8.9);
+      // Auf dem Weg ueber die Traufe steht nicht, was hinauffuehrt. Um eine Laterne ist das Radar hell, auch im Schatten.
+      P.mode = 'pull'; P.over17 = {}; const traufe = guidance11(); P.mode = ''; P.over17 = null; hin(-120.5, 95); const lampen = town.lampPosts; yaw = 0; town.lampPosts = [[-120.5 + 22 / 4, 95]]; radar10(); const lampe = farbe(150, 128); town.lampPosts = lampen; return { traufe, lampe, brief, dunkel, hell, rennt, innen, aussen };
+    });
+    t.diagnostic(JSON.stringify({ ...r, brief: r.brief.length })); assert.match(r.brief, /Schatten der H\u00e4user/);
+    assert.match(r.dunkel[0], /^Im Schatten/); assert.equal(r.dunkel[1], '1'); assert.doesNotMatch(r.hell[0], /Schatten/); assert.equal(r.hell[1], ''); assert.notEqual(r.dunkel[2], r.hell[2]); assert.doesNotMatch(r.rennt[0], /Schatten/);
+    assert.equal(r.traufe, 'Über die Traufe ans Rohr'); assert.ok(r.lampe > 140, 'Radar dunkel an der Laterne ' + r.lampe); assert.ok(r.innen < 80 && r.aussen > 140, 'Radar zeigt den Schatten nicht dunkler: ' + r.innen + ' / ' + r.aussen);
+  });
+});
+
+test('Rohr, Stange, Markise: Hinweis am Ort, Zeichen auf der Karte, Hilfe unter Optionen', async t => {
+  await mit({ breite: 390, hoehe: 844, touch: true }, async seite => {
+    const r = await seite.evaluate(() => {
+      enterTown(1); learn13.mask = -1; learn13.ok = 9; bild(2); const aus = {}, q = pipes17.find(q => q.h.id === 143), setz = (x, z, y, mehr = {}) => { P = { ...blank(), x, s: -z, y, wallT: 0, ground: true, safe: [x, y, -z], surface: 'Weg', time: 60, ticks: 7200, ...mehr }; bild(4); const h = $('hint').getBoundingClientRect(); return [$('hint').textContent, h.left >= 0 && h.right <= innerWidth && h.width > 0]; };
+      const [x, z] = placeWall(q.w, q.w.u, 1.2); yaw = -q.w.ang; aus.rohr = setz(x, z, townSurface(x, z, q.h.Y + 1.3).y);
+      const [a, c] = placeWall(q.w, q.w.u, -.5); aus.kopf = setz(a, c, roofY(q.h, a), { surface: 'Dach' });
+      const b = bars17[3]; yaw = PI / 2; aus.stange = setz(b.x0 - 3, (b.z0 + b.z1) / 2, town.map.ground(b.x0 - 3, (b.z0 + b.z1) / 2));
+      aus.hilfe = (() => { help(); const s = $('sheet').textContent; change('game'); return /Regenrohr/.test(s) && /Schwungstangen/.test(s) && /Markisen/.test(s); })();
+      P.x = -300; townMap(); const g = $('plan').getContext('2d'), k = $('plan').width / 720, punkt = (X, Z) => [...g.getImageData(Math.round((360 + .89 * X) * k), Math.round((340 + .89 * Z) * k), 1, 1).data].slice(0, 3); aus.karte = [punkt((bars17[4].x0 + bars17[4].x1) / 2, (bars17[4].z0 + bars17[4].z1) / 2), punkt(cloths17[10].x, cloths17[10].z)]; aus.legende = $('legend13').textContent; back(); return aus;
+    });
+    t.diagnostic(JSON.stringify(r)); assert.deepEqual(r.rohr, ['Zum Regenrohr + Sprung', true]); assert.deepEqual(r.kopf, ['Tief: am Regenrohr hinunter', true]); assert.deepEqual(r.stange, ['Zur Stange springen', true]);
+    assert.equal(r.hilfe, true); assert.match(r.legende, /Stange.*Markise/); assert.deepEqual(r.karte, [[255, 154, 208], [127, 240, 224]]);
+  });
+});
+
+test('Kamera: schwenkt zur Wand und zum Dach statt zu springen, und wer den Stick haelt, klettert weiter', async t => {
+  await mit({ breite: 420, hoehe: 260 }, async seite => {
+    const r = await seite.evaluate(() => {
+      prefQuality = '1'; enterTown(1); bild(2); renderer.render = () => {}; const q = pipes17.find(q => q.h.id === 143), w = q.w, aus = {}, blick = () => { const d = new THREE.Vector3(); camera.getWorldDirection(d); return Math.atan2(d.x, -d.z); };
+      const lauf = (n, i) => { let alt = blick(), m = 0; for (let k = 0; k < n; k++) { exploreStep(i(k)); if (k % 2) { draw(1 / 60); const a = blick(); m = Math.max(m, Math.abs(turn13(a - alt))); alt = a; } } return m; };
+      const [x, z] = placeWall(w, w.u, 1.35), g = townSurface(x, z, q.h.Y + 1.3); P = { ...blank(), x, s: -z, y: g.y, wallT: 0, ground: true, safe: [x, g.y, -z], surface: g.type, face: w.ang + PI }; yaw = -w.ang + 1.4; draw(0);
+      aus.hinauf = lauf(120, k => ({ x: -w.nx, jump: k === 4, hold: true })); aus.hoch = P.y - g.y; for (let k = 0; k < 100; k++) exploreStep({ x: -w.nx });
+      const [a, c] = placeWall(w, w.u, -.4); P = { ...blank(), x: a, s: -c, y: roofY(q.h, a), wallT: 0, ground: true, safe: [a, 9, -c], surface: 'Dach', face: w.ang }; yaw = Math.atan2(w.nx, 0); for (let k = 0; k < 30; k++) draw(1 / 60); aus.hinunter = lauf(80, () => ({ low: true })); aus.modus = P.mode; return aus;
+    });
+    t.diagnostic(JSON.stringify(r)); assert.ok(r.hoch > 2.5, 'kommt nicht hoch ' + r.hoch); assert.equal(r.modus, 'pipe'); assert.ok(r.hinauf < .3 && r.hinunter < .5, 'springt: ' + JSON.stringify(r));
+  });
+});
+
 test('Zufallsspieler: jedes Bild entsteht ohne Fehler, durch alle Zustaende hindurch', async t => {
   await mit({ breite: 420, hoehe: 260 }, async seite => {
     const r = await seite.evaluate(() => {
       let q = 21; const z = () => (q = (q * 1664525 + 1013904223) % 4294967296) / 4294967296, fehler = {}, zust = {}, tasten = { KeyW: .75, KeyA: .18, KeyS: .15, KeyD: .18, ShiftLeft: .6, KeyC: .15 };
       prefQuality = '1'; effects = '0'; enterTown(1); bild(2); renderer.render = () => {}; // Hier zaehlt die Rechnung vor dem Zeichnen.
-      for (let lauf = 0; lauf < 40; lauf++) {
-        const art = lauf % 4, w = cables16[lauf % cables16.length], Z = z() * 300 - 150; keys.clear(); if (night && art !== 3) leave10?.();
+      for (let lauf = 0; lauf < 63; lauf++) {
+        const art = lauf % 7, w = cables16[lauf % cables16.length], Z = z() * 300 - 150; keys.clear(); if (night && art !== 3) leave10?.();
         if (art === 0) { const X = w.a[0] - w.dx * .7, V = w.a[2] - w.dz * .7, g = townSurface(X, V, w.a[1] + 1); P = { ...blank(), x: X, s: -V, y: g.y, wallT: 0, ground: true, safe: [X, g.y, -V], surface: g.type }; yaw = Math.atan2(w.dx, -w.dz); }
         else if (art === 1) P = { ...blank(), x: town.map.flow(Z) + (z() < .5 ? -1 : 1) * (town.map.half(Z) - 4), s: -Z, y: 5, vy: -5, wallT: 0, safe: P.safe };
         else if (art === 2) enterTown(Math.floor(z() * 8) + 1);
-        else start10('post');
+        else if (art === 3) start10('post');
+        else if (art === 4) { const q = pipes17[Math.floor(z() * pipes17.length)], [X, V] = placeWall(q.w, q.w.u, 1.2), g = townSurface(X, V, q.h.Y + 1.3); P = { ...blank(), x: X, s: -V, y: g.y, wallT: 0, ground: true, safe: [X, g.y, -V], surface: g.type }; yaw = -q.w.ang; }
+        else if (art === 5) { const b = bars17[lauf % 6], X = (b.x0 + b.x1) / 2 - b.az * 1.3, V = (b.z0 + b.z1) / 2 + b.ax * 1.3; P = { ...blank(), x: X, s: -V, y: b.y - 1.6, vx: b.az * 6, v: b.ax * 6, ground: false, wallT: 0, safe: [X, 9, -V], face: Math.atan2(b.az, -b.ax) }; yaw = Math.atan2(b.az, b.ax); }
+        else if (lauf % 2) { const c = cloths17[lauf % cloths17.length]; P = { ...blank(), x: c.x, s: -c.z, y: c.h.Y + 7, ground: false, wallT: 0, safe: [c.x + c.n * 3, c.h.Y, -c.z] }; }
+        else { const o = town.map.tops.find(o => o.cap10), y = townSurface(o.x - 3, o.z, o.y + .3).y; P = { ...blank(), x: o.x - 1.4, s: -o.z, y, wallT: 0, safe: [o.x - 3, y, -o.z], ground: true, vx: 8.9 }; exploreStep({ x: 1, sprint: true, jump: true }); }
         for (let a = 0; a < 26; a++) {
           for (const [k, p] of Object.entries(tasten)) z() < p ? keys.add(k) : keys.delete(k); if (z() < .3) yaw += (z() - .5) * 2; if (z() < .5) { pressed.add('jump'); keys.add('Space'); } else keys.delete('Space');
           if (P.mode === 'swim' && a > 6) { keys.clear(); keys.add('KeyW'); keys.add('ShiftLeft'); yaw = P.x > town.map.flow(-P.s) ? PI / 2 : -PI / 2; } // Einmal soll der Ausstieg drankommen.
@@ -476,7 +526,7 @@ test('Zufallsspieler: jedes Bild entsteht ohne Fehler, durch alle Zustaende hind
       }
       return { fehler, zust };
     });
-    t.diagnostic(JSON.stringify(r.zust)); assert.deepEqual(r.fehler, {}); for (const n of ['swim', 'shore', 'wire', 'vault', 'climb', 'pull', 'boden', 'luft']) assert.ok(r.zust[n] > 0, 'nie erreicht: ' + n);
+    t.diagnostic(JSON.stringify(r.zust)); assert.deepEqual(r.fehler, {}); for (const n of ['swim', 'shore', 'wire', 'vault', 'climb', 'pull', 'pipe', 'bar', 'boden', 'luft']) assert.ok(r.zust[n] > 0, 'nie erreicht: ' + n);
   });
 });
 
@@ -571,5 +621,131 @@ test('Sicherungsdatei traegt die Sterne der Nachtauftraege, aeltere Dateien lade
     assert.deepEqual(voll.jagd, [5, 'Abgehängt', true]); assert.match(voll.rang, /gilt nur jetzt/); assert.equal(voll.karte, '★★★'); assert.equal(voll.menue, '3 von 15 Sternen'); assert.deepEqual(voll.datei, { farben: [4000, 7] }); assert.equal(voll.danach, '{"farben":[4000,7]}');
     assert.deepEqual(JSON.parse(voll.gespeichert), { farben: [4000, 7], post: [5000, 7] });
     assert.deepEqual(JSON.parse(r.hin), { post: [5000, 7], dach: [9000, 1] }); assert.match(r.info, /4 \/ 15 Sterne/); assert.equal(r.her, null); assert.match(r.infoAlt, /0 \/ 15 Sterne/, 'dass die Sterne gehen, steht nicht da'); assert.equal(r.leer, null); assert.deepEqual(r.boese, ['abgelehnt', 'abgelehnt', 'abgelehnt', 'abgelehnt']);
+  });
+});
+
+// So lagen Joysticks, Sprung, Leise und Tief in R17: Breite, Hoehe, Linkshaender, dann je x, y, Breite, Hoehe.
+const R17 = [
+  [280, 653, 0, 17, 548, 92, 92, 174, 548, 92, 92, 116, 575, 50, 50, 14, 495, 46.5, 44, 65.5, 495, 46.5, 44],
+  [320, 568, 0, 17, 443, 112, 112, 194, 443, 112, 112, 130, 477.7, 56, 56, 14, 390, 56.5, 44, 75.5, 390, 56.5, 44],
+  [360, 640, 0, 17, 515, 112, 112, 234, 515, 112, 112, 160, 545.9, 66, 66, 14, 462, 56.5, 44, 75.5, 462, 56.5, 44],
+  [390, 844, 0, 17, 719, 112, 112, 264, 719, 112, 112, 189.7, 749.8, 66.3, 66.3, 14, 657.7, 56.5, 52.3, 75.5, 657.7, 56.5, 52.3],
+  [568, 320, 0, 17, 218, 94, 94, 460, 218, 94, 94, 392, 242.2, 60, 60, 14, 169, 47.5, 44, 66.5, 169, 47.5, 44],
+  [844, 390, 0, 17, 272, 110, 110, 720, 272, 110, 110, 630.1, 295.9, 81.9, 81.9, 14, 219, 55.5, 44, 74.5, 219, 55.5, 44],
+  [1024, 768, 0, 17, 600, 155, 155, 855, 600, 155, 155, 755, 642.5, 92, 92, 14, 543.4, 78, 47.6, 97, 543.4, 78, 47.6],
+  [280, 653, 1, 171, 548, 92, 92, 14, 548, 92, 92, 114, 575, 50, 50, 168, 495, 46.5, 44, 219.5, 495, 46.5, 44],
+  [320, 568, 1, 191, 443, 112, 112, 14, 443, 112, 112, 134, 477.7, 56, 56, 188, 390, 56.5, 44, 249.5, 390, 56.5, 44],
+  [360, 640, 1, 231, 515, 112, 112, 14, 515, 112, 112, 134, 545.9, 66, 66, 228, 462, 56.5, 44, 289.5, 462, 56.5, 44],
+  [390, 844, 1, 261, 719, 112, 112, 14, 719, 112, 112, 134, 749.8, 66.3, 66.3, 258, 657.7, 56.5, 52.3, 319.5, 657.7, 56.5, 52.3],
+  [568, 320, 1, 457, 218, 94, 94, 14, 218, 94, 94, 116, 242.2, 60, 60, 454, 169, 47.5, 44, 506.5, 169, 47.5, 44],
+  [844, 390, 1, 717, 272, 110, 110, 14, 272, 110, 110, 132, 295.9, 81.9, 81.9, 714, 219, 55.5, 44, 774.5, 219, 55.5, 44],
+  [1024, 768, 1, 852, 600, 155, 155, 14, 600, 155, 155, 177, 642.5, 92, 92, 849, 543.4, 78, 47.6, 932, 543.4, 78, 47.6]
+];
+test('Vier Tasten wie auf einem Wuerfel ueber dem rechten Joystick, Joysticks und Sprung liegen genau wie vorher', async () => {
+  await mit({ breite: 390, hoehe: 844, touch: true }, async seite => {
+    await seite.evaluate(() => { mobile = true; savePrefs(); }); await stadt(seite, 10);
+    for (const [width, height, links, ...soll] of R17) {
+      const wo = width + 'x' + height + (links ? ' gespiegelt' : ''); await seite.setViewportSize({ width, height });
+      const r = await seite.evaluate(links => {
+        mirror = !!links; visualSetup(); bild(1); const b = e => $(e).getBoundingClientRect(), mitte = e => [b(e).x + b(e).width / 2, b(e).y + b(e).height / 2], alle = ['use', 'do18', 'grip18', 'duck18', 'pen', 'dash', 'leap', 'viewStick', 'stick', 'quiet', 'down'], eng = [];
+        // Abstand zweier Formen: Kreise rund, die Tasten des Wuerfels als Rechtecke.
+        const rund = e => !e.endsWith('18') && e !== 'use', luecke = (p, q) => { const P = b(p), Q = b(q); if (rund(p) && rund(q)) { const [a, c] = mitte(p), [d, f] = mitte(q); return Math.hypot(a - d, c - f) - Math.min(P.width, P.height) / 2 - Math.min(Q.width, Q.height) / 2; }
+          if (rund(p) || rund(q)) { const [k, R] = rund(p) ? [p, Q] : [q, P], [x, y] = mitte(k); return Math.hypot(Math.max(R.x - x, 0, x - R.right), Math.max(R.y - y, 0, y - R.bottom)) - Math.min(b(k).width, b(k).height) / 2; } return Math.max(Q.x - P.right, P.x - Q.right, Q.y - P.bottom, P.y - Q.bottom); };
+        alle.forEach((a, i) => { for (const c of alle.slice(0, i)) if (luecke(a, c) < 1 && !(a === 'down' && c === 'quiet')) eng.push(a + ' an ' + c + ' ' + luecke(a, c).toFixed(1)); if (b(a).x < 0 || b(a).y < 0 || b(a).right > innerWidth || b(a).bottom > innerHeight) eng.push(a + ' ausserhalb'); });
+        const passt = ['use', 'do18', 'grip18', 'duck18'].filter(e => $(e).lastElementChild.getBoundingClientRect().width > b(e).width - 1 || $(e).lastElementChild.getBoundingClientRect().bottom > b(e).bottom || !$(e).querySelector('path').getAttribute('d'));
+        return { alt: ['stick', 'viewStick', 'leap', 'quiet', 'down'].flatMap(e => [b(e).x, b(e).y, b(e).width, b(e).height]), w: ['use', 'do18', 'grip18', 'duck18'].map(mitte), blick: [...mitte('viewStick'), b('viewStick').y], gross: Math.min(...['use', 'do18', 'grip18', 'duck18', 'pen', 'dash'].map(e => b(e).width)), unten: Math.max(b('grip18').bottom, b('duck18').bottom), eng, passt };
+      }, links);
+      soll.forEach((v, i) => assert.ok(Math.abs(v - r.alt[i]) < .6, `${wo}: ${['Laufstick', 'Blickstick', 'Sprung', 'Leise', 'Tief'][i >> 2]} liegt anders, ${r.alt[i]} statt ${v}`));
+      const [a, b, c, d] = r.w, s = links ? -1 : 1; assert.ok(Math.abs(a[1] - b[1]) < .6 && Math.abs(c[1] - d[1]) < .6 && Math.abs(a[0] - c[0]) < .6 && Math.abs(b[0] - d[0]) < .6, wo + ' kein Quadrat ' + r.w);
+      assert.ok((b[0] - a[0]) * s > 44 && Math.abs(Math.abs(b[0] - a[0]) - (c[1] - a[1])) < .6, wo + ' Seiten ungleich ' + r.w); assert.ok(r.unten < r.blick[2], wo + ' nicht ueber dem Joystick'); assert.ok(Math.abs((a[0] + b[0]) / 2 - r.blick[0]) < 17, wo + ' nicht mitten ueber dem Joystick ' + [(a[0] + b[0]) / 2, r.blick[0]]);
+      assert.ok(r.gross >= 43.5, wo + ' kleinste Taste ' + r.gross); assert.deepEqual(r.eng, [], wo); assert.deepEqual(r.passt, [], wo + ' Text oder Bild passt nicht');
+    }
+  });
+});
+
+test('Aktion mit dem Finger: reden, Angebot annehmen, essen, Zeitlauf, und jede Taste nennt, was sie tut', async () => {
+  await mit({ breite: 844, hoehe: 390, touch: true }, async seite => {
+    await seite.evaluate(() => { mobile = true; savePrefs(); }); await stadt(seite, 10); await seite.evaluate(() => { paint13 = () => {}; });
+    const zu = id => seite.evaluate(id => { const q = people18.find(q => q.id === id), a = [0, .8, -.8, 1.6, -1.6, 2.4, 3.1].find(a => { const x = q.x + 1.5 * Math.sin(a), z = q.z + 1.5 * Math.cos(a), g = townSurface(x, z, q.y + .6); return g && !blockTown(x, z, g.y, 1.89); }); if (a === undefined) throw Error(id + ' ist nicht erreichbar'); const x = q.x + 1.5 * Math.sin(a), z = q.z + 1.5 * Math.cos(a);
+      P = { ...blank(), x, s: -z, y: townSurface(x, z, q.y + .6).y, wallT: 0, safe: [x, q.y, z], face: a + PI }; P.show = 0; learn13.mask = allSteps13; bild(12); const e = $('do18').getBoundingClientRect(); return { name: $('do18').textContent, an: $('do18').classList.contains('ready13'), hint: $('hint').textContent, sicht: q.art.g.visible, x: e.x + e.width / 2, y: e.y + e.height / 2 }; }, id);
+    const tippe = async () => { await seite.locator('#do18').tap(); return seite.evaluate(() => { bild(3); return [$('do18').textContent, P.notice, mode]; }); };
+    let r = await zu('leo'); assert.deepEqual([r.name, r.an, r.sicht, r.hint], ['Reden', true, true, 'Aktion: mit Leo reden']);
+    let a = await tippe(); assert.equal(a[0], 'Zeigen'); assert.match(a[1], /^Leo {2}· {2}Da glänzt etwas: .+, \d+ m\.$/); const vorher = await seite.evaluate(() => { yaw = 0; const c = nextGold13(P.x, -P.s); return Math.atan2(c.x - P.x, -P.s - c.z); }); a = await tippe(); assert.equal(a[0], 'Reden'); assert.ok(Math.abs(await seite.evaluate(v => turn13(yaw - v), vorher)) < .2, 'Blick geht zur Dose');
+    await seite.evaluate(() => { bag.hp = 35; }); await zu('rosa'); a = await tippe(); assert.match(a[1], /Gipfeli.+\+65 Leben/); assert.equal(await seite.evaluate(() => bag.hp), 100); await seite.evaluate(() => { bag.hp = 50; }); a = await tippe(); assert.match(a[1], /nächste Blech/); assert.equal(await seite.evaluate(() => bag.hp), 50);
+    await zu('toni'); a = await tippe(); assert.match(a[1], /^Toni {2}· {2}\S/); await seite.evaluate(() => found16.forEach(v => visits.add(v))); a = await tippe(); assert.match(a[1], /alles gesehen/);
+    await zu('nia'); a = await tippe(); assert.equal(a[0], 'Los'); a = await tippe(); assert.equal(a[2], 'mission'); await seite.evaluate(() => { change('game'); bild(2); });
+    // Das Angebot verfaellt, wenn man weggeht.
+    await zu('mira'); await tippe(); assert.equal(await seite.evaluate(() => { P.x += 5; bild(4); return !offer18; }), true);
+    for (const [id, lauf] of [['beat', 0], ['mira', 1]]) { await zu(id); a = await tippe(); assert.equal(a[0], 'Start'); await tippe(); assert.deepEqual(await seite.evaluate(() => [P.race?.id, getComputedStyle($('do18')).visibility, getComputedStyle($('use')).visibility, getComputedStyle($('grip18')).visibility, getComputedStyle($('duck18')).visibility]), [lauf, 'hidden', 'hidden', 'visible', 'visible']); await seite.evaluate(() => { endRace(); enterTown(10); bild(2); }); assert.equal(await seite.evaluate(() => $('do18').disabled), false); }
+    // Nachts sind die Leute zu Hause.
+    assert.deepEqual(await seite.evaluate(() => { start10(); bild(2); return [people18.some(q => q.art.g.visible), deals18.filter(q => q.kind === 'mensch').every(q => !deed18(q))]; }), [false, true]);
+    // Laternen, Dosen und Klingeln sind in der naechsten Nacht wieder wie neu.
+    assert.deepEqual(await seite.evaluate(() => { switch18(3, true); stock18 = 1; (night.bells = new Set()).add(4); const h = lamps18[3][2].visible; start10(); return [h, lamps18[3][2].visible, !!lamps18[3][3], stock18, !!night.bells?.size]; }), [false, true, false, 3, false]);
+    assert.deepEqual(await seite.evaluate(() => { switch18(3, true); stock18 = 0; leave10(); return [!!lamps18[3][3], stock18]; }), [false, 3]);
+  });
+});
+
+test('Aktion mit dem Finger: halten und wegrutschen zielt, loslassen wirft, ein Abbruch des Systems wirft nicht', async () => {
+  await mit({ breite: 844, hoehe: 390, touch: true }, async seite => {
+    await seite.evaluate(() => { mobile = true; savePrefs(); }); await stadt(seite, 10);
+    const r = await seite.evaluate(() => {
+      Element.prototype.setPointerCapture = () => {}; Element.prototype.hasPointerCapture = () => false; learn13.mask = allSteps13; P = { ...blank(), x: 222, s: 240, y: townSurface(222, -240).y, wallT: 0, safe: [222, 0, -240] }; pitch = .5; bild(12); P.show = 0; bild(1);
+      const aus = { ruhe: $('do18').textContent }, b = $('do18').getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2, tipp = (art, id, X, Y = y, e = 'do18') => $(e).dispatchEvent(new PointerEvent(art, { pointerId: id, pointerType: 'touch', clientX: X, clientY: Y, button: 0, bubbles: true, cancelable: true }));
+      tipp('pointerdown', 5, x); bild(20); aus.zielt = [!!P.toss18, $('do18').textContent, $('hint').textContent, canArt18.spot.visible]; const y0 = yaw; for (let k = 1; k < 9; k++) { tipp('pointermove', 5, x - 12 * k); bild(2); } aus.blick = Math.abs(turn13(yaw - y0)); aus.mit = Math.abs(turn13(P.face - (PI - yaw))) < .1;
+      tipp('pointerup', 5, x - 96); bild(3); aus.wurf = [!!P.toss18, stock18, cans18.length]; bild(3); tipp('pointerdown', 6, x); bild(10); tipp('pointercancel', 6, x); bild(6); aus.abbruch = [!!P.toss18, stock18, $('do18').classList.contains('on')];
+      // Ohne Bild zwischen Druecken und Loslassen wird trotzdem geworfen, und eine Pause beendet das Zielen ohne Wurf.
+      tipp('pointerdown', 7, x); tipp('pointerup', 7, x); bild(3); aus.kurz = stock18; tipp('pointerdown', 8, x); bild(5); pause(); aus.pause = [!!P.toss18, stock18]; change('game'); bild(5); aus.weiter = [!!P.toss18, stock18];
+      // Zwei Tasten fuer Tief: Jede leuchtet nur, solange sie selbst gedrueckt ist.
+      tipp('pointerdown', 9, 0, 0, 'duck18'); tipp('pointerdown', 10, 0, 0, 'down'); bild(2); aus.tief = [P.low, $('duck18').classList.contains('on'), $('down').classList.contains('on')]; tipp('pointerup', 9, 0, 0, 'duck18'); bild(2); aus.tief.push(P.low, $('duck18').classList.contains('on')); tipp('pointerup', 10, 0, 0, 'down'); bild(2); aus.tief.push(P.low, $('down').classList.contains('on')); return aus;
+    });
+    assert.equal(r.ruhe, 'Aktion'); assert.deepEqual(r.zielt, [true, 'Werfen 3', 'Ziehen: zielen  ·  Loslassen: werfen', true]); assert.ok(r.blick > .3, 'Blick ' + r.blick); assert.equal(r.mit, true, 'die Figur dreht sich mit');
+    assert.deepEqual(r.wurf, [false, 2, 1]); assert.deepEqual(r.abbruch, [false, 2, false]); assert.equal(r.kurz, 1); assert.deepEqual(r.pause, [false, 1]); assert.deepEqual(r.weiter, [false, 1]); assert.deepEqual(r.tief, [true, true, true, true, false, false, false]);
+  });
+});
+
+test('Aktion und Klettern auf Tastatur und Controller, im Nachtlauf wirkt beides wie die eine Taste von frueher', async () => {
+  await mit({ breite: 960, hoehe: 540 }, async seite => {
+    await stadt(seite, 10); const r = await seite.evaluate(() => {
+      paint13 = () => {}; // ueber tausend Schritte: hier zaehlen Eingabe und Zustand, nicht das Bild
+      const aus = {}, taste = (c, art = 'keydown') => window.dispatchEvent(new KeyboardEvent(art, { code: c, key: c, bubbles: true, cancelable: true })), h = town.map.homes.find(h => h.id === 20), X = h.x + h.w / 2 + .7, Z = h.z + 2, wand = () => { P = { ...blank(), x: X, s: -Z, y: townSurface(X, Z, h.Y + 1.3).y, wallT: 0, safe: [X, 0, Z], face: -PI / 2 }; };
+      learn13.mask = allSteps13; wand(); bild(8); aus.hint = $('hint').textContent; taste('KeyV'); bild(200); aus.v = P.mode || P.surface; taste('KeyV', 'keyup'); wand(); taste('KeyV'); bild(1); taste('KeyV', 'keyup'); bild(260); aus.tippen = P.mode;
+      const tuer = deals18.filter(q => q.kind === 'tuer')[20], vor = () => { P = { ...blank(), x: tuer.x + .1, s: -(tuer.z + .7), y: tuer.y, wallT: 0, safe: P.safe, face: PI }; P.show = 0; bild(8); }; vor(); taste('KeyG'); taste('KeyG', 'keyup'); bild(2); aus.g = P.notice;
+      let b = []; window.pad = { connected: true, mapping: 'standard', axes: [0, 0, 0, 0], buttons: [] }; Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => [pad] }); const knopf = (...n) => { pad.buttons = Array.from({ length: 17 }, (_, i) => ({ pressed: n.includes(i), value: +n.includes(i) })); }; knopf(); bild(3);
+      aus.kreuz = [12, 13, 14, 15].map(n => { vor(); tuer.wait = 0; P.notice = ''; knopf(); bild(2); knopf(n); bild(2); knopf(); bild(2); return P.notice.startsWith('Nr. 21'); }); wand(); bild(2); knopf(6); bild(200); aus.lt = P.mode || P.surface; knopf(); bild(2); wand(); bild(2); knopf(6); bild(1); knopf(); bild(260); aus.ltTipp = P.mode; P = blank(); vor(); aus.hilfe = $('hint').textContent;
+      // Nachtlauf: Bild sprayen und Leiter nehmen.
+      change('home'); begin(); bild(2); knopf(); for (const [k, c] of [['do', 'KeyG'], ['act', 'KeyE']]) { P = blank(); const [s, y, a] = tags[0]; P.s = s; P.x = 1.7 * a; P.y = y; P.ground = true; bild(1); taste(c); taste(c, 'keyup'); bild(3); aus[k] = P.mode; } P = blank(); P.s = 27; P.x = 0; P.ground = true; P.y = floor(0, 27)?.[4] ?? 0; bild(1); taste('KeyV'); bild(3); taste('KeyV', 'keyup'); aus.leiter = P.mode; return aus;
+    });
+    assert.match(r.hint, /^V: hinauf {2}· {2}E: sprayen$/); assert.equal(r.v, 'Dach'); assert.equal(r.tippen, 'hang'); assert.match(r.g, /^Nr\. 21 {2}· /); assert.deepEqual(r.kreuz, [true, true, true, true]); assert.equal(r.lt, 'Dach'); assert.equal(r.ltTipp, 'hang'); assert.match(r.hilfe, /^Kreuz: an der Tür klingeln$/);
+    assert.equal(r.do, 'spray'); assert.equal(r.act, 'spray'); assert.equal(r.leiter, 'climb');
+  });
+});
+
+test('Aktion: nach Bank, Leuten, Laternen, Tueren und Wuerfen laedt der Spielstand sauber, jede Bank gibt die Figur wieder frei', async () => {
+  await mit({ breite: 640, hoehe: 360 }, async (seite, { kontext }) => {
+    await stadt(seite, 10); const r = await seite.evaluate(() => {
+      const aus = { fest: [], n: 0 }; learn13.mask = allSteps13; for (const q of deals18) {
+        if (q.kind === 'bank') { const s = q.seat; aus.n++; P = { ...blank(), x: s.ox, s: -(s.oz ?? s.z), y: townSurface(s.ox, s.oz ?? s.z, s.y + .6)?.y ?? s.y, wallT: 0, safe: P.safe, face: s.face + PI, flow: P.flow }; aim18 = q; act18(P, q); for (let k = 0; k < 90; k++) exploreStep({}); const m = P.mode; exploreStep({ x: 1 }); for (let k = 0; k < 30; k++) exploreStep({}); if (m !== 'sit' || P.mode || !P.ground || blockTown(P.x, -P.s, P.y, 1.89, .1)) aus.fest.push(q.i); }
+        else act18(P, q);
+      }
+      allLamps18(); toss18go(P); bild(80); saveInk(); keepSpot13(); aus.zahl = [visits.size <= found16.length, [...visits].every(v => found16.includes(v))]; change('home'); return aus;
+    });
+    assert.equal(r.n, 26); assert.deepEqual(r.fest, []); assert.deepEqual(r.zahl, [true, true]);
+    for (let k = 0; k < 2; k++) { const z = await oeffne(browser, { kontext }); assert.deepEqual(await z.seite.evaluate(() => { enterCity13(); bild(2); saveInk(); change('home'); return [rescueNote, townSaved, Object.keys(localStorage).filter(k => /rett|rescue|roh/i.test(k)).length]; }), ['', true, 0]); assert.deepEqual(z.probleme, []); await z.schliesse(); }
+  });
+});
+
+test('Aktion: der Hinweis stimmt auch in der Spraytour, vor der Wand und mit offenen Naechten, Zeigen laesst den Stick in Ruhe', async () => {
+  await mit({ breite: 844, hoehe: 390, touch: true }, async seite => {
+    await seite.evaluate(() => { mobile = true; savePrefs(); }); await stadt(seite, 10);
+    const r = await seite.evaluate(() => {
+      Element.prototype.setPointerCapture = () => {}; Element.prototype.hasPointerCapture = () => false; learn13.mask = allSteps13; const aus = {}, q = people18.find(q => q.id === 'leo'), zu = () => { P = { ...blank(), x: q.x - 1.4, s: -(q.z + .6), y: q.y, wallT: 0, safe: P.safe, face: PI / 2 }; P.show = 0; bild(12); };
+      goal9(1); zu(); aus.tour = [tour.active, $('hint').hidden, $('hint').textContent]; tour.active = false; zu();
+      const b = $('stick').getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2; $('stick').dispatchEvent(new PointerEvent('pointerdown', { pointerId: 3, pointerType: 'touch', clientX: x, clientY: y, bubbles: true, cancelable: true })); aus.daumen = [owner]; pressed.add('do'); bild(3); aus.name = $('do18').textContent; pressed.add('do'); bild(3); aus.daumen.push(owner); clear();
+      // Vor der Wand: Zu weit weg verspricht der Hinweis kein Klettern.
+      const h = town.map.homes.find(h => h.id === 20), X = h.x + h.w / 2, Z = h.z + 2; aus.wand = [.7, 2].map(d => { P = { ...blank(), x: X + d, s: -Z, y: townSurface(X + d, Z, h.Y + 1.3).y, wallT: 0, safe: P.safe, face: -PI / 2 }; P.show = 0; bild(12); return [$('hint').textContent, $('grip18').classList.contains('ready13')]; });
+      const nia = people18.find(q => q.id === 'nia'); aus.nacht = [['post', 'dach'], ['farben', 'dach'], ['post']].map(l => { for (const k in nights14) delete nights14[k]; for (const k of l) nights14[k] = [4000, 1]; return nia.talk().match(/^Nacht (\d)/)?.[1]; }); for (const k in nights14) delete nights14[k]; return aus;
+    });
+    assert.deepEqual(r.tour, [true, false, 'Aktion: mit Leo reden']); assert.equal(r.name, 'Zeigen'); assert.deepEqual(r.daumen, [3, 3]);
+    assert.deepEqual(r.wand, [['Klettern: hinauf  ·  Spray: sprayen', true], ['Näher an die Wand  ·  Spray: sprayen', false]]); assert.deepEqual(r.nacht, ['2', '1', '2']);
   });
 });

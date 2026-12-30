@@ -22,6 +22,7 @@ function dive16(p){
 }
 function swimStep16(p,i){
  const r=river16,w=drift16(p.x,-p.s),o=p.own;let {x=0,z=0,sprint=false}=i,m=hypot(x,z);if(m>1){x/=m;z/=m;m=1}
+ if((i.grip||i.gripHold&&p.ticks%6===0)&&p.age>.3&&typeof bank18==='function'&&bank18(p))return;
  const top=sprint&&m>.55?r.fast:r.calm,ax=x*top-o.x,az=-z*top-o.z,f=min(1,r.pull*(m>.05?1:.45)*H/max(.001,hypot(ax,az)));
  o.x+=ax*f;o.z+=az*f;
  // Up and down: the water carries, and a deep dive comes up again.

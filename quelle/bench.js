@@ -9,8 +9,8 @@ function share15(list,f){let n=list.reduce((a,b)=>a+b,0)*f;for(let i=0;i<list.le
 /** Counts what a finger, a pen or a mouse reports. e: one pointer event, now: the time it reached the game. */
 function feel15(t,e,now){
  const s=t[e.pointerType]??={n:0,on:new Map(),most:0,span:0,steps:0,wait:[],lost:0,lo:1,hi:0,press:new Set(),flat:null,steep:null};
- if(e.type==='pointercancel')s.lost++;
- if(e.type==='pointerup'||e.type==='pointercancel'){s.on.delete(e.pointerId);return s}
+ if(e.type==='lostpointercapture'||e.type==='pointercancel'){if(s.on.delete(e.pointerId))s.lost++;return s}
+ if(e.type==='pointerup'){s.on.delete(e.pointerId);return s}
  // Several reports can come in one event. Older browsers give them no time of their own.
  let list=e.getCoalescedEvents?.()||[];if(!list.length||!list.every(p=>p.timeStamp>0))list=[e];
  for(const p of list){
@@ -29,13 +29,14 @@ function feel15(t,e,now){
 const rate15=s=>s.steps?Math.round(1000*s.steps/s.span):0;
 /** One look at a controller. Drift is what the sticks report while nobody touches them. */
 function grip15(t,g,now=performance.now()){
- if(t.id!==g.id)Object.assign(t,{id:g.id,std:g.mapping==='standard',axes:g.axes.length,keys:g.buttons.length,rest:null,reach:0,now:null,down:new Set()});
+ if(t.detached||t.index!==g.index||t.id!==g.id||!t.down)Object.assign(t,{index:g.index,detached:false,id:g.id,std:g.mapping==='standard',axes:g.axes.length,keys:g.buttons.length,rest:null,reach:0,now:null,down:new Set()});
  g.buttons.forEach((b,i)=>{if(b.pressed)t.down.add(i)});
  const out=[0,2].map(i=>hypot(g.axes[i]||0,g.axes[i+1]||0));t.reach=max(t.reach,...out);
  // On its way out and back a stick passes every value. It rests where it stays the same for a while.
- if(!t.now||max(...out.map((v,i)=>abs(v-t.now[i])))>.02||max(...out)>=.4){t.now=out;t.since=now}
+ const axes=[0,1,2,3].map(i=>g.axes[i]||0);
+ if(!t.now||now<t.lastSample||now-t.lastSample>160||axes.some((v,i)=>abs(v-t.now[i])>.02)||max(...out)>=.4){t.now=axes;t.since=now}
  else if(now-t.since>400)t.rest=max(t.rest??0,...out);
- t.live=out;
+ t.lastSample=now;t.live=out;
  return t
 }
 const tones15=[['Tief',120],['Halbtief',300],['Mitte',800],['Hoch',2500],['Schritte',0],['Funkruf',0]];
@@ -70,7 +71,7 @@ function report13(c=check15){
   list.push(name+': '+(k==='touch'?s.most+' gleichzeitig (Gerät nennt '+navigator.maxTouchPoints+') · ':'')+(rate15(s)?rate15(s)+' Meldungen/s · ':'')+(s.wait.length?de15(mid13(s.wait))+' ms bis zum Spiel':'')+(s.lost?' · '+s.lost+' × vom System abgebrochen':'')+
    (k==='pen'?' · Druck '+(s.press.size?de15(s.lo,2)+' bis '+de15(s.hi,2)+' in '+s.press.size+' Stufen':'keiner')+' · Winkel '+(s.flat===null?'keiner':Math.round(s.flat*180/PI)+'° bis '+Math.round(s.steep*180/PI)+'°'):''))
  }
- const p=c.pad;if(p?.id)list.push('Controller: '+p.id.slice(0,80)+' · '+(p.std?'Belegung erkannt':'Belegung unbekannt')+' · '+p.down.size+' von '+p.keys+' Tasten gedrückt · Stick bis '+de15(p.reach,2)+', in Ruhe '+(p.rest===null?'–':de15(p.rest,2)));
+ const p=c.pad;if(p?.id)list.push('Controller: '+p.id.slice(0,80)+(p.detached?' (getrennt)':'')+' · '+(p.std?'Belegung erkannt':'Belegung unbekannt')+' · '+p.down.size+' von '+p.keys+' Tasten gedrückt · Stick bis '+de15(p.reach,2)+', in Ruhe '+(p.rest===null?'–':de15(p.rest,2)));
  const e=c.ear;if(e?.played.size){
   const say=f=>[...e.played].filter(f).sort((a,b)=>a-b).map(i=>tones15[i][0]+(tones15[i][1]?' '+tones15[i][1]+' Hz':'')).join(', ')||'nichts',a=audioCtx;
   list.push('Ton: '+big15(a.sampleRate)+' Hz · Verzögerung '+Math.round(1000*((a.baseLatency||0)+(a.outputLatency||0)))+' ms · gehört: '+say(i=>e.heard.has(i))+' · nicht gehört: '+say(i=>!e.heard.has(i)))
@@ -110,20 +111,23 @@ function deviceTest13(){
   const cv=$('pad15'),g=cv.getContext('2d'),t=c.touch??={},at=new Map(),tones=['#6ffff6','#ff7fb0','#daff61','#ffd23a','#a99cff'];for(const s of Object.values(t))s.on.clear();g.fillStyle='#130e27';g.fillRect(0,0,1200,420);g.lineCap='round';
   const words=()=>{const f=t.touch,p=t.pen;tell(p?'Stift erkannt'+(p.press.size>2?', Druck auch':'')+(p.flat!==null&&p.steep-p.flat>.1?', Neigung auch':'')+'. Drück fest und leicht, halt ihn steil und flach.':!f?'Leg drei Finger gleichzeitig auf und zieh. Mit Stift: fest, leicht, steil und flach.':f.most<3?f.most+' gleichzeitig. Leg drei Finger auf.':f.most+' gleichzeitig. Das genügt für Laufen, Blick und Sprung.')};
   const on=e=>{
-   if(e.type==='pointermove'&&!at.has(e.pointerId))return;e.preventDefault();if(e.type==='pointerdown')try{cv.setPointerCapture(e.pointerId)}catch{}
+   if(e.type!=='pointerdown'&&!at.has(e.pointerId))return;e.preventDefault();if(e.type==='pointerdown')try{cv.setPointerCapture(e.pointerId)}catch{}
    feel15(t,e,performance.now());const b=cv.getBoundingClientRect(),x=(e.clientX-b.x)/b.width*1200,y=(e.clientY-b.y)/b.height*420,o=at.get(e.pointerId);
    g.strokeStyle=g.fillStyle=tones[abs(e.pointerId)%5];g.lineWidth=e.pointerType==='pen'?48*pen15(e)/145:14;
    if(e.type==='pointerdown'){g.beginPath();g.arc(x,y,g.lineWidth*.8,0,TAU);g.fill()}else if(o&&e.type==='pointermove'){g.beginPath();g.moveTo(...o);g.lineTo(x,y);g.stroke()}
-   if(e.type==='pointerup'||e.type==='pointercancel'){at.delete(e.pointerId);sum()}else at.set(e.pointerId,[x,y]);words()
+   if(e.type==='pointerup'||e.type==='pointercancel'||e.type==='lostpointercapture'){at.delete(e.pointerId);sum()}else at.set(e.pointerId,[x,y]);words()
   };
-  for(const k of ['pointerdown','pointermove','pointerup','pointercancel'])cv.addEventListener(k,on);words()
+  for(const k of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture'])cv.addEventListener(k,on);words()
  },()=>{
   pane.innerHTML='<p id="live15"></p>';again.disabled=false;const t=c.pad??={},live=$('live15');let next=0;
   (function look(){
    if(!live.isConnected||c.part!==2||mode!=='probe')return;
-   let g;try{g=[...navigator.getGamepads?.()||[]].find(v=>v?.connected)}catch{}
+   let g;try{
+    const list=Array.from(navigator.getGamepads?.()||[]).filter(v=>v?.connected);
+    g=list.find(v=>slot19&&v.index===slot19.index&&v.id===slot19.id)||list.find(v=>v.mapping==='standard'&&sample20(v).active)||list.find(v=>v.mapping==='standard')||list[0]
+   }catch{}
    // By the clock, not by pictures: on a slow device the words would lag behind.
-   const now=performance.now();if(g)grip15(t,g,now);if(now>=next){next=now+200;
+   const now=performance.now();if(g)grip15(t,g,now);else if(t.id)t.detached=true;if(now>=next){next=now+200;
     tell(!g?'Verbinde einen Controller und drück eine Taste.':!t.std?'Erkannt, aber mit unbekannter Belegung. Das Spiel kann ihn nicht lesen.':(t.rest??0)>.17?'Erkannt. Ein Stick meldet in Ruhe mehr, als das Spiel überhört.':'Erkannt. Drück alle Tasten und dreh beide Sticks einmal ganz herum.');
     live.textContent=g?t.down.size+' von '+t.keys+' Tasten · Sticks '+t.live.map(v=>de15(v,2)).join(' und ')+' · Start-Taste geht zurück':'';sum()
    }

@@ -39,7 +39,7 @@ function climb14(a,p,dt=0){
  let m=a.sway14;
  if(!p.ledge||!['climb','hang','pull'].includes(p.mode)){m.on=0;return}
  const joints=a.joints14,was=m.on&&dt?m.was:null;if(!m.on)m.was=joints.map(j=>j.quaternion.clone());
- let w=p.ledge,here=spot14(w,p),{hip,chest,head,sides}=a.body14,hang=p.mode==='hang',pull=p.mode==='pull',part=pull?clamp(p.t/p.dur):0;
+ let w=p.ledge,here=spot14(w,p),{hip,chest,head,sides}=a.body14,hang=p.mode==='hang',pull=p.mode==='pull',part=pull?p.over17?1-clamp(p.t/p.dur):clamp(p.t/p.dur):0;
  // Loose legs are a pendulum. It is pushed by every change of speed.
  if(!m.on){Object.assign(m,{on:1,u:here.u,v:0,x:0,z:0,vx:0,vz:0,go:0,mode:p.mode})}
  if(m.mode!==p.mode){if(hang)m.vz=2.6;m.mode=p.mode}

@@ -103,31 +103,40 @@ function menuIcons(){
 }
 
 // Optional time trials use the original city surfaces and 120 Hz simulation ticks.
-const races=['Uferlauf','Giebelsprung'];
+const races=['Uferlauf','Giebelsprung','Inselschwung'];
 let hoop;
 function endRace(){
+ // A guided traversal must not turn into bonus points on the first free-roam tick.
+ if(P?.race?.id===2){
+  for(const name of ['ride16','pipe17','swung17','cloth17'])delete P[name];
+ }
  if(P)delete P.race;
+ $('hud').classList.remove('island21','show21','guided21','cinema21');$('trial').onclick=null;
  if(hoop)hoop.visible=false;
  $('hud').classList.remove('racing');$('trial').hidden=true;
- $('pen').disabled=$('use').disabled=false
+ $('pen').disabled=$('use').disabled=$('do18').disabled=false
 }
 const trialKey=id=>'dv.aareplay.r8.trial.'+id;
 function trialBest(id){
  let best=0;try{let ticks=Number(localStorage.getItem(trialKey(id)));if(Number.isSafeInteger(ticks)&&ticks>0&&ticks<86400/H)best=ticks}catch{}
  return best16(trialKey(id),best)
 }
-function startRace(id){
- enterTown(id?9:3);
+function startRace(id,style='time'){
+ if(id===2){start21(style);return}
+ enterTown(id?9:3);hoop21();hoop.scale.setScalar(1);hoop.rotation.set(0,0,0);
+ P.race={id,ticks:0,splits:[],best:trialBest(id)};
+ $('hud').classList.add('racing');$('trial').hidden=false;$('pen').disabled=$('use').disabled=$('do18').disabled=true;
+ P.show=0;acc=last=0;raceHud()
+}
+function hoop21(){
  if(!hoop){
   hoop=group(town.root,'Zeitlauf');
   for(let [r,d,c] of [[1.94,.052,0x201239],[1.85,.053,0xffdf32],[1.76,.025,0x5effff]])mesh(hoop,new T.TorusGeometry(r,d,5,64),new T.MeshBasicMaterial({color:c,side:T.DoubleSide}));
  }
- P.race={id,ticks:0,splits:[],best:trialBest(id)};
- $('hud').classList.add('racing');$('trial').hidden=false;$('pen').disabled=$('use').disabled=true;
- P.show=0;acc=last=0;raceHud()
 }
 function raceHud(){
  let r=P.race;if(!r)return;
+ if(r.id===2){hud21(r);return}
  let i=r.splits.length,roof=r.id,dist=[-39,-9,22][i],label=roof?(i?(mobile?'Links sprinten + Sprung halten':'Shift + A · Sprung halten'):(mobile?'Vorwärts + Sprung zur Fassade':'W + Leertaste zur Fassade')):(r.ticks?'Tor '+(i+1)+' / 3　·　'+Math.ceil(hypot(dist-P.x,54+P.s))+' m':mobile?'Stick vor bis zum Aussenring':'W + Shift zum Start');
  if(P.mode==='hang')label='Vorwärts hochziehen';
  if(roof&&i&&!P.ground)label='Auf dem linken Dach landen';
@@ -140,6 +149,7 @@ function raceHud(){
 }
 function raceStep(input,launch){
  const r=P.race;if(!r)return;
+ if(r.id===2){step21(r,input);return}
  if(!r.ticks&&!(input.x||input.z||input.jump||input.dodge))return;
  r.ticks++;
  let i=r.splits.length;
@@ -161,6 +171,7 @@ function raceStep(input,launch){
 }
 function pauseTown8(){
  const r=P.race;
+ if(r?.id===2){pause21(r);return}
  if(r){dialog('pause',races[r.id],'<h2>'+fmt(r.ticks*H)+'</h2><p>'+(r.id?'Spring vorwärts an die Fassade. Klettere aufs Dach und spring mit Anlauf nach links zum nächsten Haus.':'Laufe über die Brücke durch die drei leuchtenden Ringe. Lande auf der Insel.')+'</p><p>'+(r.best?'Bestzeit '+fmt(r.best*H):'Noch keine Bestzeit')+'</p>',[['Weiter',()=>change('game')],['Neu starten',()=>startRace(r.id)],['Optionen',()=>help(true)],['Lauf beenden',()=>{endRace();change('game')}]]);return}
  const trouble=rawSave(journal12)!==null?'<p class="warn13">Das Laden einer Datei blieb unklar. Gespeichert wird erst wieder, wenn du es unter Spielstand klärst.</p>':outdated?'<p class="warn13">Ein anderer Tab hat weitergespielt. Dieser Tab speichert nicht mehr. Seite neu laden, um dort anzuschliessen.</p>':'';
  const tile=(name,now,all)=>'<div class="tile13"><b>'+now+(all?'<small> / '+all+'</small>':'')+'</b><span>'+name+'</span>'+(all?'<i class="bar13"><i data-part="'+now/all+'"></i></i>':'')+'</div>';

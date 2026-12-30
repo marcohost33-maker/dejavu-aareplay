@@ -146,9 +146,9 @@ function radio14(n,dt){
   say(g.role+' hat '+n.guards[c.to].role+' gerufen · Wechsle den Ort!',2)
  }
 }
-/** The other patrol sets off to the place it was told. */
+/** A patrol sets off to the place it was told. If it is out already, it keeps its trail: only along that does it find back to its round. */
 function send14(g,x,z){
- g.order={x,z,wait:call14.wait};g.lastX=x;g.lastZ=z;g.path=[];g.far=true;g.budget=call14.walk;g.way=g.look=g.for12=null;
+ g.order={x,z,wait:call14.wait};g.lastX=x;g.lastZ=z;g.path=g.path||[];g.far=true;g.budget=call14.walk;g.way=g.look=g.for12=null;
  g.watch=call14.wait+min(call14.walk,hypot(x-g.x,z-g.z)*1.25)/1.28+call14.look
 }
 
