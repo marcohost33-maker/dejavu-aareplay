@@ -665,7 +665,7 @@ test('Vier Tasten wie auf einem Wuerfel ueber dem rechten Joystick, Joysticks un
 
 test('Aktion mit dem Finger: reden, Angebot annehmen, essen, Zeitlauf, und jede Taste nennt, was sie tut', async () => {
   await mit({ breite: 844, hoehe: 390, touch: true }, async seite => {
-    await seite.evaluate(() => { mobile = true; savePrefs(); }); await stadt(seite, 10);
+    await seite.evaluate(() => { mobile = true; savePrefs(); }); await stadt(seite, 10); await seite.evaluate(() => { paint13 = () => {}; });
     const zu = id => seite.evaluate(id => { const q = people18.find(q => q.id === id), a = [0, .8, -.8, 1.6, -1.6, 2.4, 3.1].find(a => { const x = q.x + 1.5 * Math.sin(a), z = q.z + 1.5 * Math.cos(a), g = townSurface(x, z, q.y + .6); return g && !blockTown(x, z, g.y, 1.89); }); if (a === undefined) throw Error(id + ' ist nicht erreichbar'); const x = q.x + 1.5 * Math.sin(a), z = q.z + 1.5 * Math.cos(a);
       P = { ...blank(), x, s: -z, y: townSurface(x, z, q.y + .6).y, wallT: 0, safe: [x, q.y, z], face: a + PI }; P.show = 0; learn13.mask = allSteps13; bild(12); const e = $('do18').getBoundingClientRect(); return { name: $('do18').textContent, an: $('do18').classList.contains('ready13'), hint: $('hint').textContent, sicht: q.art.g.visible, x: e.x + e.width / 2, y: e.y + e.height / 2 }; }, id);
     const tippe = async () => { await seite.locator('#do18').tap(); return seite.evaluate(() => { bild(3); return [$('do18').textContent, P.notice, mode]; }); };
@@ -706,6 +706,7 @@ test('Aktion mit dem Finger: halten und wegrutschen zielt, loslassen wirft, ein 
 test('Aktion und Klettern auf Tastatur und Controller, im Nachtlauf wirkt beides wie die eine Taste von frueher', async () => {
   await mit({ breite: 960, hoehe: 540 }, async seite => {
     await stadt(seite, 10); const r = await seite.evaluate(() => {
+      paint13 = () => {}; // ueber tausend Schritte: hier zaehlen Eingabe und Zustand, nicht das Bild
       const aus = {}, taste = (c, art = 'keydown') => window.dispatchEvent(new KeyboardEvent(art, { code: c, key: c, bubbles: true, cancelable: true })), h = town.map.homes.find(h => h.id === 20), X = h.x + h.w / 2 + .7, Z = h.z + 2, wand = () => { P = { ...blank(), x: X, s: -Z, y: townSurface(X, Z, h.Y + 1.3).y, wallT: 0, safe: [X, 0, Z], face: -PI / 2 }; };
       learn13.mask = allSteps13; wand(); bild(8); aus.hint = $('hint').textContent; taste('KeyV'); bild(200); aus.v = P.mode || P.surface; taste('KeyV', 'keyup'); wand(); taste('KeyV'); bild(1); taste('KeyV', 'keyup'); bild(260); aus.tippen = P.mode;
       const tuer = deals18.filter(q => q.kind === 'tuer')[20], vor = () => { P = { ...blank(), x: tuer.x + .1, s: -(tuer.z + .7), y: tuer.y, wallT: 0, safe: P.safe, face: PI }; P.show = 0; bild(8); }; vor(); taste('KeyG'); taste('KeyG', 'keyup'); bild(2); aus.g = P.notice;
