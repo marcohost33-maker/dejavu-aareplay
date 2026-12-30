@@ -63,10 +63,10 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 22
-      - name: Inselschwung, Einzeluebungen, Farbweg
+      - name: Inselschwung, Einzeluebungen, Farbweg, Dosenweg, Zwischenzeiten
         run: |
           npm ci --ignore-scripts
-          xvfb-run -a node --test --test-concurrency=2 --test-timeout=300000 tests/regeln.test.mjs tests/insel.test.mjs tests/farben.test.mjs tests/kompass.test.mjs tests/uebung22.test.mjs tests/robust22.test.mjs tests/zugang21.test.mjs
+          xvfb-run -a node --test --test-concurrency=2 --test-timeout=300000 tests/regeln.test.mjs tests/insel.test.mjs tests/farben.test.mjs tests/kompass.test.mjs tests/uebung22.test.mjs tests/robust22.test.mjs tests/zugang21.test.mjs tests/dosen23.test.mjs
   browser:
     name: Rauchtest ${{ matrix.browser }}
     runs-on: ubuntu-latest

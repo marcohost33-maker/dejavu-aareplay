@@ -44,7 +44,7 @@ Bei einem Versionswechsel sichere in der bisherigen Datei unter **Pause → Spie
 | 🏙️ **Freie Stadt** | 145 Häuser und zwei Brücken am Fluss. Lauf, klettere und erkunde ohne Zeitdruck. An jedem Haus führt ein Regenrohr aufs Dach, Schwungstangen und vier Drahtseile bringen dich über Gassen und Aare, Markisen fangen dich auf, und wer ins Wasser fällt oder springt, schwimmt. Zwölf goldene Dosen liegen auf Dächern, Stapeln und Inseln, der Kompass zeigt zur nächsten. Du triffst sechs Leute, klingelst an Türen, löschst Laternen und machst Pause auf einer Bank. |
 | 🔗 **Flow** | Reihe verschiedene Manöver aneinander: rutschen, über Mauern flanken, weit springen, hochziehen, am Drahtseil fahren, an der Stange schwingen, von Dach zu Dach. Drei in Folge bringen Farbe, fünf Leben, sieben Energy. |
 | ✏️ **Atelier** | Beginne leer oder mit einer von acht Vorlagen und zeichne eigene Tags mit vier Ebenen, Gruppen, Rückgängig und sechs Projektplätzen und setze sie im Spiel auf Wand, Dach oder Boden. |
-| ⏱️ **Drei Zeitläufe** | Uferlauf über den Steg, Giebelsprung über die Dächer und Inselschwung vom Kiosk zur Aareinsel. |
+| ⏱️ **Drei Zeitläufe** | Uferlauf über den Steg, Giebelsprung über die Dächer und Inselschwung vom Kiosk zur Aareinsel. Nach jedem Tor siehst du, wie weit du vor oder hinter deinem besten Lauf liegst. |
 | 🧗 **Dachtraining und Nachtlauf** | Eine Strecke mit acht Abschnitten zum Üben, mit Lernstopps oder am Stück auf Zeit. |
 
 <p align="center"><img src="docs/naechte.webp" alt="Nachtpost: oben das halb fertige Wandbild, darunter fünf Nächte mit Sternen, die vierte ist gewählt, die fünfte noch zu" width="860"></p>
@@ -112,6 +112,8 @@ Bei einem Versionswechsel sichere in der bisherigen Datei unter **Pause → Spie
 
 Siehst du dich eine gute Sekunde lang nicht um, schwenkt die Kamera hinter dich. Auf Dächern und in Zeitläufen bleibt sie ruhig, damit du die Richtung hältst. Auf der Stadtkarte bringt dich ein Klick zu jedem Ort.
 
+Ohne Spraytour und Farbweg führt der Kompass zur nächsten goldenen Dose, zu Fuss und über die Brücken. Radar und Karte zeigen den Weg als Linie. Am Ende sagt er, was zu tun ist, etwa *Regenrohr* oder *Geländer*. Stehst du auf einem Dach oder einer Kiste, zeigt er zuerst den Weg hinunter, in der Aare zum Ufer. Unterwegs bleibt er bei seiner Dose, bis du deutlich davon weggehst.
+
 <p align="center"><img src="docs/karte.webp" alt="Stadtkarte mit Orten, Toren, Drahtseilen, Stangen, Markisen und den noch fehlenden goldenen Dosen" width="720"></p>
 
 Unter *Optionen* wählst du Auflösung, Licht und Effekte, eine grosse Anzeige, Blicktempo, ruhige Kamera, Deckkraft, Lautstärke und Musik, tauschst links und rechts und schaltest den rechten Stick, die folgende Kamera oder die Vibration aus. Dort siehst du auch, ob gerade die Grafikkarte oder der Prozessor zeichnet. Schatten, Laternenlicht und Leuchten gibt es nur mit Grafikkarte.
@@ -177,7 +179,7 @@ Get-FileHash DEJA_VU_Aareplay_R23.html -Algorithm SHA256          # Windows
 | `DEJA_VU_Aareplay_R23.html` | das fertige Spiel |
 | `quelle/` | Quelltext, Bilder und das Bauskript, das daraus bytegleich die Spieldatei erzeugt |
 | `app/` | Icons und Angaben für die installierbare Webfassung |
-| `tests/` | Rechentests, Härtungs-, Browser- und Oberflächentests zu Inselschwung und Sechs Farben und eine Gegenprobe mit eingebauten Fehlern |
+| `tests/` | Rechentests, Härtungs-, Browser- und Oberflächentests zu Inselschwung, Sechs Farben, Kompass und Zwischenzeiten und eine Gegenprobe mit eingebauten Fehlern |
 | `tools/pruefen.mjs` | prüft Sicherheitsrichtlinie, Netzadressen, Version und Prüfsummen |
 
 ## Rechte

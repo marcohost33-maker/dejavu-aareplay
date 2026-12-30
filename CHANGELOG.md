@@ -2,6 +2,22 @@
 
 Die Form folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Die neuste Version steht zuoberst.
 
+## R23 · 2026-12-30 · Fussweg, Zwischenzeiten, ruhiges Bild
+
+### Neu
+
+- Der Kompass führt zu Fuss zur nächsten goldenen Dose, auch über beide Brücken. Radar und Stadtkarte zeigen den Weg. Bisher zeigte er nur die Luftlinie, quer durch Häuser und Aare.
+  - Am Ende nennt er, was zu tun ist: ans Regenrohr, hinauf, aufs Geländer oder hinüber.
+  - Vom Dach zeigt er zum Regenrohr oder, wenn ein Sprung reicht, zum Nachbardach. Von Kisten, Mauern und Balkonen zeigt er zuerst hinunter, in der Aare zu einem Ufer, das du mit der Strömung erreichst.
+  - Unterwegs bleibt er bei seiner Dose. Erst wenn du deutlich davon weggehst, wählt er neu.
+- Zeitläufe zeigen nach jedem Tor, wie weit du vor oder hinter deinem besten Lauf liegst. Am Ziel stehen alle Zwischenzeiten im Vergleich. Der Vergleich beginnt mit deiner nächsten Bestzeit, weil frühere Fassungen die Zwischenzeiten nicht gespeichert haben.
+
+### Geändert
+
+- Ducken, Rutschen, Aufstehen von der Bank und das Betreten von Rampen von der Seite bewegen Bild und Figur in weichen Schritten. Vorher sprang das Bild dabei um 30 bis 69 cm auf einmal. Die Bewegung selbst, alle Zeiten und Sprungweiten bleiben gleich.
+- Ein Tipp auf den Kompass dreht den Blick genau dorthin, wohin der Pfeil zeigt, auch auf Dächern und beim Schwimmen.
+- Die Sicherungsdatei enthält die Zwischenzeiten. Ältere Dateien lassen sich weiter laden und lassen die eigenen Zwischenzeiten stehen. Passen sie nicht zur Bestzeit, gelten sie nicht.
+
 ## R22 · 2026-12-30 · Einzelübungen
 
 - Markise, Regenrohr, Stange und Seil mit Landung lassen sich einzeln starten. Übe geführt oder steuere selbst. Nur der vollständige Zeitlauf zählt für die Bestzeit.

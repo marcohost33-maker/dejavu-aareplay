@@ -57,13 +57,13 @@ test('Selbst gesteuert über Tasteneingaben, neue Bestzeit, Speicherung und Gege
   localStorage.setItem(trialKey(0),'944');localStorage.setItem(trialKey(1),'766')
   const first=attempt(),later=attempt(45),again=trialBest(2)
   enterTown(10)
-  const v=snapshot9().save,valid=checkSave9(v).out.get(trialKey(2));delete v.island21
+  const v=snapshot9().save,valid=checkSave9(v).out.get(trialKey(2)),teile=v.splits23;delete v.island21;delete v.splits23
   const old=checkSave9(v).out.has(trialKey(2))
   let invalid=0;for(const n of [-1,1.5,null,86400/H,'30',true,{},[]]){v.island21=n;try{checkSave9(v)}catch{invalid++}}
-  return {first,later,again,valid,old,invalid,others:[trialBest(0),trialBest(1)]}
+  return {first,later,again,valid,old,invalid,teile,others:[trialBest(0),trialBest(1)]}
  })
  t.diagnostic(JSON.stringify(r));assert.equal(r.first.ticks,r.first.best);assert.ok(r.first.maxStep<.25&&r.first.distance>150)
- assert.equal(r.later.ticks,r.first.ticks+45);assert.equal(r.again,r.first.ticks);assert.equal(+r.valid,r.first.ticks);assert.deepEqual(r.others,[944,766]);assert.equal(r.old,false);assert.equal(r.invalid,8)
+ assert.equal(r.later.ticks,r.first.ticks+45);assert.equal(r.again,r.first.ticks);assert.equal(+r.valid,r.first.ticks);assert.deepEqual(r.others,[944,766]);assert.equal(r.old,false);assert.equal(r.invalid,8);assert.deepEqual(r.teile,{2:r.first.splits})
  await p.reload();await p.waitForFunction(()=>typeof world==='object'&&!!world)
  assert.equal(await p.evaluate(()=>trialBest(2)),r.first.ticks)
 }))
@@ -123,6 +123,8 @@ test('R21-Sicherung mit Zeit exportieren, älteren Stand laden, Sitzungsrekord, 
  await p.setInputFiles('#file9',{name:'Insel.json',mimeType:'application/json',buffer})
  await Promise.all([p.waitForNavigation(),p.click('#restore9')]);await p.waitForFunction(()=>typeof world==='object'&&!!world)
  assert.equal(await p.evaluate(()=>trialBest(2)),3101)
+ // Auch die Zwischenzeiten der Sitzung kommen ueber die Datei zurueck.
+ assert.deepEqual(await p.evaluate(()=>best23(2,trialBest(2))),[62,389,856,3000,3101])
 }))
 test('Schmale Anzeigen, grosse Schrift und Platz beim Wechsel zwischen Spielarten',async t=>run(async p=>{
  for(const [width,height] of [[320,568],[568,320],[375,667],[667,375],[844,390],[1280,800]]){

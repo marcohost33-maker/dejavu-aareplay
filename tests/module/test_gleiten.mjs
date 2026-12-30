@@ -69,7 +69,7 @@ test('Weiche Hoehen: ein Ruck wird zum Weg, die Rechnung bleibt, Reisen bleiben 
  mark12();P.vy=0;P.y+=.1;jolt23();assert.equal(soft23.p,null,'Stufe als Ruck');
  // Weiter als einen Meter: ein Schnitt, ebenso eine neue Figur.
  mark12();P.x+=40;jolt23();between12(0,()=>assert.equal(P.x,40+9*H,'Reise gleitet'),1/60);
- mark12();P.y+=.6;jolt23();assert.equal(soft23.p,P);P={...blank(),x:3,s:4,y:1};between12(0,()=>assert.equal(P.y,1,'neue Figur erbt den Ruck'),1/60);
+ mark12();P.y+=.6;jolt23();assert.equal(soft23.p,P);P={...blank(),x:3,s:4,y:1};mark12();between12(0,()=>assert.equal(P.y,1,'neue Figur erbt den Ruck'),1/60);
  // Der Blick beim Buecken: hinunter und wieder hinauf in weichen Schritten, eine neue Figur sofort richtig.
  P={...blank()};eyes23(P,0);let h=eyes23(P,1/60),weit=0;assert(abs(h-1.12)<1e-9);
  for(const low of [true,false]){P.low=low;for(let i=0;i<60;i++){const n=eyes23(P,1/60);weit=max(weit,abs(n-h));h=n}assert(abs(h-(low?.82:1.12))<.001)}

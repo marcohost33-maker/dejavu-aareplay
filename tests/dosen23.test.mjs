@@ -29,12 +29,20 @@ test('Aus dem Wasser, von Daechern, Balkonen, Ballen und Gelaendern findet der K
   let e;try{e=lauf({takte:24000})}catch(f){e={ok:false,fehler:f.message}}
   return {ort:[x,z,g.type],ok:e.ok,sekunden:e.sekunden,leben:bag.hp,fehler:e.fehler,ziel:e.ziel,at:e.at,note:e.note}
  }),orte)
+ // Die geschaetzte Schwimmzeit gegen die geschwommene: mit dem Strom und dagegen. Gegen den Strom kommt ruhiges Schwimmen nicht an.
+ const strom=await s.evaluate(()=>[[0,12],[0,-12]].map(([dx,dz])=>{
+  const z=100,m=town.map,x=(m.flow(z)-m.half(z)+m.islandCenter(z)-m.islandWidth(z))/2;P={...blank(),x,s:-z,y:0,wallT:0,safe:[x,0,-z]};dive16(P)
+  for(let k=0;k<120;k++)exploreStep({});const a={x:P.x,z:-P.s},b={x:a.x+dx,z:a.z+dz},soll=swim23(a,b);let k=0,d=12
+  for(;k<3600&&d>.8;k++){const X=b.x-P.x,Z=-(b.z+P.s);d=hypot(X,Z);exploreStep({x:X/d,z:Z/d})}
+  return [+soll.toFixed(1),+(k*H).toFixed(1),+d.toFixed(1)]
+ }))
+ t.diagnostic(JSON.stringify(strom));assert.ok(Math.abs(strom[0][0]-strom[0][1])<1,'mit dem Strom '+strom[0]);assert.ok(strom[1][0]>30&&strom[1][2]>10,'gegen den Strom '+strom[1])
  t.diagnostic(JSON.stringify(r.map(x=>[...x.ort,x.sekunden,x.leben])));assert.deepEqual(r.filter(x=>!x.ok),[]);assert.equal(r.filter(x=>x.ort[2]==='Aare').length,5)
 }))
 test('Jeder Weg ist begehbar, quert die Aare nur auf den Bruecken und kostet je Bild wenig',async t=>run(async s=>{
  await still(s)
  const r=await s.evaluate(()=>{
-  let max=0,summe=0,wege=0,bruecke=0;const fehlt=[],ms=[]
+  let max=0,summe=0,wege=0,bruecke=0;const fehlt=[],falsch=[],ms=[]
   for(const ort of [10,7,2,5]){enterTown(ort);learn13.mask=allSteps13;for(let k=0;k<30;k++)exploreStep({})
    for(let c=0;c<12;c++){
     deeds.cans=4095&~(1<<c);pick23.c=null;nav20=null;let zeit=0,k=0
@@ -42,15 +50,15 @@ test('Jeder Weg ist begehbar, quert die Aare nur auf den Bruecken und kostet je 
     const path=nav20?.path;if(!path?.length){fehlt.push([ort,cans13[c].name]);continue}
     wege++;max=Math.max(max,zeit);summe+=zeit;let a={x:P.x,z:-P.s,y:P.y},steg=false
     for(const p of path){
-     const q={x:p.x,z:p.z};if(!segment23(a,q,.28))throw Error('Weg durch Hindernis '+[ort,cans13[c].name,a.x,a.z,p.x,p.z])
-     let y=a.y;for(let u=0,n=Math.ceil(dist9(a,q)/.2);u<=n;u++){const x=mix(a.x,q.x,u/n),z=mix(a.z,q.z,u/n);y=townSurface(x,z,y+.3).y;if(wet16(x,z)){const e=town.map.spanAt13(x,z);if(!e||y<town.map.deck13(e,x,z)-.05)throw Error('Weg durch die Aare '+[ort,cans13[c].name,x,z]);steg=true}}
+     const q={x:p.x,z:p.z};if(!segment23(a,q,.28)){falsch.push(['Hindernis',ort,cans13[c].name,a.x,a.z,p.x,p.z]);break}
+     let y=a.y;for(let u=0,n=Math.ceil(dist9(a,q)/.2);u<=n;u++){const x=mix(a.x,q.x,u/n),z=mix(a.z,q.z,u/n);y=townSurface(x,z,y+.3)?.y??y;if(wet16(x,z)){const e=town.map.spanAt13(x,z);if(!e||y<town.map.deck13(e,x,z)-.05)falsch.push(['Aare',ort,cans13[c].name,x,z]);steg=true}}
      a=q
     }
     if(steg)bruecke++
    }}
-  ms.sort((a,b)=>a-b);return {wege,bruecke,fehlt,max:Math.round(max),mittel:Math.round(summe/wege),p95:+ms[Math.floor(ms.length*.95)].toFixed(2)}
+  ms.sort((a,b)=>a-b);return {wege,bruecke,fehlt,falsch:falsch.slice(0,9),max:Math.round(max),mittel:Math.round(summe/wege),p95:+ms[Math.floor(ms.length*.95)].toFixed(2)}
  })
- t.diagnostic(JSON.stringify(r));assert.deepEqual(r.fehlt,[]);assert.equal(r.wege,48);assert.ok(r.bruecke>=20,'Bruecken: '+r.bruecke);assert.ok(r.p95<12,'Suche haelt das Bild auf: '+r.p95)
+ t.diagnostic(JSON.stringify(r));assert.deepEqual(r.fehlt,[]);assert.deepEqual(r.falsch,[]);assert.equal(r.wege,48);assert.ok(r.bruecke>=20,'Bruecken: '+r.bruecke);assert.ok(r.p95<12,'Suche haelt das Bild auf: '+r.p95)
 }))
 test('Pfeil, Blick und Karte zeigen denselben Weg, das Ziel wechselt nicht unterwegs',async t=>run(async s=>{
  const r=await s.evaluate(()=>{
@@ -64,13 +72,15 @@ test('Pfeil, Blick und Karte zeigen denselben Weg, das Ziel wechselt nicht unter
   g=townSurface(-60,60,3);hin(-60,60,g.y,g.type,5);deeds.cans=4095&~(1<<5)&~(1<<3);pick23.c=null;compass13();const ziel=pick23.c,namen=new Set
   for(let k=0;k<1500;k++){compass13();namen.add(pick23.c?.name);const u=yaw+parseFloat($('needle9').style.transform.slice(7));exploreStep(nav20?.search?{}:{x:sin(u),z:cos(u)})}
   out.ziele=[...namen];out.weiter=ziel.name
+  // Auch wer kurz neben einer anderen Dose steht, behaelt sein Ziel.
+  const nah=cans13[deeds.cans&8?5:deeds.cans&32?3:pick23.c.i===3?5:3];out.bleibt=gold23({x:nah.x,z:nah.z,y:nah.y})===pick23.c&&nah!==pick23.c
   // Wer deutlich weggeht, bekommt die Dose, die jetzt naeher liegt.
   const o=pick23;o.best=10;keep23({x:P.x,z:-P.s},10+away23+1);out.los=o.c===null
   return out
  })
  t.diagnostic(JSON.stringify(r))
  assert.ok(r.weg[0]&&r.weg[1]<1e-5&&/^Weg · 11 von 12$/.test(r.weg[2]));assert.ok(r.karte,'kein Weg auf der Bruecke der Karte')
- assert.ok(r.dach[1]<1e-5&&r.dach[2]==='Erst hinunter');assert.ok(r.wasser[1]<1e-5&&r.wasser[2]==='Ans Ufer');assert.deepEqual(r.ziele,[r.weiter]);assert.equal(r.los,true)
+ assert.ok(r.dach[1]<1e-5&&r.dach[2]==='Erst hinunter');assert.ok(r.wasser[1]<1e-5&&r.wasser[2]==='Ans Ufer');assert.deepEqual(r.ziele,[r.weiter]);assert.equal(r.bleibt,true);assert.equal(r.los,true)
 }))
 test('Zwischenzeiten: Vergleich je Tor, nur zur passenden Bestzeit, Sicherung und Import',async t=>run(async(s,a)=>{
  const r=await s.evaluate(()=>{
