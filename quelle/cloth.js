@@ -26,6 +26,9 @@ function bounce17(p,impact,low,hold){
  if(low||impact<2.2)return false;
  const strong=hold||p.buffer>0||p.wish16>.5-cloth17.early,o=cloth17;
  p.vy=strong?o.high:o.low;p.buffer=0;p.coy=0;p.ground=false;p.wallT=0;p.launch=null;p.lift17=true;p.bounced17=(p.bounced17||0)+1;p.cloth17=true;
+ // Aim just beyond the eave, only during a vertical launch. Walls still stop motion.
+ p.eave17=abs(p.vx)<.05&&abs(p.v)<.05&&(p.x-c.wall)*c.n<.70 ? c.wall+.72*c.n : null;
+ if(p.race?.id===2&&c.i===0)p.race.bounce=true;
  move('takeoff');events('bounce');visit('Markise');return true
 }
 function setupCloths17(){

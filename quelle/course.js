@@ -33,7 +33,7 @@ function respawn(fall=true){
  if(fall){say('Zurück am Checkpoint   +2 s');events('reset')}
 }
 function action(k,d,tx,ty,ts){
- Object.assign(P,{mode:k,age:0,dur:d,fx:P.x,fy:P.y,fs:P.s,tx,ty,ts,vx:0,vy:0,v:0,ground:false,buffer:0,coy:0,slide:0,hush:0,dash:0,low:false,land:0,soft17:0,lift17:false});move(k)
+ Object.assign(P,{mode:k,age:0,dur:d,fx:P.x,fy:P.y,fs:P.s,tx,ty,ts,vx:0,vy:0,v:0,ground:false,buffer:0,coy:0,slide:0,hush:0,dash:0,low:false,land:0,soft17:0,lift17:false,eave17:null});move(k)
 }
 function tagNear(){return tags.findIndex(([s,y,a],i)=>!(P.paint>>i&1)&&hypot(P.s-s,P.x-3.22*a)<=3.78&&abs(P.y-y)<.14)}
 function step(i){

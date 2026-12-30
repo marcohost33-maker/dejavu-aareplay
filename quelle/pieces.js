@@ -111,7 +111,7 @@ function supplyStep(p){
  }
 }
 function hardFall(v){
- if(v<12.2)return;
+ if(v<12.2||P?.race?.id===2)return;
  let loss=v>16?34:17;bag.hp-=loss;
  if(bag.hp<=0){bag.hp=72;returnSafe();say('Wieder auf den Beinen  ·  72 Leben',2)}
  else say('Harte Landung  ·  −'+loss+' Leben  ·  Burger am Tor',2);

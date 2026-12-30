@@ -29,9 +29,11 @@ function peek13(){
  return {gates,seen,cans}
 }
 function menu13(){
- const {gates,seen,cans}=peek13(),known=gates+seen+cans>0;readRecord();
+ const {gates,seen,cans}=peek13();let art=print19;
+ if(!town)try{art=readPrint19(JSON.parse(rawSave(book)||'{}'))}catch{}
+ const known=gates+seen+cans>0||art.on||art.n>0;readRecord();
  set13('playName13',known?'Weiterspielen':'Stadt erkunden');
- set13('stand13',known?gates+' / 4 Tore  ·  '+cans+' / 12 goldene Dosen':'Freilauf an der Aare');
+ set13('stand13',art.on||art.n===6?'Stadtkarte  ·  Sechs Farben  '+art.n+' / 6':known?gates+' / 4 Tore  ·  '+cans+' / 12 goldene Dosen':'Neu auf der Karte  ·  Sechs Farben');
  set13('tourNote13',gates===4?'Alle vier Tore fertig':gates+' von 4 Toren');
  set13('watchNote13',record?'Bestzeit '+fmt(record):'Zug über die Dächer');
  readNights14();set13('nightNote14',count14()?count14()+' von '+3*posts14.length+' Sternen':'Fünf Nächte');
@@ -52,17 +54,24 @@ function vitals13(){
 }
 /** Without a tour the compass leads to the nearest golden can. */
 function compass13(){
- const pos={x:P.x,z:-P.s},c=nextGold13(pos.x,pos.z),on=!!c&&!night&&!tour.active&&!P.race&&!writing&&mode==='game'&&P.mode!=='ink';
- $('hud').classList.toggle('gold13',on);if(!on)return false;
- $('way9').hidden=false;name13('Kamera zur nächsten goldenen Dose drehen');
- set13('navName9','Goldene Dose   '+Math.ceil(c.d)+' m');
- const up=c.y-P.y;set13('navNote9',up>1.6&&c.d<30?'Weiter oben':count13()+' von 12');
- $('needle9').hidden=c.d<1.5;$('needle9').style.transform='rotate('+(Math.atan2(c.x-pos.x,pos.z-c.z)-yaw)+'rad)';
- const n=compass13;if(n.at==null||P.time-n.at>.07||P.time<n.at||n.yaw!==yaw){map9(pos,{path:[],goal:c});n.at=P.time;n.yaw=yaw}
+ const pos={x:P.x,z:-P.s},who=target19(),c=who?{x:who.x,z:who.z,y:who.y,d:dist9(who,pos)}:nextGold13(pos.x,pos.z),on=!!c&&!night&&!tour.active&&!P.race&&!writing&&mode==='game'&&P.mode!=='ink';
+ $('hud').classList.toggle('gold13',on);if(!on){nav20=null;return false}
+ const n=route20(pos,who),path=n?.path||[],turn=path[0],dir=turn||c;
+ const d=turn?path.reduce((sum,p,i)=>sum+dist9(i?path[i-1]:pos,p),0):c.d;
+ const note=who&&aim18===who?'Farbe holen':turn?'Weg · '+(print19.n+1)+'/6':n?.search?'Suche …':'Luftlinie';
+ $('way9').hidden=false;name13(who?who.name+', '+note+', '+Math.ceil(d)+' Meter. Blick ausrichten':'Kamera zur nächsten goldenen Dose drehen');
+ set13('navName9',(who?who.name:'Goldene Dose')+'   '+Math.ceil(d)+' m');
+ set13('navNote9',who?note:c.y-P.y>1.6&&c.d<30?'Weiter oben':count13()+' von 12');
+ $('needle9').hidden=c.d<1.5||!!n?.search;$('needle9').style.transform='rotate('+(Math.atan2(dir.x-pos.x,pos.z-dir.z)-yaw)+'rad)';
+ const h=compass13;if(h.at==null||P.time-h.at>.07||P.time<h.at||h.yaw!==yaw||h.turn!==turn||h.who!==who){
+  map9(pos,{path,goal:c});h.at=P.time;h.yaw=yaw;h.turn=turn;h.who=who
+ }
  return true
 }
 function lookGold13(){
- const c=nextGold13(P.x,-P.s);if(!c||tour.active||night||P.mode)return false;
+ const who=target19(),n=current20({x:P.x,z:-P.s},who);
+ if(n?.search){say('Weg wird gesucht …',1);return true}
+ const c=n?.path[0]||who||nextGold13(P.x,-P.s);if(!c||tour.active||night||P.mode)return false;
  yaw=Math.atan2(c.x-P.x,-P.s-c.z);pitch=.2;return true
 }
 
@@ -134,12 +143,22 @@ function drawMap13(){
  for(let c of cans13)if(!(deeds.cans&1<<c.i)){g.fillStyle='#0e0a24';g.beginPath();g.arc(c.x,c.z,8,0,TAU);g.fill();g.fillStyle='#ffd23a';g.beginPath();g.arc(c.x,c.z,5.5,0,TAU);g.fill()}
  for(let [i,[n,x,z]] of districts.entries())pin(x,z,13,'#ffe341',String(i+1),'#130b23');
  for(let i=0;i<4;i++){const a=sitePos(i),ok=marks.some(k=>k.site===i);pin(a.x+a.n*20,a.z,11,ok?'#8dffb4':'#ff6cb0',ok?'✓':'T','#130b23')}
+ const who=target19();
+ if(who){
+  const path=current20({x:P.x,z:-P.s},who)?.path;
+  g.save();g.lineJoin='round';g.beginPath();g.moveTo(P.x,-P.s);
+  if(path?.length){
+   for(const p of path)g.lineTo(p.x,p.z);
+   g.strokeStyle='#110e2d';g.lineWidth=8;g.stroke();g.strokeStyle='#33f9ff';g.lineWidth=4
+  }else{g.strokeStyle='#fff';g.lineWidth=2;g.setLineDash([4,6]);g.lineTo(who.x,who.z)}
+  g.stroke();g.restore();pin(who.x,who.z,12,'#80ffe0',who.name[0],'#130b23')
+ }
  g.save();g.translate(P.x,-P.s);g.rotate(yaw);g.beginPath();g.moveTo(0,-19);g.lineTo(-12,13);g.lineTo(0,7);g.lineTo(12,13);g.closePath();g.fillStyle='#19f4ff';g.strokeStyle='#130b23';g.lineWidth=5;g.stroke();g.fill();g.restore()
 }
 function tapMap13(e){
  const cv=$('plan'),b=cv.getBoundingClientRect(),k=min(b.width/720,b.height/680);
  const x=((e.clientX-b.x-b.width/2)/k)/.89,z=((e.clientY-b.y-b.height/2)/k)/.89;
- let best=null,d=max(20,24/k);
+ let best=null,d=max(20,24/k);const who=target19();if(who&&hypot(who.x-x,who.z-z)<16){sheet19();return}
  for(let [i,[n,X,Z]] of districts.entries()){const q=hypot(X-x,Z-z);if(q<d){d=q;best=()=>enterTown(i)}}
  for(let i=0;i<4;i++){const a=sitePos(i),q=hypot(a.x+a.n*20-x,a.z-z);if(q<d){d=q;best=()=>enterTown(10+i)}}
  best?.()

@@ -2,6 +2,32 @@
 
 Die Form folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Die neuste Version steht zuoberst.
 
+## R22 · 2026-12-30 · Einzelübungen
+
+- Markise, Regenrohr, Stange und Seil mit Landung lassen sich einzeln starten. Übe geführt oder steuere selbst. Nur der vollständige Zeitlauf zählt für die Bestzeit.
+- Der erste Bodenkontakt nach dem Schwung entscheidet. Die Kletterhöhe wird ab dem Griff ans Rohr gemessen. Nach einer falschen Landung lässt sich ein alter Schwung nicht wiederverwenden.
+- Ein Wurf aus dem Freilauf ruht während des Inselschwungs. Die Spielartwahl löst die Figur aus laufenden Bewegungen und setzt sie sicher am Kiosk ab.
+
+## R21 · 2026-12-30 · Inselschwung
+
+- Neue Strecke vom Kiosk zur Insel mit fünf Stationen. Der Zeitlauf, die interaktive Übung und die Vorführung teilen dieselbe Bewegungsphysik.
+- Die Übung erwartet fünf neue Sprungimpulse. Wer den passenden Schwung verpasst, kann auf die nächste Vorwärtsbewegung warten.
+- Die Bestzeit zählt in Simulationstakten von 1/120 s. Der Import einer älteren Datei ohne Inselschwung lässt die bestehende Inselzeit stehen. Eine Sicherung aus R21 enthält auch diesen Wert.
+- Die Spielarten der neuen Strecke verbrauchen keine Lebenspunkte. Weder die Übung noch die Vorführung sammeln Bestzeiten oder Boni.
+
+## R20 · 2026-12-30 · Lokale Spielfassung
+
+- Sechs Farben zeigt einen Fussweg mit Abbiegungen auf Radar und Stadtkarte. F, Kompasstaste und rechter Stickdruck richten die Kamera am Weg aus. Ohne berechneten Weg bleibt die Luftlinie gekennzeichnet.
+- Der erste aktiv bediente Standardcontroller übernimmt nach einer neutralen Messung. Die Geräteprüfung trennt Kreisbewegungen und Abtastlücken von ruhenden Sticks.
+- Beim Weiterspielen erscheint das aktuelle Farbziel. Auf schmalen Hochformaten mit zwei Sticks bleiben Stift und Schritt seitlich. Das Speicherformat bleibt unverändert.
+
+## R19 · 2026-12-30 · Lokale Spielfassung
+
+- Sechs Farben verbindet die sechs Personen der freien Stadt mit einem gemeinsamen Plakat. Die Stadtkarte zeigt Fortschritt und Ziel, das Radar gibt die Richtung an. Das fertige Bild lässt sich mit 1440 × 810 Pixeln als PNG sichern.
+- Das Stadtbuch und die Dateisicherung enthalten zwei neue Werte für Fortschritt und Aktivierung. Fehlt der Eintrag in einer Altdatei, beginnt der Farbweg bei null. Ein beschädigter lokaler Eintrag wird mit dem alten Stadtbuch gesichert. Eine externe Datei mit ungültigem Eintrag wird abgelehnt.
+- Ein Controllerwechsel setzt eine neutrale Eingabe voraus. Bei Trennung eines aktiven Controllers pausiert das Spiel. Der Gerätetest trennt gleichnamige Anschlüsse und erkennt verlorene Zeigerkontakte. Ein zweiter Finger auf Aktion kann den ersten Wurf nicht übernehmen.
+- Senkrechte Markisensprünge nahe an der Fassade erhalten eine kleine seitliche Bewegung. Eigenes Steuern bricht sie ab. Ein gestoppter Aufstieg und der Wechsel in eine Kletteraktion löschen die Hilfe.
+
 ## R18 · 2026-12-30
 
 Eine Taste für Menschen und Dinge, eine fürs Klettern und Halten. Auf dem Telefon liegen Spray, Aktion, Klettern und Bücken wie auf einem Würfel über dem rechten Joystick. Beide Joysticks, *Sprung*, *Leise* und *Tief* bleiben genau, wo sie waren. Spielstände, Sicherungsdateien, Sterne und Zeichnungen aus R17 und früher passen unverändert.

@@ -37,7 +37,7 @@ function reachBar17(p){
 /** Whoever holds low wants to land, not to swing. */
 function grabBar17(p,low){
  p.free17=max(0,(p.free17||0)-H);
- if(p.ground||p.race||p.mode||low||p.vy>7.4||!bars17.length)return false;
+ if(p.ground||p.race&&p.race.id!==2||p.mode||low||p.vy>7.4||!bars17.length)return false;
  const r=reachBar17(p);if(!r)return false;
  const {b,u,side}=r,o=swing17,a=clamp(Math.atan2(r.d,o.arm),-.7,.7),q={b,u,side,a,w:min(o.fast,r.v*cos(a)+max(0,-p.vy)*.25*(a<0?1:0))/o.middle,wait:0,x:0,z:0,y:0,turns:0};
  const at=barAt17(q);q.x=p.x-at[0];q.y=p.y-at[1];q.z=-p.s-at[2];
@@ -67,6 +67,7 @@ function letGo17(p,jump){
  const q=p.bar,{b,side}=q,o=swing17,back=q.w<0&&q.a<0,v=(jump&&!back?max(0,q.w):q.w)*o.middle,dx=b.az*side,dz=-b.ax*side,nice=jump&&!back&&q.a>=o.good-.02&&q.a<1.15;
  let on=v*cos(q.a),up=v*sin(q.a);
  if(jump){on+=(back?-1:1)*o.on;up=max(up,0)+(nice?o.up:o.up*.7)}
+ if(p.race?.id===2&&b.i===1&&jump&&!back&&side===-1&&(p.race.drill??0)+p.race.splits.length===2)p.race.swing=true;
  Object.assign(p,{mode:'',bar:null,bar17:b.i,free17:.55,block:.25,lock:.14,coy:0,buffer:0,ground:false,vx:dx*on,v:-dz*on,vy:clamp(up,-3,8.6),lift17:jump,soft17:jump?3.4:0});
  move('air');events(jump?'jump':'drop');if(jump)p.swung17=nice?2:1
 }

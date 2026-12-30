@@ -53,6 +53,8 @@ function noise18(x,z,reach){
 /** Says who comes to look, or nothing. */
 const who18=l=>l.length>1?(l.length===2?'Zwei':'Drei')+' Streifen schauen nach':l.length?l[0].role+' schaut nach':'';
 function cansStep18(){
+ // A can belongs to free play, even when it is already in flight on entering the trial.
+ if(P.race?.id===2)return;
  for(const c of cans18){
   // By day nothing gets lost: what lies far away is back in the bag. Asleep until the figure is gone.
   if(c.rest){if(!night&&P.ticks%60===0&&hypot(c.x-P.x,c.z+P.s)>55)c.gone=true;continue}

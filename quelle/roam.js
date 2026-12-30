@@ -202,7 +202,7 @@ function handleTownAction(i){
   }
  }else if(p.mode==='pull'){
   p.x=mix(p.fx,p.tx,smooth(clamp((t-.42)/.58)));p.s=mix(p.fs,p.ts,smooth(clamp((t-.42)/.58)));p.y=mix(p.fy,p.ty,smooth(clamp(t*1.36)))+.23*sin(t*PI);
-  if(t===1){p.mode='';p.ground=true;p.coy=.1;p.land=.14;p.roof=true;move('land');visit('Dächer')}
+  if(t===1){p.mode='';p.ground=true;p.coy=.1;p.land=.14;p.roof=true;if(p.race?.id===2)p.surface=townSurface(p.x,-p.s,p.y+.2)?.type??p.surface;move('land');visit('Dächer')}
  }
 }
 /** So far below an edge the feet still get onto it: a hand's breadth, on crates, walls and benches as much as blockTown() leaves open. */
@@ -266,7 +266,16 @@ function exploreStep(i={}){
  let ox=p.x,os=p.s,oy=p.y,shut=null;
  // Obstacles keep a margin around them. Whoever came down into that margin may walk or jump out of it, but not further in.
  const hit=(X,Z,y)=>blockTown(X,Z,y,high)&&!((shut??=blockTown(ox,-os,oy,high))&&!blockTown(X,Z,y,high,0));
- for(let [dx,ds] of [[p.vx*H,0],[0,p.v*H]]){
+ let stepX=p.vx*H;
+ if(p.eave17!=null){
+  if(!p.lift17||p.ground||p.vy<=0||mag>.05||p.dash)p.eave17=null;
+  else{
+   const delta=p.eave17-p.x;
+   if(abs(delta)>.73||abs(delta)<.00001)p.eave17=null;
+   else stepX=clamp(delta,-6.6*H,6.6*H)
+  }
+ }
+ for(let [dx,ds] of [[stepX,0],[0,p.v*H]]){
   let X=p.x+dx,Z=-p.s-ds;
   if(!hit(X,Z,p.y)&&!(p.ground?0:edge16(p,X,Z))){p.x=X;p.s=-Z}
   else if(dx)p.vx=0;else if(ds)p.v=0
@@ -282,11 +291,12 @@ function exploreStep(i={}){
   if(!hold&&p.vy>4.35&&p.k!=='kick'&&!p.lift17)p.vy=max(4.35,p.vy-58*H);
   p.vy-=(p.vy>0?20.2:23.5)*H;
   if(p.vy>0&&hit(p.x,-p.s,p.y+p.vy*H))p.vy=0;
+  if(p.vy<=0){p.lift17=false;p.eave17=null}
   p.y+=p.vy*H;
   // Running up a roof or a steep bank, the slope can rise faster than a short jump. Then the feet are down again although the jump still climbs.
   // Without that they sink into the roof, and a hand's breadth deeper the wall no longer lets anybody out.
   const steep=s&&(s.type==='Dach'||lip16(s)<.2)&&p.y<s.y-.02;
-  if(s&&p.y<=s.y+.005&&(p.vy<=0||steep)&&oy>=s.y-lip16(s)){let impact=max(0,-p.vy);if(s.type==='Markise'&&!p.race){p.y=s.y;if(bounce17(p,impact,low&&!i.softLow,hold))return;impact=min(impact,3)}if(p.soft17){impact=max(0,impact-p.soft17);p.soft17=0}if(s.house&&p.launch!=null&&p.launch!==s.house.id)visit('Dachsprung');p.launch=null;const cloth=s.type==='Markise'&&!p.race;p.ground=true;p.land=cloth?.05:.145;p.wallT=p.wall=0;p.vy=0;if(!cloth)events('land');if(p.cushion10&&impact>12&&impact<22.5){
+  if(s&&p.y<=s.y+.005&&(p.vy<=0||steep)&&oy>=s.y-lip16(s)){let impact=max(0,-p.vy);if(s.type==='Markise'&&(!p.race||p.race.id===2)){p.y=s.y;if(bounce17(p,impact,low&&!i.softLow,hold))return;impact=min(impact,3)}if(p.soft17){impact=max(0,impact-p.soft17);p.soft17=0}if(s.house&&p.launch!=null&&p.launch!==s.house.id)visit('Dachsprung');p.launch=null;const cloth=s.type==='Markise'&&(!p.race||p.race.id===2);p.lift17=false;p.eave17=null;p.ground=true;p.land=cloth?.05:.145;p.wallT=p.wall=0;p.vy=0;if(!cloth)events('land');if(p.cushion10&&impact>12&&impact<22.5){
   // Soft landing: hush covers the roll and the moment in which its speed fades.
   p.slide=.31;p.hush=.4;p.low=true;p.cushion10=0;p.cool=.55;
   if(typeof night!=='undefined'&&night)night.soft++;
@@ -303,17 +313,18 @@ function exploreStep(i={}){
  if(typeof grabBar17==='function'&&grabBar17(p,low&&!i.softLow))return;
  // Into the water. A time trial has no time for a swim.
  if(!s&&p.y<.4&&!p.race&&typeof dive16==='function'&&wet16(p.x,-p.s)){dive16(p);return}
- if(!s&&p.y<.4||p.y< -6){returnSafe();hardFall(14);return}
+ if(!s&&p.y<.4||p.y< -6){if(p.race?.id===2){p.race.missed=true;return}returnSafe();hardFall(14);return}
  let v=hypot(p.x-ox,p.s-os)/H;
  move(!p.ground?p.wall?'wall':p.k==='kick'&&p.t<.32?'kick':p.vy>5.9?'takeoff':'air':p.slide?'slide':p.dash?'dodge':p.low?v>.23?'sneak':'hide':p.land?'land':beam?'balance':v>6?'run':v>.22?'walk':'idle');
  p.phase+=v*H/(p.k==='run'||p.k==='wall'?4.04:p.low?1.98:3.49)
 }
 function returnSafe(){
+ if(P.race?.id===2){restart22(P.race);return}
  if(P.race)endRace();
  let p=P;if(p.mode==='ink')cancelPaint();if(typeof endFlow13==='function')endFlow13();
  let [x,y,s]=p.safe;P={...blank(),x,s,y,wallT:0,safe:p.safe,ticks:p.ticks,time:p.time,face:p.face};pitch=.27;clear()
 }
-function visit(name){if(!visits.has(name)){visits.add(name);say('Entdeckt   ·   '+name);saveInk()}}
+function visit(name){if(P?.race?.id===2)return;if(!visits.has(name)){visits.add(name);say('Entdeckt   ·   '+name);saveInk()}}
 /** Free way for the camera from the pivot, straight back. One house can be left out, together with everything in it. */
 function reach13(f,angle,tilt,dist,without=null){
  const c=cos(tilt),dx=-sin(angle)*c,dy=sin(tilt),dz=cos(angle)*c;

@@ -43,6 +43,30 @@ jobs:
         run: node --test --test-timeout=300000 tests/oberflaeche.test.mjs
       - name: Härtung (Spielstände, Speicher, Eingaben)
         run: node --test tests/haertung.test.mjs tests/sicherung.test.mjs
+  neues:
+    name: Inselschwung und Sechs Farben ${{ matrix.browser }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27
+      options: --user 1001 --init
+    env:
+      DVA_BROWSER: ${{ matrix.browser }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
+      - name: Inselschwung, Einzeluebungen, Farbweg
+        run: |
+          npm ci --ignore-scripts
+          xvfb-run -a node --test --test-concurrency=2 --test-timeout=300000 tests/regeln.test.mjs tests/insel.test.mjs tests/farben.test.mjs tests/kompass.test.mjs tests/uebung22.test.mjs tests/robust22.test.mjs tests/zugang21.test.mjs
   browser:
     name: Rauchtest ${{ matrix.browser }}
     runs-on: ubuntu-latest
@@ -105,7 +129,7 @@ jobs:
   ergebnis:
     name: Alles geprüft
     if: always()
-    needs: [pruefen, browser, gegenprobe]
+    needs: [pruefen, browser, neues, gegenprobe]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     permissions: {}

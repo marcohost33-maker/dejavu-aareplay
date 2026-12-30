@@ -96,6 +96,7 @@ function breakFlow13(f){
 function endFlow13(){if(free&&P?.flow)breakFlow13(P.flow)}
 /** Runs once per tick before the movement and looks at what the last tick has done. */
 function flowStep13(p){
+ if(p.race?.id===2)return;
  takeGold13(p);
  if(count13()===12&&bag.paint<12&&p.ticks%600===0&&p.mode!=='ink')bag.paint++;
  const f=p.flow??={n:0,t:0,points:0,last:'',past:[],gift:'',end:0,hp:bag.hp,ground:p.ground,x:p.x,s:p.s,from:p.surface,house:null,wall:0,beam:0,hang:0,slide:0,mode:p.mode,k:p.k};

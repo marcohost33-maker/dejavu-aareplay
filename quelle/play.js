@@ -49,8 +49,8 @@ function unlock(){try{if(sound){
 const keys=new Set(),pressed=new Set(),fingers=new Map(),stick={x:0,z:0};let usingPad=false,padTalk13=false,drag=null,owner=null,padPrev=[],neutral=true;
 const mapped={Space:'jump',KeyE:'act',KeyQ:'dodge',KeyG:'do',KeyV:'grip',ShiftLeft:'sprint',ShiftRight:'sprint',KeyC:'low',KeyW:'w',KeyS:'s',KeyA:'a',KeyD:'d',ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d'};
 function clear(){
- usingPad=false;
- keys.clear();pressed.clear();drag=null;sneakLock=false;releasePad(true);releasePad(false);fingers.clear();$('stick').firstChild.style.transform='';for(let id of ['leap','use','dash','down','do18','grip18','duck18'])$(id).classList.remove('on');if(P?.toss18)P.toss18=null;padPrev=[];neutral=true;acc=0;last=0;glide.at=null
+ usingPad=false;ready20.clear();
+ keys.clear();pressed.clear();slip16.clear();drag=null;sneakLock=false;releasePad(true);releasePad(false);fingers.clear();$('stick').firstChild.style.transform='';for(let id of ['leap','use','dash','down','do18','grip18','duck18'])$(id).classList.remove('on');if(P?.toss18)P.toss18=null;padPrev=[];neutral=true;acc=0;last=0;glide.at=null
 }
 let repaint=true,opener=null;
 function focusables(){return [...document.querySelectorAll(mode==='place'?'#target button':mode==='home'?'#home button':'#sheet button,#sheet input,#sheet select,#sheet [tabindex]')].filter(e=>!e.disabled&&e.getClientRects().length)}
@@ -220,17 +220,51 @@ function pull16(e){
 }
 setupPads();
 for(let [id,a] of Object.entries({leap:'jump',dash:'dodge',use:'act',down:'low',do18:'do',grip18:'grip',duck18:'low'})){
- let el=$(id);pointer(el,e=>{fingers.set(e.pointerId,a);pressed.add(a);el.classList.add('on');hold16(e)},e=>pull16(e),e=>{slip16.delete(e.pointerId);if(drag?.id===e.pointerId)drag=null;if(!fingers.has(e.pointerId))return;fingers.delete(e.pointerId);el.classList.remove('on');
+ let el=$(id);pointer(el,e=>{if(a==='do'&&[...fingers.values()].includes(a))return;fingers.set(e.pointerId,a);pressed.add(a);el.classList.add('on');hold16(e)},e=>pull16(e),e=>{slip16.delete(e.pointerId);if(drag?.id===e.pointerId)drag=null;if(!fingers.has(e.pointerId))return;fingers.delete(e.pointerId);el.classList.remove('on');
  // A touch taken away by the system is no throw.
  if(a==='do'&&e.type!=='pointerup')P.toss18=null;
  if(![...fingers.values()].includes(a)&&e.type!=='pointerup'&&![...keys].some(c=>mapped[c]===a))pressed.delete(a)})
 }
 pointer(canvas3,e=>{if(floatPad13(e))return;if(!drag&&viewOwner===null&&(allowDrag||e.pointerType==='mouse'||mode==='studio'))drag={id:e.pointerId,x:e.clientX,y:e.clientY}},turnView16,e=>{if(drag?.id===e.pointerId)drag=null});
+// The model name is shared by identical controllers. Keep the active slot even if an earlier one reconnects.
+let slot19=null;
+const ready20=new Map();
+function sample20(g){
+ const b=g.buttons.map(v=>v.pressed),[x,y,u,v]=g.axes,L=steer(x||0,y||0,.17),R=steer(u||0,v||0,.17),ax=[L.x,-L.z,R.x,-R.z];
+ return {b,ax,active:b.some(Boolean)||ax.some(Boolean)}
+}
+function unplug19(){
+ ready20.clear();slot19=null;padPrev=[];neutral=true;
+ if(usingPad&&mode==='game'){usingPad=false;pause()}
+}
+window.addEventListener('gamepaddisconnected',e=>{
+ ready20.delete(e.gamepad.index);
+ if(slot19&&slot19.index===e.gamepad.index)unplug19();
+ if(check15.pad?.index===e.gamepad.index)check15.pad.detached=true
+});
 function padInput(dt){
- let g;padLook16=false;try{if(document.hasFocus())g=Array.from(navigator.getGamepads?.()||[]).find(v=>v?.connected&&v.mapping==='standard')}catch{}
- if(!g){if(padPrev.length&&mode==='game'&&usingPad){usingPad=false;pause()}padPrev=[];neutral=true;return {}}
- let b=g.buttons.map(v=>v.pressed),[x,y,u,v]=g.axes,L=steer(x||0,y||0,.17),R=steer(u||0,v||0,.17),ax=[L.x,-L.z,R.x,-R.z];
- if(neutral){neutral=b.some(Boolean)||ax.some(Boolean);return {}}
+ let g,state;padLook16=false;
+ try{
+  const pads=document.hasFocus()?navigator.getGamepads?.()||[]:[];
+  if(slot19){
+   g=Array.from(pads).find(v=>v?.connected&&v.mapping==='standard'&&v.index===slot19.index&&v.id===slot19.id);
+   if(g)state=sample20(g)
+  }else{
+   // An idle first device must not own the game. Arm each slot separately after a neutral sample.
+   const live=new Set();
+   for(const v of pads)if(v?.connected&&v.mapping==='standard'){
+    live.add(v.index);const r=sample20(v);
+    if(!r.active)ready20.set(v.index,v.id);
+    else if(ready20.has(v.index)&&ready20.get(v.index)===v.id){g=v;state=r;break}
+    else ready20.delete(v.index)
+   }
+   for(const i of ready20.keys())if(!live.has(i))ready20.delete(i)
+  }
+ }catch{g=null;ready20.clear()}
+ if(!g){if(slot19)unplug19();return {}}
+ if(!slot19){slot19={index:g.index,id:g.id};ready20.clear();neutral=false}
+ const {b,ax,active}=state;
+ if(neutral){neutral=active;return {}}
  let edge=n=>b[n]&&!padPrev[n];if(edge(9)){back();return {}}
  if(mode==='game'){
   if(b.some(Boolean)||ax.some(Boolean))usingPad=padTalk13=true;
@@ -248,6 +282,7 @@ function padInput(dt){
   if(document.activeElement?.tagName==='SELECT'&&(edge(14)||edge(15))){let s=document.activeElement;s.selectedIndex=clamp(s.selectedIndex+(edge(15)?1:-1),0,s.length-1);s.dispatchEvent(new Event('change'))}
   if(edge(1))back();else if(edge(0))(focus[j]||focus[0])?.click()
  }
+ if(neutral)return {};
  padPrev=b;return {x:ax[0],z:-ax[1],hold:b[0],sprint:b[7],low:b[1],grip:b[6],do:b[12]||b[13]||b[14]||b[15]}
 }
 function sample(pad){
@@ -358,7 +393,7 @@ function settle15(dt){
 function frame(ms){
  requestAnimationFrame(frame);if(!due13(ms))return;const gap=last?(ms-last)/1000:0;let dt=clamp(gap,0,.125);last=ms;
  if(inkQueue.length&&!document.hidden)drawQueue(8);
- let pad=padInput(dt);if(mode==='game'&&!writing){aimStick(dt);followStep13(dt)}if(!['studio','game','home'].includes(mode)||document.hidden){rest13(dt);return}
+ let pad=padInput(dt);if(mode==='game'&&!writing){aimStick(dt);followStep13(dt);if(free)view21(dt)}if(!['studio','game','home'].includes(mode)||document.hidden){rest13(dt);return}
  if(mode==='game'){
   if(!free&&(waitFor||checkGate())){
    if(repaint){draw(0);repaint=false}
@@ -369,6 +404,7 @@ function frame(ms){
    if(checkGate())break;
    if(demo&&frameNo>=guide.length){takeOver();say('Lauf beendet · Training aktiv');break}
    heldInput=demo?guide[frameNo++]:night?.view?{}:sample(pad);
+   if(free&&P.race?.id===2&&!manual22(P.race))heldInput=drive21(P.race,heldInput);
    if(writing){glide.at=null;if(!free&&P.moving)P.time=++P.ticks*H;acc-=H;if(heldInput.low&&!heldInput.softLow||heldInput.jump){endWriting(false);break}if(night)tick10();if(!writing)break;writeTick(H);if(!writing)break;continue}
    mark12();let ox=P.x,oy=P.y,os=P.s;if(free){let from=P.launch;exploreStep(heldInput);raceStep(heldInput,from);tick10()}else step(heldInput);if(mode!=='game'){acc=0;return}visualSpeed=hypot(P.x-ox,P.y-oy,P.s-os)/H;acc-=H;
    if(P.done){draw(dt);finish();return}

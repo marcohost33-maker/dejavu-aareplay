@@ -49,7 +49,7 @@ function deed18(q){
  if(!q)return null;
  if(offer18&&offer18.q===q)return {name:offer18.name,text:offer18.text,icon:'los'};
  switch(q.kind){
-  case 'mensch':return night?null:{name:'Reden',text:'mit '+q.name+' reden',icon:'reden'};
+  case 'mensch':return typeof target19==='function'&&q===target19()?{name:'Farbe',text:'Farbe von '+q.name+' holen',icon:'reden'}:night?null:{name:'Reden',text:'mit '+q.name+' reden',icon:'reden'};
   case 'tuer':return night?.bells?.has(q.i)?q.wait>0?{name:'Klingeln',text:'hier hast du schon geklingelt',icon:'glocke',done:true}:null:{name:'Klingeln',text:night?'klingeln lockt Streifen her':'an der Tür klingeln',icon:'glocke'};
   case 'lampe':return lamps18[q.i][3]?{name:'Licht an',text:'Laterne einschalten',icon:'licht'}:{name:'Licht aus',text:!night?'Laterne ausschalten':night.dark?.has(q.i)?'Laterne aus gibt Schatten':'Licht aus lockt Streifen her',icon:'licht'};
   case 'bank':return night?null:{name:'Setzen',text:'hinsetzen und erholen',icon:'bank'};
@@ -96,7 +96,7 @@ function act18(p,q){
  // An offer that opens something takes the thumbs off the sticks. One that only shows something leaves them alone.
  if(offer18&&offer18.q===q){const o=offer18;offer18=null;if(!o.still)clear();o.go();return !o.still}
  if(q.kind==='mensch'){
-  q.speak=2.8;q.wave=0;say(q.name+'  ·  '+q.talk(q),3.4);events('talk');const o=q.offer?.();offer18=o?{...o,q,t:deal18.offer}:null
+  q.speak=2.8;q.wave=0;if(typeof target19==='function'&&q===target19()){take19(q);return false}say(q.name+'  ·  '+q.talk(q),3.4);events('talk');const o=q.offer?.();offer18=o?{...o,q,t:deal18.offer}:null
  }else if(q.kind==='tuer')ring18(q);
  else if(q.kind==='lampe'){
   const off=!lamps18[q.i][3];switch18(q.i,off);events('switch');let more='';

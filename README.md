@@ -1,6 +1,6 @@
 <h1 align="center">DÉJÀ VU · Aareplay</h1>
 
-<p align="center"><b><a href="https://github.com/marcohost33-maker/dejavu-aareplay/blob/main/DEJA_VU_Aareplay_R18.html">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version R18 · Vorschau</p>
+<p align="center"><b><a href="https://github.com/marcohost33-maker/dejavu-aareplay/blob/main/DEJA_VU_Aareplay_R22.html">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version R22 · Vorschau</p>
 <p align="center"><sub>Eine Datei · läuft offline · ohne Konto · sendet keine Daten</sub></p>
 
 <p align="center"><img src="docs/titel.webp" alt="Hauptmenü: Déjà Vu mit blauer Cap und Sprühdose vor der nächtlichen Stadt am Fluss" width="860"></p>
@@ -8,6 +8,32 @@
 Es ist Nacht an der Aare, und die Stadt gehört dir. Du bist **Déjà Vu**, Writer mit blauer Cap: Du kletterst an Fassaden hoch, hangelst an der Dachkante entlang, springst über die Gassen und lässt Rolltore in Farbe aufgehen. Nia und Leo wollen eine leere Wand in ein Bild verwandeln, und du hilfst ihnen, Nacht für Nacht. Dazwischen drehen Wachen ihre Runden. Hier gewinnt, wer leise ist und gute Wege findet. Gekämpft wird nicht.
 
 <p align="center"><img src="docs/nachtpost.webp" alt="Nachtpost: Déjà Vu hängt an der Dachkante, das Radar zeigt noch 9 Meter bis zum Kioskdach" width="860"></p>
+
+## Inselschwung
+
+Unter **Stadt erkunden → Karte → Inselschwung** findest du drei Spielarten und vier Einzelübungen. Mit M gelangst du zur Karte. Auf einem kleinen Bildschirm lässt sich die Ortsliste separat verschieben.
+
+**Mitmachen** führt die Figur für dich. Drücke fünfmal auf ein neues gelbes Zeichen hin die Leertaste, die Sprungtaste auf dem Bildschirm oder A am Controller. Die Abfolge ist Markise, Rohr, Anlauf auf dem Dach, Loslassen im Schwung und Seil. Zu spät an der Stange? Ein weiterer Vorschwung kommt. Halten ersetzt keinen neuen Druck. In der **Vorführung** kannst du die gesamte Bewegung ansehen.
+
+**Einzeln üben** führt dich direkt zur Markise, zum Regenrohr, zur Stange oder zum Seil. Wähle **Mit Führung** oder **Selbst steuern**. Die Übung am Seil endet erst nach der Landung. Du kannst jede Aufgabe wiederholen und mit derselben Steuerung weiterüben. R oder Neustart in der Pause bringt dich an den Anfang dieser Übung. Einzelübungen haben keine Wertung.
+
+**Zeitlauf** lässt dir die volle Steuerung. Die Uhr läuft ab der ersten Bewegung. F, der rechte Stickdruck oder der Pfeil oben richten den Blick auf die nächste Station aus. R startet den Versuch neu. Auf dem Telefon findest du den Neustart in der Pause.
+
+1. Spring auf der rot-weissen Markise des Kiosks senkrecht hoch. Bleib bis zum Rückprall über dem Stoff.
+2. Laufe dem Haus entlang zum Rohr an der Ecke. Wende dich zur Wand und halte Klettern. Zieh dich ganz auf das Dach.
+3. Nimm auf dem First Anlauf zur gelben Stange. Spring kurz vor der Kante. Sobald du vorschwingst, drücke erneut Sprung. Lande auf dem anderen Dach.
+4. Spring am Seilbügel schräg zur Insel. Bleib am Seil bis kurz vor dem Mast und lass die Figur von selbst aussteigen.
+5. Lande neben dem Inselmast. Die Ergebnisliste zeigt die Zeit seit dem Start an jeder Station.
+
+Nur der Zeitlauf speichert die Bestzeit. Nutze zum Wechseln **Pause → Spielstand → Datei sichern** und dann **Datei öffnen** in der neuen Version. Ein alter Stand enthält keine Inselzeit. Frühere Fassungen übernehmen die neue Zeit beim Rückimport nicht.
+
+## Sechs Farben
+
+Wähle **Stadt erkunden → Karte → Sechs Farben → Farbweg starten**. Auf der Tastatur öffnet M die Stadtkarte. Nia wartet als Erste. Die türkise Linie auf Radar und Karte zeigt den Fussweg. Der Pfeil weist zum nächsten Wegpunkt, die Meter zählen bis zum Gesprächsbereich. F, ein Tipp auf den Kompass oder ein Druck auf den rechten Stick richten die Kamera entlang des Wegs aus. Während der Suche blendet sich der Pfeil aus. Auf Dächern, im Wasser oder ohne berechnete Route steht «Luftlinie». Die gestrichelte Verbindung auf der Karte kann dann durch Häuser führen. Bei der nächsten Person steht auf der Aktionstaste **Farbe**. Drücke sie, G oder das Steuerkreuz. Danach kannst du wieder normal mit der Person reden.
+
+Nia gibt dir den Abendhimmel, Leo den Mond, Beat die Brücke, Rosa das Licht in den Fenstern, Mira die Spiegelung und Toni den Reiher. Du kannst das Bild jederzeit auf der Stadtkarte ansehen und den Weg dort pausieren. Nach dem sechsten Beitrag kannst du das Plakat im selben Fenster beliebig oft als PNG speichern. Der Weg hat kein Zeitlimit. Die Spraytour hat Vorrang, in den Zeitläufen und bei der Nachtpost ruht die Aufgabe.
+
+Bei einem Versionswechsel sichere in der bisherigen Datei unter **Pause → Spielstand → Datei sichern** deinen Stand. Öffne ihn in der neuen Version unter **Pause → Spielstand → Datei öffnen**, prüfe die Vorschau und bestätige erst dann den Import. Verwende für den Farbweg eine Sicherung aus R19 oder neuer. Ältere Ausgaben kennen das Plakat noch nicht.
 
 ## Was dich erwartet
 
@@ -18,7 +44,7 @@ Es ist Nacht an der Aare, und die Stadt gehört dir. Du bist **Déjà Vu**, Writ
 | 🏙️ **Freie Stadt** | 145 Häuser und zwei Brücken am Fluss. Lauf, klettere und erkunde ohne Zeitdruck. An jedem Haus führt ein Regenrohr aufs Dach, Schwungstangen und vier Drahtseile bringen dich über Gassen und Aare, Markisen fangen dich auf, und wer ins Wasser fällt oder springt, schwimmt. Zwölf goldene Dosen liegen auf Dächern, Stapeln und Inseln, der Kompass zeigt zur nächsten. Du triffst sechs Leute, klingelst an Türen, löschst Laternen und machst Pause auf einer Bank. |
 | 🔗 **Flow** | Reihe verschiedene Manöver aneinander: rutschen, über Mauern flanken, weit springen, hochziehen, am Drahtseil fahren, an der Stange schwingen, von Dach zu Dach. Drei in Folge bringen Farbe, fünf Leben, sieben Energy. |
 | ✏️ **Atelier** | Beginne leer oder mit einer von acht Vorlagen und zeichne eigene Tags mit vier Ebenen, Gruppen, Rückgängig und sechs Projektplätzen und setze sie im Spiel auf Wand, Dach oder Boden. |
-| ⏱️ **Uferlauf und Giebelsprung** | Zwei kurze Läufe gegen die Uhr, einer über den Steg zur Insel, einer über die Dächer. |
+| ⏱️ **Drei Zeitläufe** | Uferlauf über den Steg, Giebelsprung über die Dächer und Inselschwung vom Kiosk zur Aareinsel. |
 | 🧗 **Dachtraining und Nachtlauf** | Eine Strecke mit acht Abschnitten zum Üben, mit Lernstopps oder am Stück auf Zeit. |
 
 <p align="center"><img src="docs/naechte.webp" alt="Nachtpost: oben das halb fertige Wandbild, darunter fünf Nächte mit Sternen, die vierte ist gewählt, die fünfte noch zu" width="860"></p>
@@ -39,7 +65,7 @@ Es ist Nacht an der Aare, und die Stadt gehört dir. Du bist **Déjà Vu**, Writ
 
 <p align="center"><img src="docs/uferstadt.webp" alt="Freie Stadt: Déjà Vu läuft bei Dämmerung am Ufer entlang, Bäume und Häuser werfen Schatten" width="860"></p>
 
-*English summary:* A night by the river Aare. You are Déjà Vu, a graffiti writer with a blue cap: climb façades, shimmy along roof edges, leap across alleys and paint roller shutters with two original pieces. A story in five nights lets you help Nia and Leo turn a bare wall into a mural, past patrolling guards who call each other by radio and chase you when they spot you; stay quiet or shake them off, there is no combat. Free roaming among 145 houses with drainpipes to climb, bars to swing on, zip lines and a river to swim in, a painting tour, a layered sketchbook for your own tags and timed runs round it off. A single HTML file that runs offline, needs no account and sends no data. The game texts are in German. **The source is visible but not open source, see [LICENSE.md](LICENSE.md).**
+*English summary:* A night by the river Aare. You are Déjà Vu, a graffiti writer with a blue cap: climb façades, shimmy along roof edges, leap across alleys and paint roller shutters with two original pieces. A story in five nights lets you help Nia and Leo turn a bare wall into a mural, past patrolling guards who call each other by radio and chase you when they spot you; stay quiet or shake them off, there is no combat. Free roaming among 145 houses with drainpipes to climb, bars to swing on, zip lines and a river to swim in, a painting tour, a layered sketchbook for your own tags timed runs, a poster built up by six people across town and an island run with single-move lessons round it off. A single HTML file that runs offline, needs no account and sends no data. The game texts are in German. **The source is visible but not open source, see [LICENSE.md](LICENSE.md).**
 
 ## So startest du
 
@@ -120,7 +146,7 @@ Spiele möglichst nur in einem Tab. Hat ein anderer gespeichert, schreibt der ä
 Dies ist eine Vorschau. Ehrlich gesagt gehört dazu:
 
 - Geprüft wird automatisch in Browsern ohne echte Grafikkarte. **Auf echten Telefonen, mit echten Controllern und Druckstiften ist das Spiel noch nicht abgenommen.**
-- Auf schwachen Geräten kann es ruckeln. Bei reiner Prozessorgrafik und 800 × 456 Bildpunkten brauchte ein Bild auf unserem Prüfrechner (4 Kerne) im Median 17 ms, etwa jedes zwanzigste 33 ms oder mehr. Eine frühere Messung auf einem anderen Rechner ergab mit R11 41 und 229 ms.
+- Auf schwachen Geräten kann es ruckeln. Bei der früheren Messung aus R18 mit reiner Prozessorgrafik und 800 × 456 Bildpunkten brauchte ein Bild auf unserem Prüfrechner (4 Kerne) im Median 17 ms, etwa jedes zwanzigste 33 ms oder mehr. Eine frühere Messung auf einem anderen Rechner ergab mit R11 41 und 229 ms.
 - Licht, Schatten und Leuchten kosten Leistung, die wir ohne echte Grafikkarte nicht ehrlich messen können. Das Spiel misst deshalb selbst: Kommt es nicht auf 60 Bilder je Sekunde, nimmt es Schritt für Schritt Leuchten, Auflösung und Schatten zurück und merkt sich, was hält. Geprüft ist das an nachgestellten, nicht an echten Geräten.
 - Unter *Optionen → Grafik* stellst du alles von Hand und begrenzt die Bildrate, das schont den Akku. Der **Gerätetest** dort prüft Bild, Finger, Stift, Controller und Ton, jeden Teil für sich und nur, wenn du willst. Das Bild misst er in der Stadt und sagt auch, ob eher die Bildpunkte oder eher die Stadt bremsen. Das Ergebnis kopierst du mit einem Knopf, von selbst geht nichts weg. Ein solcher Text von einem echten Telefon hilft uns sehr.
 - Ton und Musik sind gerechnet und bisher nur an Messwerten abgestimmt, nicht mit Ohren an echten Lautsprechern. Die Musik ist anfangs aus, du schaltest sie unter *Optionen → Ton & Spiel* ein. Auf dem iPhone soll deine eigene Musik weiterlaufen und das Spiel dem Stummschalter folgen, am Gerät geprüft ist das noch nicht.
@@ -137,16 +163,16 @@ sha256sum --check SHA256SUMS.txt                                   # Linux, Git 
 ```
 
 ```powershell
-Get-FileHash DEJA_VU_Aareplay_R18.html -Algorithm SHA256          # Windows
+Get-FileHash DEJA_VU_Aareplay_R22.html -Algorithm SHA256          # Windows
 ```
 
 ## Aufbau des Repositorys
 
 | Ordner oder Datei | Inhalt |
 |---|---|
-| `DEJA_VU_Aareplay_R18.html` | das fertige Spiel |
+| `DEJA_VU_Aareplay_R22.html` | das fertige Spiel |
 | `quelle/` | Quelltext, Bilder und das Bauskript, das daraus bytegleich die Spieldatei erzeugt |
-| `tests/` | Rechentests, Härtungs-, Browser- und Oberflächentests und eine Gegenprobe mit eingebauten Fehlern |
+| `tests/` | Rechentests, Härtungs-, Browser- und Oberflächentests zu Inselschwung und Sechs Farben und eine Gegenprobe mit eingebauten Fehlern |
 | `tools/pruefen.mjs` | prüft Sicherheitsrichtlinie, Netzadressen, Version und Prüfsummen |
 
 ## Rechte

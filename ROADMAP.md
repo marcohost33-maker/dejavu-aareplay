@@ -1,5 +1,14 @@
 # Wohin es geht
 
+## Nächste Prüfungen nach R22
+
+1. **Geräte.** Den eingebauten Gerätetest auf kleinem Telefon, Tablet und Laptop ausführen. Den Stift bei zwei Neigungen, den Ton an Lautsprechern und die Steuerung mit zwei baugleichen Controllern prüfen. Bei Trennung während des Zielens müssen Pause und Wurfabbruch greifen. Ein erneuter Anschluss mit ausgelenktem Stick darf keine Bewegung auslösen.
+2. **Wegfindung.** Die sechs Orte liegen im erweiterten Suchbereich des Farbwegs. In Spielrunden die engen Kurven und die Rückrichtung Rosa → Beat beobachten. Insbesondere Abweichungen beim Sprint, das Wiederfinden nach einer Dachpassage und die Lesbarkeit bei 30 Bildern pro Sekunde messen. Die Suche ist auf den westlichen Stadtteil begrenzt. Für weitere Quartiere zuerst Brücken und erlaubte Übergänge abbilden.
+3. **Markisen.** Mit und ohne gehaltenen Sprung bei 30, 45 und 69 cm Abstand an beiden Fassadenseiten ausprobieren. Prüfen, ob die seitliche Bewegung bei senkrechtem Start natürlich wirkt und die eigene Richtung sofort Vorrang hat.
+4. **Inselschwung.** In R21 sind die fünf Stationen, die Vorführung und die Übung spielbar. Bei unbegleiteten Runden je Station die Versuche bis zum ersten Erfolg, den Kamerabedarf und Abbrüche beobachten. Insbesondere den Absprung zum Seil und das Auffinden des Rohrs vergleichen. Mit R22 die vier Einzelübungen mit und ohne Führung vergleichen. Festhalten, wie oft nach der Übung der erste Versuch im vollständigen Lauf gelingt. Die Zeitwertung bleibt an den vollständigen Weg gebunden.
+
+## Bestehende Ziele
+
 Reihenfolge, kein Zeitplan. Neues kann dazukommen, Geplantes wegfallen.
 
 1. **Echte Geräte.** Abnahme auf Telefon, Tablet und Laptop mit Touch, Controller, Druckstift und Lautsprecher. Das kommt vor allem anderen, weil unsere Prüfungen bisher ohne echte Grafikkarte und ohne Ohren laufen. Seit R15 führt der Gerätetest unter *Optionen → Grafik* durch alle vier Teile und fasst sie in einem Text zusammen. Es fehlen die Geräte.
@@ -10,7 +19,7 @@ Reihenfolge, kein Zeitplan. Neues kann dazukommen, Geplantes wegfallen.
 6. **Ton.** Klang und Musik sind nach Messwerten abgestimmt. Offen: mit Ohren, an Telefonen, Kopfhörern und Lautsprechern.
 7. **Bewegung.** Anlaufen, Bremsen, Wenden und Blicke sind seit R15 weich, seit R16 kommen Überwinden mit Schwung, Drahtseile und Schwimmen dazu, seit R17 Regenrohre, Schwungstangen und Markisen, seit R18 eine eigene Taste zum Klettern und Halten. Offen: ob es sich beim Spielen gut anfühlt und ob die vier Tasten über dem rechten Joystick auch mit kleinen Händen gut liegen. Danach: ein Lauf gegen die Uhr, der Rohre, Stangen, Seile und Markisen verbindet. In den beiden heutigen Zeitläufen sind sie gesperrt, damit alte Bestzeiten vergleichbar bleiben.
 
-8. **Menschen und Dinge.** Seit R18 gibt es dafür die Aktionstaste. Danach: kleine Bitten der sechs Leute, die über die Stadt führen, und mehr Dinge zum Anfassen.
+8. **Menschen und Dinge.** Seit R18 gibt es dafür die Aktionstaste. Seit R19 führt ein gemeinsamer Auftrag durch die Stadt. Offen bleiben unterschiedliche persönliche Bitten und weitere interaktive Gegenstände.
 
 ## Geprüft und zurückgestellt
 

@@ -33,13 +33,13 @@ const overBar18=p=>bars17.find(b=>{const x=p.x-b.x0,z=-p.s-b.z0,u=x*b.ax+z*b.az,
 function hands18(p,x=0,z=0,any=true){
  if(p.mode||p.low&&p.ground&&blockTown(p.x,-p.s,p.y,1.91,.23))return null;
  const o=grip18,n=hypot(x,z),aim=n>.3,dx=aim?x/n:sin(p.face),dz=aim?z/n:cos(p.face);
- if(p.ground&&!p.race){if(underWire16(p))return {way:'seil'};if(overBar18(p))return {way:'stange'}}
+ if(p.ground&&(!p.race||p.race.id===2)){if(underWire16(p))return {way:'seil'};if(overBar18(p))return {way:'stange'}}
  const w=wallAt(p.x,-p.s,p.y),ahead=w?-dx*w.nx-dz*w.nz:0;
  const wall=w&&w.dist<(p.ground?o.wall:o.air)&&ahead>(any?aim?-.35:-2:.45);
  // A crate right in front of the figure comes before a wall beside it.
  const l=p.ground&&!p.race&&(!wall||ahead<.6)?ledge18(p,dx,dz):null;if(l)return {way:'kante',l};
  if(!wall)return null;
- if(!p.race&&reachPipe17(w,p))return {way:'rohr',w};
+ if((!p.race||p.race.id===2)&&reachPipe17(w,p))return {way:'rohr',w};
  return p.y<roofY(w.h,p.x)-1.37&&canHang11(w,clamp(w.u,-w.l+.55,w.l-.55))&&!covered17(w,p)?{way:'wand',w}:null
 }
 /** A tick with the key. True once the hands have taken something. x, z as in the simulation: z points up the map. */

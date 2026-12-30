@@ -30,12 +30,12 @@ const reachPipe17=(w,p)=>w&&w.nx&&w.h.pipes17?.find(q=>q.w.nx===w.nx&&abs(q.w.u-
 function takePipe17(p,q,from=0){
  const w={...q.w},[x,z]=placeWall(w,w.u,bodyD17(q,p.y));
  action('pipe',1,p.x,p.y,p.s);
- Object.assign(p,{ledge:w,pipe:{q,v:from,dx:p.x-x,dz:-p.s-z,way:0,wait:0},phase:0,wall:0,launch:null});
+ Object.assign(p,{ledge:w,pipe:{q,v:from,dx:p.x-x,dz:-p.s-z,startY:p.y,way:0,wait:0},phase:0,wall:0,launch:null});
  events('grab');visit('Regenrohr')
 }
 /** From the wall: with a jump towards it. In the air pushing towards it is enough. */
 function grabPipe17(p,w,into,low){
- if(p.race||p.block||low||!pipes17.length)return false;
+ if(p.race&&p.race.id!==2||p.block||low||!pipes17.length)return false;
  const q=reachPipe17(w,p);if(!q||!(p.buffer&&into>.25&&w.dist<1.57||!p.ground&&into>.45&&w.dist<.95))return false;
  takePipe17(p,q,p.ground?3.6:max(0,min(p.vy,pipe17.up)));return true
 }
@@ -86,7 +86,8 @@ function pipeStep17(p,i){
   c.v=min(0,c.v);
   if(rise){
    c.wait+=H;if(!canPull11(w)){if(c.wait>.2){c.wait=0;say('Dach blockiert · Mit Sprung weg',.6)}return}
-   const [X,Z]=placeWall(w,w.u,-.13);p.pipe17=c.way;p.pipe=null;action('pull',.46,X,roofY(w.h,X),-Z)
+   const [X,Z]=placeWall(w,w.u,-.13);if(p.race?.id===2&&q.h.id===143&&w.nx===1&&y-c.startY>=.8&&(p.race.drill??0)+p.race.splits.length===1)p.race.risen=true;
+   p.pipe17=c.way;p.pipe=null;action('pull',.46,X,roofY(w.h,X),-Z)
   }
  }
 }
