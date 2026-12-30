@@ -66,15 +66,16 @@ function compass13(){
  set13('navName9',(who?who.name:'Goldene Dose')+'   '+Math.ceil(d)+' m');
  set13('navNote9',note);
  $('needle9').hidden=air<1.5||!!n?.search;$('needle9').style.transform='rotate('+(Math.atan2(dir.x-pos.x,pos.z-dir.z)-yaw)+'rad)';
- const h=compass13;if(h.at==null||P.time-h.at>.07||P.time<h.at||h.yaw!==yaw||h.turn!==turn||h.who!==c){
+ const h=compass13;h.dir=dir;h.p=P;h.to=c;if(h.at==null||P.time-h.at>.07||P.time<h.at||h.yaw!==yaw||h.turn!==turn||h.who!==c){
   map9(pos,{path,goal:c});h.at=P.time;h.yaw=yaw;h.turn=turn;h.who=c
  }
  return true
 }
+/** Turns the view to where the arrow points. */
 function lookGold13(){
  const pos={x:P.x,z:-P.s,y:P.y},who=target19()||gold23(pos),n=current20(pos,who);
  if(n?.search){say('Weg wird gesucht …',1);return true}
- const c=!there23(pos,n)&&n?.path[0]||who;if(!c||tour.active||night||P.mode)return false;
+ const h=compass13,c=h.p===P&&h.to===who?h.dir:n?.path[0]||who;if(!c||tour.active||night||P.mode&&P.mode!=='swim')return false;
  yaw=Math.atan2(c.x-P.x,-P.s-c.z);pitch=.2;return true
 }
 

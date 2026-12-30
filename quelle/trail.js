@@ -212,7 +212,7 @@ function trailHud9(){
  paintPath9(p,n)
 }
 function tapTour9(){
- if(P.mode||writing)return;
+ if(writing||P.mode&&(P.mode!=='swim'||tour.active))return;
  if(!tour.active){lookGold13();return}
  if(tour.mask===15)openTour();else if(nav9?.here&&!nav9.refill&&P.ground)openPaint();else align9()
 }

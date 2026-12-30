@@ -21,7 +21,7 @@ function snapshot9(){
  let mask=tour.mask&city.marks.reduce((n,m)=>m.site==null?n:n|(1<<m.site),0),target=tour.target;
  while(mask!==15&&mask&(1<<target))target=(target+1)%4;
  readRecord();readNights14();
- return {save:{format:'DV-Aareplay',version:1,city,mission:{...tour,mask,target},art,times:[record,trialBest(0),trialBest(1)],island21:trialBest(2),deeds:{...deeds,spot:null},nights:{...nights14}},omitted}
+ return {save:{format:'DV-Aareplay',version:1,city,mission:{...tour,mask,target},art,times:[record,trialBest(0),trialBest(1)],island21:trialBest(2),splits23:allSplits23([0,1,2].map(trialBest)),deeds:{...deeds,spot:null},nights:{...nights14}},omitted}
 }
 function checkSave9(v){
  function need(ok){if(!ok)throw Error('Format')}
@@ -49,6 +49,11 @@ function checkSave9(v){
  if(Object.hasOwn(v,'island21')){
   need(Number.isSafeInteger(v.island21)&&v.island21>=0&&v.island21<86400/H);
   out.set('dv.aareplay.r8.trial.2',String(v.island21))
+ }
+ // Files up to R22 know no split times. The local ones stay, and count only if they still fit the best time.
+ if(Object.hasOwn(v,'splits23')){
+  const s=v.splits23,best=[t[1],t[2],v.island21];need(splitsOk23(s)&&Object.keys(s).every(id=>s[id][gateCount23[id]-1]===best[id]));
+  out.set(splitKey23,Object.keys(s).length?JSON.stringify(s):null)
  }
  // Files up to R12.3 know no golden cans.
  if(v.deeds!=null)need(deedsOk13(v.deeds));

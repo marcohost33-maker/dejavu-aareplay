@@ -42,6 +42,7 @@ function start21(style,drill){
  const c=cloths17[0],x=c.x,z=c.z,y=clothY17(c,x);
  Object.assign(P,{x,y,s:-z,surface:'Markise',face:0,show:0,ground:true,race:{id:2,style,ticks:0,splits:[],best:trialBest(2),phase:0,wait:0}});
  yaw=PI;pitch=.27;acc=last=0;
+ if(style==='time'&&drill===undefined)P.race.ref=best23(2,P.race.best);
  if(drill!==undefined){
   const [,phase,X,Z,a]=drills22[drill];
   if(drill>0){
@@ -55,7 +56,7 @@ function start21(style,drill){
  }
  $('hud').classList.add('racing','island21');if(!manual22(P.race))$('hud').classList.add('guided21');
  $('trial').hidden=false;$('pen').disabled=$('use').disabled=$('do18').disabled=true;
- $('trial').innerHTML='<button type="button" aria-label="Blick zur nächsten Station"><span class="arrow21">↑</span></button><div><strong id="stop21"></strong><b id="clock21"></b><small id="job21"></small><span class="track21">'+stops21.map(()=>'<i></i>').join('')+'</span></div>';
+ $('trial').innerHTML='<button type="button" aria-label="Blick zur nächsten Station"><span class="arrow21">↑</span></button><div><strong id="stop21"></strong><b id="clock21"></b><small id="job21"></small><span class="track21">'+stops21.map(()=>'<i></i>').join('')+'</span></div><span id="gap23"></span>';
  $('trial').querySelector('button').onclick=()=>{if(mode==='game'&&P.race?.id===2)aim21(P.race)};
  $('hud').classList.toggle('cinema21',style==='show');
  raceHud()
@@ -69,12 +70,13 @@ function finish21(r,ok){
  if(r.drill!==undefined){done22(r,ok);return}
  const ranked=r.style==='time'&&ok&&r.splits.length===5&&r.splits[4]===r.ticks&&
   r.splits.every((t,k)=>Number.isSafeInteger(t)&&t>(r.splits[k-1]??0));
- const old=trialBest(2),win=ranked&&(!old||r.ticks<old);
+ const old=trialBest(2),win=ranked&&(!old||r.ticks<old),ref=ranked?best23(2,old):null;
  let saved=true;
  if(win||ranked&&loose16[trialKey(2)]===old)saved=storeBest16(trialKey(2),win?r.ticks:old);
+ if(win)keepSplits23(2,r.splits,saved);
  endRace();if(!ok)enterTown(10);P.show=0;
  const result=!ok?'Versuch beendet · '+r.splits.length+' / 5':ranked?fmt(r.ticks*H)+(win?' · Bestzeit':''):'Alle fünf Stationen';
- dialog('finish','Inselschwung · '+(ok?'Ziel':'Neuer Versuch'),'<h2>'+result+'</h2>'+stops21.map((s,i)=>'<div class="row">'+s+'<b>'+(r.splits[i]?ranked?fmt(r.splits[i]*H):'✓':'–')+'</b></div>').join('')+'<p>'+(!ok?'Nächste Station war '+stops21[r.splits.length]+'.':ranked?(old?'Bisher '+fmt(old*H):'Erster Lauf')+(saved?'':' · Nur Sitzung'):paths21[r.style]+' · Ohne Wertung')+'</p>',
+ dialog('finish','Inselschwung · '+(ok?'Ziel':'Neuer Versuch'),'<h2>'+result+'</h2>'+stops21.map((s,i)=>ranked?row23(s,r.splits[i],ref?.[i]):'<div class="row">'+s+'<b>'+(r.splits[i]?'✓':'–')+'</b></div>').join('')+'<p>'+(!ok?'Nächste Station war '+stops21[r.splits.length]+'.':ranked?(old?'Bisher '+fmt(old*H):'Erster Lauf')+(saved?'':' · Nur Sitzung'):paths21[r.style]+' · Ohne Wertung')+'</p>',
  [[ok&&!ranked?'Selbst auf Zeit':'Noch einmal',()=>startRace(2,ok&&!ranked?'time':r.style)],['Spielarten',brief21],['Stadtkarte',townMap],['Freilauf',()=>change('game')]])
 }
 function step21(r,i){
@@ -93,7 +95,7 @@ function step21(r,i){
  case 4:hit=p.ground&&p.surface==='Insel'&&hypot(p.x-14.5,p.s+92)<5;break
  }
  if(hit){
-  r.splits.push(r.ticks);events('cp');
+  r.splits.push(r.ticks);events('cp');gate23(r);
   if(n===4||(r.drill!==undefined&&n<3)){finish21(r,true);return}
  }
  // One release earns one landing attempt. Touching the old roof spends it.
@@ -161,6 +163,7 @@ function hud21(r){
  const title=r.drill!==undefined?(r.style==='solo'?'Übung':'Geführt'):r.style==='time'?fmt(r.ticks*H):paths21[r.style];
  const el=$('trial');
  set13('stop21',(r.drill!==undefined?'':(n+1)+'/5  ')+stops21[n]);set13('clock21',title);set13('job21',hint21(r));
+ const gap=gap23(r),spot=$('gap23');if(spot.dataset.is!==gap){spot.dataset.is=gap;spot.innerHTML=gap}
  const rail=el.querySelector('.track21');
  if(rail.dataset.n!==String(n)){rail.dataset.n=n;[...rail.children].forEach((v,i)=>v.className=i<n&&i>=(r.drill??0)?'passed':i===n?'now':'')}
  el.querySelector('.arrow21').style.transform='rotate('+(n?d:0)+'rad)';
