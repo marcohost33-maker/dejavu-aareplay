@@ -235,12 +235,21 @@ function writer(){
  // height(x,z) is the ground at a point beside the figure, relative to its root, or null. The hip gives way until both legs reach.
  // Corners of the sole, seen from the ankle.
  const sole26=[-.085,.085].flatMap(x=>[-.1,.2].map(z=>V(x,-.143,z)));
+ // Vertical support of the baked shoe mesh including its ink rim.
+ for(const s of sides){
+  const points=s.foot.children[0].geometry.attributes.position;
+  let low=Infinity;
+  for(let i=0;i<points.count;i++)low=min(low,points.getY(i));
+  s.soleDepth=-low
+ }
  const up12=V(0,1,0),bed12=new T.Quaternion();let lying=0;
  // Rise from side a over the middle to side b. A kerb or a ridge lies on one side only and is no slope. A side without ground does not count.
  function rise12(a,y,b){
   let p=a==null||abs(a)>.36?null:y-a,q=b==null||abs(b)>.36?null:b-y;
   return p==null?q:q==null?p:p*q>0?abs(p)<abs(q)?p:q:0
  }
+ // tail27: seconds after the landing pose in which the exact contact fades out again. It costs three times the ground queries, so it has to end.
+ let previousAirY=null,releaseTime=Infinity,joined27=1;const tail27=.35;
  function footing12(p,dt,height){
   if(!height)return;
   // In the air a foot only gives way to a slope it would sink into, so it is in place when the figure lands.
@@ -252,6 +261,28 @@ function writer(){
   }
   lying=mix(lying,Number(slide),fade);if(lying<.004)lying=0;
   hip.updateMatrix();
+  // Fit the plane once. Reject ridges, ledges and holes before moving the visual rig.
+  // Use time to impact at high descent speeds. The visual rig may anticipate
+  // contact, but it never changes the character controller's position.
+  const falling=!p.ground&&!p.mode&&p.k==='air'&&p.vy<=0;
+  const estimated=previousAirY!=null&&dt>0?(previousAirY-p.y)/dt:0;
+  const fell=previousAirY!=null;previousAirY=falling&&Number.isFinite(p.y)?p.y:null;
+  const reach=clamp((p.vy<0?-p.vy:estimated)*.115,.36,1.15);
+  const approach=falling&&base!=null&&base<.12&&base>-reach;
+  // Blend out by elapsed time rather than a fixed number of rendered frames.
+  const touchdown=able&&p.k==='land';
+  const follow=able&&['idle','walk','run','sneak'].includes(p.k);
+  // Whoever fell has turned the feet on the way down. After a pull-up or a ladder they join the slope within a tenth of a second.
+  joined27=touchdown&&releaseTime>0?Number(fell):min(1,joined27+max(0,dt)*10);
+  releaseTime=touchdown?0:follow?releaseTime+max(0,dt):Infinity;
+  const release=follow&&releaseTime<tail27;
+  let plane=null;
+  if(!lying&&(approach||touchdown||release)){
+   const a=height(-.1,0),b=height(.1,0),c=height(0,-.1),d=height(0,.1);
+   if([a,b,c,d].every(Number.isFinite)&&abs(a+b-2*base)+abs(c+d-2*base)<.001){
+    plane={dx:(b-a)*5,dz:(d-c)*5}
+   }
+  }
   const goals=sides.map(s=>{
    let {thigh,shin,foot}=s;thigh.updateMatrix();shin.updateMatrix();foot.updateMatrix();
    let m=hip.matrix.clone().multiply(thigh.matrix).multiply(shin.matrix).multiply(foot.matrix);
@@ -275,12 +306,36 @@ function writer(){
    if(abs(g.y)>.002||steep>1.0005)any=true;
    return {at,turn,knee}
   });
-  if(!any&&!lying)return;
+  if(plane){
+   // Both feet need continuous support. Do not snap the ankle across a ridge.
+   const {dx,dz}=plane,normal=V(-dx,1,-dz),scale=normal.length();
+   normal.multiplyScalar(1/scale);
+   const tilt=new T.Quaternion().setFromUnitVectors(up12,normal);
+   const w=approach?smooth(clamp(1+base/reach)):(release?1-smooth(clamp(releaseTime/.115)):1)*smooth(joined27);
+   const support=goals.map(({at},i)=>{
+    const {a,soleDepth}=sides[i];
+    const x=at.x,z=mix(at.z,clamp(at.z,-.155,.155),w);
+    const q=tilt.clone().multiply(new T.Quaternion().setFromAxisAngle(up12,.09*a));
+    const h=dx*x+dz*z;
+    for(const v of [V(),...sole26]){
+     const u=v.clone().applyQuaternion(q),g=height(x+u.x,z+u.z);
+     if(!Number.isFinite(g)||abs(g-(base+h+dx*u.x+dz*u.z))>.001)return null
+    }
+    return {q,z,y:h+soleDepth*scale}
+   });
+   if(support.every(Boolean)){
+    goals.forEach(({turn,at},i)=>{
+     const {q,z,y}=support[i];
+     at.y=mix(at.y,y,w);at.z=z;turn.slerp(q,w)
+    })
+   }else plane=null
+  }
+  if(!any&&!lying&&!plane)return;
   planted={hip:[hip.position.clone(),hip.quaternion.clone()],legs:sides.map(s=>[s.thigh,s.shin,s.foot].map(j=>j.quaternion.clone()))};
   if(lying){let q=new T.Quaternion().slerp(bed12,lying);hip.position.applyQuaternion(q);hip.quaternion.premultiply(q);hip.updateMatrix();if(!any)return}
   let back=hip.matrix.clone().invert(),drop=0;
   sides.forEach((s,i)=>{
-   let t=goals[i].leg=goals[i].at.clone().applyMatrix4(back).sub(s.thigh.position),L=.9985*(abs(s.shin.position.y)+abs(s.foot.position.y));
+   let t=goals[i].leg=goals[i].at.clone().applyMatrix4(back).sub(s.thigh.position),L=(plane ? .997 : .9985)*(abs(s.shin.position.y)+abs(s.foot.position.y));
    drop=max(drop,-t.y-sqrt(max(0,L*L-t.x*t.x-t.z*t.z)))
   });
   drop*=1-lying;hip.position.y-=drop;hip.updateMatrix();
@@ -289,6 +344,33 @@ function writer(){
    s.foot.quaternion.copy(hip.quaternion).multiply(s.thigh.quaternion).multiply(s.shin.quaternion).invert().multiply(goals[i].turn);
    if(lying)[s.thigh,s.shin,s.foot].forEach((j,n)=>j.quaternion.slerp(planted.legs[i][n],lying))
   })
+  // The ink outline is part of the visible shoe. Project the plane into the
+  // mesh's local space and scan all vertices without per-vertex ground queries.
+  if(plane){
+   const {dx,dz}=plane;
+   let lift=-Infinity;
+   for(const {thigh,shin,foot} of sides){
+    thigh.updateMatrix();shin.updateMatrix();foot.updateMatrix();
+    const shoe=foot.children[0];shoe.updateMatrix();
+    const m=hip.matrix.clone().multiply(thigh.matrix).multiply(shin.matrix).multiply(foot.matrix).multiply(shoe.matrix);
+    const e=m.elements,coef=i=>dx*e[i]+dz*e[i+2]-e[i+1];
+    const x=coef(0),y=coef(4),z=coef(8),w=coef(12)+base;
+    const attr=shoe.geometry.attributes.position;
+    let best=-Infinity,index=0;
+    for(let j=0;j<attr.count;j++){
+     const h=x*attr.getX(j)+y*attr.getY(j)+z*attr.getZ(j)+w;
+     if(h>best){best=h;index=j}
+    }
+    for(const p of [...sole26,V().fromBufferAttribute(attr,index)]){
+     const v=p.clone().applyMatrix4(m),h=height(v.x,v.z),expected=base+dx*v.x+dz*v.z;
+     if(!Number.isFinite(h)||abs(h-expected)>.001)return
+    }
+    lift=max(lift,best)
+   }
+   if(approach)hip.position.y+=clamp(lift,0,.125);
+   else if(release)hip.position.y+=clamp(lift,0,.125)*smooth(joined27)*(1-smooth(clamp((releaseTime-.2)/(tail27-.2))));
+   else if(abs(lift)<.12)hip.position.y+=lift*smooth(joined27)
+  }
  }
  /**
   * Two bones to a target in the space of the parent: upper joint, lower joint, their lengths, bend (1 arm, -1 leg),

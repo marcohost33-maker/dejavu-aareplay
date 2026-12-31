@@ -2,6 +2,12 @@
 
 Die Form folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Die neuste Version steht zuoberst.
 
+## R27 · 2026-12-31 · Dachparkour
+
+### Behoben
+
+- Nach einer Landung steht der ganze Schuh samt schwarzer Umrisslinie auf dem Dach, auch beim Weiterlaufen. Bisher steckte er dort bis zu 4 cm, auf ebenem Boden bis zu 3 cm.
+
 ## R26 · 2026-12-31 · Ruhiges Bild in der Pause, Füsse auf dem Dach
 
 ### Behoben
