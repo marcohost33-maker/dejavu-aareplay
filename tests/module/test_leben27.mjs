@@ -42,6 +42,15 @@ test('Sturz in die Aare: im Zeitlauf 27 Leben wie in R26 und zurueck an den sich
   }, { vorspann });
 });
 
+test('Kompass: wo die Landung weh taete, nennt er die weiche, im Zeitlauf ab 3,1 m, frei erst ab 4,1 m', () => {
+  // Auf dem Weg zu den Dosen kommt seit R27 kein so tiefer Absatz mehr vor. Darum hier ein einzelner Absatz auf ebenem Boden.
+  rechne([...MODULE, 'lane'], () => {
+    stadt();let hoch=0;townSurface=(x,z,y)=>hypot(x,z)<1.2&&y>=hoch?{y:hoch,type:'Absatz'}:{y:0,type:'Weg'};blockTown=()=>null;
+    const tipp=(h,race)=>{hoch=h;P={...blank(),x:0,s:0,y:h,ground:true,surface:'Absatz',race};off23.p=null;return down23({x:0,z:0,y:h},{x:20,z:0,y:0},null).tip};
+    assert.deepEqual([3,3.6,4.5].map(h=>[tipp(h,null),tipp(h,{id:0})]),[['',''],['','weich'],['weich','weich']])
+  }, { vorspann });
+});
+
 test('Aufstehen mit 128, Burger, Bank und Rosa fuellen bis 160', () => {
   rechne(MODULE, () => {
     stadt();P={...blank(),wallT:0,safe:[-104,townSurface(-104,11,5).y,-11]};bag.hp=5;worte.length=0;hardFall(35);assert.equal(bag.hp,128);assert.match(worte.join(),/128 Leben/);
