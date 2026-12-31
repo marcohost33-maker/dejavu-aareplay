@@ -9,7 +9,7 @@ const state15=()=>({p:null,vx:0,vz:0,lx:0,lz:0,wx:0,wz:0,face:0,trunk:0,stand:0,
 const wrap15=a=>Math.atan2(sin(a),cos(a));
 const ease15=(dt,k)=>dt?1-Math.exp(-dt*k):1;
 /** Whoever holds on to a wall or a bar is placed by climb.js and course.js. */
-const bound15=p=>!!p.mode&&p.mode!=='ink'&&p.mode!=='vault'&&p.mode!=='spray';
+const bound15=p=>!!p.mode&&p.mode!=='ink'&&p.mode!=='vault'&&p.mode!=='salto'&&p.mode!=='spray';
 /** The direction in which the figure is drawn. It follows the true one within a few pictures instead of flipping round. */
 function heading15(a,p,dt=0){
  const s=a.gait15??=state15();

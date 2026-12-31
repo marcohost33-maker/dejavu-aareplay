@@ -3,6 +3,12 @@ const districts=[
  ['Kraftwerk',-69,54,PI/2],['Vogelinsel',22,58,-.3],['Fusssteg',114,176,-PI/2],
  ['Gärten',-226,247,0],['Sportplatz',256,-262,0],['Uferweg',-74,141,0],['Doppelgiebel',-116.03253425774,157,0]
 ];
+// Reach on the ground and in the air, climbing and shimmying in m/s, how long the hands wait at the edge, the pull-up, how long
+// a press or a duck still counts, the hardest landing one can roll off, and the way up a downpipe, which stays the quicker one. Time trials and the night jobs keep the numbers of R26:
+// their best times have to stay comparable.
+const hands26={reach:1.57,air:1.15,climb:3.66,shimmy:2.8,wait:.17,pull:.54,tap:.28,soft:.38,hard:22.5,pipe:6.2};
+const hands27={reach:1.9,air:1.35,climb:4.85,shimmy:3.35,wait:.105,pull:.47,tap:.35,soft:.48,hard:27,pipe:7.6};
+const quick27=p=>!p.race&&!(typeof night!=='undefined'&&night),way27=p=>quick27(p)?hands27:hands26;
 let marks=[],visits=new Set(),townStart=0,townSaved=true;
 // The open wall on the square: centre, direction it faces, half its length, half its depth, height. dawn.js draws it.
 const wall15={x:-141,z:85.5,turn:1.107,half:5.4,deep:.17,tall:3.5};
@@ -135,16 +141,26 @@ function canHang11(w,u){
  const [x,z]=placeWall(w,u,1.09),y=roofY(w.h,x)-1.58;
  return !blockTown(x,z,y,1.93,.22,false,w.h)
 }
-function canPull11(w){
+function canPull11(w,from=P,n=12){
  const [X,Z]=placeWall(w,w.u,-.13),Y=roofY(w.h,X);
  let floor=townSurface(X,Z,Y+.04);
  if(!floor||floor.house!==w.h||blockTown(X,Z,Y,1.93,.28))return false;
- for(let j=0;j<12;j++){
-  let t=j/12,u=smooth(clamp((t-.42)/.58));
-  let y=mix(P.y,Y,smooth(clamp(t*1.36)))+.23*sin(PI*t);
-  if(blockTown(mix(P.x,X,u),mix(-P.s,Z,u),y,1.93,.22,false,w.h))return false
+ for(let j=0;j<n;j++){
+  let t=j/n,u=smooth(clamp((t-.42)/.58));
+  let y=mix(from.y,Y,smooth(clamp(t*1.36)))+.23*sin(PI*t);
+  if(blockTown(mix(from.x,X,u),mix(-from.s,Z,u),y,1.93,.22,false,w.h))return false
  }
  return true
+}
+/** The nearest place along the edge where the way up is free, or null. It never skips a place where the hands find no hold. */
+function exit27(w){
+ const open=[-1,1];
+ for(let k=1;k<=32&&open.length;k++)for(const dir of [...open]){
+  const u=w.u+dir*k*.075;
+  if(abs(u)>w.l-.55||!canHang11(w,u)){open.splice(open.indexOf(dir),1);continue}
+  const [x,z]=placeWall(w,u,1.09);if(canPull11({...w,u},{x,y:roofY(w.h,x)-1.58,s:-z},32))return u
+ }
+ return null
 }
 /** An awning between the figure and the edge of the roof. */
 function covered17(w,p){
@@ -155,9 +171,10 @@ function roofGrip(w){
  let p=P;w.u=clamp(w.u,-w.l+.55,w.l-.55);
  if(!canHang11(w,w.u))return false;
  if(covered17(w,p))return false;
- p.ledge=w;p.shimmy11=false;
- const [x,z]=placeWall(w,w.u,1.09);
- action('climb',max(.45,(roofY(w.h,x)-1.58-p.y)/3.66),x,roofY(w.h,x)-1.58,-z);
+ p.ledge=w;p.shimmy11=false;p.exit27=null;
+ // Around a balcony the way is longer, there it stays at the old pace.
+ const [x,z]=placeWall(w,w.u,1.09),pace=w.h.edge&&w.nz===1?hands26:way27(p);
+ action('climb',max(.45,(roofY(w.h,x)-1.58-p.y)/pace.climb),x,roofY(w.h,x)-1.58,-z);
  p.face=w.ang+PI;p.phase=0;return true
 }
 function stopGrip(jump){
@@ -171,6 +188,7 @@ function handleTownAction(i){
   brushStep(p);if(p.age>=p.dur){commitPaint();move('idle')}return
  }
  if(p.mode==='vault'){hopStep16(p);return}
+ if(p.mode==='salto'){saltoStep27(p);return}
  if(p.mode==='mantle'){mantleStep18(p);return}
  if(p.mode==='sit'){sitStep18(p,i);return}
  if(p.mode==='wire'){wireStep16(p,i);return}
@@ -192,17 +210,30 @@ function handleTownAction(i){
   p.phase+=H/.58;
   if(t>=1){p.mode='hang';move('hang');p.age=0}
  }else if(p.mode==='hang'){
-  let d=(i.x||0)*w.nz+(i.z||0)*w.nx;let next=clamp(w.u+clamp(d,-1,1)*2.8*H,-w.l+.55,w.l-.55);
+  const quick=quick27(p),way=way27(p);let d=(i.x||0)*w.nz+(i.z||0)*w.nx;
+  // A jump with the stick along the wall pushes off sideways. Straight up it still pulls onto the roof.
+  if(quick&&i.jump&&!i.gripHold&&!i.grip&&abs(d)>.64&&abs(away)<.24){
+   const k=Math.sign(d);stopGrip(true);p.vx=3.2*w.nx+6.3*k*w.nz;p.v=6.3*k*w.nx-3.2*w.nz;p.vy=7.9;p.wall=p.wallT=p.grab18=0;p.face=Math.atan2(p.vx,-p.v);events('jump');return
+  }
+  if(abs(d)>.22||!i.gripHold)p.exit27=null;
+  let next=clamp(w.u+clamp(d,-1,1)*way.shimmy*H,-w.l+.55,w.l-.55);
+  if(p.exit27!=null)next=w.u+clamp(p.exit27-w.u,-way.shimmy*H,way.shimmy*H);
   p.shimmy11=next!==w.u&&canHang11(w,next);
   if(p.shimmy11)w.u=next;
-  let [x,z]=placeWall(w,w.u,1.09);p.x=x;p.s=-z;p.y=roofY(w.h,x)-1.58;if(p.shimmy11)p.phase+=abs(d)*H/.63;
-  if(i.jump||i.act||i.grip||(away<-.33||i.gripHold)&&p.age>.17){
-   if(!canPull11(w)){say('Dach blockiert · Seitlich hangeln',.5);return}
-   let [X,Z]=placeWall(w,w.u,-.13);action('pull',.54,X,roofY(w.h,X),-Z)
+  let [x,z]=placeWall(w,w.u,1.09);p.x=x;p.s=-z;p.y=roofY(w.h,x)-1.58;if(p.shimmy11)p.phase+=(p.exit27!=null?1:abs(d))*H/.63;
+  if(i.jump||i.act||i.grip||(away<-.33||i.gripHold)&&p.age>way.wait){
+   if(p.exit27!=null&&p.shimmy11&&abs(w.u-p.exit27)>.001)return;
+   if(!canPull11(w,p,quick?32:12)){
+    // Held, the key looks for the next free place by itself, twice a second.
+    if(quick&&i.gripHold&&abs(d)<=.22&&p.ticks>=(p.look27||0)){
+     p.look27=p.ticks+60;p.exit27=exit27(w);if(p.exit27!=null){say('Freie Kante gefunden  ·  Weiter halten',.8);return}
+    }
+    say('Dach blockiert · Seitlich hangeln',.5);return}
+   let [X,Z]=placeWall(w,w.u,-.13);p.exit27=null;action('pull',way.pull,X,roofY(w.h,X),-Z)
   }
  }else if(p.mode==='pull'){
   p.x=mix(p.fx,p.tx,smooth(clamp((t-.42)/.58)));p.s=mix(p.fs,p.ts,smooth(clamp((t-.42)/.58)));p.y=mix(p.fy,p.ty,smooth(clamp(t*1.36)))+.23*sin(t*PI);
-  if(t===1){p.mode='';p.ground=true;p.coy=.1;p.land=.14;p.roof=true;if(p.race?.id===2)p.surface=townSurface(p.x,-p.s,p.y+.2)?.type??p.surface;move('land');visit('Dächer')}
+  if(t===1){p.mode='';p.ground=true;p.coy=.1;p.land=.14;p.roof=true;if(quick27(p))p.wall=p.wallT=p.grab18=0;if(quick27(p)||p.race?.id===2)p.surface=townSurface(p.x,-p.s,p.y+.2)?.type??p.surface;move('land');visit('Dächer')}
  }
 }
 /** So far below an edge the feet still get onto it: a hand's breadth, on crates, walls and benches as much as blockTown() leaves open. */
@@ -231,8 +262,9 @@ function exploreStep(i={}){
  let w=wallAt(p.x,-p.s,p.y),into=w?-x*w.nx+z*w.nz:0;
  if(typeof dealStep18==='function'&&dealStep18(p,i))return;
  if(act&&p.ground&&!p.race){openPaint();return}
+ if(i.salto&&!i.grip&&!jump&&!low&&typeof salto27==='function'&&salto27(p,x,z))return;
  p.wish16=jump?.5:max(0,(p.wish16||0)-H);if(jump)p.buffer=.13;
- if(!p.ground&&p.vy< -2&&low&&!i.softLow&&!p.wasLow10)p.cushion10=.38;
+ if(!p.ground&&p.vy< -2&&low&&!i.softLow&&!p.wasLow10)p.cushion10=way27(p).soft;
  const fresh=!!low&&!i.softLow&&!p.wasLow10;p.wasLow10=!!low&&!i.softLow;p.cushion10=max(0,(p.cushion10||0)-H);
  if(p.ground&&p.buffer&&sprint&&!low&&!p.race&&typeof vault16==='function'&&vault16(p,x,z))return;
  if(typeof gripStep18==='function'&&gripStep18(p,i,x,z))return;
@@ -296,7 +328,7 @@ function exploreStep(i={}){
   // Running up a roof or a steep bank, the slope can rise faster than a short jump. Then the feet are down again although the jump still climbs.
   // Without that they sink into the roof, and a hand's breadth deeper the wall no longer lets anybody out.
   const steep=s&&(s.type==='Dach'||lip16(s)<.2)&&p.y<s.y-.02;
-  if(s&&p.y<=s.y+.005&&(p.vy<=0||steep)&&oy>=s.y-lip16(s)){let impact=max(0,-p.vy);if(s.type==='Markise'&&(!p.race||p.race.id===2)){p.y=s.y;if(bounce17(p,impact,low&&!i.softLow,hold))return;impact=min(impact,3)}if(p.soft17){impact=max(0,impact-p.soft17);p.soft17=0}if(s.house&&p.launch!=null&&p.launch!==s.house.id)visit('Dachsprung');p.launch=null;const cloth=s.type==='Markise'&&(!p.race||p.race.id===2);p.lift17=false;p.eave17=null;p.ground=true;p.land=cloth?.05:.145;p.wallT=p.wall=0;p.vy=0;if(!cloth)events('land');if(p.cushion10&&impact>12&&impact<22.5){
+  if(s&&p.y<=s.y+.005&&(p.vy<=0||steep)&&oy>=s.y-lip16(s)){let impact=max(0,-p.vy);if(s.type==='Markise'&&(!p.race||p.race.id===2)){p.y=s.y;if(bounce17(p,impact,low&&!i.softLow,hold))return;impact=min(impact,3)}if(p.soft17){impact=max(0,impact-p.soft17);p.soft17=0}if(s.house&&p.launch!=null&&p.launch!==s.house.id)visit('Dachsprung');p.launch=null;const cloth=s.type==='Markise'&&(!p.race||p.race.id===2);p.lift17=false;p.eave17=null;p.ground=true;p.land=cloth?.05:.145;p.wallT=p.wall=0;p.vy=0;if(!cloth)events('land');if(p.cushion10&&impact>12&&impact<way27(p).hard){
   // Soft landing: hush covers the roll and the moment in which its speed fades.
   p.slide=.31;p.hush=.4;p.low=true;p.cushion10=0;p.cool=.55;
   if(typeof night!=='undefined'&&night)night.soft++;

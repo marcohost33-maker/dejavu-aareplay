@@ -56,7 +56,7 @@ function panorama(studio){
 let prefQuality='auto',dyn=1,mirror=false,padOpacity=1,remembered=true;
 const prefsKey='dv.aareplay.settings.8';
 function savePrefs(){
- try{localStorage.setItem(prefsKey,JSON.stringify({prefQuality,graphics,effects,lookSpeed,mobile,calm,sound,volume,predict,assist,allowDrag,mirror,padOpacity,followCam,twoSticks16:viewPad,buzz,bigUi,rate13,showRate13,steps13:learn13.mask,penFeel14:feel14.pen,handFeel14:feel14.hand,penTilt15:feel14.tilt,music}));remembered=true}catch{remembered=false}
+ try{localStorage.setItem(prefsKey,JSON.stringify({prefQuality,graphics,effects,lookSpeed,mobile,calm,sound,volume,predict,assist,allowDrag,mirror,padOpacity,followCam,twoSticks16:viewPad,buzz,bigUi,rate13,showRate13,steps13:learn13.mask,penFeel14:feel14.pen,handFeel14:feel14.hand,penTilt15:feel14.tilt,music,dash27}));remembered=true}catch{remembered=false}
 }
 function getPrefs(){
  try{
@@ -71,6 +71,7 @@ function getPrefs(){
   if([0,1,2].includes(a.penFeel14))feel14.pen=a.penFeel14;
   if([0,1].includes(a.handFeel14))feel14.hand=a.handFeel14;
   feel14.tilt=bool('penTilt15',true);
+  if(['salto','schritt'].includes(a.dash27))dash27=a.dash27;
   if([.65,1,1.45].includes(a.lookSpeed))lookSpeed=a.lookSpeed;
   if([1,.8,.6].includes(a.padOpacity))padOpacity=a.padOpacity;
   if([.5,1,1.6].includes(a.volume))volume=a.volume;

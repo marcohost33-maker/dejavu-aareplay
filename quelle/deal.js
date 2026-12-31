@@ -188,6 +188,7 @@ function reach18(){if(clock>hud18.at||clock<hud18.at-1){hud18.at=clock+.1;hud18.
 /** Names of the four keys above the right stick. */
 function dealHud18(){
  if($('touch').hidden&&!aim18&&!P.mode)return;
+ nameDash27();
  if(!free){
   // The roof race: spray lights up at a picture, the action key takes the ladder and the train.
   const s=P.s,go=s>25.5&&s<28&&abs(P.x)<1.3?'Leiter':s>136.6&&abs(P.x)<1.92?'Einstieg':'',n=names18(P);$('use').classList.toggle('ready13',!P.mode&&tagNear()>=0);

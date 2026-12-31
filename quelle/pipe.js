@@ -1,7 +1,7 @@
 // Downpipes. Every house has one: up faster than along the wall, down in one slide without a hard landing, and off to every side.
 // The figure decides at every moment. Yellow clamps mark what can be held, like on the cables.
 // off: axis of the pipe to the wall. body: the figure to the wall. neck: length of the bend below the gutter. near: how far beside it a hand still finds it.
-const pipe17={off:.17,body:.50,near:.75,neck:1.15,out:[.7,.55],up:6.2,down:3.1,slide:9,brake:20,end:2.6,edge:.62,over:.72};
+const pipe17={off:.17,body:.50,near:.75,neck:1.15,out:[.7,.55],down:3.1,slide:9,brake:20,end:2.6,edge:.62,over:.72};
 let pipes17=[];
 /** Where the figure hangs from the gutter: the same place as after an ordinary climb. */
 const headY17=q=>q.eave-1.58;
@@ -37,7 +37,7 @@ function takePipe17(p,q,from=0){
 function grabPipe17(p,w,into,low){
  if(p.race&&p.race.id!==2||p.block||low||!pipes17.length)return false;
  const q=reachPipe17(w,p);if(!q||!(p.buffer&&into>.25&&w.dist<1.57||!p.ground&&into>.45&&w.dist<.95))return false;
- takePipe17(p,q,p.ground?3.6:max(0,min(p.vy,pipe17.up)));return true
+ takePipe17(p,q,p.ground?3.6:max(0,min(p.vy,way27(p).pipe)));return true
 }
 /** The pipe that starts below the edge of the roof at this place. */
 const headPipe17=p=>!p.race&&p.ground&&p.surface==='Dach'?pipes17.find(q=>{const [x,z]=placeWall(q.w,q.w.u,-.1);return hypot(p.x-x,-p.s-z)<1.35&&abs(p.y-roofY(q.h,x))<1}):null;
@@ -70,7 +70,7 @@ function pipeStep17(p,i){
   const along=abs(i.z||0)>.5?Math.sign(i.z):0,out=along?3.1:6.1;
   Object.assign(p,{mode:'',pipe:null,block:.4,lock:.18,coy:0,buffer:0,vx:w.nx*out,v:along*6.4,vy:8.1});move('takeoff');events('jump');return
  }
- const rise=away<-.2||!!i.gripHold,want=i.low&&!i.softLow?-o.slide:rise?o.up*(i.gripHold?1:min(1,-away*1.2)):away>.35?-o.down:0,fast=want<-o.down?17:want?46:60;
+ const rise=away<-.2||!!i.gripHold,want=i.low&&!i.softLow?-o.slide:rise?way27(p).pipe*(i.gripHold?1:min(1,-away*1.2)):away>.35?-o.down:0,fast=want<-o.down?17:want?46:60;
  c.v+=clamp(want-c.v,-fast*H,fast*H);
  const top=headY17(q),old=p.y,at=y=>{const k=Math.exp(-p.age*13),[x,z]=placeWall(w,w.u,bodyD17(q,y));return [x+c.dx*k,z+c.dz*k]};
  // A slide brakes on the last two metres and ends as quietly as a step.

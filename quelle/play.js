@@ -47,7 +47,7 @@ function unlock(){try{if(sound){
  if(!audioCtx){if(navigator.audioSession)navigator.audioSession.type='ambient';audioCtx=new AudioContext()}
  audioCtx.resume().catch(()=>{})}}catch{}}
 const keys=new Set(),pressed=new Set(),fingers=new Map(),stick={x:0,z:0};let usingPad=false,padTalk13=false,drag=null,owner=null,padPrev=[],neutral=true;
-const mapped={Space:'jump',KeyE:'act',KeyQ:'dodge',KeyG:'do',KeyV:'grip',ShiftLeft:'sprint',ShiftRight:'sprint',KeyC:'low',KeyW:'w',KeyS:'s',KeyA:'a',KeyD:'d',ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d'};
+const mapped={Space:'jump',KeyE:'act',KeyQ:'dodge',KeyB:'salto',KeyG:'do',KeyV:'grip',ShiftLeft:'sprint',ShiftRight:'sprint',KeyC:'low',KeyW:'w',KeyS:'s',KeyA:'a',KeyD:'d',ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d'};
 function clear(){
  usingPad=false;ready20.clear();
  keys.clear();pressed.clear();slip16.clear();drag=null;sneakLock=false;releasePad(true);releasePad(false);fingers.clear();$('stick').firstChild.style.transform='';for(let id of ['leap','use','dash','down','do18','grip18','duck18'])$(id).classList.remove('on');if(P?.toss18)P.toss18=null;padPrev=[];neutral=true;acc=0;last=0;glide.at=null
@@ -221,10 +221,10 @@ function pull16(e){
 }
 setupPads();
 for(let [id,a] of Object.entries({leap:'jump',dash:'dodge',use:'act',down:'low',do18:'do',grip18:'grip',duck18:'low'})){
- let el=$(id);pointer(el,e=>{if(a==='do'&&[...fingers.values()].includes(a))return;fingers.set(e.pointerId,a);pressed.add(a);el.classList.add('on');hold16(e)},e=>pull16(e),e=>{slip16.delete(e.pointerId);if(drag?.id===e.pointerId)drag=null;if(!fingers.has(e.pointerId))return;fingers.delete(e.pointerId);el.classList.remove('on');
+ let el=$(id);pointer(el,e=>{if(a==='do'&&[...fingers.values()].includes(a))return;const k=a==='dodge'&&dashSalto27()?'salto':a;fingers.set(e.pointerId,k);pressed.add(k);el.classList.add('on');hold16(e)},e=>pull16(e),e=>{slip16.delete(e.pointerId);if(drag?.id===e.pointerId)drag=null;if(!fingers.has(e.pointerId))return;const k=fingers.get(e.pointerId);fingers.delete(e.pointerId);el.classList.remove('on');
  // A touch taken away by the system is no throw.
  if(a==='do'&&e.type!=='pointerup')P.toss18=null;
- if(![...fingers.values()].includes(a)&&e.type!=='pointerup'&&![...keys].some(c=>mapped[c]===a))pressed.delete(a)})
+ if(![...fingers.values()].includes(k)&&e.type!=='pointerup'&&![...keys].some(c=>mapped[c]===k))pressed.delete(k)})
 }
 pointer(canvas3,e=>{if(floatPad13(e))return;if(!drag&&viewOwner===null&&(allowDrag||e.pointerType==='mouse'||mode==='studio'))drag={id:e.pointerId,x:e.clientX,y:e.clientY}},turnView16,e=>{if(drag?.id===e.pointerId)drag=null});
 // The model name is shared by identical controllers. Keep the active slot even if an earlier one reconnects.
@@ -271,7 +271,7 @@ function padInput(dt){
   if(b.some(Boolean)||ax.some(Boolean))usingPad=padTalk13=true;
   if(lessons){for(let [n,a] of [[0,'jump'],[2,'act'],[1,'low']])if(edge(n))answerLesson(a);padPrev=b;return {}}
   if(demo&&(ax.some(Boolean)||edge(0)||edge(2)||edge(4)||edge(1)))takeOver();
-  for(let [n,a] of [[0,'jump'],[2,'act'],[4,'dodge'],[6,'grip'],[12,'do'],[13,'do'],[14,'do'],[15,'do']])if(edge(n))pressed.add(a);
+  for(let [n,a] of [[0,'jump'],[2,'act'],[4,'dodge'],[6,'grip'],[10,'salto'],[12,'do'],[13,'do'],[14,'do'],[15,'do']])if(edge(n))pressed.add(a);
   if(edge(5)&&!demo){openSketch('pen');return {}}if(edge(3)&&!demo&&!writing&&!night){if(free)returnSafe();else{respawn();yaw=0}}if(edge(11)&&!align9())yaw=free?turn13(PI-P.face):0;
   padLook16=!!(ax[2]||ax[3]);if(viewOwner===null&&!writing){yaw+=dt*(ax[2]||0)*2.57*lookSpeed;yaw=Math.atan2(sin(yaw),cos(yaw));pitch=clamp(pitch+dt*(ax[3]||0)*1.8*lookSpeed,.085,.93)}
  }else if(mode==='probe'&&check15.part===2){
@@ -288,9 +288,9 @@ function padInput(dt){
 }
 function sample(pad){
  let down=k=>[...keys].some(c=>mapped[c]===k)||[...fingers.values()].includes(k);
- let drive=stickDrive(),autoLow=!P.mode&&(drive.quiet||sneakLock)&&!pressed.has('jump');
+ let drive=stickDrive(),autoLow=!P.mode&&(drive.quiet||sneakLock)&&!pressed.has('jump')&&!pressed.has('salto');
  let x=Number(down('d'))-Number(down('a')) +drive.x+(pad.x||0),z=Number(down('w'))-Number(down('s')) +drive.z+(pad.z||0);
- let r={x:x*cos(yaw)+z*sin(yaw),z:z*cos(yaw)-x*sin(yaw),jump:pressed.has('jump'),hold:down('jump')||pad.hold,softLow:autoLow&&!pad.low&&!down('low')&&!pressed.has('low'),low:autoLow||down('low')||pressed.has('low')||pad.low,sprint:!autoLow&&(drive.fast||down('sprint')||pad.sprint),act:pressed.has('act'),dodge:pressed.has('dodge'),do:pressed.has('do'),doHold:down('do')||!!pad.do,grip:pressed.has('grip'),gripHold:down('grip')||!!pad.grip};
+ let r={x:x*cos(yaw)+z*sin(yaw),z:z*cos(yaw)-x*sin(yaw),jump:pressed.has('jump'),hold:down('jump')||pad.hold,softLow:autoLow&&!pad.low&&!down('low')&&!pressed.has('low'),low:autoLow||down('low')||pressed.has('low')||pad.low,sprint:!autoLow&&(drive.fast||down('sprint')||pad.sprint),act:pressed.has('act'),dodge:pressed.has('dodge'),salto:pressed.has('salto'),do:pressed.has('do'),doHold:down('do')||!!pad.do,grip:pressed.has('grip'),gripHold:down('grip')||!!pad.grip};
  // On the roof race one key does everything one can do there: paint, climb the ladder, board the train.
  if(!free&&(r.do||r.grip&&(P.mode==='hang'||tagNear()<0)))r.act=true;
  pressed.clear();return r
@@ -372,7 +372,7 @@ function draw(dt=0){
   // Spraying a field of the open wall: the simulation only knows that the figure stands there.
   const work=night&&working15(P);if(work)k='spray';
   let phase=work?night.ticks*H/1.5:writing?writing.t:['idle','hide'].includes(k)?P.t/clips[k][1]:P.mode==='ink'&&k!=='run'?sprayPhase():P.phase;
-  actor.pose(k,phase,clamp(P.t/clips[k][1]),dt,k==='spray'&&P.mark?.site!=null?P.mark.dir:0);actor.root.position.set(P.x,P.y,-P.s);actor.root.rotation.y=heading15(actor,P,dt);carry15(actor,P,dt,writing||mode==='place'?null:sight15(P,dt));actor.footing12(P,dt,ground12);actor.grip11(P,dt);hopPose16(actor,P);swimPose16(actor,P);wirePose16(actor,P);pipePose17(actor,P);barPose17(actor,P);mantlePose18(actor,P);dealPose18(actor,P);wireView16(dt);
+  actor.pose(k,phase,clamp(P.t/clips[k][1]),dt,k==='spray'&&P.mark?.site!=null?P.mark.dir:0);actor.root.position.set(P.x,P.y,-P.s);actor.root.rotation.y=heading15(actor,P,dt);carry15(actor,P,dt,writing||mode==='place'?null:sight15(P,dt));actor.footing12(P,dt,ground12);actor.grip11(P,dt);hopPose16(actor,P);swimPose16(actor,P);wirePose16(actor,P);pipePose17(actor,P);barPose17(actor,P);mantlePose18(actor,P);dealPose18(actor,P);saltoPose27(actor,P);wireView16(dt);
   townCam(dt);view15(camera);animateGold13();if(writing||mode==='place')focusArt();else showFinal7(dt);raceHud();townHud();exact12(trailHud9);hud10();camera.updateProjectionMatrix();town.update(dt);drawWires16();drawPipes17();drawCloths17(dt);drawDeals18(dt);dealHud18();drawWater16(dt);paint13();return
  }
  let u=studio?(at/clips[k][1])%1:play?clamp(P.t/clips[k][1]):clock/2.4;

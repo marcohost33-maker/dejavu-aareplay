@@ -1,8 +1,7 @@
 // One key for the hands: walls, downpipes, bars, wires, crates, garden walls and the bank of the river. A tap takes hold,
 // holding goes on up as long as there is a way. Low lets go, as before. The way with the jump key stays exactly what it was.
-// wall: reach on the ground, as far as with a jump. air: reach in flight. tap: a press a little too early still counts.
-// low, high: height of an edge one can climb onto from standing. far: how far ahead it may lie.
-const grip18={wall:1.57,air:1.15,tap:.28,low:.34,high:2.15,far:1.2};
+// low, high: height of an edge one can climb onto from standing. far: how far ahead it may lie. The reach to a wall is in roam.js.
+const grip18={low:.34,high:2.15,far:1.2};
 /** An edge straight ahead that carries the figure, with room to stand on it: crates, walls, trunks, balconies. dx, dz: on the map. */
 function ledge18(p,dx,dz){
  const o=grip18,X=t=>p.x+dx*t,Z=t=>-p.s+dz*t;let old=p.y;
@@ -32,10 +31,10 @@ const overBar18=p=>bars17.find(b=>{const x=p.x-b.x0,z=-p.s-b.z0,u=x*b.ax+z*b.az,
 /** What the hands would take here: {way, w, l}, or null. x, z: the direction of the stick on the map, 0 without one. any: also what lies behind the figure. */
 function hands18(p,x=0,z=0,any=true){
  if(p.mode||p.low&&p.ground&&blockTown(p.x,-p.s,p.y,1.91,.23))return null;
- const o=grip18,n=hypot(x,z),aim=n>.3,dx=aim?x/n:sin(p.face),dz=aim?z/n:cos(p.face);
+ const o=way27(p),n=hypot(x,z),aim=n>.3,dx=aim?x/n:sin(p.face),dz=aim?z/n:cos(p.face);
  if(p.ground&&(!p.race||p.race.id===2)){if(underWire16(p))return {way:'seil'};if(overBar18(p))return {way:'stange'}}
- const w=wallAt(p.x,-p.s,p.y),ahead=w?-dx*w.nx-dz*w.nz:0;
- const wall=w&&w.dist<(p.ground?o.wall:o.air)&&ahead>(any?aim?-.35:-2:.45);
+ const w=wallAt(p.x,-p.s,p.y,max(1.65,o.reach)),ahead=w?-dx*w.nx-dz*w.nz:0;
+ const wall=w&&w.dist<(p.ground?o.reach:o.air)&&ahead>(any?aim?-.35:-2:.45);
  // A crate right in front of the figure comes before a wall beside it.
  const l=p.ground&&!p.race&&(!wall||ahead<.6)?ledge18(p,dx,dz):null;if(l)return {way:'kante',l};
  if(!wall)return null;
@@ -44,14 +43,14 @@ function hands18(p,x=0,z=0,any=true){
 }
 /** A tick with the key. True once the hands have taken something. x, z as in the simulation: z points up the map. */
 function gripStep18(p,i,x,z){
- p.grab18=i.grip?grip18.tap:max(0,(p.grab18||0)-H);
+ p.grab18=i.grip?way27(p).tap:max(0,(p.grab18||0)-H);
  const tap=p.grab18>0;if(!tap&&!i.gripHold||i.low&&!i.softLow||p.block)return false;
  // Held while running the key only takes what lies ahead, and looks for it a few times a second.
- if(!i.grip&&p.ticks%4)return false;
+ if(!i.grip&&p.ticks%(quick27(p)?2:4))return false;
  const h=hands18(p,x,-z,tap||!p.ground);if(!h)return false;
  p.grab18=0;
  if(h.way==='wand')return roofGrip(h.w);
- if(h.way==='rohr'){takePipe17(p,reachPipe17(h.w,p),p.ground?3.6:max(0,min(p.vy,pipe17.up)));return true}
+ if(h.way==='rohr'){takePipe17(p,reachPipe17(h.w,p),p.ground?3.6:max(0,min(p.vy,way27(p).pipe)));return true}
  if(h.way==='kante'){mantle18(p,h.l);return true}
  // Up to the bar or the wire above: they are caught in flight like after a jump.
  if(!tap)return false;
