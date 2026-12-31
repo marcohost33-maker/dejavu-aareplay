@@ -29,6 +29,19 @@ test('Zeitlauf und Nacht: Stuerze kosten denselben Anteil wie in R26 und beenden
   }, { vorspann });
 });
 
+test('Der Lebensbalken warnt, sobald nachts ein harter Sturz der letzte waere', () => {
+  rechne(MODULE, () => { for(let hp=1;hp<=160;hp++)assert.equal(hp<=life27.low,hurt27(hp,17,false)<=0,'bei '+hp) }, { vorspann });
+});
+
+test('Sturz in die Aare: im Zeitlauf 27 Leben wie in R26 und zurueck an den sicheren Ort, frei schwimmt man', () => {
+  rechne(MODULE, () => {
+    stadt();endRace=()=>{P.race=null};let ort=null;const boden=(x,z)=>[[0,0],[2,0],[-2,0],[0,2],[0,-2]].some(([a,b])=>townSurface(x+a,z+b,3));
+    for(let x=-60;x<40&&!ort;x++)for(let z=20;z<90&&!ort;z++)if(wet16(x,z)&&!boden(x,z))ort=[x,z];assert(ort,'kein Wasser gefunden');
+    const g=townSurface(-104,11,5).y,nass=race=>{bag.hp=160;P={...blank(),x:ort[0],y:3,s:-ort[1],ground:false,k:'air',coy:0,wallT:0,safe:[-104,g,-11],race};const p=P;for(let n=0;P===p&&!P.mode&&n<900;n++)exploreStep({});return [bag.hp,P.mode,P!==p]};
+    assert.deepEqual([0,1].map(id=>nass({id,ticks:0,splits:[]})),[[133,'',true],[133,'',true]]);assert.deepEqual(nass(null),[160,'swim',false])
+  }, { vorspann });
+});
+
 test('Aufstehen mit 128, Burger, Bank und Rosa fuellen bis 160', () => {
   rechne(MODULE, () => {
     stadt();P={...blank(),wallT:0,safe:[-104,townSurface(-104,11,5).y,-11]};bag.hp=5;worte.length=0;hardFall(35);assert.equal(bag.hp,128);assert.match(worte.join(),/128 Leben/);

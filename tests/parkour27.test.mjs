@@ -70,6 +70,24 @@ test('Controller: linker Stick und Taste B der Tastatur drehen einen Salto, im Z
   } finally { await a.schliesse(); }
 });
 
+test('Uebungszeile: eine laufende Spraytour loescht sie nicht, ohne Uebung schweigt die Zeile auf der Tour, nachts warnt der Balken vor dem letzten Sturz', { timeout: 120_000 }, async () => {
+  const a = await oeffne(browser), s = a.seite;
+  try {
+    // Die Tour kommt aus dem Speicher, wie nach einem Neustart.
+    await s.evaluate(() => { goal9(0); }); await s.reload(); await s.waitForFunction(() => typeof world === 'object' && !!world); await s.evaluate(still);
+    const r = await s.evaluate(() => {
+      enterTown(0); const zeile = () => { exploreStep({}); townHud(); return [tour.active, $('hint').hidden, $('hint').textContent]; }, aus = {};
+      for (const [id] of starts27) { place27(id); aus[id] = [...zeile(), routeHint27(P)]; }
+      place27('square'); P.route27 = null; aus.ohne = zeile();
+      const balken = hp => { bag.hp = hp; townHud(); return $('vitals13').dataset.kind; }; night = { guards: [] }; aus.nacht = [56, 55].map(balken); night = null; return aus;
+    });
+    assert.deepEqual(r.square, [true, false, 'B drücken  ·  im Stand oder im Lauf', 'B drücken  ·  im Stand oder im Lauf']);
+    for (const id of ['wall', 'roof', 'gap']) { assert.deepEqual(r[id].slice(0, 2), [true, false], id); assert.ok(r[id][3].length > 5, id); assert.equal(r[id][2], r[id][3], id); }
+    assert.deepEqual(r.ohne, [true, true, '']); assert.deepEqual(r.nacht, ['', 'low']);
+    assert.deepEqual(a.probleme, []);
+  } finally { await a.schliesse(); }
+});
+
 for (const art of ['normal', 'weit', 'gross']) test('Blaetter Dachparkour und Training: Zurueck haftet am Rand, nichts rollt seitlich, Ziele ab 44 px, axe ohne Befund: ' + art, { timeout: 120_000 }, async () => {
   // gross: jede Schrift 30 % groesser. zoom taugt dafuer nicht, es vergroessert auch die Hoehe des Fensters.
   const a = await oeffne(browser, { breite: 320, hoehe: 568, touch: true }), s = a.seite, funde = [];

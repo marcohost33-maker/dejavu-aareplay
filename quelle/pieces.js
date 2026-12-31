@@ -38,8 +38,8 @@ function reveal(m,t,dir=1){
 }
 const sites=[[143,-1,'Kiosk 83'],[142,1,'Gelato'],[140,-1,'Atelier'],[137,1,'Bäckerei']];
 // 160 lives since R27. A file still counts hp up to 100, so older versions can read it, and hp160 beside it holds the exact number.
-// back: what one gets up with. low: from here on the bar warns.
-const life27={full:160,back:128,low:48};
+// back: what one gets up with. low: from here on the bar warns, at night one hard fall would be the last.
+const life27={full:160,back:128,low:55};
 const old27=hp=>max(1,Math.round(hp*100/life27.full)),new27=hp=>max(1,Math.round(hp*life27.full/100));
 const pack27=b=>({paint:b.paint,hp:old27(b.hp),boost:b.boost,hp160:b.hp});
 /** The exact number counts only if it fits the old one. Without it, or if they disagree, the old one decides. */
@@ -122,9 +122,10 @@ function supplyStep(p){
   if(msg){a.cool=22;events('star');say(msg,1.55);saveInk()}
  }
 }
-function hardFall(v){
+/** quick: read before a way back to a safe place, that already ends a trial. */
+function hardFall(v,quick=quick27(P)){
  if(P?.race?.id===2)return;
- const left=hurt27(bag.hp,v,quick27(P)),loss=bag.hp-left;if(!loss)return;
+ const left=hurt27(bag.hp,v,quick),loss=bag.hp-left;if(!loss)return;
  bag.hp=left;
  if(bag.hp<=0){bag.hp=life27.back;returnSafe();say('Wieder auf den Beinen  ·  '+life27.back+' Leben',2)}
  else say('Harte Landung  ·  −'+loss+' Leben  ·  Burger am Tor',2);

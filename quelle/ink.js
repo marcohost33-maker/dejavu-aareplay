@@ -294,7 +294,7 @@ function townHud(){
  const step=aim18&&aim18===target19()?'':!msg||early13()?learnLine13():'',way=routeHint27(P);if(way)msg=way;else if(step)msg=step;else if(!msg&&P.surface==='Dach')msg='Über den Dächern';else if(!msg&&P.time<8)msg=padTalk13?'Linker Stick laufen  ·  Rechter Stick Blick':mobile?(mirror?'Rechts Tempo  ·  Links Blick':'Links Tempo  ·  Rechts Blick'):'WASD laufen  ·  Ziehen zum Umsehen  ·  M Karte';
  $('hint').dataset.step=step&&!way?'1':'';const lit=step&&!way&&learn13.ok<=0?steps13[step13()][0]:'';if($('hud').dataset.learn!==lit)$('hud').dataset.learn=lit;
  const label=(id,s)=>{if($(id).textContent!==s)$(id).textContent=s};
- label('area',name);label('art','Farbe '+bag.paint+'/12');label('stars','');label('timer','');if(writing)msg=writing.approach?'Zur Fläche':'Tag-Stift  ·  '+Math.round(100*writing.t)+' %';if(tour.active&&!P.mode&&!w&&!gate&&!aim18&&!P.toss18)msg='';hint13(msg);$('hint').hidden=!msg;
+ label('area',name);label('art','Farbe '+bag.paint+'/12');label('stars','');label('timer','');if(writing)msg=writing.approach?'Zur Fläche':'Tag-Stift  ·  '+Math.round(100*writing.t)+' %';if(!way&&tour.active&&!P.mode&&!w&&!gate&&!aim18&&!P.toss18)msg='';hint13(msg);$('hint').hidden=!msg;
  $('use').classList.toggle('ready13',!!(gate||w)&&!P.mode);
  let near=supply.find(a=>!a.cool&&hypot(a.x-P.x,a.z-z)<1.36);
  // The frame rate comes last: when the line gets too long, only its end is cut.

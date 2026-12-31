@@ -345,7 +345,7 @@ function exploreStep(i={}){
  if(typeof grabBar17==='function'&&grabBar17(p,low&&!i.softLow))return;
  // Into the water. A time trial has no time for a swim.
  if(!s&&p.y<.4&&!p.race&&typeof dive16==='function'&&wet16(p.x,-p.s)){dive16(p);return}
- if(!s&&p.y<.4||p.y< -6){if(p.race?.id===2){p.race.missed=true;return}returnSafe();hardFall(14);return}
+ if(!s&&p.y<.4||p.y< -6){if(p.race?.id===2){p.race.missed=true;return}const quick=quick27(p);returnSafe();hardFall(14,quick);return}
  let v=hypot(p.x-ox,p.s-os)/H;
  move(!p.ground?p.wall?'wall':p.k==='kick'&&p.t<.32?'kick':p.vy>5.9?'takeoff':'air':p.slide?'slide':p.dash?'dodge':p.low?v>.23?'sneak':'hide':p.land?'land':beam?'balance':v>6?'run':v>.22?'walk':'idle');
  p.phase+=v*H/(p.k==='run'||p.k==='wall'?4.04:p.low?1.98:3.49)
