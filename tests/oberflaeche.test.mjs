@@ -739,10 +739,12 @@ test('Aktion und Klettern auf Tastatur und Controller, im Nachtlauf wirkt beides
       let b = []; window.pad = { connected: true, mapping: 'standard', axes: [0, 0, 0, 0], buttons: [] }; Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => [pad] }); const knopf = (...n) => { pad.buttons = Array.from({ length: 17 }, (_, i) => ({ pressed: n.includes(i), value: +n.includes(i) })); }; knopf(); bild(3);
       aus.kreuz = [12, 13, 14, 15].map(n => { vor(); tuer.wait = 0; P.notice = ''; knopf(); bild(2); knopf(n); bild(2); knopf(); bild(2); return P.notice.startsWith('Nr. 21'); }); wand(); bild(2); knopf(6); bild(200); aus.lt = P.mode || P.surface; knopf(); bild(2); wand(); bild(2); knopf(6); bild(1); knopf(); bild(260); aus.ltTipp = P.mode; P = blank(); vor(); aus.hilfe = $('hint').textContent;
       // Nachtlauf: Bild sprayen und Leiter nehmen.
-      change('home'); begin(); bild(2); knopf(); for (const [k, c] of [['do', 'KeyG'], ['act', 'KeyE']]) { P = blank(); const [s, y, a] = tags[0]; P.s = s; P.x = 1.7 * a; P.y = y; P.ground = true; bild(1); taste(c); taste(c, 'keyup'); bild(3); aus[k] = P.mode; } P = blank(); P.s = 27; P.x = 0; P.ground = true; P.y = floor(0, 27)?.[4] ?? 0; bild(1); taste('KeyV'); bild(3); taste('KeyV', 'keyup'); aus.leiter = P.mode; return aus;
+      change('home'); begin(); bild(2); knopf(); for (const [k, c] of [['do', 'KeyG'], ['act', 'KeyE']]) { P = blank(); const [s, y, a] = tags[0]; P.s = s; P.x = 1.7 * a; P.y = y; P.ground = true; bild(1); taste(c); taste(c, 'keyup'); bild(3); aus[k] = P.mode; } const leiter = (an, ab) => { P = blank(); P.s = 27; P.x = 0; P.ground = true; P.y = floor(0, 27)?.[4] ?? 0; bild(1); an(); bild(3); ab(); return P.mode; };
+      // LT auch hier: im freien Spiel greift seit R27 schon das Halten nach einem Bild, der Druck selbst zeigt sich nur an der Leiter.
+      aus.leiter = leiter(() => taste('KeyV'), () => taste('KeyV', 'keyup')); aus.leiterLt = leiter(() => knopf(6), () => knopf()); return aus;
     });
     assert.match(r.hint, /^V: hinauf {2}· {2}E: sprayen$/); assert.equal(r.v, 'Dach'); assert.equal(r.tippen, 'hang'); assert.match(r.g, /^Nr\. 21 {2}· /); assert.deepEqual(r.kreuz, [true, true, true, true]); assert.equal(r.lt, 'Dach'); assert.equal(r.ltTipp, 'hang'); assert.match(r.hilfe, /^Kreuz: an der Tür klingeln$/);
-    assert.equal(r.do, 'spray'); assert.equal(r.act, 'spray'); assert.equal(r.leiter, 'climb');
+    assert.equal(r.do, 'spray'); assert.equal(r.act, 'spray'); assert.equal(r.leiter, 'climb'); assert.equal(r.leiterLt, 'climb');
   });
 });
 
