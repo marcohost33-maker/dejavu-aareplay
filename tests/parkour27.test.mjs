@@ -10,13 +10,25 @@ before(async () => { browser = await starte(); });
 after(async () => { await browser?.close(); });
 const still = () => { paint13 = () => {}; draw = () => {}; sound = music = buzz = false; };
 
-test('Vom Menue zum Start: die Stadt entsteht auf dem Knopf, Abbrechen gilt, Tastatur und Zurueck fuehren wieder hin', { timeout: 120_000 }, async () => {
+test('Vom Menue zum Start: die Stadt entsteht auf dem Knopf, Abbrechen gilt, Tastatur und Zurueck fuehren wieder hin', { timeout: 120_000 }, async t => {
   const a = await oeffne(browser), s = a.seite;
   try {
     await s.evaluate(still); assert.match(await s.textContent('#practice'), /Dachparkour/);
     // Noch keine Stadt: starten und gleich wieder gehen. Danach darf niemand in die Stadt geworfen werden.
-    const ab = await s.evaluate(async () => { drop14(); town = null; $('practice').click(); $('go27wall').click(); const text = $('go27wall').textContent, zu = [...$('starts27').querySelectorAll('button')].every(b => b.disabled); await new Promise(r => setTimeout(r, 120)); [...$('sheet').querySelectorAll('.choices button')][0].click(); await new Promise(r => setTimeout(r, 900)); return [text, zu, mode, free]; });
-    assert.match(ab[0], /Stadt wird aufgebaut … 0 %/); assert.deepEqual(ab.slice(1), [true, 'home', false]);
+    // Der Aufbau geht bis zum Abbruch in kleinen Schritten, damit er auch auf einem schnellen Rechner noch laeuft. Geprueft wird erst, wenn die
+    // Stadt steht und der Start aufgegeben oder eingetreten ist: auf einem langsamen Rechner kaeme der falsche Eintritt sonst erst nach der Pruefung.
+    await s.evaluate(() => {
+      const eile = hurry14, stueck = slice14, a = window.ab27 = { ende: '', n: 0 }; let erst = true; drop14(); town = null;
+      hurry14 = (show, rein, raus, wo) => { if (!erst) return eile(show, rein, raus, wo); erst = false; eile(show, () => { a.ende = 'rein'; rein(); }, () => { a.ende = 'raus'; raus(); }, wo); };
+      slice14 = () => { stueck(1); return false; };
+      $('practice').click(); $('go27wall').click(); a.text = $('go27wall').textContent; a.zu = [...$('starts27').querySelectorAll('button')].every(b => b.disabled);
+      a.weg = () => { a.n = ahead14.n; a.fertig = !!(town || ahead14.town); slice14 = stueck; [...$('sheet').querySelectorAll('.choices button')][0].click(); a.seit = performance.now(); a.danach = mode; idle14(); };
+    });
+    await s.waitForFunction(() => !ab27.ende && / [1-9]\d? %/.test($('go27wall').textContent), null, { timeout: 60_000 }); await s.evaluate(() => ab27.weg());
+    await s.waitForFunction(() => ab27.ende && (town || ahead14?.town), null, { timeout: 60_000 });
+    const ab = await s.evaluate(() => ({ ...ab27, ms: Math.round(performance.now() - ab27.seit), alle: steps14, jetzt: [mode, free] })); t.diagnostic(`Abbruch nach ${ab.n} von ${ab.alle} Schritten, Stadt fertig nach weiteren ${ab.ms} ms`);
+    assert.match(ab.text, /Stadt wird aufgebaut … 0 %/); assert.equal(ab.zu, true); assert.ok(ab.n > 0 && ab.n < ab.alle && !ab.fertig, 'der Aufbau lief beim Abbruch nicht mehr'); assert.equal(ab.danach, 'home');
+    assert.deepEqual(ab.jetzt, ['home', false], 'nach dem Abbruch in die Stadt geworfen');
     await s.focus('#practice'); await s.keyboard.press('Enter'); assert.equal(await s.evaluate(() => document.activeElement.id), 'go27wall'); await s.keyboard.press('Enter');
     await s.waitForFunction(() => mode === 'game' && free, null, { timeout: 60_000 });
     assert.deepEqual(await s.evaluate(() => { townHud(); return [P.route27.id, $('hint').hidden, $('hint').textContent]; }), ['wall', false, 'V halten  ·  hinauf']);
