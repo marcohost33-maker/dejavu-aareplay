@@ -69,7 +69,7 @@ function mayWrite(key){try{return !outdated&&!locked.has(key)&&localStorage.getI
 function tellRescue(){if(!rescueNote)return false;say(rescueNote,5);rescueNote='';return true}
 function saveInk(){
  if(!mayWrite(book)){townSaved=false;return}
- try{localStorage.setItem(book,JSON.stringify({marks,print19,visits:[...visits],bag,drafts,cool:supply.map(a=>a.cool)}));townSaved=true}catch{townSaved=false}
+ try{localStorage.setItem(book,JSON.stringify({marks,print19,visits:[...visits],bag:pack27(bag),drafts,cool:supply.map(a=>a.cool)}));townSaved=true}catch{townSaved=false}
 }
 function loadInk(){
  const raw=rawSave(book);
@@ -97,7 +97,7 @@ function decode9(data){
   let marks=[],bag=null,visits=new Set(),drafts={},cool=Array(supply.length).fill(0);
   if(!Array.isArray(data?.marks))throw Error('Format');
   const valid=(n,min,max)=>Number.isFinite(n)&&n>=min&&n<=max;
-  if(valid(data.bag?.paint,0,12)&&Number.isInteger(data.bag.paint)&&valid(data.bag.hp,1,100)&&valid(data.bag.boost,0,10))bag={paint:data.bag.paint,hp:data.bag.hp,boost:data.bag.boost};
+  if(valid(data.bag?.paint,0,12)&&Number.isInteger(data.bag.paint)&&valid(data.bag.hp,1,100)&&valid(data.bag.boost,0,10))bag={paint:data.bag.paint,hp:read27(data.bag),boost:data.bag.boost};
   supply.forEach((a,i)=>{if(valid(data.cool?.[i],0,22))cool[i]=data.cool[i]});
   for(let i=0;i<sites.length;i++){
    let d=data.drafts?.[i];if(d&&[0,1].includes(d.pic)&&[1,-1].includes(d.dir)&&valid(d.progress,.001,.99999))drafts[i]={pic:d.pic,dir:d.dir,progress:d.progress}
@@ -289,12 +289,12 @@ function townMap(){
 function townHud(){
  let w=wallAt(P.x,-P.s,P.y,2.35),z=-P.s;
  let gate=nearSite(P.x,z,P.y);let name=gate?.name||districts.reduce((a,b)=>hypot(P.x-a[1],z-a[2])<hypot(P.x-b[1],z-b[2])?a:b)[0];
- let msg=P.mode==='ink'?(P.age<P.lead?'Zur Wand':Math.floor(coverage()*100)+' %  ·  Tief '+(P.mark.site!=null?'pausiert':'bricht ab')):P.mode==='hang'?'Seitwärts hangeln  ·  Vorwärts hoch':P.mode==='climb'?'Klettern  ·  Tief löst den Griff':P.mode==='wire'?key13('Sprung','Leertaste','A')+': abspringen  ·  '+key13('Tief','C','B')+': loslassen':P.mode==='pipe'||P.mode==='bar'?ways17(P):P.mode==='sit'||P.toss18?word18():P.mode==='swim'?'Ans Ufer schwimmen  ·  '+(mobile&&!padTalk13?'Stick ganz':key13('Stick ganz','Shift','RT'))+': kraulen':P.wall?'Nochmals springen  ·  Wandkick':startWire16(P)?underWire16(P)?key13('Sprung','Leertaste','A')+': Drahtseil greifen':'Drahtseil: unter dem gelben Rahmen springen':ways17(P)?ways17(P):gate?key13('Spray','E','X')+'  ·  '+(drafts[gate.site]?'Weitersprühen':'Originalgraffiti'):writing?'Tag zeichnen':aim18?word18():w?(reach18()?key13('Klettern','V','LT')+': hinauf  ·  ':w.dist>grip18.wall?'Näher an die Wand  ·  ':'')+key13('Spray','E','X')+': sprayen':'';
+ let msg=P.mode==='ink'?(P.age<P.lead?'Zur Wand':Math.floor(coverage()*100)+' %  ·  Tief '+(P.mark.site!=null?'pausiert':'bricht ab')):P.mode==='hang'?'Seitwärts hangeln  ·  Vorwärts hoch':P.mode==='climb'?'Klettern  ·  Tief löst den Griff':P.mode==='wire'?key13('Sprung','Leertaste','A')+': abspringen  ·  '+key13('Tief','C','B')+': loslassen':P.mode==='pipe'||P.mode==='bar'?ways17(P):P.mode==='sit'||P.toss18?word18():P.mode==='swim'?'Ans Ufer schwimmen  ·  '+(mobile&&!padTalk13?'Stick ganz':key13('Stick ganz','Shift','RT'))+': kraulen':P.wall?'Nochmals springen  ·  Wandkick':startWire16(P)?underWire16(P)?key13('Sprung','Leertaste','A')+': Drahtseil greifen':'Drahtseil: unter dem gelben Rahmen springen':ways17(P)?ways17(P):gate?key13('Spray','E','X')+'  ·  '+(drafts[gate.site]?'Weitersprühen':'Originalgraffiti'):writing?'Tag zeichnen':aim18?word18():w?(reach18()?key13('Klettern','V','LT')+': hinauf  ·  ':w.dist>way27(P).reach?'Näher an die Wand  ·  ':'')+key13('Spray','E','X')+': sprayen':'';
  // Walking and looking around come before everything. Then the place speaks, then the other steps, then small talk.
- const step=aim18&&aim18===target19()?'':!msg||early13()?learnLine13():'';if(step)msg=step;else if(!msg&&P.surface==='Dach')msg='Über den Dächern';else if(!msg&&P.time<8)msg=padTalk13?'Linker Stick laufen  ·  Rechter Stick Blick':mobile?(mirror?'Rechts Tempo  ·  Links Blick':'Links Tempo  ·  Rechts Blick'):'WASD laufen  ·  Ziehen zum Umsehen  ·  M Karte';
- $('hint').dataset.step=step?'1':'';const lit=step&&learn13.ok<=0?steps13[step13()][0]:'';if($('hud').dataset.learn!==lit)$('hud').dataset.learn=lit;
+ const step=aim18&&aim18===target19()?'':!msg||early13()?learnLine13():'',way=routeHint27(P);if(way)msg=way;else if(step)msg=step;else if(!msg&&P.surface==='Dach')msg='Über den Dächern';else if(!msg&&P.time<8)msg=padTalk13?'Linker Stick laufen  ·  Rechter Stick Blick':mobile?(mirror?'Rechts Tempo  ·  Links Blick':'Links Tempo  ·  Rechts Blick'):'WASD laufen  ·  Ziehen zum Umsehen  ·  M Karte';
+ $('hint').dataset.step=step&&!way?'1':'';const lit=step&&!way&&learn13.ok<=0?steps13[step13()][0]:'';if($('hud').dataset.learn!==lit)$('hud').dataset.learn=lit;
  const label=(id,s)=>{if($(id).textContent!==s)$(id).textContent=s};
- label('area',name);label('art','Farbe '+bag.paint+'/12');label('stars','');label('timer','');if(writing)msg=writing.approach?'Zur Fläche':'Tag-Stift  ·  '+Math.round(100*writing.t)+' %';if(tour.active&&!P.mode&&!w&&!gate&&!aim18&&!P.toss18)msg='';hint13(msg);$('hint').hidden=!msg;
+ label('area',name);label('art','Farbe '+bag.paint+'/12');label('stars','');label('timer','');if(writing)msg=writing.approach?'Zur Fläche':'Tag-Stift  ·  '+Math.round(100*writing.t)+' %';if(!way&&tour.active&&!P.mode&&!w&&!gate&&!aim18&&!P.toss18)msg='';hint13(msg);$('hint').hidden=!msg;
  $('use').classList.toggle('ready13',!!(gate||w)&&!P.mode);
  let near=supply.find(a=>!a.cool&&hypot(a.x-P.x,a.z-z)<1.36);
  // The frame rate comes last: when the line gets too long, only its end is cut.

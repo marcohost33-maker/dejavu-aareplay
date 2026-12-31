@@ -137,10 +137,10 @@ function sit18(p,s){
 }
 function sitStep18(p,i){
  const s=p.seat18,u=smooth(clamp(p.age/p.dur));p.x=mix(p.fx,p.tx,u);p.s=mix(p.fs,p.ts,u);p.y=mix(p.fy,p.ty-.46,u);p.face+=angle10(s.face-p.face)*.12;
- if(bag.hp<100&&(p.rest18+=9*H)>=1){p.rest18--;bag.hp++;if(bag.hp===100){events('star');saveInk()}}
+ if(bag.hp<life27.full&&(p.rest18+=15*H)>=1){p.rest18--;bag.hp++;if(bag.hp===life27.full){events('star');saveInk()}}
  if(p.age<.4||!(i.jump||i.do||i.grip||i.act||i.low&&!i.softLow||hypot(i.x||0,i.z||0)>.45))return;
  const x=s.ox,z=s.oz??s.z,g=townSurface(x,z,p.ty+.6);
- Object.assign(p,{mode:'',seat18:null,ground:true,coy:.1,x,s:-z,y:g?.y??p.y,vy:0,land:.06});if(bag.hp<100)saveInk();move('idle')
+ Object.assign(p,{mode:'',seat18:null,ground:true,coy:.1,x,s:-z,y:g?.y??p.y,vy:0,land:.06});if(bag.hp<life27.full)saveInk();move('idle')
 }
 /** What the arms do beside the walk: ring, switch, lift, greet, throw. */
 function hand18(p,way,x,y,z){p.hand18={way,x,y,z,t:0,dur:{klingel:.62,griff:.6,heben:.5,gruss:.8,wurf:.42}[way]||.5}}
@@ -188,6 +188,7 @@ function reach18(){if(clock>hud18.at||clock<hud18.at-1){hud18.at=clock+.1;hud18.
 /** Names of the four keys above the right stick. */
 function dealHud18(){
  if($('touch').hidden&&!aim18&&!P.mode)return;
+ nameDash27();
  if(!free){
   // The roof race: spray lights up at a picture, the action key takes the ladder and the train.
   const s=P.s,go=s>25.5&&s<28&&abs(P.x)<1.3?'Leiter':s>136.6&&abs(P.x)<1.92?'Einstieg':'',n=names18(P);$('use').classList.toggle('ready13',!P.mode&&tagNear()>=0);

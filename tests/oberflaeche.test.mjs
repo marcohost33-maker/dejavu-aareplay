@@ -592,8 +592,8 @@ test('Karte: scharf, antippbar, zeigt fehlende Dosen; Kompass fuehrt zur naechst
 test('Anzeige: Balken und Kette in der Stadt, nichts davon im Nachtlauf, Nachtpost mit Hintergrund', async () => {
   await mit({}, async seite => {
     await stadt(seite); const breit = id => seite.evaluate(i => $(i).getBoundingClientRect().width, id), voll = await breit('life13');
-    await seite.evaluate(() => { bag.hp = 50; bag.paint = 6; bild(1); link13(P, 'Rutschen', 15); link13(P, 'Hochzug', 40); bild(1); });
-    assert.ok(Math.abs(await breit('life13') / voll - .5) < .03); assert.equal(await seite.textContent('#lifeNum13'), '50'); assert.equal(await seite.textContent('#paintNum13'), '6');
+    await seite.evaluate(() => { bag.hp = 80; bag.paint = 6; bild(1); link13(P, 'Rutschen', 15); link13(P, 'Hochzug', 40); bild(1); });
+    assert.ok(Math.abs(await breit('life13') / voll - .5) < .03); assert.equal(await seite.textContent('#lifeNum13'), '80'); assert.equal(await seite.textContent('#paintNum13'), '6');
     assert.equal(await seite.isVisible('#flow13'), true); assert.deepEqual(await seite.evaluate(() => [$('flowNum13').textContent, $('flowName13').textContent]), ['×2', 'Hochzug']);
     await seite.evaluate(() => { change('home'); begin(); bild(2); }); assert.deepEqual([await seite.isVisible('#vitals13'), await seite.isVisible('#flow13'), await seite.isVisible('#way9')], [false, false, false]);
     assert.deepEqual(await seite.evaluate(() => [$('state').hidden, $('hud').className.includes('gold13'), $('use').classList.contains('ready13')]), [false, false, false], 'nichts aus der Stadt bleibt stehen'); assert.equal(await seite.isVisible('#state'), true);
@@ -697,7 +697,7 @@ test('Aktion mit dem Finger: reden, Angebot annehmen, essen, Zeitlauf, und jede 
     const tippe = async () => { await seite.locator('#do18').tap(); return seite.evaluate(() => { bild(3); return [$('do18').textContent, P.notice, mode]; }); };
     let r = await zu('leo'); assert.deepEqual([r.name, r.an, r.sicht, r.hint], ['Reden', true, true, 'Aktion: mit Leo reden']);
     let a = await tippe(); assert.equal(a[0], 'Zeigen'); assert.match(a[1], /^Leo {2}· {2}Da glänzt etwas: .+, \d+ m\.$/); const vorher = await seite.evaluate(() => { yaw = 0; const c = nextGold13(P.x, -P.s); return Math.atan2(c.x - P.x, -P.s - c.z); }); a = await tippe(); assert.equal(a[0], 'Reden'); assert.ok(Math.abs(await seite.evaluate(v => turn13(yaw - v), vorher)) < .2, 'Blick geht zur Dose');
-    await seite.evaluate(() => { bag.hp = 35; }); await zu('rosa'); a = await tippe(); assert.match(a[1], /Gipfeli.+\+65 Leben/); assert.equal(await seite.evaluate(() => bag.hp), 100); await seite.evaluate(() => { bag.hp = 50; }); a = await tippe(); assert.match(a[1], /nächste Blech/); assert.equal(await seite.evaluate(() => bag.hp), 50);
+    await seite.evaluate(() => { bag.hp = 35; }); await zu('rosa'); a = await tippe(); assert.match(a[1], /Gipfeli.+\+125 Leben/); assert.equal(await seite.evaluate(() => bag.hp), 160); await seite.evaluate(() => { bag.hp = 50; }); a = await tippe(); assert.match(a[1], /nächste Blech/); assert.equal(await seite.evaluate(() => bag.hp), 50);
     await zu('toni'); a = await tippe(); assert.match(a[1], /^Toni {2}· {2}\S/); await seite.evaluate(() => found16.forEach(v => visits.add(v))); a = await tippe(); assert.match(a[1], /alles gesehen/);
     await zu('nia'); a = await tippe(); assert.equal(a[0], 'Los'); a = await tippe(); assert.equal(a[2], 'mission'); await seite.evaluate(() => { change('game'); bild(2); });
     // Das Angebot verfaellt, wenn man weggeht.
@@ -739,10 +739,12 @@ test('Aktion und Klettern auf Tastatur und Controller, im Nachtlauf wirkt beides
       let b = []; window.pad = { connected: true, mapping: 'standard', axes: [0, 0, 0, 0], buttons: [] }; Object.defineProperty(navigator, 'getGamepads', { configurable: true, value: () => [pad] }); const knopf = (...n) => { pad.buttons = Array.from({ length: 17 }, (_, i) => ({ pressed: n.includes(i), value: +n.includes(i) })); }; knopf(); bild(3);
       aus.kreuz = [12, 13, 14, 15].map(n => { vor(); tuer.wait = 0; P.notice = ''; knopf(); bild(2); knopf(n); bild(2); knopf(); bild(2); return P.notice.startsWith('Nr. 21'); }); wand(); bild(2); knopf(6); bild(200); aus.lt = P.mode || P.surface; knopf(); bild(2); wand(); bild(2); knopf(6); bild(1); knopf(); bild(260); aus.ltTipp = P.mode; P = blank(); vor(); aus.hilfe = $('hint').textContent;
       // Nachtlauf: Bild sprayen und Leiter nehmen.
-      change('home'); begin(); bild(2); knopf(); for (const [k, c] of [['do', 'KeyG'], ['act', 'KeyE']]) { P = blank(); const [s, y, a] = tags[0]; P.s = s; P.x = 1.7 * a; P.y = y; P.ground = true; bild(1); taste(c); taste(c, 'keyup'); bild(3); aus[k] = P.mode; } P = blank(); P.s = 27; P.x = 0; P.ground = true; P.y = floor(0, 27)?.[4] ?? 0; bild(1); taste('KeyV'); bild(3); taste('KeyV', 'keyup'); aus.leiter = P.mode; return aus;
+      change('home'); begin(); bild(2); knopf(); for (const [k, c] of [['do', 'KeyG'], ['act', 'KeyE']]) { P = blank(); const [s, y, a] = tags[0]; P.s = s; P.x = 1.7 * a; P.y = y; P.ground = true; bild(1); taste(c); taste(c, 'keyup'); bild(3); aus[k] = P.mode; } const leiter = (an, ab) => { P = blank(); P.s = 27; P.x = 0; P.ground = true; P.y = floor(0, 27)?.[4] ?? 0; bild(1); an(); bild(3); ab(); return P.mode; };
+      // LT auch hier: im freien Spiel greift seit R27 schon das Halten nach einem Bild, der Druck selbst zeigt sich nur an der Leiter.
+      aus.leiter = leiter(() => taste('KeyV'), () => taste('KeyV', 'keyup')); aus.leiterLt = leiter(() => knopf(6), () => knopf()); return aus;
     });
     assert.match(r.hint, /^V: hinauf {2}· {2}E: sprayen$/); assert.equal(r.v, 'Dach'); assert.equal(r.tippen, 'hang'); assert.match(r.g, /^Nr\. 21 {2}· /); assert.deepEqual(r.kreuz, [true, true, true, true]); assert.equal(r.lt, 'Dach'); assert.equal(r.ltTipp, 'hang'); assert.match(r.hilfe, /^Kreuz: an der Tür klingeln$/);
-    assert.equal(r.do, 'spray'); assert.equal(r.act, 'spray'); assert.equal(r.leiter, 'climb');
+    assert.equal(r.do, 'spray'); assert.equal(r.act, 'spray'); assert.equal(r.leiter, 'climb'); assert.equal(r.leiterLt, 'climb');
   });
 });
 

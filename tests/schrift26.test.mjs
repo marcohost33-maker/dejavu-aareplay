@@ -30,7 +30,7 @@ for (const art of ['weit', 'gross']) test('Kein Fenster rollt seitlich, Zurueck 
         };
         const stadt = () => { if (!free) enterTown(10); if (mode !== 'game') change('game'); };
         const alle = { Pause: () => { stadt(); pause(); }, Stadtkarte: () => { stadt(); townMap(); }, 'Sechs Farben': () => { stadt(); sheet19(); }, Spraytour: () => { stadt(); openTour(); }, Spielstand: () => { stadt(); pause(); backup9(); }, Inselschwung: () => { stadt(); brief21(); }, Einzeluebungen: () => { stadt(); choose22(); },
-          'Pause im Zeitlauf': () => { stadt(); startRace(0); pause(); }, 'Pause im Inselschwung': () => { stadt(); start21('guide', 2); pause(); }, Auftraege: () => { change('home'); briefing10(); }, Training: () => { change('home'); training(); }, Info: () => { change('home'); $('info').click(); }, Ziel: () => { begin(); bild(3); finish(); change; } };
+          'Pause im Zeitlauf': () => { stadt(); startRace(0); pause(); }, 'Pause im Inselschwung': () => { stadt(); start21('guide', 2); pause(); }, Auftraege: () => { change('home'); briefing10(); }, Training: () => { change('home'); training(); }, Dachparkour: () => { change('home'); park27(); }, 'Dachparkour aus der Pause': () => { stadt(); pause(); park27(true); }, Info: () => { change('home'); $('info').click(); }, Ziel: () => { begin(); bild(3); finish(); change; } };
         for (const [n, f] of Object.entries(alle)) { f(); pruefe(n); }
         change('home'); help(false); [...$('prefNav').children].forEach((b, i) => { b.click(); pruefe('Optionen ' + (i + 1)); }); change('home');
         return { aus, zahl };

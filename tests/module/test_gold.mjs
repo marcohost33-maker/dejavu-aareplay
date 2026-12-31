@@ -67,7 +67,7 @@ test('Flow: nur Abwechslung zaehlt, die Frist laeuft am Boden, Lohn kommt in Stu
     link13(P, 'Wandkick', 50); link13(P, 'Wandkick', 50); assert.equal(f.n, 1, 'dasselbe Manoever zaehlt einmal');
     link13(P, 'Rutschen', 15); assert.deepEqual([f.n, f.points, bag.paint], [2, 80, 4]); link13(P, 'Wandkick', 50); assert.equal(f.n, 2, 'zwei Tasten im Wechsel fuettern die Kette nicht');
     link13(P, 'Hochzug', 40); assert.deepEqual([f.n, f.points, bag.paint], [3, 200, 6]);
-    link13(P, 'Balance', 25); link13(P, 'Flanke', 30); assert.deepEqual([f.n, bag.hp], [5, 65]);
+    link13(P, 'Balance', 25); link13(P, 'Flanke', 30); assert.deepEqual([f.n, bag.hp], [5, 70]);
     link13(P, 'Hangeln', 20); link13(P, 'Wandlauf', 40); assert.deepEqual([f.n, bag.boost], [7, 6]);
     const punkte = f.points; P.ground = false; P.vy = 0; P.y += 30; f.ground = false; const t = f.t; exploreStep({}); exploreStep({}); assert.equal(f.t, t, 'in der Luft steht die Frist');
     setze(8, 60); P.flow = f; f.ground = true; f.hp = bag.hp;

@@ -47,7 +47,7 @@ function unlock(){try{if(sound){
  if(!audioCtx){if(navigator.audioSession)navigator.audioSession.type='ambient';audioCtx=new AudioContext()}
  audioCtx.resume().catch(()=>{})}}catch{}}
 const keys=new Set(),pressed=new Set(),fingers=new Map(),stick={x:0,z:0};let usingPad=false,padTalk13=false,drag=null,owner=null,padPrev=[],neutral=true;
-const mapped={Space:'jump',KeyE:'act',KeyQ:'dodge',KeyG:'do',KeyV:'grip',ShiftLeft:'sprint',ShiftRight:'sprint',KeyC:'low',KeyW:'w',KeyS:'s',KeyA:'a',KeyD:'d',ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d'};
+const mapped={Space:'jump',KeyE:'act',KeyQ:'dodge',KeyB:'salto',KeyG:'do',KeyV:'grip',ShiftLeft:'sprint',ShiftRight:'sprint',KeyC:'low',KeyW:'w',KeyS:'s',KeyA:'a',KeyD:'d',ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d'};
 function clear(){
  usingPad=false;ready20.clear();
  keys.clear();pressed.clear();slip16.clear();drag=null;sneakLock=false;releasePad(true);releasePad(false);fingers.clear();$('stick').firstChild.style.transform='';for(let id of ['leap','use','dash','down','do18','grip18','duck18'])$(id).classList.remove('on');if(P?.toss18)P.toss18=null;padPrev=[];neutral=true;acc=0;last=0;glide.at=null
@@ -118,16 +118,19 @@ function help(from){
   pick('camRate','Blicktempo','',[['0.65','Sanft'],['1','Normal'],['1.45','Schnell']])+
   toggle('op3','Ziehen im Bild dreht den Blick','',allowDrag)+
   toggle('op2','Touchsteuerung','',mobile)+toggle('viewPad13','Zwei Sticks','Links laufen, rechts umsehen. Ziehen im Bild geht zusätzlich',viewPad)+
+  toggle('dash27box','Taste neben dem Sprung: Salto','Aus: Seitenschritt. Im Zeitlauf und nachts immer Seitenschritt',dash27==='salto')+
   toggle('op5','Links und rechts tauschen','',mirror)+pick('opacity','Deckkraft der Tasten','',[['1','100 %'],['0.8','80 %'],['0.6','60 %']])+
   toggle('tilt15','Stift neigen','Flach gehaltener Stift malt im Atelier breiter',feel14.tilt)+(canBuzz?toggle('buzz13box','Vibration','',buzz):'')+'</div><div hidden>'+
   toggle('op6','Ton','',sound)+pick('loud','Lautstärke','',Object.entries(volumes12).sort((a,b)=>a[0]-b[0]))+toggle('tune14','Musik','Ruhig im Stehen, voller beim Laufen und im Flow',music)+
   toggle('learnBox13','Erste Schritte','Zeigt die Grundgriffe, bis du sie einmal gemacht hast',learn13.mask!==allSteps13)+
   toggle('op0','Landepunkt im Sprung','Ring zeigt die erwartete Landung im Nachtlauf',predict)+toggle('op1','Balancierhilfe','Hält dich auf schmalen Stegen',assist)+
   '</div><div hidden><h2>Tasten</h2>'+
-  [['Laufen','WASD / Pfeile · linker Stick'],['Blick','Maus ziehen · rechter Stick'],['Kamera ausrichten','F · rechter Stick drücken · nochmals: zum Pfeil'],['Sprint','Shift · RT · Aussenring'],['Sprung, Wandkick','Leertaste · A'],['Sprühen, Leiter, Zug','E · X'],['Aktion','G · Steuerkreuz'],['Klettern, Halten','V · LT'],['Schleichen, Rutschen','C · B'],['Seitenschritt','Q · LB'],['Tag-Stift','T · RB'],['Karte','M'],['Sicherer Ort','R · Y'],['Pause','Esc / P · Start']].map(line).join('')+
+  [['Laufen','WASD / Pfeile · linker Stick'],['Blick','Maus ziehen · rechter Stick'],['Kamera ausrichten','F · rechter Stick drücken · nochmals: zum Pfeil'],['Sprint','Shift · RT · Aussenring'],['Sprung, Wandkick','Leertaste · A'],['Sprühen, Leiter, Zug','E · X'],['Aktion','G · Steuerkreuz'],['Klettern, Halten','V · LT'],['Schleichen, Rutschen','C · B'],['Seitenschritt','Q · LB'],['Salto','B · linken Stick drücken'],['Tag-Stift','T · RB'],['Karte','M'],['Sicherer Ort','R · Y'],['Pause','Esc / P · Start']].map(line).join('')+
   '<h2>Touch</h2><p>Zwei Sticks: links laufen, rechts umsehen. Leg den Daumen irgendwo auf die Laufseite, der Stick kommt zu dir. Wenig Weg schleicht, mehr Weg geht, ganz aussen sprintet. Den Blick drehst du auch, indem du im Bild ziehst oder von einer Taste wegrutschst.</p><p>Über dem rechten Stick liegen vier Tasten wie auf einem Würfel: Spray und Aktion, darunter Klettern und Bücken. Jede nennt, was sie gerade tut, und leuchtet, wenn etwas in Reichweite ist.</p>'+
   '<h2>Aktion</h2><p>Sprich mit den Leuten in der Stadt. Drückst du gleich nochmals, nimmst du ihr Angebot an. Klingle an Haustüren, schalte Laternen aus und ein und erhol dich auf Bänken.</p><p>Ist nichts in Reichweite, wirfst du eine leere Dose. Halten und wegrutschen zielt, loslassen wirft. Liegende Dosen hebst du wieder auf. Nachts lockt der Lärm die Streifen an, auch die Klingel, und ohne Laterne bleibt mehr Schatten.</p>'+
-  '<h2>Klettern und Halten</h2><p>Tippen greift, was vor dir liegt: Hauswand, Regenrohr, Mauer, Kiste, Stange oder Drahtseil. Halten steigt bis ganz hinauf. Aus der Aare ziehst du dich damit ans Ufer. Bücken lässt los. Mit Sprung geht alles wie bisher.</p>'+
+  '<h2>Klettern und Halten</h2><p>Tippen greift, was vor dir liegt: Hauswand, Regenrohr, Mauer, Kiste, Stange oder Drahtseil. Halten steigt bis ganz hinauf. Aus der Aare ziehst du dich damit ans Ufer. Bücken lässt los. Mit Sprung geht alles wie bisher. Steht am Dachrand etwas im Weg, führt dich Klettern daneben hinauf. Vorwärts drücken klettert immer gerade.</p>'+
+  '<h2>Salto</h2><p>Im Stand drehst du dich rückwärts, im Lauf in die Richtung des Sticks, auch zur Seite. Fehlt der Platz zum Landen, bleibst du stehen. Auf Touch liegt der Salto neben dem Sprung, unter Steuerung wechselst du zum Seitenschritt.</p>'+
+  '<h2>Leben</h2><p>Du hast 160 Leben. Bis vier Meter fällst du ohne Schaden, darüber kostet ein Sturz höchstens 12. Drückst du kurz vor dem Boden Tief, landest du bis 14 Meter Höhe ohne Schaden. In Zeitläufen und nachts zählen die strengeren Regeln von früher, auch beim Klettern.</p>'+
   '<h2>Flow</h2><p>Reihe verschiedene Manöver aneinander, zum Beispiel Rutschen, Weitsprung, Hochzug und Dachsprung. Ein Manöver zählt erst wieder, wenn drei andere dazwischen lagen. Am Boden bleiben dir 4,5 Sekunden bis zum nächsten. Drei in Folge bringen Farbe, fünf Leben, sieben Energy.</p>'+
   '<h2>Goldene Dosen</h2><p>Zwölf goldene Dosen liegen auf Dächern, Stapeln und Inseln. Ohne Tour zeigt der Kompass zur nächsten. Mit allen zwölf füllt sich deine Farbe von selbst.</p>'+
   '<h2>Unterwegs</h2><p>Leise hält dich geduckt. Tief lässt dich beim Sprint rutschen. Ein Sprung im Sprint trägt dich mit vollem Tempo über Mauern, Stämme und Kisten.</p><p>Halte den Sprung für mehr Höhe. Spring vorwärts zur Fassade, um zu klettern. Seitlich hangeln, vorwärts hochziehen oder mit Tief loslassen. Für einen Wandkick parallel zur Wand sprinten, abspringen und nochmals springen.</p><p>Von den gelben Rahmen führen vier Drahtseile über Gassen und Aare. Spring darunter hoch, um zu greifen. Nochmals Sprung springt ab, Tief lässt los.</p><p>An jedem Haus läuft ein Regenrohr mit gelben Schellen zum Dach. Spring dagegen, halte vorwärts, und du bist schneller oben als an der Wand. Tief rutscht hinunter, Sprung stösst dich ab. Vom Dach aus steigst du mit Tief über das Rohr.</p><p>Zwischen den Dächern der Aaregasse und auf dem Sportplatz hängen Schwungstangen. Spring hinein, halte die Richtung und lass vorn oben mit Sprung los. Markisen fangen jeden Sturz auf und werfen dich zurück. Halte den Sprung für mehr Höhe, mit Tief bleibst du liegen.</p><p>In der Aare schwimmst du. Die Strömung nimmt dich mit, mit ganz ausgelenktem Stick kraulst du. Schwimm gegen das Ufer, um auszusteigen. Im Zeitlauf gilt das Wasser weiterhin als Sturz.</p><p>Karte oder M öffnet die Schnellreise. In der Spraytour zeigt der Pfeil den nächsten Abzweig. F oder ein Tipp auf die Anzeige richtet die Kamera aus. Spielstände lassen sich in der Freilaufpause als Datei sichern. Dort startest du auch zwei Zeitläufe. Im Lauf zählen Spielsekunden ab der ersten Bewegung. Die Uhr stoppt in der Pause. Energy ist dabei aus.</p><h2>Farbe &amp; Atelier</h2><p>Spray oder E öffnet die Motive. Tief unterbricht am Rolltor. Pink füllt Farbe, Burger heilen, Energy verstärkt Lauf und Sprung für 10 Sekunden. Nachschub kommt nach 22 Spielsekunden.</p><p>Stift oder T öffnet das Skizzenbuch. Projekte enthält ein Beispiel mit vier Ebenen. Bei einem erreichbaren eigenen Tag erscheint dort „Tag bearbeiten“. Mit „Als Kopie“ bleibt das Original stehen. Auf dem Blatt zeichnen auch Pfeile und Leertaste. In Auswahl greift „Alle“ die ganze aktive Ebene. Umschalt + Klick wählt mehrere Striche. Plus vergrössert das Blatt, Hand verschiebt den Ausschnitt.</p><h2>Nachtpost</h2><p>Sieht dich eine Streife zu lange, rennt sie dir nach. Sie ist schneller als dein Laufen und langsamer als dein Sprint, und sie klettert, springt und schwimmt nicht. Bleib ein paar Sekunden ausser Sicht, dann gibt sie auf. Erst wer gefasst wird, fängt am Kontrollpunkt neu an.</p><h2>Nachtlauf</h2><p>Drei Bilder bis zur Metro. Gelbe Kanten weisen den Weg, der Ring zeigt die erwartete Landung. Ein Sturz kostet zwei Sekunden.</p></div></div>',
@@ -140,13 +143,13 @@ function help(from){
   $(id).value=String(val);$(id).onchange=e=>{fn(e.target.value);apply()}
  }
  for(let [id,fn] of [['op0',v=>predict=v],['op1',v=>assist=v],['op2',v=>{mobile=v;fresh12()}],['op3',v=>allowDrag=v],['op4',v=>calm=v],['op5',v=>mirror=v],['op6',v=>{sound=v;if(v)unlock();else quiet12()}],
-  ['tune14',v=>{music=v;if(v)unlock()}],['big13',v=>bigUi=v],['rateBox13',v=>showRate13=v],['learnBox13',learnAgain13],['follow13box',v=>followCam=v],['viewPad13',v=>viewPad=v],['tilt15',v=>feel14.tilt=v],['buzz13box',v=>buzz=v]])if($(id))$(id).onchange=e=>{fn(e.target.checked);apply()};
+  ['tune14',v=>{music=v;if(v)unlock()}],['big13',v=>bigUi=v],['rateBox13',v=>showRate13=v],['learnBox13',learnAgain13],['follow13box',v=>followCam=v],['viewPad13',v=>viewPad=v],['tilt15',v=>feel14.tilt=v],['buzz13box',v=>buzz=v],['dash27box',v=>dash27=v?'salto':'schritt']])if($(id))$(id).onchange=e=>{fn(e.target.checked);apply()};
  $('probeGo13').onclick=deviceTest13;
  backendUI()
 }
 function training(){
  let path=0;
- dialog('training','Training','<div class="paths"><button id="fastLine">Kranbrücke</button><button id="roofs">Seitendächer</button></div><p id="instructions"></p><div class="grid"><button id="lesson" class="major">Mit Lernstopps</button><button id="autoRun">Lauf ansehen</button></div><p class="weiter">Bei jedem Lernstopp die eingeblendete Taste drücken oder antippen. Der Lauf führt dich bis zum nächsten Manöver. Mit „Übernehmen“ steuerst du frei.</p><h2>Frei üben</h2><div class="grid">'+stops.map(([s,y,n,d],i)=>'<button id="start'+i+'">0'+(i+1)+'　'+n+'<small>'+d+'</small></button>').join('')+'</div>',[['Zum Menü',()=>change('home')]]);
+ dialog('training','Training','<div class="paths"><button id="fastLine">Kranbrücke</button><button id="roofs">Seitendächer</button></div><p id="instructions"></p><div class="grid"><button id="lesson" class="major">Mit Lernstopps</button><button id="autoRun">Lauf ansehen</button></div><p class="weiter">Bei jedem Lernstopp die eingeblendete Taste drücken oder antippen. Der Lauf führt dich bis zum nächsten Manöver. Mit „Übernehmen“ steuerst du frei.</p><h2>Frei üben</h2><div class="grid">'+stops.map(([s,y,n,d],i)=>'<button id="start'+i+'">0'+(i+1)+'　'+n+'<small>'+d+'</small></button>').join('')+'</div>',[['Zurück',()=>park27()]]);
  const choose=n=>{path=n;$('fastLine').setAttribute('aria-pressed',n===0);$('roofs').setAttribute('aria-pressed',n===1);
  $('instructions').textContent=lessonsByRoute[n].length+' Lernstopps · '+(n?'Leiter, Insel und drei Sprünge rechts am Kran vorbei.':'Kantengriff, schmaler Steg, Wandkick und Stangenhang.')};
  $('fastLine').onclick=()=>choose(0);$('roofs').onclick=()=>choose(1);choose(pathIndex);
@@ -173,8 +176,8 @@ $('atlas').onclick=()=>{if(!writing)townMap()};
  $('badge').onclick=()=>{unlock();$('badge').disabled=true;setTimeout(()=>{try{if(mode==='home'){enterTown(10,true);draw(0);openTour()}}finally{$('badge').disabled=false}},32)};
  $('show').onclick=()=>{at=0;look=-.72;change('studio')};$('homeBtn').onclick=()=>change('home');$('prev').onclick=()=>turnClip(-1);$('next').onclick=()=>turnClip(1);
 $('turn').onclick=()=>{$('turn').classList.toggle('major',spin=!spin)};$('slow').onclick=()=>{$('slow').classList.toggle('major',half=!half)};
-$('pause').onclick=pause;$('practice').onclick=training;$('help').onclick=()=>help(false);
-function back(){if(mode==='probe')help(helpFromGame);else if(mode==='mission')change(night?'game':'home');else if(mode==='tour')change('game');else if(mode==='backup')townPause();else if(mode==='finish'&&free)change('game');else if(mode==='place')$('backArt').click();else if(mode==='sketch'){if(artBoard.inShelf)showSketch();else closeSketch()}else if(mode==='paint'||mode==='map')change('game');else if(mode==='game')pause();else if(mode==='pause')change('game');else if(mode==='help'&&helpFromGame)pause();else if(mode!=='home')change('home')}
+$('pause').onclick=pause;$('practice').onclick=()=>park27();$('help').onclick=()=>help(false);
+function back(){if(mode==='probe')help(helpFromGame);else if(mode==='training'&&free)townPause();else if(mode==='training'&&$('fastLine'))park27();else if(mode==='mission')change(night?'game':'home');else if(mode==='tour')change('game');else if(mode==='backup')townPause();else if(mode==='finish'&&free)change('game');else if(mode==='place')$('backArt').click();else if(mode==='sketch'){if(artBoard.inShelf)showSketch();else closeSketch()}else if(mode==='paint'||mode==='map')change('game');else if(mode==='game')pause();else if(mode==='pause')change('game');else if(mode==='help'&&helpFromGame)pause();else if(mode!=='home')change('home')}
 window.addEventListener('keydown',e=>{
  if(mode==='sketch'&&artBoard.inShelf&&e.code!=='Escape'&&e.code!=='Tab')return;
  if(((e.metaKey||e.ctrlKey)&&mode!=='sketch')||e.altKey)return;let c=e.code;
@@ -221,10 +224,10 @@ function pull16(e){
 }
 setupPads();
 for(let [id,a] of Object.entries({leap:'jump',dash:'dodge',use:'act',down:'low',do18:'do',grip18:'grip',duck18:'low'})){
- let el=$(id);pointer(el,e=>{if(a==='do'&&[...fingers.values()].includes(a))return;fingers.set(e.pointerId,a);pressed.add(a);el.classList.add('on');hold16(e)},e=>pull16(e),e=>{slip16.delete(e.pointerId);if(drag?.id===e.pointerId)drag=null;if(!fingers.has(e.pointerId))return;fingers.delete(e.pointerId);el.classList.remove('on');
+ let el=$(id);pointer(el,e=>{if(a==='do'&&[...fingers.values()].includes(a))return;const k=a==='dodge'&&dashSalto27()?'salto':a;fingers.set(e.pointerId,k);pressed.add(k);el.classList.add('on');hold16(e)},e=>pull16(e),e=>{slip16.delete(e.pointerId);if(drag?.id===e.pointerId)drag=null;if(!fingers.has(e.pointerId))return;const k=fingers.get(e.pointerId);fingers.delete(e.pointerId);el.classList.remove('on');
  // A touch taken away by the system is no throw.
  if(a==='do'&&e.type!=='pointerup')P.toss18=null;
- if(![...fingers.values()].includes(a)&&e.type!=='pointerup'&&![...keys].some(c=>mapped[c]===a))pressed.delete(a)})
+ if(![...fingers.values()].includes(k)&&e.type!=='pointerup'&&![...keys].some(c=>mapped[c]===k))pressed.delete(k)})
 }
 pointer(canvas3,e=>{if(floatPad13(e))return;if(!drag&&viewOwner===null&&(allowDrag||e.pointerType==='mouse'||mode==='studio'))drag={id:e.pointerId,x:e.clientX,y:e.clientY}},turnView16,e=>{if(drag?.id===e.pointerId)drag=null});
 // The model name is shared by identical controllers. Keep the active slot even if an earlier one reconnects.
@@ -271,7 +274,7 @@ function padInput(dt){
   if(b.some(Boolean)||ax.some(Boolean))usingPad=padTalk13=true;
   if(lessons){for(let [n,a] of [[0,'jump'],[2,'act'],[1,'low']])if(edge(n))answerLesson(a);padPrev=b;return {}}
   if(demo&&(ax.some(Boolean)||edge(0)||edge(2)||edge(4)||edge(1)))takeOver();
-  for(let [n,a] of [[0,'jump'],[2,'act'],[4,'dodge'],[6,'grip'],[12,'do'],[13,'do'],[14,'do'],[15,'do']])if(edge(n))pressed.add(a);
+  for(let [n,a] of [[0,'jump'],[2,'act'],[4,'dodge'],[6,'grip'],[10,'salto'],[12,'do'],[13,'do'],[14,'do'],[15,'do']])if(edge(n))pressed.add(a);
   if(edge(5)&&!demo){openSketch('pen');return {}}if(edge(3)&&!demo&&!writing&&!night){if(free)returnSafe();else{respawn();yaw=0}}if(edge(11)&&!align9())yaw=free?turn13(PI-P.face):0;
   padLook16=!!(ax[2]||ax[3]);if(viewOwner===null&&!writing){yaw+=dt*(ax[2]||0)*2.57*lookSpeed;yaw=Math.atan2(sin(yaw),cos(yaw));pitch=clamp(pitch+dt*(ax[3]||0)*1.8*lookSpeed,.085,.93)}
  }else if(mode==='probe'&&check15.part===2){
@@ -288,9 +291,9 @@ function padInput(dt){
 }
 function sample(pad){
  let down=k=>[...keys].some(c=>mapped[c]===k)||[...fingers.values()].includes(k);
- let drive=stickDrive(),autoLow=!P.mode&&(drive.quiet||sneakLock)&&!pressed.has('jump');
+ let drive=stickDrive(),autoLow=!P.mode&&(drive.quiet||sneakLock)&&!pressed.has('jump')&&!pressed.has('salto');
  let x=Number(down('d'))-Number(down('a')) +drive.x+(pad.x||0),z=Number(down('w'))-Number(down('s')) +drive.z+(pad.z||0);
- let r={x:x*cos(yaw)+z*sin(yaw),z:z*cos(yaw)-x*sin(yaw),jump:pressed.has('jump'),hold:down('jump')||pad.hold,softLow:autoLow&&!pad.low&&!down('low')&&!pressed.has('low'),low:autoLow||down('low')||pressed.has('low')||pad.low,sprint:!autoLow&&(drive.fast||down('sprint')||pad.sprint),act:pressed.has('act'),dodge:pressed.has('dodge'),do:pressed.has('do'),doHold:down('do')||!!pad.do,grip:pressed.has('grip'),gripHold:down('grip')||!!pad.grip};
+ let r={x:x*cos(yaw)+z*sin(yaw),z:z*cos(yaw)-x*sin(yaw),jump:pressed.has('jump'),hold:down('jump')||pad.hold,softLow:autoLow&&!pad.low&&!down('low')&&!pressed.has('low'),low:autoLow||down('low')||pressed.has('low')||pad.low,sprint:!autoLow&&(drive.fast||down('sprint')||pad.sprint),act:pressed.has('act'),dodge:pressed.has('dodge'),salto:pressed.has('salto'),do:pressed.has('do'),doHold:down('do')||!!pad.do,grip:pressed.has('grip'),gripHold:down('grip')||!!pad.grip};
  // On the roof race one key does everything one can do there: paint, climb the ladder, board the train.
  if(!free&&(r.do||r.grip&&(P.mode==='hang'||tagNear()<0)))r.act=true;
  pressed.clear();return r
@@ -372,7 +375,7 @@ function draw(dt=0){
   // Spraying a field of the open wall: the simulation only knows that the figure stands there.
   const work=night&&working15(P);if(work)k='spray';
   let phase=work?night.ticks*H/1.5:writing?writing.t:['idle','hide'].includes(k)?P.t/clips[k][1]:P.mode==='ink'&&k!=='run'?sprayPhase():P.phase;
-  actor.pose(k,phase,clamp(P.t/clips[k][1]),dt,k==='spray'&&P.mark?.site!=null?P.mark.dir:0);actor.root.position.set(P.x,P.y,-P.s);actor.root.rotation.y=heading15(actor,P,dt);carry15(actor,P,dt,writing||mode==='place'?null:sight15(P,dt));actor.footing12(P,dt,ground12);actor.grip11(P,dt);hopPose16(actor,P);swimPose16(actor,P);wirePose16(actor,P);pipePose17(actor,P);barPose17(actor,P);mantlePose18(actor,P);dealPose18(actor,P);wireView16(dt);
+  actor.pose(k,phase,clamp(P.t/clips[k][1]),dt,k==='spray'&&P.mark?.site!=null?P.mark.dir:0);actor.root.position.set(P.x,P.y,-P.s);actor.root.rotation.y=heading15(actor,P,dt);carry15(actor,P,dt,writing||mode==='place'?null:sight15(P,dt));actor.footing12(P,dt,ground12);actor.grip11(P,dt);hopPose16(actor,P);swimPose16(actor,P);wirePose16(actor,P);pipePose17(actor,P);barPose17(actor,P);mantlePose18(actor,P);dealPose18(actor,P);saltoPose27(actor,P);wireView16(dt);
   townCam(dt);view15(camera);animateGold13();if(writing||mode==='place')focusArt();else showFinal7(dt);raceHud();townHud();exact12(trailHud9);hud10();camera.updateProjectionMatrix();town.update(dt);drawWires16();drawPipes17();drawCloths17(dt);drawDeals18(dt);dealHud18();drawWater16(dt);paint13();return
  }
  let u=studio?(at/clips[k][1])%1:play?clamp(P.t/clips[k][1]):clock/2.4;

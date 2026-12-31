@@ -50,8 +50,8 @@ function climb14(a,p,dt=0){
  }
  m.u=here.u;m.go=mix(m.go,hang&&p.shimmy11?1:0,dt?1-Math.exp(-dt*(p.shimmy11?22:12)):1);
  const rise=p.ty-p.fy,rest=p.mode==='climb'?p.ty-p.y:0,way=p.mode==='climb'?p.y-p.fy:0;
- // q: from the wall to the edge of the roof. W: from the jump into the climb.
- let q=smooth(clamp((.62-rest)/.62)),W=p.mode==='climb'?smooth(clamp(max(way/.35,p.t/.1))):1;
+ // q: from the wall to the edge of the roof. W: from the jump into the climb. That takes the arms the same time, however fast the figure rises.
+ let q=smooth(clamp((.62-rest)/.62)),W=p.mode==='climb'?smooth(clamp(max(way/(.35*max(1,rise/p.dur/hands26.climb)),p.t/.1))):1;
  let climbs=rise>.7,lap=climbs?rise/max(1,Math.round(rise/wall14.stride)):1;
  // Hips close to the wall, but outside the edge of the roof before the head gets there.
  let near=p.mode==='climb'&&climbs?smooth(clamp(way/.5))*(1-smooth(clamp((1.38-rest)/.95)))*(1-porch14(w,p.y)):0;

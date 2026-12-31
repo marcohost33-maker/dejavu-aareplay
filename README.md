@@ -1,6 +1,6 @@
 <h1 align="center">DÉJÀ VU · Aareplay</h1>
 
-<p align="center"><b><a href="https://github.com/marcohost33-maker/dejavu-aareplay/blob/main/DEJA_VU_Aareplay_R26.html">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version R26 · Vorschau</p>
+<p align="center"><b><a href="https://github.com/marcohost33-maker/dejavu-aareplay/blob/main/DEJA_VU_Aareplay_R27.html">⬇ HTML herunterladen</a></b> &nbsp;·&nbsp; Version R27 · Vorschau</p>
 <p align="center"><sub>Eine Datei · läuft offline · ohne Konto · sendet keine Daten</sub></p>
 
 <p align="center"><img src="docs/titel.webp" alt="Hauptmenü: Déjà Vu mit blauer Cap und Sprühdose vor der nächtlichen Stadt am Fluss" width="860"></p>
@@ -45,6 +45,7 @@ Bei einem Versionswechsel sichere in der bisherigen Datei unter **Pause → Spie
 | 🔗 **Flow** | Reihe verschiedene Manöver aneinander: rutschen, über Mauern flanken, weit springen, hochziehen, am Drahtseil fahren, an der Stange schwingen, von Dach zu Dach. Drei in Folge bringen Farbe, fünf Leben, sieben Energy. |
 | ✏️ **Atelier** | Beginne leer oder mit einer von acht Vorlagen und zeichne eigene Tags mit vier Ebenen, Gruppen, Rückgängig und sechs Projektplätzen und setze sie im Spiel auf Wand, Dach oder Boden. |
 | ⏱️ **Drei Zeitläufe** | Uferlauf über den Steg, Giebelsprung über die Dächer und Inselschwung vom Kiosk zur Aareinsel. Nach jedem Tor siehst du, wie weit du vor oder hinter deinem besten Lauf liegst. |
+| 🤸 **Dachparkour** | Vier Starts in der Stadt: Fassade hinauf, weich vom Dach, Salto auf dem Platz und mit Anlauf von Dach zu Dach. Eine Zeile am Bildrand führt dich, bis es sitzt. |
 | 🧗 **Dachtraining und Nachtlauf** | Eine Strecke mit acht Abschnitten zum Üben, mit Lernstopps oder am Stück auf Zeit. |
 
 <p align="center"><img src="docs/naechte.webp" alt="Nachtpost: oben das halb fertige Wandbild, darunter fünf Nächte mit Sternen, die vierte ist gewählt, die fünfte noch zu" width="860"></p>
@@ -76,7 +77,7 @@ Bei einem Versionswechsel sichere in der bisherigen Datei unter **Pause → Spie
 1. *HTML herunterladen* öffnen und dort den Knopf *Download raw file* drücken.
 2. Die Datei mit einem aktuellen Browser öffnen. Es ist keine Installation nötig, nur JavaScript muss aktiv sein. Die Stadt entsteht im Hintergrund, während du im Menü bist.
    - Auf iPhone und iPad zeigt die Vorschau der Dateien-App kein JavaScript. Dort nimmst du am einfachsten die Webfassung von oben.
-3. Für den Einstieg **Nachtpost** oder **Stadt erkunden** wählen. In der Stadt zeigt dir eine Zeile am Bildrand einen Griff nach dem andern und verschwindet, sobald du ihn kannst. Wer lange üben will, nimmt **Training**. Beim nächsten Mal bringt dich **Weiterspielen** dorthin zurück, wo du aufgehört hast.
+3. Für den Einstieg **Nachtpost** oder **Stadt erkunden** wählen. In der Stadt zeigt dir eine Zeile am Bildrand einen Griff nach dem andern und verschwindet, sobald du ihn kannst. Wer lange üben will, nimmt **Dachparkour**, dort liegt auch das Training mit Lernstopps. Beim nächsten Mal bringt dich **Weiterspielen** dorthin zurück, wo du aufgehört hast.
 
 ## Steuerung
 
@@ -105,10 +106,13 @@ Bei einem Versionswechsel sichere in der bisherigen Datei unter **Pause → Spie
 | Rutschen, ducken | **C**, im Sprint rutschst du | *Bücken* oder *Tief* | **B** |
 | Sprühen | **E** | *Spray* | **X** |
 | Atelier öffnen | **T** | *Stift* | **RB** |
-| Seitenschritt | **Q** | *Schritt* | **LB** |
+| Salto | **B**, mit Richtung nach vorn oder zur Seite | *Salto* | linken Stick drücken |
+| Seitenschritt | **Q** | *Schritt*, im freien Spiel unter *Dachparkour* oder *Optionen* statt Salto wählbar | **LB** |
 | Stadtkarte | **M** | *Karte* | – |
 | Zur letzten sicheren Stelle (nicht in der Nachtpost) | **R** | über *Pause* | **Y** |
 | Pause | **Esc** oder **P** | Pausenknopf | **Start** |
+
+Du hast 160 Leben. Im freien Spiel ist ein Sturz bis vier Meter frei, darüber kostet er höchstens 12. In Zeitläufen und nachts gelten die strengeren Regeln und das ruhigere Klettern aus R26, damit Bestzeiten vergleichbar bleiben.
 
 Siehst du dich eine gute Sekunde lang nicht um, schwenkt die Kamera hinter dich. Auf Dächern und in Zeitläufen bleibt sie ruhig, damit du die Richtung hältst. Auf der Stadtkarte bringt dich ein Klick zu jedem Ort.
 
@@ -173,14 +177,14 @@ sha256sum --check SHA256SUMS.txt                                   # Linux, Git 
 ```
 
 ```powershell
-Get-FileHash DEJA_VU_Aareplay_R26.html -Algorithm SHA256          # Windows
+Get-FileHash DEJA_VU_Aareplay_R27.html -Algorithm SHA256          # Windows
 ```
 
 ## Aufbau des Repositorys
 
 | Ordner oder Datei | Inhalt |
 |---|---|
-| `DEJA_VU_Aareplay_R26.html` | das fertige Spiel |
+| `DEJA_VU_Aareplay_R27.html` | das fertige Spiel |
 | `quelle/` | Quelltext, Bilder und das Bauskript, das daraus bytegleich die Spieldatei erzeugt |
 | `app/` | Icons und Angaben für die installierbare Webfassung |
 | `tests/` | Rechentests, Härtungs-, Browser- und Oberflächentests zu Inselschwung, Sechs Farben, Kompass, Zwischenzeiten, Bild und Eingaben und eine Gegenprobe mit eingebauten Fehlern |

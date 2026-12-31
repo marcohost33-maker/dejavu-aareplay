@@ -13,14 +13,16 @@ const BUEHNE = { text: `
 
 test('Stangen: von Dach zu Dach im Lauf und im Sprint, in beide Richtungen, die Landung tut nicht weh', t => {
  t.diagnostic(JSON.stringify(rechne([...MIT, BUEHNE], () => {
-  const m=buehne(),aus={};let spaet=0;assert.equal(bars17.length,6);
+  // Seit R27 kostet ein Sturz im freien Spiel bis 14 m/s nichts. Darum zaehlt hier der Aufprall selbst: unter 12,2 m/s tut er auch im Zeitlauf nicht weh.
+  const m=buehne(),aus={},sturz=hardFall;let spaet=0,hart=0,max17=0;hardFall=(v,...r)=>{hart=max(hart,v);return sturz(v,...r)};
+  const heil=(r,wo)=>{assert.equal(r.hp,100,wo+' tut weh');assert(hart<12.2,wo+' prallt mit '+hart+' m/s auf');max17=max(max17,hart)};assert.equal(bars17.length,6);
   for(const [name,x,z,s,kante,ziel] of [['Kiosk-Wohnhaus',-118,84,1,91,144],['Wohnhaus-Kiosk',-118.2,107,-1,99.3,143],['Gelato-Kiosk',-119.5,60,1,65.9,143],['Kiosk-Gelato',-118.3,82,-1,74.6,142]])for(const v of [5.35,8.9]){
-   const gut=[];for(let q=0;q<=2.4;q+=.2){const r=flug(x,z,0,s,v,kante-s*q);if(r.griff){assert.equal(r.haus,ziel,name+' '+v+' ab '+q.toFixed(1)+' landet auf '+r.ort);assert.equal(r.hp,100,name+' '+v+' ab '+q.toFixed(1)+' tut weh');gut.push(+q.toFixed(1))}}
+   const gut=[];for(let q=0;q<=2.4;q+=.2){hart=0;const r=flug(x,z,0,s,v,kante-s*q);if(r.griff){assert.equal(r.haus,ziel,name+' '+v+' ab '+q.toFixed(1)+' landet auf '+r.ort);heil(r,name+' '+v+' ab '+q.toFixed(1));gut.push(+q.toFixed(1))}}
    // Auch wer spaeter loslaesst und hoeher fliegt, landet heil auf einem Dach.
-   for(const los of [.7,.95])for(const q of gut.slice(0,3)){const r=flug(x,z,0,s,v,kante-s*q,los);assert.equal(r.hp,100,name+' '+v+' bei '+los+' tut weh');assert.equal(r.ort,'Dach',name+' '+v+' bei '+los+' faellt daneben');spaet++}
+   for(const los of [.7,.95])for(const q of gut.slice(0,3)){hart=0;const r=flug(x,z,0,s,v,kante-s*q,los);heil(r,name+' '+v+' bei '+los);assert.equal(r.ort,'Dach',name+' '+v+' bei '+los+' faellt daneben');spaet++}
    aus[name+' '+v]=gut.length;assert(gut.length>=(v>6?3:2),name+' '+v+' Fenster nur '+gut)
   }
-  return {...aus,spaet}
+  assert(max17>0,'kein Aufprall gemessen');return {...aus,spaet,aufprall:+max17.toFixed(1)}
  }, VOR)));
 });
 
