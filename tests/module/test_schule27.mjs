@@ -13,7 +13,7 @@ const vorspann = "let mode='game',writing=null,mobile=false,calm=false,clock=0,p
 test('Die vier Starts stehen frei und die Hinweiszeile fuehrt allein bis zum Ziel', t => {
   const r = rechne(MODULE, () => { stadt(); return starts27.map(([id]) => { bag.hp = 160; const q = spot27(id); return [id, !!q, spiele(id)]; }); }, { vorspann });
   t.diagnostic(JSON.stringify(r));
-  for (const [id, frei, lauf] of r) { assert.ok(frei, id + ' verstellt'); assert.match(lauf.satz.at(-1), /^✓/, id + ' ohne Ziel: ' + JSON.stringify(lauf)); assert.equal(lauf.hp, 160, id + ' kostet Leben'); }
+  for (const [id, frei, lauf] of r) { assert.ok(frei, id + ' verstellt'); assert.doesNotMatch(lauf.satz[0], /^✓/, id + ' beginnt schon am Ziel'); assert.match(lauf.satz.at(-1), /^✓/, id + ' ohne Ziel: ' + JSON.stringify(lauf)); assert.equal(lauf.hp, 160, id + ' kostet Leben'); }
 });
 
 test('Die Hinweiszeile bewegt nichts, schweigt in Zeitlauf und Nacht und verschwindet nach fuenf Sekunden oder weit weg', () => {
