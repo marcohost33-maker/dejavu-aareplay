@@ -118,7 +118,7 @@ test('Auftraege: waehlen, Wache ruft per Funk, Dosen einsammeln, Sterne bleiben 
     assert.equal(ruf.s[0], 'call'); assert.match(ruf.s[1], /Security ruft Hilfe/); assert.match(ruf.s[2], /Raus aus der Sicht/); assert.deepEqual(ruf.s.slice(3), [true, false]);
     assert.deepEqual([ruf.rufe, ruf.order, ruf.stern], [1, true, true]); assert.match(ruf.ansage, /Security hat Polizei gerufen/);
     await seite.keyboard.press('Escape'); assert.equal(await seite.textContent('#heading'), 'Farbrunde · Pause'); assert.equal(await seite.locator('#posts14').count(), 0, 'unterwegs wird nicht gewechselt');
-    await seite.evaluate(() => { bag.hp = 4; }); await seite.getByRole('button', { name: 'Neustart' }).click(); assert.deepEqual(await seite.evaluate(() => [mode, night.post, night.ticks < 30, night.calls, bag.hp]), ['game', 'farben', true, 0, 100]);
+    await seite.evaluate(() => { bag.hp = 4; }); await seite.getByRole('button', { name: 'Neustart' }).click(); assert.deepEqual(await seite.evaluate(() => [mode, night.post, night.ticks < 30, night.calls, bag.hp]), ['game', 'farben', true, 0, 160]);
     const ablauf = await seite.evaluate(() => {
       const hin = q => { const g = base14(q); P = { ...blank(), x: q.x, s: -q.z, y: g.y, wallT: 0, ground: true, surface: g.type, safe: P.safe }; night.grace = 9; exploreStep({}); tick10(); bild(); }, liste = [], sicht = () => [...nightSet.things].filter(([, g]) => g.visible).length;
       const p = post14(); hin(p.steps[0].spots[0]); liste.push([night.step, sicht()]);

@@ -592,8 +592,8 @@ test('Karte: scharf, antippbar, zeigt fehlende Dosen; Kompass fuehrt zur naechst
 test('Anzeige: Balken und Kette in der Stadt, nichts davon im Nachtlauf, Nachtpost mit Hintergrund', async () => {
   await mit({}, async seite => {
     await stadt(seite); const breit = id => seite.evaluate(i => $(i).getBoundingClientRect().width, id), voll = await breit('life13');
-    await seite.evaluate(() => { bag.hp = 50; bag.paint = 6; bild(1); link13(P, 'Rutschen', 15); link13(P, 'Hochzug', 40); bild(1); });
-    assert.ok(Math.abs(await breit('life13') / voll - .5) < .03); assert.equal(await seite.textContent('#lifeNum13'), '50'); assert.equal(await seite.textContent('#paintNum13'), '6');
+    await seite.evaluate(() => { bag.hp = 80; bag.paint = 6; bild(1); link13(P, 'Rutschen', 15); link13(P, 'Hochzug', 40); bild(1); });
+    assert.ok(Math.abs(await breit('life13') / voll - .5) < .03); assert.equal(await seite.textContent('#lifeNum13'), '80'); assert.equal(await seite.textContent('#paintNum13'), '6');
     assert.equal(await seite.isVisible('#flow13'), true); assert.deepEqual(await seite.evaluate(() => [$('flowNum13').textContent, $('flowName13').textContent]), ['×2', 'Hochzug']);
     await seite.evaluate(() => { change('home'); begin(); bild(2); }); assert.deepEqual([await seite.isVisible('#vitals13'), await seite.isVisible('#flow13'), await seite.isVisible('#way9')], [false, false, false]);
     assert.deepEqual(await seite.evaluate(() => [$('state').hidden, $('hud').className.includes('gold13'), $('use').classList.contains('ready13')]), [false, false, false], 'nichts aus der Stadt bleibt stehen'); assert.equal(await seite.isVisible('#state'), true);
