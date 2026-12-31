@@ -80,7 +80,7 @@ function link13(p,name,base,kind=name){
  events('flow');
  if(typeof night!=='undefined'&&night)return;
  if(f.n===3){bag.paint=min(12,bag.paint+2);f.gift='+2 Farbe'}
- else if(f.n===5){bag.hp=min(100,bag.hp+15);f.gift='+15 Leben'}
+ else if(f.n===5){const plus=min(20,life27.full-bag.hp);bag.hp+=plus;f.gift=plus?'+'+plus+' Leben':'Leben voll'}
  else if(f.n===7){bag.boost=max(bag.boost,6);f.gift='6 s Energy'}
  else if(f.n>7){bag.paint=min(12,bag.paint+1);f.gift='+1 Farbe'}
  else f.gift=''

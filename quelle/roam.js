@@ -4,10 +4,10 @@ const districts=[
  ['Gärten',-226,247,0],['Sportplatz',256,-262,0],['Uferweg',-74,141,0],['Doppelgiebel',-116.03253425774,157,0]
 ];
 // Reach on the ground and in the air, climbing and shimmying in m/s, how long the hands wait at the edge, the pull-up, how long
-// a press or a duck still counts, the hardest landing one can roll off, and the way up a downpipe, which stays the quicker one. Time trials and the night jobs keep the numbers of R26:
+// a press or a duck still counts, the hardest landing one can roll off, the way up a downpipe, which stays the quicker one, and the drop from which on a landing hurts. Time trials and the night jobs keep the numbers of R26:
 // their best times have to stay comparable.
-const hands26={reach:1.57,air:1.15,climb:3.66,shimmy:2.8,wait:.17,pull:.54,tap:.28,soft:.38,hard:22.5,pipe:6.2};
-const hands27={reach:1.9,air:1.35,climb:4.85,shimmy:3.35,wait:.105,pull:.47,tap:.35,soft:.48,hard:27,pipe:7.6};
+const hands26={reach:1.57,air:1.15,climb:3.66,shimmy:2.8,wait:.17,pull:.54,tap:.28,soft:.38,hard:22.5,pipe:6.2,drop:3.1};
+const hands27={reach:1.9,air:1.35,climb:4.85,shimmy:3.35,wait:.105,pull:.47,tap:.35,soft:.48,hard:27,pipe:7.6,drop:4.1};
 const quick27=p=>!p.race&&!(typeof night!=='undefined'&&night),way27=p=>quick27(p)?hands27:hands26;
 let marks=[],visits=new Set(),townStart=0,townSaved=true;
 // The open wall on the square: centre, direction it faces, half its length, half its depth, height. dawn.js draws it.
@@ -354,7 +354,7 @@ function returnSafe(){
  if(P.race?.id===2){restart22(P.race);return}
  if(P.race)endRace();
  let p=P;if(p.mode==='ink')cancelPaint();if(typeof endFlow13==='function')endFlow13();
- let [x,y,s]=p.safe;P={...blank(),x,s,y,wallT:0,safe:p.safe,ticks:p.ticks,time:p.time,face:p.face};pitch=.27;clear()
+ let [x,y,s]=p.safe;P={...blank(),x,s,y,wallT:0,safe:p.safe,ticks:p.ticks,time:p.time,face:p.face,route27:p.route27};pitch=.27;clear()
 }
 function visit(name){if(P?.race?.id===2)return;if(!visits.has(name)){visits.add(name);say('Entdeckt   ·   '+name);saveInk()}}
 /** Free way for the camera from the pivot, straight back. One house can be left out, together with everything in it. */

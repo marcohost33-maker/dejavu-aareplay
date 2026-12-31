@@ -11,8 +11,8 @@ const folk18=[
  {id:'rosa',name:'Rosa',at:[-132,-60.6],face:1.57,color:0xffc94d,skin:0xf0b48a,hair:0x6b3a26,wear:'haube',holds:'korb',rest:40,
   talk(q){
    if(q.wait>0)return 'Das nächste Blech ist gleich fertig.';
-   if(bag.hp>=100)return 'Du siehst fit aus. Komm wieder, wenn du gefallen bist.';
-   const plus=100-bag.hp;bag.hp=100;q.wait=q.rest;events('star');saveInk();return 'Ein Gipfeli, frisch aus dem Ofen!  ·  +'+plus+' Leben'}},
+   if(bag.hp>=life27.full)return 'Du siehst fit aus. Komm wieder, wenn du gefallen bist.';
+   const plus=life27.full-bag.hp;bag.hp=life27.full;q.wait=q.rest;events('star');saveInk();return 'Ein Gipfeli, frisch aus dem Ofen!  ·  +'+plus+' Leben'}},
  {id:'beat',name:'Beat',at:[-66.5,51.2],face:-.9,color:0x4fa8ff,skin:0xd99a6c,hair:0x2b2233,wear:'band',holds:'uhr',
   talk(){const b=trialBest(0);return b?'Deine Zeit steht bei '+fmt(b*H)+'. Da geht noch etwas.':'Über die Brücke, durch drei Ringe. Traust du dich?'},
   offer:()=>({name:'Start',text:'Zeitlauf starten',go:()=>startRace(0)})},

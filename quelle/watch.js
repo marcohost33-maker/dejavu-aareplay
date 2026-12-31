@@ -149,7 +149,7 @@ function start10(key){
  night={post:p.key,step:0,got:0,ticks:0,caught:0,guards:p.guards(),vaults:0,peak:0,soft:0,grace:0,check:null,calls:0,broken:0,hush14:0};
  wallNow15();
  // Whoever takes a job sets out rested. Otherwise an old fall would decide over a star.
- bag.hp=100;if(!nightSet)nightSet=scene10();nightSet.root.visible=true;
+ bag.hp=life27.full;if(!nightSet)nightSet=scene10();nightSet.root.visible=true;
  if(s){const g=base14(s);P={...blank(),x:s.x,s:-s.z,y:g.y,wallT:0,surface:g.type,safe:[s.x,g.y,-s.z]}}
  yaw=s?s.yaw:-2.996;pitch=s?s.pitch:.3;P.face=s?s.face:.63;P.show=0;draw(.05)
 }

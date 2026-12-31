@@ -128,10 +128,10 @@ input[role=switch]:checked{background:#12a9c4;border-color:#8bf6ff}input[role=sw
 #prefBody .row{min-height:54px;font-size:clamp(16px,2.4vh,18px)}#prefBody .row b{color:#7ff7ff}
 #activeRenderer{font-size:15px;color:#c9f9ff}
 #tiles13{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 10px}.tile13{background:#0f0a26;border:1px solid #554886;border-radius:12px;padding:10px;display:grid;gap:5px;align-content:start}.tile13 b{font-size:1.4em;color:#ffe45c}.tile13 b small{font-size:.62em;color:#cfc8ea}.tile13 span{font-size:.8em;color:#d9d2f2;line-height:1.1}
-#sheet:has(#tiles13){width:min(96vw,620px)}#sheet:has(#tiles13) .choices{grid-template-columns:1fr 1fr}#sheet:has(#tiles13) .choices .major,#sheet:has(#tiles13) .choices button:last-child{grid-column:1/-1}
+#sheet:has(#tiles13){width:min(96vw,620px)}#sheet:has(#tiles13) .choices{grid-template-columns:1fr 1fr}#sheet:has(#tiles13) .choices .major{grid-column:1/-1}
 .warn13{background:#4a1531;border:1px solid #ff6f9c;border-radius:10px;padding:10px}
 @media(max-width:480px){#tiles13{grid-template-columns:1fr 1fr}#prefNav svg{display:none}}
-@media(max-height:420px) and (orientation:landscape){.sheet h1{font-size:1.35em;margin-bottom:.3em}.sheet button{min-height:38px}#tiles13{gap:6px;margin-bottom:6px}.tile13{padding:6px 9px;gap:3px}#sheet:has(#tiles13){width:min(96vw,700px)}#sheet:has(#tiles13) .choices{grid-template-columns:repeat(3,1fr);margin-top:6px;gap:6px}#sheet:has(#tiles13) .choices .major,#sheet:has(#tiles13) .choices button:last-child{grid-column:auto}.discover{margin:4px 0;font-size:.82em;grid-template-columns:repeat(6,auto)}}
+@media(max-height:420px) and (orientation:landscape){.sheet h1{font-size:1.35em;margin-bottom:.3em}.sheet button{min-height:38px}#tiles13{gap:6px;margin-bottom:6px}.tile13{padding:6px 9px;gap:3px}#sheet:has(#tiles13){width:min(96vw,700px)}#sheet:has(#tiles13) .choices{grid-template-columns:repeat(3,1fr);margin-top:6px;gap:6px}#sheet:has(#tiles13) .choices .major{grid-column:auto}.discover{margin:4px 0;font-size:.82em;grid-template-columns:repeat(6,auto)}}
 
 /* Map */
 #sheet:has(#plan){display:grid;width:min(1120px,96vw);max-height:95dvh;grid-template-columns:minmax(0,1.25fr) minmax(280px,1fr);grid-template-rows:auto 1fr auto;gap:4px 22px;padding:clamp(12px,2.4vh,26px);align-items:start;overflow:auto}
@@ -258,3 +258,11 @@ input[role=switch]:checked{background:#12a9c4;border-color:#8bf6ff}input[role=sw
 }
 @media(max-height:480px) and (orientation:landscape){#sheet:has(#plan) .choices{grid-template-columns:repeat(4,minmax(0,1fr));bottom:-10px;padding:5px 0}}
 @media(max-height:480px) and (max-width:760px) and (orientation:landscape){#sheet:has(#plan) .choices{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}}
+
+/* Practice ground. The way back stays at the lower edge however long the sheet gets. */
+#modes13 #practice{border-color:#65f3ed80}#modes13 #practice svg{color:#82f7ed}
+#sheet:has(#starts27){width:min(96vw,680px)}
+#starts27 button,#classic27{overflow-wrap:anywhere;hyphens:auto}#classic27{width:100%;text-align:left;padding:10px}#classic27 small{display:block;color:#bfb6df;margin-top:4px}
+#facts27{margin:.7em 0 .2em}
+#sheet:has(#starts27) .choices,#sheet:has(#fastLine) .choices{position:sticky;bottom:calc(-1*clamp(4px,1.4vh,14px));background:#17112d;box-shadow:0 60px 0 60px #17112d;clip-path:inset(0 -2px -60px);padding:8px 2px;margin:8px -2px 0;z-index:1}
+@media(max-height:420px) and (orientation:landscape){#sheet:has(#starts27){padding:10px 16px}#starts27 button{padding:6px 10px}#facts27{margin:.4em 0 0;font-size:14px}}

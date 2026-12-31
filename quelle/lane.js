@@ -101,7 +101,7 @@ function roof23(pos,c){
 /**
  * From a roof, a crate, a railing or a wall no way starts, they are higher than a stride. Then the compass first shows where to get
  * down: the head of the downpipe on a roof, otherwise a floor close by, better on the side of the goal and not so deep that it hurts.
- * From 3.1 m on a landing hurts, there it names the key for a soft one. Looked for again after every half metre. What lies as high as the figure and near is a jump away and needs no way down.
+ * From way27(P).drop on a landing hurts, there it names the key for a soft one. Looked for again after every half metre. What lies as high as the figure and near is a jump away and needs no way down.
  * The same for a gap between crates or bales, where no way starts either: n has failed at once, or there was no room to begin.
  */
 const off23={p:null,c:null,x:0,z:0,to:null},high23=['Absatz','Mauer','Geländer','Bank','Markise','Balkon'];
@@ -127,7 +127,7 @@ function down23(pos,c,n){
   for(let r=.5;r<=8;r+=.5){
    const x=pos.x+r*sin(k*PI/8),z=pos.z+r*cos(k*PI/8),g=townSurface(x,z,pos.y+.3),drop=g&&pos.y-g.y;if(blockTown(x,z,pos.y,1.8)){if(blockTown(x,z,pos.y+1.5,.4))break;over=6}
    if(!g||g.house||high23.includes(g.type)||drop>5)continue;
-   const v=r+over+.2*reckon23({x,z,y:g.y},c)+(drop>3.2?9:0);if(v<most&&!blockTown(x,z,g.y,1.91,.9)){most=v;o.to={x,z,y:g.y,tip:!high?'raus':over||drop<.25?'satz':drop>3.1?'weich':''}}
+   const v=r+over+.2*reckon23({x,z,y:g.y},c)+(drop>way27(P).drop+.1?9:0);if(v<most&&!blockTown(x,z,g.y,1.91,.9)){most=v;o.to={x,z,y:g.y,tip:!high?'raus':over||drop<.25?'satz':drop>way27(P).drop?'weich':''}}
   }
  }
  return o.to

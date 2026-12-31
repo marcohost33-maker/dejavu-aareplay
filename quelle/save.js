@@ -11,8 +11,8 @@ function slot9(k,q){
 // Only entries that a later import accepts are written. Everything left out is counted and reported.
 function snapshot9(){
  if(P.mode==='ink')recordDraft();
- let city=decode9({marks,print19,bag,drafts,cool:supply.map(a=>a.cool),visits:[...visits]}),omitted=marks.length-city.marks.length,art={};
- city.bag??=bag;
+ let city=decode9({marks,print19,bag:pack27(bag),drafts,cool:supply.map(a=>a.cool),visits:[...visits]}),omitted=marks.length-city.marks.length,art={};
+ city.bag=pack27(city.bag??bag);
  for(let k of ['Aare','Dach']){
   let l=readArt(k);if(!Array.isArray(l))l=[];
   art[k]=l.filter(validPlacement9).slice(-24);omitted+=l.length-art[k].length
@@ -32,7 +32,7 @@ function checkSave9(v){
  need(b.bag&&b.marks.length===c.marks.length&&c.visits.length===b.visits.length&&c.cool.every((x,i)=>x===b.cool[i])&&Object.keys(c.drafts).length===Object.keys(b.drafts).length);
  need(!(m.mask&(1<<m.target))||m.mask===15);
  for(let i=0;i<4;i++)if(m.mask&(1<<i))need(b.marks.some(o=>o.site===i));
- let clean=JSON.stringify(b);need(clean.length<=5000000);out.set(book,clean);
+ b.bag=pack27(b.bag);let clean=JSON.stringify(b);need(clean.length<=5000000);out.set(book,clean);
  out.set(missionKey,JSON.stringify({active:m.active,roof:m.roof,mask:m.mask,target:m.target}));
  for(let key of ['Aare','Dach']){
   let list=a[key];need(Array.isArray(list)&&list.length<=24&&list.every(validPlacement9));

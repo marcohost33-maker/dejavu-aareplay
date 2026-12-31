@@ -43,9 +43,9 @@ function menu13(){
 // Vital signs and compass in the city.
 function vitals13(){
  const show=free&&mode==='game'&&!P.race;$('vitals13').hidden=!show;if(!show){$('flow13').hidden=true;return}
- $('life13').style.transform='scaleX('+bag.hp/100+')';$('paint13').style.transform='scaleX('+bag.paint/12+')';
- const low=bag.hp<=34?'low':bag.paint<=2?'dry':'';if($('vitals13').dataset.kind!==low)$('vitals13').dataset.kind=low;
- set13('lifeNum13',String(bag.hp));set13('paintNum13',String(bag.paint));
+ $('life13').style.transform='scaleX('+bag.hp/life27.full+')';$('paint13').style.transform='scaleX('+bag.paint/12+')';
+ const low=bag.hp<=life27.low?'low':bag.paint<=2?'dry':'';if($('vitals13').dataset.kind!==low)$('vitals13').dataset.kind=low;
+ set13('lifeNum13',String(bag.hp));const life=bag.hp+' von '+life27.full+' Leben';if($('hp13').getAttribute('aria-label')!==life)$('hp13').setAttribute('aria-label',life);set13('paintNum13',String(bag.paint));
  const f=P.flow,on=!!f&&(f.n>1||f.end>0);$('flow13').hidden=!on;if(!on)return;
  const live=f.n>1;$('flow13').classList.toggle('over',!live);
  set13('flowNum13','×'+(live?f.n:f.shown));set13('flowName13',live?f.last:f.record?'Neuer Rekord':'Flow beendet');

@@ -107,7 +107,7 @@ test('Auftraege: waehlen, Wache ruft per Funk, Dosen einsammeln, Sterne bleiben 
     assert.equal(await seite.evaluate(() => document.activeElement.value), 'farben'); assert.equal(await seite.evaluate(() => { briefing10('dach'); return document.activeElement.value; }), 'dach', 'Fokus nicht auf dem gewaehlten Auftrag');
     await seite.keyboard.press('ArrowLeft'); assert.equal(await seite.isChecked('[value=farben]'), true);
     await seite.getByRole('button', { name: 'Nacht 2 starten' }).click();
-    assert.deepEqual(await seite.evaluate(() => { bild(2); return [mode, night.post, night.step, bag.hp, $('goal10').textContent.startsWith('1/3 · Leo')]; }), ['game', 'farben', 0, 100, true]);
+    assert.deepEqual(await seite.evaluate(() => { bild(2); return [mode, night.post, night.step, bag.hp, $('goal10').textContent.startsWith('1/3 · Leo')]; }), ['game', 'farben', 0, 160, true]);
     // Eine Wache sieht die Figur: Anzeige, Hinweis, Funkzeichen und Radar sagen es, die Gerufene kommt.
     const ruf = await seite.evaluate(() => {
       const g = night.guards[0], b = night.guards[1]; Object.assign(g, { x: -126.2, z: 78, angle: 0, at: 1, wait: 0 }); Object.assign(b, { x: -126, z: 99, angle: PI, wait: 9 });

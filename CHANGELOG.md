@@ -4,6 +4,20 @@ Die Form folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Die neu
 
 ## R27 · 2026-12-31 · Dachparkour
 
+### Neu
+
+- Salto: im Stand rückwärts, im Lauf in die Richtung des Sticks, auch zur Seite. Mit **B**, einem Druck auf den linken Stick des Controllers oder der Taste neben dem Sprung auf dem Telefon. Fehlt der Platz zum Landen, bleibt die Figur stehen.
+- Dachparkour im Hauptmenü und in der Pause: vier Starts in der Stadt, an der Fassade, auf dem Dach, auf dem Platz und von Dach zu Dach. Eine Zeile am Bildrand sagt, was als Nächstes zu tun ist. Das bisherige Training liegt im selben Blatt.
+- Steht am Dachrand etwas im Weg, führt Klettern halten seitlich daneben hinauf. Drei Häuser liessen sich an der gewählten Stelle bisher nicht erklimmen.
+
+### Geändert
+
+- Im freien Spiel klettert, hangelt und steigt die Figur schneller und greift weiter. Am Regenrohr geht es weiterhin am schnellsten hinauf.
+- 160 statt 100 Leben. Im freien Spiel ist ein Sturz bis vier Meter frei, darüber kostet er 4 bis 12 Leben. Wer kurz vor dem Boden Tief drückt, landet bis 14 Meter Höhe ohne Schaden. Burger, Bank, Gipfeli und Flow füllen entsprechend mehr.
+- Zeitläufe und Nächte rechnen weiter wie in R26, mit demselben Klettern und demselben Anteil an verlorenen Leben. Bestzeiten bleiben vergleichbar.
+- Auf dem Telefon heisst die Taste neben dem Sprung im freien Spiel Salto. Den Seitenschritt holst du unter Dachparkour oder Optionen, Steuerung zurück. In Zeitläufen und nachts ist es immer der Seitenschritt.
+- Spielstände gelten in beide Richtungen: R27 rechnet alte Leben um, ältere Fassungen lesen neue Stände.
+
 ### Behoben
 
 - Nach einer Landung steht der ganze Schuh samt schwarzer Umrisslinie auf dem Dach, auch beim Weiterlaufen. Bisher steckte er dort bis zu 4 cm, auf ebenem Boden bis zu 3 cm.

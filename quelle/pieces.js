@@ -37,7 +37,19 @@ function reveal(m,t,dir=1){
  p.needsUpdate=uv.needsUpdate=true;m.userData.coverage=t;m.userData.dir=dir
 }
 const sites=[[143,-1,'Kiosk 83'],[142,1,'Gelato'],[140,-1,'Atelier'],[137,1,'Bäckerei']];
-let bag={hp:100,paint:12,boost:0},drafts={},supply=[];
+// 160 lives since R27. A file still counts hp up to 100, so older versions can read it, and hp160 beside it holds the exact number.
+// back: what one gets up with. low: from here on the bar warns.
+const life27={full:160,back:128,low:48};
+const old27=hp=>max(1,Math.round(hp*100/life27.full)),new27=hp=>max(1,Math.round(hp*life27.full/100));
+const pack27=b=>({paint:b.paint,hp:old27(b.hp),boost:b.boost,hp160:b.hp});
+/** The exact number counts only if it fits the old one. Without it, or if they disagree, the old one decides. */
+const read27=b=>Number.isInteger(b.hp160)&&b.hp160>0&&b.hp160<=life27.full&&old27(b.hp160)===b.hp?b.hp160:new27(b.hp);
+/** What is left after hitting the ground at v m/s: free up to 4 m, 12 lives at most. Trials and night jobs keep the share of R26: 17 or 34 of 100. */
+function hurt27(hp,v,quick){
+ if(quick)return v<14?hp:hp-4-Math.round(8*smooth(clamp((v-14)/14)));
+ if(v<12.2)return hp;const left=old27(hp)-(v>16?34:17);return left>0?new27(left):0
+}
+let bag={hp:life27.full,paint:12,boost:0},drafts={},supply=[];
 function sitePos(i){
  let [id,n,name]=sites[i],h=town.map.homes[id];
  return {id,n,name,x:h.x+n*(h.w/2+.202),y:h.Y+1.39,z:h.z,angle:n*PI/2,key:'Rolltor'+i,site:i}
@@ -105,15 +117,16 @@ function supplyStep(p){
   if(p.mode||!p.ground||abs(p.y-a.y)>.43||hypot(p.x-a.x,-p.s-a.z)>.72)continue;
   let msg;
   if(a.type==='paint'&&bag.paint<12){bag.paint=12;msg='Spraydose  ·  Farbe voll'}
-  if(a.type==='burger'&&bag.hp<100){msg='Burger  ·  +'+min(34,100-bag.hp)+' Leben';bag.hp=min(100,bag.hp+34)}
+  if(a.type==='burger'&&bag.hp<life27.full){const plus=min(48,life27.full-bag.hp);msg='Burger  ·  +'+plus+' Leben';bag.hp+=plus}
   if(a.type==='energy'&&bag.boost<=0){bag.boost=10;msg='Energy  ·  10 s schneller und höher'}
   if(msg){a.cool=22;events('star');say(msg,1.55);saveInk()}
  }
 }
 function hardFall(v){
- if(v<12.2||P?.race?.id===2)return;
- let loss=v>16?34:17;bag.hp-=loss;
- if(bag.hp<=0){bag.hp=72;returnSafe();say('Wieder auf den Beinen  ·  72 Leben',2)}
+ if(P?.race?.id===2)return;
+ const left=hurt27(bag.hp,v,quick27(P)),loss=bag.hp-left;if(!loss)return;
+ bag.hp=left;
+ if(bag.hp<=0){bag.hp=life27.back;returnSafe();say('Wieder auf den Beinen  ·  '+life27.back+' Leben',2)}
  else say('Harte Landung  ·  −'+loss+' Leben  ·  Burger am Tor',2);
  saveInk()
 }
