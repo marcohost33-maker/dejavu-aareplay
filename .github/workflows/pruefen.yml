@@ -43,6 +43,8 @@ jobs:
         run: node --test --test-timeout=300000 tests/oberflaeche.test.mjs
       - name: Härtung (Spielstände, Speicher, Eingaben)
         run: node --test tests/haertung.test.mjs tests/sicherung.test.mjs
+      - name: Bild nach neuer Grösse, Eingaben, weite Schrift
+        run: node --test --test-concurrency=1 --test-timeout=300000 tests/bild26.test.mjs tests/eingabe26.test.mjs tests/schrift26.test.mjs
   neues:
     name: Inselschwung und Sechs Farben ${{ matrix.browser }}
     runs-on: ubuntu-latest
