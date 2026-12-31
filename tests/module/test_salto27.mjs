@@ -55,6 +55,19 @@ test('Salto: nicht im Zeitlauf, nicht nachts, nicht auf dem Gelaender, nicht ohn
   assert.deepEqual(r.balkon, [true, '']); assert.deepEqual(r.leise, [true, 'salto']); assert.deepEqual(r.tief, [true, '']); assert.ok(r.weg > 5, 'Weg ' + r.weg); assert.equal(r.flow.length, 1, 'Flow zaehlt ' + r.flow + ' ' + r.vorher); assert.match(r.flow[0], /salto$/);
 });
 
+test('Salto: ein frueherer Dachwechsel zaehlt danach nicht nochmals als Dachsprung', () => {
+  const r = rechne(MODULE, () => {
+    stadt();const h=haus(59),fremd=town.map.homes.find(q=>q.id!==h.id).id,links=[];const echt=link13;link13=(p,n,w,k)=>{links.push(n);echt(p,n,w,k)};
+    const bereit=()=>{stell(h.x-h.w*.2,h.z+h.d*.25,100);lauf(5);P.flow.house=fremd;links.length=0;return [P.surface,P.flow.house]};
+    // Gegenprobe des Messwegs: eine echte Landung mit fremdem Absprunghaus muss zaehlen, sonst waere Schweigen kein Beleg.
+    const ort=bereit();P.y+=.3;P.ground=false;P.flow.ground=false;P.launch=fremd;lauf(60);const kontrolle=[...links];
+    const ort2=bereit();exploreStep({salto:true});const art=P.mode;lauf(200);
+    return {ort,ort2,fremd,kontrolle,art,salto:[...links],boden:P.ground,haus:townSurface(P.x,-P.s,P.y+.1).house?.id}
+  }, { vorspann });
+  assert.deepEqual(r.ort, ['Dach', r.fremd]); assert.deepEqual(r.ort2, ['Dach', r.fremd]); assert.deepEqual(r.kontrolle, ['Dachsprung']);
+  assert.equal(r.art, 'salto'); assert.ok(r.boden); assert.equal(r.haus, 59); assert.equal(r.salto.length, 1, 'Flow zaehlt ' + r.salto); assert.match(r.salto[0], /salto$/);
+});
+
 test('Klettern halten fuehrt von jeder Hauswand aufs Dach, auch an den drei Haeusern mit verstellter Kante', t => {
   const r = rechne(MODULE, () => {
     stadt();const aus={n:0,fehl:[],zeit:[],hp:0,suche:0};

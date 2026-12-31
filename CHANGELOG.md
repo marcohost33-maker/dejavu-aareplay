@@ -16,10 +16,11 @@ Die Form folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/). Die neu
 - 160 statt 100 Leben. Im freien Spiel ist ein Sturz bis vier Meter frei, darüber kostet er 4 bis 12 Leben. Wer kurz vor dem Boden Tief drückt, landet bis 14 Meter Höhe ohne Schaden. Burger, Bank, Gipfeli und Flow füllen entsprechend mehr.
 - Zeitläufe und Nächte rechnen weiter wie in R26, mit demselben Klettern und demselben Anteil an verlorenen Leben. Bestzeiten bleiben vergleichbar.
 - Auf dem Telefon heisst die Taste neben dem Sprung im freien Spiel Salto. Den Seitenschritt holst du unter Dachparkour oder Optionen, Steuerung zurück. In Zeitläufen und nachts ist es immer der Seitenschritt.
-- Spielstände gelten in beide Richtungen: R27 rechnet alte Leben um, ältere Fassungen lesen neue Stände.
+- Spielstände gelten in beide Richtungen: R27 rechnet alte Leben um, ältere Fassungen lesen neue Stände. Wer einen Stand in R26 speichert und wieder in R27 öffnet, kann dabei einmalig einen Lebenspunkt mehr oder weniger haben, weil R26 nur 100 Stufen kennt.
 
 ### Behoben
 
+- Ein Salto an Ort zählt nach einem Dachwechsel nicht mehr zusätzlich als Dachsprung.
 - Nach einer Landung steht der ganze Schuh samt schwarzer Umrisslinie auf dem Dach, auch beim Weiterlaufen. Bisher steckte er dort bis zu 4 cm, auf ebenem Boden bis zu 3 cm.
 
 ## R26 · 2026-12-31 · Ruhiges Bild in der Pause, Füsse auf dem Dach

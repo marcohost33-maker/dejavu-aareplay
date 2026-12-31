@@ -42,7 +42,7 @@ function saltoStep27(p){
  if(t<1)return;
  Object.assign(p,{mode:'',turn27:null,ground:true,y:end.y,surface:end.type,vx:g.dx*g.v,v:-g.dz*g.v,vy:0,land:.14,coy:.1,cool:.26});move('land');events('land');
  // The flow measures long jumps from where the feet left the ground. For it this flight begins and ends here.
- if(p.flow){p.flow.x=p.x;p.flow.s=p.s;link13(p,g.name,g.lat?45:40,'Salto')}
+ if(p.flow){p.flow.x=p.x;p.flow.s=p.s;p.flow.house=null;link13(p,g.name,g.lat?45:40,'Salto')}
 }
 /** Tucks in, turns once and opens again before the landing. Only the figure turns, camera and position do not. */
 function saltoPose27(a,p){
